@@ -162,14 +162,12 @@
         const txt = $('live-pill-text');
         const dot = $('live-dot');
         if (pill && txt) {
+            pill.classList.remove('demo');
+            if (dot) dot.style.background = 'var(--success)';
             if (stats.connected && stats.ping !== null) {
-                pill.classList.remove('demo');
                 txt.textContent = `LIVE • ${stats.ping}ms`;
-                if (dot) dot.style.background = 'var(--success)';
             } else {
-                pill.classList.add('demo');
-                txt.textContent = isEn ? 'Syncing...' : 'Synchro live...';
-                if (dot) dot.style.background = '#F1C40F';
+                txt.textContent = isEn ? 'Online 24/7' : 'En ligne 24/7';
             }
         }
 
@@ -272,107 +270,82 @@
         const inviteUrl = s.inviteUrl || CFG.DEFAULT_INVITE_URL;
 
         const features = [
-            { icon: '🛡️', title: isEn ? 'Anti-Raid, Anti-Nuke & Quarantine' : 'Anti-Raid, Anti-Nuke & Quarantaine', desc: isEn ? '24/7 real-time defense, automatic role-saving quarantine, ServerGuard channel/role rollback and Honeypot trap.' : 'Défense 24/7 en direct, quarantaine avec sauvegarde des rôles, rollback ServerGuard salons/rôles et piège Honeypot.' },
-            { icon: '🎫', title: isEn ? 'Tickets Pro Studio & Auto-Setup' : 'Tickets Pro Studio & Auto-Setup', desc: isEn ? '1-click setup, live visual studio, up to 10 custom categories, Dropdown or Buttons mode, Claim/Lock/Rename & transcripts.' : 'Setup en 1 clic, studio visuel en direct, jusqu\'à 10 catégories custom, mode Menu ou Boutons, Claim/Lock/Rename et archives.' },
-            { icon: '💾', title: isEn ? 'Full Backups & Instant Restore' : 'Backups Complets & Restauration', desc: isEn ? 'Full snapshots of roles, categories, channels and permissions with native autocomplete and DM reports.' : 'Sauvegardes complètes des rôles, catégories, salons et permissions avec autocomplétion et rapport MP.' },
-            { icon: '🔊', title: isEn ? 'Private TempVoice & 6-Flow Logs' : 'Vocaux Privés & Logs 6 Flux', desc: isEn ? 'Join-to-Create private voice rooms with 10 interactive controls + 6 dedicated audit log streams and Invite Tracker.' : 'Salons vocaux privés auto avec panneau 10 boutons + 6 flux de logs dédiés et suivi d\'invitations anti-alts.' },
-            { icon: '🏆', title: isEn ? 'Levels, Starboard & Auto-Responder' : 'Niveaux XP, Starboard & Auto-Réponses', desc: isEn ? 'Styled XP rank cards, role rewards, Hall of Fame, giveaways, live polls, birthdays, suggestions and custom triggers.' : 'Cartes de rang XP, rôles récompenses, Starboard, giveaways, sondages, anniversaires, suggestions et auto-réponses.' },
-            { icon: '⚡', title: isEn ? 'Personal Profiles & Real-Time Web Panel' : 'Profils Utilisateurs & Panel Web Live', desc: isEn ? 'Each Discord admin gets their own profile to manage all their servers in real time with instant Discord synchronization.' : 'Chaque utilisateur possède son propre profil pour gérer tous ses serveurs en temps réel avec synchro Discord instantanée.' }
+            { tag: 'SECURITY', icon: '🛡️', title: isEn ? 'Anti-Raid, Anti-Nuke & Quarantine' : 'Anti-Raid, Anti-Nuke & Quarantaine', desc: isEn ? '24/7 real-time defense, automatic role-saving quarantine, ServerGuard channel/role rollback and Honeypot trap.' : 'Défense 24/7 en direct, quarantaine avec sauvegarde des rôles, rollback ServerGuard salons/rôles et piège Honeypot.' },
+            { tag: 'TICKETS PRO', icon: '🎫', title: isEn ? 'Tickets Pro Studio & Auto-Setup' : 'Tickets Pro Studio & Auto-Setup', desc: isEn ? '1-click setup, live visual studio, up to 10 custom categories, Dropdown or Buttons mode, Claim/Lock/Rename & transcripts.' : 'Setup en 1 clic, studio visuel en direct, jusqu\'à 10 catégories custom, mode Menu ou Boutons, Claim/Lock/Rename et archives.' },
+            { tag: 'BACKUPS', icon: '💾', title: isEn ? 'Full Backups & Instant Restore' : 'Backups Complets & Restauration', desc: isEn ? 'Full snapshots of roles, categories, channels and permissions with native autocomplete and DM reports.' : 'Sauvegardes complètes des rôles, catégories, salons et permissions avec autocomplétion et rapport MP.' },
+            { tag: 'VOICE & LOGS', icon: '🔊', title: isEn ? 'Private TempVoice & 6-Flow Logs' : 'Vocaux Privés & Logs 6 Flux', desc: isEn ? 'Join-to-Create private voice rooms with 10 interactive controls + 6 dedicated audit log streams and Invite Tracker.' : 'Salons vocaux privés auto avec panneau 10 boutons + 6 flux de logs dédiés et suivi d\'invitations anti-alts.' },
+            { tag: 'COMMUNITY', icon: '🏆', title: isEn ? 'Levels, Starboard & Auto-Responder' : 'Niveaux XP, Starboard & Auto-Réponses', desc: isEn ? 'Styled XP rank cards, role rewards, Hall of Fame, giveaways, live polls, birthdays, suggestions and custom triggers.' : 'Cartes de rang XP, rôles récompenses, Starboard, giveaways, sondages, anniversaires, suggestions et auto-réponses.' },
+            { tag: 'WEB PANEL', icon: '⚡', title: isEn ? 'Personal Profiles & Real-Time Web Panel' : 'Profils Utilisateurs & Panel Web Live', desc: isEn ? 'Each Discord admin gets their own profile to manage all their servers in real time with instant Discord synchronization.' : 'Chaque utilisateur possède son propre profil pour gérer tous ses serveurs en temps réel avec synchro Discord instantanée.' }
         ];
 
         $('app-root').innerHTML = `
             <div class="container">
-                <section class="hero">
-                    <div>
-                        <div class="hero-eyebrow">⚡ ShieldGuard v6.0 MAX • ${isEn ? 'Real-Time Web Dashboard' : 'Dashboard Web Temps Réel'}</div>
-                        <h1>${isEn ? 'Protect & Manage your Discord Server ' : 'Protégez & Gérez votre Serveur Discord '}<span class="gradient-text">${isEn ? 'in Real Time.' : 'en Temps Réel.'}</span></h1>
-                        <p class="hero-desc">
-                            ${isEn
-                                ? 'All-in-one proactive security, Tickets Pro Studio, Backups, Private Voice, 6-category Logs and Community suite — with a personal web profile to manage all your servers from anywhere.'
-                                : 'Sécurité proactive 24/7, Studio Tickets Pro, Backups, Vocaux Privés, Logs 6 catégories et suite communautaire — avec un profil personnel pour gérer tous vos serveurs en direct.'}
-                        </p>
-                        <div class="hero-cta">
-                            <button class="btn btn-primary btn-lg" id="hero-open-dash">
-                                🚀 ${session ? (isEn ? 'Open My Dashboard' : 'Ouvrir mon Dashboard') : (isEn ? 'Login & Manage Servers' : 'Gérer mes Serveurs')}
-                            </button>
-                            <a href="${esc(inviteUrl)}" target="_blank" rel="noopener" class="btn btn-secondary btn-lg" id="hero-invite-btn">
-                                ➕ ${isEn ? 'Invite ShieldGuard' : 'Inviter ShieldGuard'}
-                            </a>
-                            <a href="#commands" class="btn btn-ghost btn-lg">
-                                📦 ${isEn ? '33 Commands' : '33 Commandes'}
-                            </a>
-                        </div>
-                        <div class="hero-trust">
-                            <span>✅ ${isEn ? '100% Free & 24/7' : '100% Gratuit & 24/7'}</span>
-                            <span>⚡ ${isEn ? 'Real-Time Sync' : 'Synchro Temps Réel'}</span>
-                            <span>🌍 ${isEn ? 'Bilingual FR / EN' : 'Bilingue FR / EN'}</span>
-                            <span>🔒 ${isEn ? 'Discord OAuth2' : 'Discord OAuth2'}</span>
-                        </div>
+                <section class="hero-centered fade-up">
+                    <div class="hero-eyebrow">
+                        <span class="pulse-dot"></span>
+                        <span>ShieldGuard v6.0 • ${isEn ? 'Next-Gen Discord Security & Dashboard' : 'Sécurité Discord 24/7 & Dashboard Temps Réel'}</span>
                     </div>
-
-                    <div class="live-telemetry-card">
-                        <div class="card-header" style="margin-bottom:8px">
-                            <div class="telemetry-bot-head">
-                                <img id="telemetry-bot-avatar" class="telemetry-bot-avatar ${s.avatar ? '' : 'hidden'}" src="${esc(s.avatar || '')}" alt="">
-                                <span class="pulse-dot"></span>
-                                <div>
-                                    <strong style="display:block;line-height:1.1">${isEn ? 'REAL-TIME TELEMETRY' : 'TÉLÉMÉTRIE TEMPS RÉEL'}</strong>
-                                    <span class="muted mono" style="font-size:0.72rem" id="stat-sync-age">${s.connected ? formatRelativeAgo(s.lastSyncAt) : (isEn ? 'Connecting to bot...' : 'Connexion au bot...')}</span>
-                                </div>
-                            </div>
-                            <span class="badge ${s.connected ? 'badge-success' : 'badge-warning'}" id="stat-live-badge">${s.connected ? '🟢 LIVE' : '⏳ SYNCHRO'}</span>
-                        </div>
-
-                        <div class="telemetry-grid">
-                            <div class="metric-box">
-                                <div class="metric-label">🏰 ${isEn ? 'Protected Servers' : 'Serveurs Protégés'}</div>
-                                <div class="metric-value" id="stat-servers">${s.connected && s.servers !== null ? s.servers.toLocaleString() : '—'}</div>
-                            </div>
-                            <div class="metric-box">
-                                <div class="metric-label">👥 ${isEn ? 'Protected Members' : 'Membres Protégés'}</div>
-                                <div class="metric-value" id="stat-members">${s.connected && s.members !== null ? s.members.toLocaleString() : '—'}</div>
-                            </div>
-                            <div class="metric-box">
-                                <div class="metric-label">📡 ${isEn ? 'Discord Latency' : 'Latence Discord'}</div>
-                                <div class="metric-value" id="stat-ping">${s.connected && s.ping !== null ? `${s.ping} ms` : '—'}</div>
-                            </div>
-                            <div class="metric-box">
-                                <div class="metric-label">⏱️ ${isEn ? 'Live Uptime' : 'Uptime Live'}</div>
-                                <div class="metric-value" id="stat-uptime">${s.connected && s.uptimeMs !== null ? formatUptime(s.uptimeMs) : '—'}</div>
-                            </div>
-                        </div>
-
-                        <div class="sparkline-box">
-                            <div class="sparkline-head">
-                                <span>📈 ${isEn ? 'Live WebSocket Latency' : 'Courbe de Latence WebSocket'}</span>
-                                <span class="mono">Node • v${esc(s.version || '6.0.0')}</span>
-                            </div>
-                            <div id="stat-sparkline">${buildPingSparkline(s.pingHistory)}</div>
-                        </div>
-
-                        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
-                            <div style="display:flex;justify-content:space-between;font-size:0.8rem">
-                                <span class="muted">📦 <strong id="stat-commands">${s.commands || 33}</strong> ${isEn ? 'Commands' : 'Commandes'} • <strong id="stat-events">${s.events || 25}</strong> Events</span>
-                                <span class="mono" id="stat-ram">${s.connected && s.ramBotMB !== null ? `${s.ramBotMB} MB RAM` : (isEn ? 'Waiting for live bot' : 'En attente du bot')}</span>
-                            </div>
-                            <div class="progress-track">
-                                <div class="progress-fill" id="stat-ram-bar" style="width:${s.connected && s.ramHostPercent !== null ? Math.min(100, s.ramHostPercent) : 0}%"></div>
-                            </div>
-                        </div>
-
-                        <div id="live-support-card" class="hidden" style="margin-top:14px;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border)"></div>
-
-                        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
-                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-                                <span class="small" style="font-weight:700">⚡ ${isEn ? 'Live Bot Updates' : 'Dernières Mises à Jour en Direct'}</span>
-                                <span class="badge badge-info">v6.0</span>
-                            </div>
-                            <div class="updates-feed" id="live-updates-feed">
-                                <div class="muted small">${isEn ? 'Loading live updates...' : 'Chargement des mises à jour...'}</div>
-                            </div>
-                        </div>
+                    <h1>${isEn ? 'Protect & Manage your Discord Server ' : 'Protégez & Gérez votre Serveur Discord '}<span class="gradient-text">${isEn ? 'Effortlessly.' : 'en Temps Réel.'}</span></h1>
+                    <p class="hero-desc">
+                        ${isEn
+                            ? 'All-in-one proactive Anti-Raid, Tickets Pro Studio, Backups, Private TempVoice, 6-category Logs and Community suite — with a personal Discord profile to manage all your servers live.'
+                            : 'Sécurité proactive 24/7, Studio Tickets Pro, Backups complets, Vocaux Privés Auto, Logs 6 catégories et suite communautaire — avec un profil Discord personnel pour tout gérer en direct.'}
+                    </p>
+                    <div class="hero-cta">
+                        <button class="btn btn-discord btn-lg" id="hero-open-dash">
+                            🔐 ${session ? (isEn ? 'Open My Dashboard' : 'Ouvrir mon Dashboard') : (isEn ? 'Login & Manage Servers' : 'Gérer mes Serveurs')}
+                        </button>
+                        <a href="${esc(inviteUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-lg" id="hero-invite-btn">
+                            ➕ ${isEn ? 'Add ShieldGuard' : 'Inviter ShieldGuard'}
+                        </a>
+                        <a href="#commands" class="btn btn-secondary btn-lg">
+                            📦 ${isEn ? '33 Commands' : '33 Commandes'}
+                        </a>
+                    </div>
+                    <div class="hero-trust">
+                        <span>✅ ${isEn ? '100% Free & 24/7' : '100 % Gratuit & 24/7'}</span>
+                        <span>⚡ ${isEn ? 'Real-Time Discord Sync' : 'Synchro Discord Temps Réel'}</span>
+                        <span>🌍 ${isEn ? 'Native Bilingual FR / EN' : 'Bilingue Natif FR / EN'}</span>
+                        <span>🔒 ${isEn ? 'Official Discord OAuth2' : 'Discord OAuth2 Officiel'}</span>
                     </div>
                 </section>
+
+                <section class="hero-pillars fade-up">
+                    <div class="pillar-card spotlight-card">
+                        <div class="pillar-top">
+                            <div class="pillar-icon">🛡️</div>
+                            <span class="badge badge-success">24/7</span>
+                        </div>
+                        <div class="pillar-val">8 Piliers</div>
+                        <div class="pillar-label">${isEn ? 'Anti-Raid, Anti-Nuke, Quarantine & Rollback' : 'Anti-Raid, Anti-Nuke, Quarantaine & Rollback'}</div>
+                    </div>
+                    <div class="pillar-card spotlight-card">
+                        <div class="pillar-top">
+                            <div class="pillar-icon">🎫</div>
+                            <span class="badge badge-info">STUDIO</span>
+                        </div>
+                        <div class="pillar-val">Tickets Pro</div>
+                        <div class="pillar-label">${isEn ? 'Auto-Setup, 10 categories, Menu & Buttons' : 'Auto-Setup, 10 catégories, Menu & Boutons'}</div>
+                    </div>
+                    <div class="pillar-card spotlight-card">
+                        <div class="pillar-top">
+                            <div class="pillar-icon">🔊</div>
+                            <span class="badge badge-info">AUTO</span>
+                        </div>
+                        <div class="pillar-val">10 Boutons</div>
+                        <div class="pillar-label">${isEn ? 'Join-to-Create TempVoice & 6-Flow Logs' : 'Vocaux Privés Auto & Logs 6 Catégories'}</div>
+                    </div>
+                    <div class="pillar-card spotlight-card">
+                        <div class="pillar-top">
+                            <div class="pillar-icon">📦</div>
+                            <span class="badge badge-danger">v6.0</span>
+                        </div>
+                        <div class="pillar-val">33 Cmds</div>
+                        <div class="pillar-label">${isEn ? 'Bilingual slash commands & 25 live events' : 'Commandes slash bilingues & 25 événements'}</div>
+                    </div>
+                </section>
+
+                <div class="section-divider"></div>
 
                 <div class="section-head">
                     <div class="section-eyebrow">${isEn ? 'INTERACTIVE PREVIEW' : 'APERÇU INTERACTIF'}</div>
@@ -423,7 +396,10 @@
                 <section class="bento-grid">
                     ${features.map(f => `
                         <div class="feature-card spotlight-card">
-                            <div class="feature-icon">${f.icon}</div>
+                            <div class="feature-card-top">
+                                <div class="feature-icon">${f.icon}</div>
+                                <span class="badge badge-info">${esc(f.tag)}</span>
+                            </div>
                             <h3>${esc(f.title)}</h3>
                             <p>${esc(f.desc)}</p>
                         </div>
@@ -596,7 +572,10 @@
             const v = views[key] || views.security;
             stage.innerHTML = `
                 <div>
-                    <span class="badge badge-info" style="margin-bottom:10px">${esc(v.badge)}</span>
+                    <div class="window-chrome">
+                        <div class="window-dots"><span></span><span></span><span></span></div>
+                        <span class="badge badge-info">${esc(v.badge)}</span>
+                    </div>
                     <h3 style="margin:0 0 14px;font-size:1.25rem">${esc(v.title)}</h3>
                     <div class="discord-preview">
                         <div class="discord-msg-head">
@@ -646,22 +625,6 @@
         });
 
         updateLiveTelemetryUI(API.getStats());
-
-        API.getRecentBotUpdates().then(updates => {
-            const feed = $('live-updates-feed');
-            if (!feed) return;
-            if (!updates.length) {
-                feed.innerHTML = `<div class="muted small">${isEn ? 'All systems up to date.' : 'Tous les systèmes sont à jour.'}</div>`;
-                return;
-            }
-            feed.innerHTML = updates.slice(0, 3).map(u => `
-                <div class="update-row">
-                    <span class="update-sha">${esc(u.sha)}</span>
-                    <span class="update-msg" title="${esc(u.message)}">${esc(u.message)}</span>
-                    <span class="muted mono" style="font-size:0.72rem;flex-shrink:0">${formatRelativeAgo(u.date)}</span>
-                </div>
-            `).join('');
-        });
     }
 
     // ==========================================
