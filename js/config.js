@@ -12,6 +12,10 @@ window.SHIELDGUARD_CONFIG = {
     API_URL: (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
         ? window.location.origin
         : '',
+    // Flux public des stats temps réel publiées par le bot (branche live-data)
+    LIVE_STATS_JSON_URL: 'https://raw.githubusercontent.com/Hiver-protect/ShieldGuard-wbsite/live-data/live-stats.json',
+    // Flux public temps réel des dernières mises à jour du bot
+    BOT_COMMITS_API_URL: 'https://api.github.com/repos/Hiver-protect/LvProtect/commits?per_page=4',
 
     ACCENT_PRESETS: [
         { name: 'Crimson', hex: '#ED4245', rgb: '237, 66, 69' },

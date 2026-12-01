@@ -115,23 +115,111 @@
         }
     }
 
+    function formatRelativeAgo(ts) {
+        if (!ts) return '—';
+        const diff = Math.max(0, Math.floor((Date.now() - new Date(ts).getTime()) / 1000));
+        if (diff < 5) return lang === 'en' ? 'just now' : 'à l\'instant';
+        if (diff < 60) return lang === 'en' ? `${diff}s ago` : `il y a ${diff}s`;
+        const m = Math.floor(diff / 60);
+        if (m < 60) return lang === 'en' ? `${m}m ago` : `il y a ${m} min`;
+        const h = Math.floor(m / 60);
+        if (h < 24) return lang === 'en' ? `${h}h ago` : `il y a ${h}h`;
+        return lang === 'en' ? `${Math.floor(h / 24)}d ago` : `il y a ${Math.floor(h / 24)}j`;
+    }
+
+    function buildPingSparkline(history) {
+        if (!Array.isArray(history) || history.length < 2) {
+            return `<svg class="sparkline-svg" viewBox="0 0 240 44"><line x1="0" y1="22" x2="240" y2="22" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 4" stroke-width="1.5"/></svg>`;
+        }
+        const max = Math.max(80, ...history);
+        const min = Math.min(0, ...history);
+        const span = Math.max(1, max - min);
+        const pts = history.map((v, i) => {
+            const x = (i / (history.length - 1)) * 240;
+            const y = 38 - ((v - min) / span) * 32;
+            return `${x.toFixed(1)},${y.toFixed(1)}`;
+        });
+        const areaPts = `0,44 ${pts.join(' ')} 240,44`;
+        return `
+            <svg class="sparkline-svg" viewBox="0 0 240 44" preserveAspectRatio="none">
+                <defs>
+                    <linearGradient id="pingGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#2ECC71" stop-opacity="0.38"/>
+                        <stop offset="100%" stop-color="#2ECC71" stop-opacity="0"/>
+                    </linearGradient>
+                </defs>
+                <polygon points="${areaPts}" fill="url(#pingGrad)"/>
+                <polyline points="${pts.join(' ')}" fill="none" stroke="#2ECC71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        `;
+    }
+
     function updateLiveTelemetryUI(stats) {
+        const isEn = lang === 'en';
         const pill = $('live-status-pill');
         const txt = $('live-pill-text');
-        pill.classList.remove('demo');
-        txt.textContent = stats.connected
-            ? `LIVE • ${stats.ping}ms`
-            : (lang === 'en' ? 'Online' : 'En ligne');
+        const dot = $('live-dot');
+        if (pill && txt) {
+            if (stats.connected && stats.ping !== null) {
+                pill.classList.remove('demo');
+                txt.textContent = `LIVE • ${stats.ping}ms`;
+                if (dot) dot.style.background = 'var(--success)';
+            } else {
+                pill.classList.add('demo');
+                txt.textContent = isEn ? 'Syncing...' : 'Synchro live...';
+                if (dot) dot.style.background = '#F1C40F';
+            }
+        }
 
         const setEl = (id, val) => { const e = $(id); if (e) e.textContent = val; };
-        setEl('stat-servers', (stats.servers || 0).toLocaleString());
-        setEl('stat-members', (stats.members || 0).toLocaleString());
-        setEl('stat-ping', `${stats.ping || 0} ms`);
-        setEl('stat-uptime', formatUptime(stats.uptimeMs));
+        const hasLive = Boolean(stats.connected);
+
+        setEl('stat-servers', hasLive && stats.servers !== null ? stats.servers.toLocaleString() : '—');
+        setEl('stat-members', hasLive && stats.members !== null ? stats.members.toLocaleString() : '—');
+
+        const pingEl = $('stat-ping');
+        if (pingEl) {
+            if (hasLive && stats.ping !== null) {
+                pingEl.textContent = `${stats.ping} ms`;
+                pingEl.style.color = stats.ping < 150 ? 'var(--success)' : (stats.ping < 280 ? 'var(--warning)' : 'var(--danger)');
+            } else {
+                pingEl.textContent = '—';
+                pingEl.style.color = 'var(--text-muted)';
+            }
+        }
+
+        setEl('stat-uptime', hasLive && stats.uptimeMs !== null ? formatUptime(stats.uptimeMs) : '—');
         setEl('stat-commands', String(stats.commands || 33));
-        setEl('stat-ram', `${stats.ramBotMB || 64} MB`);
+        setEl('stat-events', String(stats.events || 25));
+        setEl('stat-ram', hasLive && stats.ramBotMB !== null
+            ? `${stats.ramBotMB} MB RAM${stats.cpuLoad !== null ? ` • CPU ${stats.cpuLoad}` : ''}`
+            : (isEn ? 'Waiting for live bot' : 'En attente du bot'));
+        setEl('stat-sync-age', hasLive && stats.lastSyncAt
+            ? `${stats.source === 'sse' ? 'SSE' : 'LIVE'} • ${formatRelativeAgo(stats.lastSyncAt)}`
+            : (isEn ? 'Connecting to bot...' : 'Connexion au bot...'));
+
+        const badge = $('stat-live-badge');
+        if (badge) {
+            badge.className = `badge ${hasLive ? 'badge-success' : 'badge-warning'}`;
+            badge.textContent = hasLive
+                ? (stats.source === 'sse' ? '🟢 LIVE SSE' : '🟢 LIVE SYNC')
+                : (isEn ? '⏳ WAITING' : '⏳ SYNCHRO');
+        }
+
         const bar = $('stat-ram-bar');
-        if (bar) bar.style.width = `${Math.min(100, stats.ramHostPercent || 30)}%`;
+        if (bar) bar.style.width = `${hasLive && stats.ramHostPercent !== null ? Math.min(100, stats.ramHostPercent) : 0}%`;
+
+        const spark = $('stat-sparkline');
+        if (spark) spark.innerHTML = buildPingSparkline(stats.pingHistory);
+
+        const inviteBtn = $('hero-invite-btn');
+        if (inviteBtn && stats.inviteUrl) inviteBtn.href = stats.inviteUrl;
+
+        const botAvatar = $('telemetry-bot-avatar');
+        if (botAvatar && stats.avatar) {
+            botAvatar.src = stats.avatar;
+            botAvatar.classList.remove('hidden');
+        }
     }
 
     // ==========================================
@@ -183,7 +271,7 @@
                             <button class="btn btn-primary btn-lg" id="hero-open-dash">
                                 🚀 ${session ? (isEn ? 'Open My Dashboard' : 'Ouvrir mon Dashboard') : (isEn ? 'Login & Manage Servers' : 'Gérer mes Serveurs')}
                             </button>
-                            <a href="${esc(inviteUrl)}" target="_blank" rel="noopener" class="btn btn-secondary btn-lg">
+                            <a href="${esc(inviteUrl)}" target="_blank" rel="noopener" class="btn btn-secondary btn-lg" id="hero-invite-btn">
                                 ➕ ${isEn ? 'Invite ShieldGuard' : 'Inviter ShieldGuard'}
                             </a>
                             <a href="#commands" class="btn btn-ghost btn-lg">
@@ -193,41 +281,62 @@
                     </div>
 
                     <div class="live-telemetry-card">
-                        <div class="card-header" style="margin-bottom:10px">
-                            <div style="display:flex;align-items:center;gap:10px">
+                        <div class="card-header" style="margin-bottom:8px">
+                            <div class="telemetry-bot-head">
+                                <img id="telemetry-bot-avatar" class="telemetry-bot-avatar ${s.avatar ? '' : 'hidden'}" src="${esc(s.avatar || '')}" alt="">
                                 <span class="pulse-dot"></span>
-                                <strong>${isEn ? 'LIVE TELEMETRY' : 'TÉLÉMÉTRIE EN DIRECT'}</strong>
+                                <div>
+                                    <strong style="display:block;line-height:1.1">${isEn ? 'REAL-TIME TELEMETRY' : 'TÉLÉMÉTRIE TEMPS RÉEL'}</strong>
+                                    <span class="muted mono" style="font-size:0.72rem" id="stat-sync-age">${s.connected ? formatRelativeAgo(s.lastSyncAt) : (isEn ? 'Connecting to bot...' : 'Connexion au bot...')}</span>
+                                </div>
                             </div>
-                            <span class="badge badge-success">ONLINE 24/7</span>
+                            <span class="badge ${s.connected ? 'badge-success' : 'badge-warning'}" id="stat-live-badge">${s.connected ? '🟢 LIVE' : '⏳ SYNCHRO'}</span>
                         </div>
-                        <p class="muted small" style="margin:0">${isEn ? 'All protection & dashboard engines operational 24/7.' : 'Tous les moteurs de protection & panel sont opérationnels 24/7.'}</p>
 
                         <div class="telemetry-grid">
                             <div class="metric-box">
                                 <div class="metric-label">🏰 ${isEn ? 'Protected Servers' : 'Serveurs Protégés'}</div>
-                                <div class="metric-value" id="stat-servers">${(s.servers || 0).toLocaleString()}</div>
+                                <div class="metric-value" id="stat-servers">${s.connected && s.servers !== null ? s.servers.toLocaleString() : '—'}</div>
                             </div>
                             <div class="metric-box">
                                 <div class="metric-label">👥 ${isEn ? 'Protected Members' : 'Membres Protégés'}</div>
-                                <div class="metric-value" id="stat-members">${(s.members || 0).toLocaleString()}</div>
+                                <div class="metric-value" id="stat-members">${s.connected && s.members !== null ? s.members.toLocaleString() : '—'}</div>
                             </div>
                             <div class="metric-box">
-                                <div class="metric-label">📡 ${isEn ? 'WebSocket Ping' : 'Latence Discord'}</div>
-                                <div class="metric-value" id="stat-ping" style="color:var(--success)">${s.ping || 34} ms</div>
+                                <div class="metric-label">📡 ${isEn ? 'Discord Latency' : 'Latence Discord'}</div>
+                                <div class="metric-value" id="stat-ping">${s.connected && s.ping !== null ? `${s.ping} ms` : '—'}</div>
                             </div>
                             <div class="metric-box">
-                                <div class="metric-label">⏱️ Uptime</div>
-                                <div class="metric-value" id="stat-uptime">${formatUptime(s.uptimeMs)}</div>
+                                <div class="metric-label">⏱️ ${isEn ? 'Live Uptime' : 'Uptime Live'}</div>
+                                <div class="metric-value" id="stat-uptime">${s.connected && s.uptimeMs !== null ? formatUptime(s.uptimeMs) : '—'}</div>
                             </div>
                         </div>
 
-                        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
-                            <div style="display:flex;justify-content:space-between;font-size:0.82rem">
-                                <span class="muted">📦 <strong id="stat-commands">${s.commands || 33}</strong> ${isEn ? 'Slash Commands' : 'Commandes Slash'} • <strong>25</strong> Events</span>
-                                <span class="mono" id="stat-ram">${s.ramBotMB || 68} MB RAM</span>
+                        <div class="sparkline-box">
+                            <div class="sparkline-head">
+                                <span>📈 ${isEn ? 'Live WebSocket Latency' : 'Courbe de Latence WebSocket'}</span>
+                                <span class="mono">Node • v${esc(s.version || '6.0.0')}</span>
+                            </div>
+                            <div id="stat-sparkline">${buildPingSparkline(s.pingHistory)}</div>
+                        </div>
+
+                        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+                            <div style="display:flex;justify-content:space-between;font-size:0.8rem">
+                                <span class="muted">📦 <strong id="stat-commands">${s.commands || 33}</strong> ${isEn ? 'Commands' : 'Commandes'} • <strong id="stat-events">${s.events || 25}</strong> Events</span>
+                                <span class="mono" id="stat-ram">${s.connected && s.ramBotMB !== null ? `${s.ramBotMB} MB RAM` : (isEn ? 'Waiting for live bot' : 'En attente du bot')}</span>
                             </div>
                             <div class="progress-track">
-                                <div class="progress-fill" id="stat-ram-bar" style="width:${Math.min(100, s.ramHostPercent || 32)}%"></div>
+                                <div class="progress-fill" id="stat-ram-bar" style="width:${s.connected && s.ramHostPercent !== null ? Math.min(100, s.ramHostPercent) : 0}%"></div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                                <span class="small" style="font-weight:700">⚡ ${isEn ? 'Live Bot Updates' : 'Dernières Mises à Jour en Direct'}</span>
+                                <span class="badge badge-info">v6.0</span>
+                            </div>
+                            <div class="updates-feed" id="live-updates-feed">
+                                <div class="muted small">${isEn ? 'Loading live updates...' : 'Chargement des mises à jour...'}</div>
                             </div>
                         </div>
                     </div>
@@ -256,6 +365,24 @@
         $('hero-open-dash')?.addEventListener('click', () => {
             if (session) window.location.hash = '#profile';
             else openConnectModal();
+        });
+
+        updateLiveTelemetryUI(API.getStats());
+
+        API.getRecentBotUpdates().then(updates => {
+            const feed = $('live-updates-feed');
+            if (!feed) return;
+            if (!updates.length) {
+                feed.innerHTML = `<div class="muted small">${isEn ? 'All systems up to date.' : 'Tous les systèmes sont à jour.'}</div>`;
+                return;
+            }
+            feed.innerHTML = updates.slice(0, 3).map(u => `
+                <div class="update-row">
+                    <span class="update-sha">${esc(u.sha)}</span>
+                    <span class="update-msg" title="${esc(u.message)}">${esc(u.message)}</span>
+                    <span class="muted mono" style="font-size:0.72rem;flex-shrink:0">${formatRelativeAgo(u.date)}</span>
+                </div>
+            `).join('');
         });
     }
 
