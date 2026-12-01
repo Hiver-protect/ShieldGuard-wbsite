@@ -723,9 +723,15 @@
 
         $('app-root').innerHTML = `
             <div class="container">
-                <div style="margin-bottom:24px">
-                    <h1 style="margin:0 0 8px;font-size:2rem">📦 ${isEn ? 'Slash Commands Explorer' : 'Explorateur des Commandes Slash'}</h1>
-                    <p class="muted" style="margin:0">${isEn ? `All ${commands.length} bilingual ShieldGuard v6.0 commands with native Discord autocompletion.` : `Les ${commands.length} commandes bilingues de ShieldGuard v6.0 avec autocomplétion Discord native.`}</p>
+                <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:24px">
+                    <div>
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+                            <h1 style="margin:0;font-size:2rem">📦 ${isEn ? 'Slash Commands Explorer' : 'Explorateur des Commandes Slash'}</h1>
+                            <span class="badge badge-success">🟢 ${isEn ? 'LIVE BOT SYNC' : 'SYNCHRO BOT EN DIRECT'}</span>
+                        </div>
+                        <p class="muted" style="margin:0">${isEn ? `All ${commands.length} live bilingual ShieldGuard v6.0 commands synced directly from Discord.` : `Les ${commands.length} commandes bilingues ShieldGuard v6.0 synchronisées en direct depuis votre bot Discord.`}</p>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" id="btn-cmd-refresh">🔄 ${isEn ? 'Refresh Live' : 'Actualiser en direct'}</button>
                 </div>
 
                 <div class="filter-bar">
@@ -752,6 +758,11 @@
                 </div>
             </div>
         `;
+
+        $('btn-cmd-refresh')?.addEventListener('click', () => {
+            toast(isEn ? '🔄 Syncing live commands from bot...' : '🔄 Actualisation des commandes en direct depuis le bot...');
+            renderCommands();
+        });
 
         document.querySelectorAll('[data-copy-cmd]').forEach(btn => {
             btn.addEventListener('click', () => {
