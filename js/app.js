@@ -845,14 +845,15 @@
                         <div class="profile-kpis">
                             <span class="profile-kpi-chip">🟢 <strong>${guilds.filter(g => g.botPresent).length}</strong> ${isEn ? 'Active' : 'Actifs'}</span>
                             <span class="profile-kpi-chip">🏰 <strong>${guilds.length}</strong> ${isEn ? 'Servers' : 'Serveurs'}</span>
+                            <button class="btn btn-secondary btn-sm" id="btn-toggle-studio">🎨 ${isEn ? 'Customize Profile' : 'Personnaliser'}</button>
                             <button class="btn btn-danger btn-sm" id="btn-logout">🚪 ${isEn ? 'Sign Out' : 'Déconnexion'}</button>
                         </div>
                     </div>
                 </div>
 
-                <div class="profile-grid">
-                    <!-- Personal Profile Customizer Studio -->
-                    <div class="card profile-studio-card">
+                <div class="profile-grid full-servers" id="profile-grid-wrap">
+                    <!-- Personal Profile Customizer Studio (toggleable for ultra-clean full-width servers!) -->
+                    <div class="card profile-studio-card hidden" id="profile-studio-panel">
                         <div class="card-header">
                             <h3 class="card-title">🎨 ${isEn ? 'Customize My Profile' : 'Personnaliser mon Profil'}</h3>
                             <span class="badge badge-info">LIVE</span>
@@ -969,6 +970,13 @@
                 </div>
             </div>
         `;
+
+        $('btn-toggle-studio')?.addEventListener('click', () => {
+            const panel = $('profile-studio-panel');
+            const grid = $('profile-grid-wrap');
+            const isHidden = panel?.classList.toggle('hidden');
+            grid?.classList.toggle('full-servers', Boolean(isHidden));
+        });
 
         $('btn-logout')?.addEventListener('click', () => {
             API.logout();

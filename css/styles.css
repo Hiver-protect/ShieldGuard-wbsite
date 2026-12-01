@@ -1136,6 +1136,7 @@ body.compact .dash-content { gap: 14px; }
 }
 .profile-kpi-chip strong { color: #fff; font-weight: 700; }
 .profile-grid { display: grid; grid-template-columns: 340px 1fr; gap: 24px; align-items: start; }
+.profile-grid.full-servers { grid-template-columns: 1fr; }
 .profile-studio-card { position: sticky; top: 86px; }
 
 .color-swatches { display: flex; gap: 8px; flex-wrap: wrap; }
