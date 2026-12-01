@@ -1614,6 +1614,14 @@ body.compact .dash-content { gap: 14px; }
 ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(var(--accent-rgb), 0.55); }
 
+.dc-mention {
+    background: rgba(88, 101, 242, 0.3);
+    color: #C9CDFB;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-weight: 500;
+}
+
 .wcard-preview {
     position: relative;
     width: 100%;
