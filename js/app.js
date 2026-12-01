@@ -2815,16 +2815,43 @@
                             </div>
                             <p class="muted small" style="margin-top:0">👤 ${isEn ? 'Roles automatically given to Humans:' : 'Rôles attribués automatiquement aux Humains :'}</p>
                             <div class="tag-list" style="margin-bottom:14px">
-                                ${(r.roles || []).map(role => `
-                                    <button class="pill ${arMem.has(role.id) ? 'active' : ''}" data-ar-mem="${esc(role.id)}">@${esc(role.name)}</button>
-                                `).join('')}
+                                ${(r.roles || []).map(role => {
+                                    const dot = role.color && role.color !== '#000000' ? role.color : '#99AAB5';
+                                    return `<button class="pill ${arMem.has(role.id) ? 'active' : ''}" data-ar-mem="${esc(role.id)}" style="display:inline-flex;align-items:center;gap:6px"><span class="vdiscord-role-dot" style="background:${esc(dot)}"></span>@${esc(role.name)}</button>`;
+                                }).join('')}
                             </div>
                             <p class="muted small" style="margin-top:0">🤖 ${isEn ? 'Roles automatically given to Bots:' : 'Rôles attribués automatiquement aux Bots :'}</p>
                             <div class="tag-list">
-                                ${(r.roles || []).map(role => `
-                                    <button class="pill ${arBot.has(role.id) ? 'active' : ''}" data-ar-bot="${esc(role.id)}">@${esc(role.name)}</button>
-                                `).join('')}
+                                ${(r.roles || []).map(role => {
+                                    const dot = role.color && role.color !== '#000000' ? role.color : '#99AAB5';
+                                    return `<button class="pill ${arBot.has(role.id) ? 'active' : ''}" data-ar-bot="${esc(role.id)}" style="display:inline-flex;align-items:center;gap:6px"><span class="vdiscord-role-dot" style="background:${esc(dot)}"></span>@${esc(role.name)}</button>`;
+                                }).join('')}
                             </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">🎭 ${isEn ? 'Role Menu Builder (Live Buttons)' : 'Menu de Rôles Interactif (Boutons)'}</h3>
+                                <span class="badge badge-info">MAX 5</span>
+                            </div>
+                            <div class="two-col" style="gap:10px">
+                                <div class="form-group">
+                                    <label class="form-label">📍 ${isEn ? 'Target Channel' : 'Salon cible'}</label>
+                                    <select id="rm-chan" class="select">${channelOptions(r.textChannels, '')}</select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">✏️ ${isEn ? 'Menu Title' : 'Titre du Menu'}</label>
+                                    <input type="text" id="rm-title" class="input" maxlength="100" value="🎭 ${isEn ? 'Choose your Roles' : 'Choisissez vos Rôles'}">
+                                </div>
+                            </div>
+                            <p class="muted small" style="margin:0 0 8px">${isEn ? 'Select up to 5 roles to include as clickable buttons:' : 'Sélectionnez jusqu\'à 5 rôles à inclure en boutons cliquables :'}</p>
+                            <div class="tag-list" style="margin-bottom:12px">
+                                ${(r.roles || []).slice(0, 24).map(role => {
+                                    const dot = role.color && role.color !== '#000000' ? role.color : '#99AAB5';
+                                    return `<button class="pill" data-rm-role="${esc(role.id)}" style="display:inline-flex;align-items:center;gap:6px"><span class="vdiscord-role-dot" style="background:${esc(dot)}"></span>@${esc(role.name)}</button>`;
+                                }).join('')}
+                            </div>
+                            <button class="btn btn-primary btn-sm" id="btn-rm-deploy">🚀 ${isEn ? 'Publish Role Menu to Discord' : 'Publier le Menu de Rôles sur Discord'}</button>
                         </div>
                     </div>
                 </div>
@@ -2980,6 +3007,25 @@
                     else { arBot.add(rid); btn.classList.add('active'); }
                     emitWelcome();
                 });
+            });
+            const rmSelected = new Set();
+            body.querySelectorAll('[data-rm-role]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const rid = btn.getAttribute('data-rm-role');
+                    if (rmSelected.has(rid)) { rmSelected.delete(rid); btn.classList.remove('active'); }
+                    else if (rmSelected.size < 5) { rmSelected.add(rid); btn.classList.add('active'); }
+                    else toast(isEn ? 'Max 5 roles per menu.' : 'Maximum 5 rôles par menu.', 'error');
+                });
+            });
+            $('btn-rm-deploy')?.addEventListener('click', async () => {
+                const channelId = $('rm-chan')?.value;
+                const title = $('rm-title')?.value.trim();
+                if (!channelId) return toast(isEn ? 'Choose a channel.' : 'Choisissez un salon.', 'error');
+                if (rmSelected.size === 0) return toast(isEn ? 'Select at least 1 role.' : 'Sélectionnez au moins 1 rôle.', 'error');
+                try {
+                    await API.saveGuildSection(activeGuildId, 'actions', { action: 'deploy_role_menu', channelId, title, roleIds: Array.from(rmSelected) });
+                    toast(isEn ? '🎭 Role Menu published to Discord!' : '🎭 Menu de Rôles publié en direct sur Discord !');
+                } catch (err) { toast(err.message, 'error'); }
             });
             return;
         }
