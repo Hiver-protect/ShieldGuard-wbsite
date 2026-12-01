@@ -422,7 +422,7 @@
 
                 <section class="bento-grid">
                     ${features.map(f => `
-                        <div class="feature-card">
+                        <div class="feature-card spotlight-card">
                             <div class="feature-icon">${f.icon}</div>
                             <h3>${esc(f.title)}</h3>
                             <p>${esc(f.desc)}</p>
@@ -430,23 +430,25 @@
                     `).join('')}
                 </section>
 
+                <div class="section-divider"></div>
+
                 <div class="section-head">
                     <div class="section-eyebrow">${isEn ? 'QUICK START' : 'DÉMARRAGE RAPIDE'}</div>
                     <h2>${isEn ? 'Protected in under 60 seconds' : 'Protégé en moins de 60 secondes'}</h2>
                 </div>
 
                 <section class="steps-grid">
-                    <div class="step-card">
+                    <div class="step-card spotlight-card">
                         <div class="step-num">01</div>
                         <h3 style="margin:0 0 8px">${isEn ? 'Invite ShieldGuard' : 'Invitez ShieldGuard'}</h3>
                         <p class="muted small" style="margin:0;line-height:1.6">${isEn ? 'Add ShieldGuard to your server and place its role at the top of your role hierarchy.' : 'Ajoutez ShieldGuard sur votre serveur et placez son rôle tout en haut de la hiérarchie.'}</p>
                     </div>
-                    <div class="step-card">
+                    <div class="step-card spotlight-card">
                         <div class="step-num">02</div>
                         <h3 style="margin:0 0 8px">${isEn ? '1-Click Auto-Setup' : 'Auto-Setup en 1 Clic'}</h3>
                         <p class="muted small" style="margin:0;line-height:1.6">${isEn ? 'Run /security shield, /logs auto-setup, /ticket auto-setup or /voice setup — or open this Web Dashboard.' : 'Lancez /security shield, /logs auto-setup, /ticket auto-setup ou /voice setup — ou ouvrez ce Panel Web.'}</p>
                     </div>
-                    <div class="step-card">
+                    <div class="step-card spotlight-card">
                         <div class="step-num">03</div>
                         <h3 style="margin:0 0 8px">${isEn ? 'Manage Live Anytime' : 'Gérez en Temps Réel'}</h3>
                         <p class="muted small" style="margin:0;line-height:1.6">${isEn ? 'Sign in with Discord to customize every module, ticket panel and security shield live.' : 'Connectez-vous avec Discord pour personnaliser chaque module, panel ticket et bouclier en direct.'}</p>
@@ -1973,6 +1975,15 @@
             applyUserTheme(session.profile);
         }
         renderNavbarAuth();
+
+        // Interactive cursor spotlight on glass cards
+        document.addEventListener('pointermove', (e) => {
+            const card = e.target.closest?.('.spotlight-card');
+            if (!card) return;
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+        });
 
         // Mobile drawer & Ctrl+K
         $('mobile-menu-btn')?.addEventListener('click', () => {
