@@ -2815,14 +2815,14 @@
                             </div>
                             <p class="muted small" style="margin-top:0">👤 ${isEn ? 'Roles automatically given to Humans:' : 'Rôles attribués automatiquement aux Humains :'}</p>
                             <div class="tag-list" style="margin-bottom:14px">
-                                ${(r.roles || []).map(role => {
+                                ${(r.roles || []).filter(role => !role.dangerous).map(role => {
                                     const dot = role.color && role.color !== '#000000' ? role.color : '#99AAB5';
                                     return `<button class="pill ${arMem.has(role.id) ? 'active' : ''}" data-ar-mem="${esc(role.id)}" style="display:inline-flex;align-items:center;gap:6px"><span class="vdiscord-role-dot" style="background:${esc(dot)}"></span>@${esc(role.name)}</button>`;
                                 }).join('')}
                             </div>
                             <p class="muted small" style="margin-top:0">🤖 ${isEn ? 'Roles automatically given to Bots:' : 'Rôles attribués automatiquement aux Bots :'}</p>
                             <div class="tag-list">
-                                ${(r.roles || []).map(role => {
+                                ${(r.roles || []).filter(role => !role.dangerous).map(role => {
                                     const dot = role.color && role.color !== '#000000' ? role.color : '#99AAB5';
                                     return `<button class="pill ${arBot.has(role.id) ? 'active' : ''}" data-ar-bot="${esc(role.id)}" style="display:inline-flex;align-items:center;gap:6px"><span class="vdiscord-role-dot" style="background:${esc(dot)}"></span>@${esc(role.name)}</button>`;
                                 }).join('')}
@@ -2844,9 +2844,9 @@
                                     <input type="text" id="rm-title" class="input" maxlength="100" value="🎭 ${isEn ? 'Choose your Roles' : 'Choisissez vos Rôles'}">
                                 </div>
                             </div>
-                            <p class="muted small" style="margin:0 0 8px">${isEn ? 'Select up to 5 roles to include as clickable buttons:' : 'Sélectionnez jusqu\'à 5 rôles à inclure en boutons cliquables :'}</p>
+                            <p class="muted small" style="margin:0 0 8px">${isEn ? 'Select up to 5 safe roles (staff/dangerous roles are automatically protected):' : 'Sélectionnez jusqu\'à 5 rôles sûrs (les rôles staff/dangereux sont automatiquement bloqués) :'}</p>
                             <div class="tag-list" style="margin-bottom:12px">
-                                ${(r.roles || []).slice(0, 24).map(role => {
+                                ${(r.roles || []).filter(role => !role.dangerous).slice(0, 24).map(role => {
                                     const dot = role.color && role.color !== '#000000' ? role.color : '#99AAB5';
                                     return `<button class="pill" data-rm-role="${esc(role.id)}" style="display:inline-flex;align-items:center;gap:6px"><span class="vdiscord-role-dot" style="background:${esc(dot)}"></span>@${esc(role.name)}</button>`;
                                 }).join('')}
