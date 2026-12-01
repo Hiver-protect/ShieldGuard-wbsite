@@ -14,8 +14,6 @@ Interface web officielle et panneau de gestion en temps réel pour le bot Discor
   - **🔊 Vocaux Privés & 📜 Logs 6 Flux** : configuration du Hub TempVoice et des 6 salons de logs.
   - **👋 Bienvenue, Départs & Auto-Rôles** : éditeur avec aperçu Discord live et rôles automatiques.
   - **🏆 Communauté** : Niveaux XP, Starboard, Anniversaires, éditeur CRUD Auto-Responder, Quarantaine & Backups.
-- **🧪 Mode Sandbox Interactif intégré** : permet de tester l'intégralité du profil et du dashboard immédiatement sans configuration.
-
 ## 🚀 Connexion au Bot ShieldGuard en Temps Réel
 
 1. Dans le fichier `.env` de votre bot ShieldGuard (`LvProtect`), configurez :
@@ -27,5 +25,5 @@ Interface web officielle et panneau de gestion en temps réel pour le bot Discor
    DISCORD_CLIENT_SECRET=votre_client_secret
    DISCORD_REDIRECT_URI=https://votre-api-bot/api/auth/callback
    ```
-2. Ajoutez `DISCORD_REDIRECT_URI` dans **Discord Developer Portal → OAuth2 → Redirects**.
-3. Sur le site web, cliquez sur **Se connecter**, renseignez l'URL de votre bot et cliquez sur **Se connecter avec Discord** !
+2. Renseignez `API_URL` dans `js/config.js` avec l'URL publique de votre bot ShieldGuard (automatique si le site est servi directement par le bot).
+3. Ajoutez `DISCORD_REDIRECT_URI` dans **Discord Developer Portal → OAuth2 → Redirects**.

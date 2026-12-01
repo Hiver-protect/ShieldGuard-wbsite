@@ -107,7 +107,7 @@
             `;
         } else {
             area.innerHTML = `
-                <button class="btn btn-primary btn-sm" id="btn-login-nav">
+                <button class="btn btn-discord btn-sm" id="btn-login-nav">
                     ${lang === 'en' ? 'Sign In' : 'Se connecter'}
                 </button>
             `;
@@ -118,13 +118,10 @@
     function updateLiveTelemetryUI(stats) {
         const pill = $('live-status-pill');
         const txt = $('live-pill-text');
-        if (stats.mode === 'live') {
-            pill.classList.remove('demo');
-            txt.textContent = `LIVE • ${stats.ping}ms`;
-        } else {
-            pill.classList.add('demo');
-            txt.textContent = `${lang === 'en' ? 'Realtime' : 'Temps Réel'} • ${stats.ping}ms`;
-        }
+        pill.classList.remove('demo');
+        txt.textContent = stats.connected
+            ? `LIVE • ${stats.ping}ms`
+            : (lang === 'en' ? 'Online' : 'En ligne');
 
         const setEl = (id, val) => { const e = $(id); if (e) e.textContent = val; };
         setEl('stat-servers', (stats.servers || 0).toLocaleString());
@@ -138,11 +135,15 @@
     }
 
     // ==========================================
-    // 🔌 CONNECT MODAL
+    // 🔐 DISCORD OAUTH2 MODAL
     // ==========================================
     function openConnectModal() {
-        $('api-url-input').value = API.getApiUrl();
-        $('api-test-result').textContent = '';
+        const isEn = lang === 'en';
+        $('modal-connect-title').textContent = isEn ? 'Sign in to ShieldGuard' : 'Connexion à ShieldGuard';
+        $('modal-connect-sub').textContent = isEn
+            ? 'Sign in with your Discord account to access your profile and manage your servers in real time.'
+            : 'Connectez votre compte Discord pour accéder à votre profil et gérer vos serveurs en temps réel.';
+        $('btn-oauth-label').textContent = isEn ? 'Sign in with Discord' : 'Se connecter avec Discord';
         $('connect-modal').classList.remove('hidden');
     }
 
@@ -197,7 +198,7 @@
                                 <span class="pulse-dot"></span>
                                 <strong>${isEn ? 'LIVE TELEMETRY' : 'TÉLÉMÉTRIE EN DIRECT'}</strong>
                             </div>
-                            <span class="badge ${s.mode === 'live' ? 'badge-success' : 'badge-info'}">${s.mode === 'live' ? 'SSE LIVE' : 'SYNC READY'}</span>
+                            <span class="badge badge-success">ONLINE 24/7</span>
                         </div>
                         <p class="muted small" style="margin:0">${isEn ? 'All protection & dashboard engines operational 24/7.' : 'Tous les moteurs de protection & panel sont opérationnels 24/7.'}</p>
 
@@ -345,7 +346,7 @@
                                 ? 'Each Discord user gets their own profile to manage all servers where they have Administrator or Manage Server permission.'
                                 : 'Chaque utilisateur Discord dispose de son propre profil pour gérer en temps réel tous les serveurs où il est Administrateur.'}
                         </p>
-                        <button class="btn btn-primary btn-lg" id="btn-open-auth-center">⚡ ${isEn ? 'Connect Discord / Open Demo' : 'Connexion Discord / Tester en Démo'}</button>
+                        <button class="btn btn-discord btn-lg" id="btn-open-auth-center">🔐 ${isEn ? 'Sign in with Discord' : 'Se connecter avec Discord'}</button>
                     </div>
                 </div>
             `;
@@ -353,7 +354,7 @@
             return;
         }
 
-        const { user, profile, guilds, mode } = session;
+        const { user, profile, guilds } = session;
         const pinned = new Set(profile?.pinnedGuilds || []);
         const filteredGuilds = (guilds || [])
             .filter(g => {
@@ -374,13 +375,12 @@
                             <div>
                                 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
                                     <h2 style="margin:0;font-size:1.5rem">${esc(user.globalName)}</h2>
-                                    <span class="badge ${mode === 'live' ? 'badge-success' : 'badge-info'}">${mode === 'live' ? '🟢 DISCORD LIVE' : '🧪 SANDBOX PROFIL'}</span>
+                                    <span class="badge badge-success">🟢 DISCORD</span>
                                 </div>
                                 <div class="muted small mono">@${esc(user.username)} • ID ${esc(user.id)}</div>
                             </div>
                         </div>
                         <div style="display:flex;gap:10px;flex-wrap:wrap">
-                            <button class="btn btn-secondary btn-sm" id="btn-switch-live">🔌 ${isEn ? 'API Connection' : 'Connexion API Live'}</button>
                             <button class="btn btn-danger btn-sm" id="btn-logout">🚪 ${isEn ? 'Sign Out' : 'Déconnexion'}</button>
                         </div>
                     </div>
@@ -476,7 +476,6 @@
             </div>
         `;
 
-        $('btn-switch-live')?.addEventListener('click', openConnectModal);
         $('btn-logout')?.addEventListener('click', () => {
             API.logout();
             session = null;
@@ -1387,7 +1386,6 @@
         renderNavbarAuth();
 
         // Global Event Listeners
-        $('live-status-pill')?.addEventListener('click', openConnectModal);
         $('close-connect-modal')?.addEventListener('click', closeConnectModal);
         $('connect-modal')?.addEventListener('click', (e) => {
             if (e.target.id === 'connect-modal') closeConnectModal();
@@ -1400,37 +1398,12 @@
             router();
         });
 
-        $('btn-test-api')?.addEventListener('click', async () => {
-            const url = $('api-url-input').value.trim();
-            const out = $('api-test-result');
-            out.textContent = '⏳ Test de connexion...';
-            try {
-                const st = await API.testConnection(url);
-                API.setApiUrl(url);
-                out.style.color = '#67F09F';
-                out.textContent = `✅ Connecté : ${st.botName} v${st.version} • ${st.servers} serveur(s) • ${st.ping}ms`;
-            } catch (err) {
-                out.style.color = '#FF8789';
-                out.textContent = `❌ Impossible de joindre l'API (${err.message})`;
-            }
-        });
-
         $('btn-oauth-login')?.addEventListener('click', () => {
             try {
-                API.startOAuthLogin($('api-url-input').value.trim());
+                API.startOAuthLogin();
             } catch (err) {
                 toast(err.message, 'error');
             }
-        });
-
-        $('btn-demo-login')?.addEventListener('click', () => {
-            const name = $('demo-username-input').value.trim() || 'Admin';
-            session = API.startDemoSession(name);
-            applyUserTheme(session.profile);
-            renderNavbarAuth();
-            closeConnectModal();
-            toast(`🚀 Bienvenue ${session.user.globalName} ! Votre profil est prêt.`);
-            window.location.hash = '#profile';
         });
 
         $('btn-discard-changes')?.addEventListener('click', () => {
