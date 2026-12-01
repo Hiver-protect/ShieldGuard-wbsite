@@ -1672,8 +1672,13 @@
                                 </div>
                             `).join('') || `<div class="muted small">${isEn ? 'Syncing members...' : 'Synchro des membres...'}</div>`}
                         </div>
-                        <div style="font-size:0.72rem;font-weight:800;color:#949BA4;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px">
+                        <div style="font-size:0.72rem;font-weight:800;color:#949BA4;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">
                             🏷️ ${isEn ? 'Server Roles' : 'Rôles'} (${allRoles.length})
+                        </div>
+                        <div style="display:flex;gap:5px;margin-bottom:10px">
+                            <input type="text" id="vrole-new-name" class="input" maxlength="40" style="padding:5px 8px;font-size:0.76rem;flex:1;min-width:0" placeholder="${isEn ? '+ New role...' : '+ Nouveau rôle...'}">
+                            <input type="color" id="vrole-new-color" value="#ED4245" style="width:28px;height:28px;border:none;background:none;cursor:pointer;padding:0">
+                            <button class="btn btn-primary btn-sm" id="btn-vrole-create" style="padding:4px 8px;font-size:0.74rem">+</button>
                         </div>
                         ${allRoles.slice(0, 14).map(role => {
                             const isSup = t.supportRoleId === role.id;
@@ -1733,6 +1738,16 @@
                     activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'channel_create', name, type, parentId });
                     toast(isEn ? `✅ Channel "${name}" queued to Discord!` : `✅ Salon "${name}" en cours de création sur Discord !`);
                     $('vch-new-name').value = '';
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            $('btn-vrole-create')?.addEventListener('click', async () => {
+                const name = $('vrole-new-name')?.value.trim();
+                const color = $('vrole-new-color')?.value || '#ED4245';
+                if (!name) return toast(isEn ? 'Enter a role name.' : 'Entrez un nom de rôle.', 'error');
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'role_create', name, color });
+                    toast(isEn ? `✅ Role "${name}" created on Discord!` : `✅ Rôle "${name}" créé en temps réel sur Discord !`);
+                    $('vrole-new-name').value = '';
                 } catch (err) { toast(err.message, 'error'); }
             });
             body.querySelectorAll('[data-vch]').forEach(btn => {
