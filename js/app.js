@@ -202,6 +202,22 @@
             ? `${stats.botSynced ? 'BOT LIVE' : 'LIVE API'} • ${formatRelativeAgo(stats.lastSyncAt)}`
             : (isEn ? 'Connecting...' : 'Connexion...'));
 
+        // Ruban temps réel ultra-clean sur la page d'accueil
+        const ribbon = $('home-live-ribbon');
+        if (ribbon) {
+            const parts = [];
+            if (hasBotNumbers) parts.push(`🏰 <strong>${stats.servers.toLocaleString()}</strong> ${isEn ? 'server(s)' : 'serveur(s)'}`);
+            if (hasBotNumbers && stats.members !== null) parts.push(`👥 <strong>${stats.members.toLocaleString()}</strong> ${isEn ? 'members' : 'membres'}`);
+            if (hasLive && stats.ping !== null) parts.push(`📡 <strong style="color:var(--success)">${stats.ping} ms</strong>`);
+            if (hasLive && stats.uptimeMs !== null) parts.push(`⏱️ <strong>${formatUptime(stats.uptimeMs)}</strong>`);
+            if (stats.supportGuild) parts.push(`💬 ${esc(stats.supportGuild.name)} (<strong>${stats.supportGuild.online}</strong> ${isEn ? 'online' : 'en ligne'})`);
+
+            if (parts.length > 0) {
+                ribbon.innerHTML = `<span class="pulse-dot"></span>` + parts.join('<span class="live-ribbon-sep">•</span>');
+                ribbon.classList.remove('hidden');
+            }
+        }
+
         const badge = $('stat-live-badge');
         if (badge) {
             badge.className = `badge ${hasLive ? 'badge-success' : 'badge-warning'}`;
@@ -309,6 +325,7 @@
                         <span>🌍 ${isEn ? 'Native Bilingual FR / EN' : 'Bilingue Natif FR / EN'}</span>
                         <span>🔒 ${isEn ? 'Official Discord OAuth2' : 'Discord OAuth2 Officiel'}</span>
                     </div>
+                    <a href="#status" id="home-live-ribbon" class="live-ribbon hidden"></a>
                 </section>
 
                 <section class="hero-pillars fade-up">
@@ -863,10 +880,25 @@
             })
             .sort((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)) || Number(b.botPresent) - Number(a.botPresent));
 
+        const BANNER_PRESETS = {
+            crimson: 'linear-gradient(135deg, #ED4245 0%, #7C1925 50%, #1B1F3A 100%)',
+            indigo: 'linear-gradient(135deg, #5865F2 0%, #30398A 55%, #0D111A 100%)',
+            emerald: 'linear-gradient(135deg, #2ECC71 0%, #146338 55%, #0B1519 100%)',
+            gold: 'linear-gradient(135deg, #F39C12 0%, #8E44AD 60%, #121524 100%)',
+            violet: 'linear-gradient(135deg, #9B59B6 0%, #4A235A 55%, #0D111A 100%)',
+            obsidian: 'linear-gradient(135deg, #1E263B 0%, #0D111A 60%, #05070C 100%)'
+        };
+        const getBannerBg = (style, imgUrl) => {
+            if (imgUrl && /^https?:\/\//i.test(imgUrl)) {
+                return `linear-gradient(180deg, rgba(5,7,12,0.18), rgba(5,7,12,0.72)), url('${esc(imgUrl)}') center/cover no-repeat`;
+            }
+            return BANNER_PRESETS[style] || BANNER_PRESETS.crimson;
+        };
+
         $('app-root').innerHTML = `
-            <div class="container">
+            <div class="container fade-up">
                 <div class="card profile-banner-card">
-                    <div class="profile-cover" style="background:linear-gradient(135deg, ${esc(profile?.accent || '#ED4245')}, #5865F2)"></div>
+                    <div class="profile-cover" id="prof-cover-preview" style="background:${getBannerBg(profile?.bannerStyle, profile?.bannerImage)}"></div>
                     <div class="profile-body">
                         <div class="profile-identity">
                             <img class="profile-avatar" src="${esc(user.avatar)}" alt="">
@@ -874,8 +906,10 @@
                                 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
                                     <h2 style="margin:0;font-size:1.5rem">${esc(user.globalName)}</h2>
                                     <span class="badge badge-success">🟢 DISCORD</span>
+                                    <span class="badge badge-info ${profile?.customTitle ? '' : 'hidden'}" id="prof-title-preview">${esc(profile?.customTitle || '')}</span>
                                 </div>
                                 <div class="muted small mono">@${esc(user.username)} • ID ${esc(user.id)}</div>
+                                <div class="muted small" id="prof-bio-preview" style="margin-top:4px">${esc(profile?.bio || '')}</div>
                             </div>
                         </div>
                         <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -885,22 +919,42 @@
                 </div>
 
                 <div class="profile-grid">
-                    <!-- Personal Profile Settings -->
+                    <!-- Personal Profile Customizer Studio -->
                     <div class="card">
                         <div class="card-header">
-                            <h3 class="card-title">👤 ${isEn ? 'My Personal Profile' : 'Mon Profil Personnel'}</h3>
+                            <h3 class="card-title">🎨 ${isEn ? 'Customize My Profile' : 'Personnaliser mon Profil'}</h3>
+                            <span class="badge badge-info">LIVE</span>
                         </div>
                         <div class="form-group">
-                            <label class="form-label">${isEn ? 'Staff Bio / Personal Notes' : 'Bio / Notes Personnelles'}</label>
+                            <label class="form-label">🏷️ ${isEn ? 'Custom Badge / Title' : 'Badge / Titre Personnalisé'}</label>
+                            <input type="text" id="prof-title" class="input" maxlength="28" value="${esc(profile?.customTitle || '')}" placeholder="${isEn ? 'e.g. 👑 Founder, 🛡️ Security Admin' : 'ex: 👑 Fondateur, 🛡️ Admin Sécurité'}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">📝 ${isEn ? 'Staff Bio / Personal Notes' : 'Bio / Notes Personnelles'}</label>
                             <textarea id="prof-bio" class="textarea" placeholder="${isEn ? 'Your role, notes...' : 'Votre rôle, notes d\'administration...'}">${esc(profile?.bio || '')}</textarea>
                         </div>
                         <div class="form-group">
-                            <label class="form-label">${isEn ? 'Dashboard Accent Color' : 'Couleur d\'Accent du Panel'}</label>
-                            <div class="color-swatches">
-                                ${CFG.ACCENT_PRESETS.map(c => `
-                                    <button class="swatch ${(profile?.accent || '#ED4245').toUpperCase() === c.hex ? 'active' : ''}"
-                                        style="background:${c.hex}" title="${c.name}" data-accent="${c.hex}"></button>
+                            <label class="form-label">🖼️ ${isEn ? 'Banner Style' : 'Style de Bannière'}</label>
+                            <div class="banner-presets">
+                                ${Object.entries(BANNER_PRESETS).map(([k, bg]) => `
+                                    <button class="banner-chip ${(profile?.bannerStyle || 'crimson') === k ? 'active' : ''}" style="background:${bg}" data-banner-style="${k}" title="${k}"></button>
                                 `).join('')}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">🔗 ${isEn ? 'Custom Banner Image URL (optional)' : 'URL Image Bannière Custom (optionnel)'}</label>
+                            <input type="url" id="prof-banner-img" class="input" value="${esc(profile?.bannerImage || '')}" placeholder="https://...">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">🌈 ${isEn ? 'Dashboard Accent Color' : 'Couleur d\'Accent du Site'}</label>
+                            <div class="input-row" style="flex-wrap:wrap">
+                                <div class="color-swatches">
+                                    ${CFG.ACCENT_PRESETS.map(c => `
+                                        <button class="swatch ${(profile?.accent || '#ED4245').toUpperCase() === c.hex ? 'active' : ''}"
+                                            style="background:${c.hex}" title="${c.name}" data-accent="${c.hex}"></button>
+                                    `).join('')}
+                                </div>
+                                <input type="color" id="prof-accent-picker" value="${esc(profile?.accent || '#ED4245')}" style="width:36px;height:32px;border:none;background:none;cursor:pointer" title="Couleur libre">
                             </div>
                         </div>
                         <div class="form-group">
@@ -984,13 +1038,45 @@
         });
 
         let selectedAccent = profile?.accent || '#ED4245';
+        let selectedBanner = profile?.bannerStyle || 'crimson';
+
+        const refreshProfilePreview = () => {
+            const cover = $('prof-cover-preview');
+            if (cover) cover.style.background = getBannerBg(selectedBanner, $('prof-banner-img')?.value?.trim());
+            const tEl = $('prof-title-preview');
+            const tVal = $('prof-title')?.value?.trim() || '';
+            if (tEl) {
+                tEl.textContent = tVal;
+                tEl.classList.toggle('hidden', !tVal);
+            }
+            const bEl = $('prof-bio-preview');
+            if (bEl) bEl.textContent = $('prof-bio')?.value?.trim() || '';
+        };
+
         document.querySelectorAll('[data-accent]').forEach(sw => {
             sw.addEventListener('click', () => {
                 selectedAccent = sw.getAttribute('data-accent');
+                if ($('prof-accent-picker')) $('prof-accent-picker').value = selectedAccent;
                 document.querySelectorAll('[data-accent]').forEach(x => x.classList.remove('active'));
                 sw.classList.add('active');
                 applyUserTheme({ ...profile, accent: selectedAccent });
             });
+        });
+        $('prof-accent-picker')?.addEventListener('input', (e) => {
+            selectedAccent = e.target.value.toUpperCase();
+            document.querySelectorAll('[data-accent]').forEach(x => x.classList.remove('active'));
+            applyUserTheme({ ...profile, accent: selectedAccent });
+        });
+        document.querySelectorAll('[data-banner-style]').forEach(ch => {
+            ch.addEventListener('click', () => {
+                selectedBanner = ch.getAttribute('data-banner-style');
+                document.querySelectorAll('[data-banner-style]').forEach(x => x.classList.remove('active'));
+                ch.classList.add('active');
+                refreshProfilePreview();
+            });
+        });
+        ['prof-title', 'prof-bio', 'prof-banner-img'].forEach(id => {
+            $(id)?.addEventListener('input', refreshProfilePreview);
         });
 
         $('btn-save-profile')?.addEventListener('click', async () => {
@@ -998,6 +1084,9 @@
                 const newLang = $('prof-lang').value;
                 const updated = await API.updateProfile({
                     bio: $('prof-bio').value,
+                    customTitle: $('prof-title').value,
+                    bannerStyle: selectedBanner,
+                    bannerImage: $('prof-banner-img').value.trim(),
                     accent: selectedAccent,
                     lang: newLang,
                     compact: $('prof-compact').checked
@@ -1007,7 +1096,7 @@
                 localStorage.setItem('sg_lang', lang);
                 applyUserTheme(updated);
                 renderNavbarAuth();
-                toast(lang === 'en' ? '✅ Profile saved!' : '✅ Profil sauvegardé en temps réel !');
+                toast(lang === 'en' ? '✅ Profile saved!' : '✅ Profil personnalisé sauvegardé en temps réel !');
                 renderProfile();
             } catch (err) {
                 toast(err.message, 'error');

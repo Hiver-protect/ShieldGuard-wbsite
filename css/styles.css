@@ -498,6 +498,38 @@ body.compact .dash-content { gap: 14px; }
 }
 .hero-trust span { display: inline-flex; align-items: center; gap: 6px; }
 
+.live-ribbon {
+    margin-top: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(13, 18, 30, 0.78);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(46, 204, 113, 0.34);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), var(--specular);
+    text-decoration: none;
+    color: var(--text);
+    font-size: 0.82rem;
+    font-family: var(--font-mono);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.live-ribbon:hover { border-color: rgba(46, 204, 113, 0.65); transform: translateY(-1px); }
+.live-ribbon-sep { color: var(--text-dim); }
+
+.banner-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.banner-chip {
+    height: 36px;
+    border-radius: 9px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: 0.16s ease;
+}
+.banner-chip.active { border-color: #fff; transform: scale(1.04); box-shadow: 0 0 16px rgba(255,255,255,0.22); }
+
 .hero-pillars {
     margin-top: 42px;
     width: 100%;

@@ -80,6 +80,9 @@ function getProfilePrefs(userId) {
         accent: '#ED4245',
         compact: false,
         bio: '',
+        customTitle: '',
+        bannerStyle: 'crimson',
+        bannerImage: '',
         pinnedGuilds: [],
         updatedAt: null
     };
@@ -89,11 +92,18 @@ function saveProfilePrefs(userId, patch) {
     const all = readJsonSafe(PROFILES_FILE, {});
     const cur = getProfilePrefs(userId);
     const accent = /^#[0-9a-fA-F]{6}$/.test(patch.accent || '') ? patch.accent : cur.accent;
+    const validBanners = ['crimson', 'indigo', 'emerald', 'gold', 'violet', 'obsidian'];
+    const bannerImg = typeof patch.bannerImage === 'string' && /^https?:\/\//i.test(patch.bannerImage.trim())
+        ? patch.bannerImage.trim().slice(0, 300)
+        : (patch.bannerImage === '' ? '' : (cur.bannerImage || ''));
     const updated = {
         lang: patch.lang === 'en' ? 'en' : (patch.lang === 'fr' ? 'fr' : cur.lang),
         accent,
         compact: typeof patch.compact === 'boolean' ? patch.compact : cur.compact,
         bio: typeof patch.bio === 'string' ? patch.bio.trim().slice(0, 220) : cur.bio,
+        customTitle: typeof patch.customTitle === 'string' ? patch.customTitle.trim().slice(0, 28) : (cur.customTitle || ''),
+        bannerStyle: validBanners.includes(patch.bannerStyle) ? patch.bannerStyle : (cur.bannerStyle || 'crimson'),
+        bannerImage: bannerImg,
         pinnedGuilds: Array.isArray(patch.pinnedGuilds) ? patch.pinnedGuilds.slice(0, 12).map(String) : cur.pinnedGuilds,
         updatedAt: Date.now()
     };
