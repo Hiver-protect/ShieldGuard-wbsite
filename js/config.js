@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file config.js
  * @description Configuration globale du site ShieldGuard, catalogue des 33 commandes et données démo interactives.
  */
@@ -47,6 +47,7 @@ window.SHIELDGUARD_CONFIG = {
         { name: 'logs', cat: 'voice', fr: 'Logs avancés en 6 catégories dédiées (Messages, Membres, Vocal, Mod, Serveur, Sécurité)', en: '6-category advanced audit logs (Messages, Members, Voice, Mod, Server, Security)', subs: ['auto-setup', 'set', 'toggle', 'status'] },
         { name: 'invites', cat: 'voice', fr: 'Suivi des invitations temps réel (Valides/Partis/Alts) et Top 10', en: 'Real-time invite tracker (Regular/Left/Fake) & Top 10 leaderboard', subs: ['check', 'leaderboard', 'reset'] },
         { name: 'stats', cat: 'voice', fr: 'Compteurs vocaux auto-actualisés en haut du serveur (Membres, Humains, Boosts)', en: 'Auto-updating server voice stat counters', subs: ['setup', 'refresh', 'disable'] },
+        { name: 'userinfo', cat: 'voice', fr: 'Fiche complète du membre : compte, rôles, niveau, boosts et invitations', en: 'Full member card: account, roles, level, boosts and invites', subs: [] },
         { name: 'serverinfo', cat: 'voice', fr: 'Fiche complète du serveur avec score sécurité, boosts et salons', en: 'Complete server overview with security score, boosts & channels', subs: [] },
         { name: 'level', cat: 'community', fr: 'Niveaux XP, cartes de rang stylisées, Top 10 et rôles récompenses auto', en: 'XP levels, styled rank cards, Top 10 & automatic role rewards', subs: ['rank', 'leaderboard', 'reward', 'channel', 'toggle', 'reset'] },
         { name: 'starboard', cat: 'community', fr: 'Hall of Fame automatique des meilleurs messages étoilés ⭐', en: 'Automatic ⭐ Hall of Fame for top community messages', subs: ['setup', 'status', 'disable'] },
@@ -72,3 +73,4 @@ window.SHIELDGUARD_CONFIG = {
         { name: 'help', cat: 'config', fr: 'Centre d\'aide interactif bilingue par catégories', en: 'Interactive bilingual command center by category', subs: [] }
     ]
 };
+

@@ -1,4 +1,4 @@
-# 🛡️ ShieldGuard v6.0 — Site Web Officiel & Dashboard Temps Réel
+﻿# 🛡️ ShieldGuard v6.0 — Site Web Officiel & Dashboard Temps Réel
 
 Interface web officielle et panneau de gestion en temps réel pour le bot Discord **ShieldGuard**.
 
@@ -27,3 +27,4 @@ Interface web officielle et panneau de gestion en temps réel pour le bot Discor
    ```
 2. Renseignez `API_URL` dans `js/config.js` avec l'URL publique de votre bot ShieldGuard (automatique si le site est servi directement par le bot).
 3. Ajoutez `DISCORD_REDIRECT_URI` dans **Discord Developer Portal → OAuth2 → Redirects**.
+

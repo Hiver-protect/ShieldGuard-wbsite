@@ -102,6 +102,13 @@ body.compact .dash-content { gap: 14px; }
 }
 .fade-up { animation: fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .fade-up { animation: none; }
+}
+
 /* Interactive Cursor Spotlight on Cards */
 .spotlight-card {
     position: relative;

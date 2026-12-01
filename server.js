@@ -348,7 +348,7 @@ function recomputeAudit(gConf = {}, tConf = {}) {
     return { score, checks, hasTickets: Boolean(tConf?.categoryId) };
 }
 
-function applyOptimisticOverviewPatch(overview, section, body) {
+function applyOptimisticOverviewPatch(overview, section, body, actorName = null) {
     const next = JSON.parse(JSON.stringify(overview || {}));
     next.config = next.config || {};
     next.welcome = next.welcome || {};
@@ -394,6 +394,7 @@ function applyOptimisticOverviewPatch(overview, section, body) {
     }
 
     next.audit = recomputeAudit(next.config, next.tickets);
+    next.activity = [{ actor: actorName || 'Web Dashboard', section, label: section, action: body.action || '', at: Date.now() }, ...(next.activity || [])].slice(0, 25);
     next.syncStatus = 'syncing';
     next.lastUpdatedAt = Date.now();
     return next;
@@ -743,7 +744,7 @@ async function handleRequest(req, res) {
         }
 
         const body = await readJson(req);
-        const updatedOverview = applyOptimisticOverviewPatch(liveG.overview, section, body);
+        const updatedOverview = applyOptimisticOverviewPatch(liveG.overview, section, body, sess.user.global_name || sess.user.username);
         liveBotGuilds.set(guildId, {
             ...liveG,
             securityScore: updatedOverview.audit?.score ?? liveG.securityScore,
@@ -757,6 +758,7 @@ async function handleRequest(req, res) {
             section,
             payload: body,
             actorId: sess.user.id,
+            actorName: sess.user.global_name || sess.user.username,
             createdAt: Date.now()
         };
         pendingCommands.push(cmd);

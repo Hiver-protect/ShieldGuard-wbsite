@@ -1,6 +1,6 @@
-/**
+﻿/**
  * @file app.js
- * @description Application SPA complète ShieldGuard v6.0 : Accueil Temps Réel, Explorateur 33 Commandes, Profil Utilisateur & Dashboard Multi-Serveurs.
+ * @description Application SPA complète ShieldGuard v6.0 : Accueil Temps Réel, Explorateur 35 Commandes, Profil Utilisateur & Dashboard Multi-Serveurs.
  */
 
 (() => {
@@ -299,7 +299,7 @@
                             ➕ ${isEn ? 'Add ShieldGuard' : 'Inviter ShieldGuard'}
                         </a>
                         <a href="#commands" class="btn btn-secondary btn-lg">
-                            📦 ${isEn ? '33 Commands' : '33 Commandes'}
+                            📦 ${isEn ? '35 Commands' : '35 Commandes'}
                         </a>
                     </div>
                     <div class="hero-trust">
@@ -340,7 +340,7 @@
                             <div class="pillar-icon">📦</div>
                             <span class="badge badge-danger">v6.0</span>
                         </div>
-                        <div class="pillar-val">33 Cmds</div>
+                        <div class="pillar-val">35 Cmds</div>
                         <div class="pillar-label">${isEn ? 'Bilingual slash commands & 25 live events' : 'Commandes slash bilingues & 25 événements'}</div>
                     </div>
                 </section>
@@ -452,7 +452,7 @@
                         ],
                         [
                             isEn ? 'Is ShieldGuard bilingual?' : 'ShieldGuard est-il entièrement bilingue ?',
-                            isEn ? '100% bilingual French and English across all 33 slash commands, Discord localizations, embeds, logs, tickets and this Web Dashboard.' : '100 % bilingue Français et Anglais sur les 33 commandes slash, localisations natives Discord, embeds, logs, tickets et ce site web.'
+                            isEn ? '100% bilingual French and English across all 35 slash commands, Discord localizations, embeds, logs, tickets and this Web Dashboard.' : '100 % bilingue Français et Anglais sur les 35 Commandes slash, localisations natives Discord, embeds, logs, tickets et ce site web.'
                         ]
                     ].map(([q, a], idx) => `
                         <div class="faq-item ${idx === 0 ? 'open' : ''}">
@@ -487,7 +487,7 @@
                     <div class="footer-col">
                         <h4>${isEn ? 'Navigation' : 'Navigation'}</h4>
                         <a href="#home">${isEn ? 'Home' : 'Accueil'}</a>
-                        <a href="#commands">${isEn ? '33 Commands' : '33 Commandes'}</a>
+                        <a href="#commands">${isEn ? '35 Commands' : '35 Commandes'}</a>
                         <a href="#status">${isEn ? 'Live Status' : 'Statut Temps Réel'}</a>
                         <a href="#profile">Dashboard</a>
                     </div>
@@ -506,7 +506,7 @@
                 </div>
                 <div class="footer-bottom">
                     <span>© ${new Date().getFullYear()} ShieldGuard Core Security. ${isEn ? 'All rights reserved.' : 'Tous droits réservés.'}</span>
-                    <span class="mono">ShieldGuard v6.0 • 33 Commands • 24/7</span>
+                    <span class="mono">ShieldGuard v6.0 • 35 Commands • 24/7</span>
                 </div>
             </footer>
         `;
@@ -595,7 +595,7 @@
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
                     <span class="muted small">⚡ ${isEn ? '100% configurable from Discord or this Web Panel' : '100 % configurable depuis Discord ou ce Panel Web'}</span>
-                    <a href="#commands" class="btn btn-secondary btn-sm">${isEn ? 'Explore all 33 commands →' : 'Voir les 33 commandes →'}</a>
+                    <a href="#commands" class="btn btn-secondary btn-sm">${isEn ? 'Explore all 35 Commands →' : 'Voir les 35 Commandes →'}</a>
                 </div>
             `;
         };
@@ -625,6 +625,15 @@
         });
 
         updateLiveTelemetryUI(API.getStats());
+
+        // Révélation progressive au scroll
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.feature-card, .step-card, .faq-item, .cta-banner, .showcase-shell, .pillar-card').forEach(el => {
+            el.classList.add('reveal');
+            io.observe(el);
+        });
     }
 
     // ==========================================
@@ -768,7 +777,7 @@
             <div class="container">
                 <div style="margin-bottom:24px">
                     <h1 style="margin:0 0 8px;font-size:2rem">📦 ${isEn ? 'Slash Commands Explorer' : 'Explorateur des Commandes Slash'}</h1>
-                    <p class="muted" style="margin:0">${isEn ? 'All 33 bilingual ShieldGuard v6.0 commands with native Discord autocompletion.' : 'Les 33 commandes bilingues de ShieldGuard v6.0 avec autocomplétion Discord native.'}</p>
+                    <p class="muted" style="margin:0">${isEn ? 'all 35 bilingual ShieldGuard v6.0 commands with native Discord autocompletion.' : 'Les 35 Commandes bilingues de ShieldGuard v6.0 avec autocomplétion Discord native.'}</p>
                 </div>
 
                 <div class="filter-bar">
@@ -1075,7 +1084,9 @@
             { id: 'tickets', icon: '🎫', label: 'Tickets Pro Studio' },
             { id: 'voicelogs', icon: '🔊', label: isEn ? 'TempVoice & Logs' : 'Vocaux & 6 Logs' },
             { id: 'welcome', icon: '👋', label: isEn ? 'Welcome & Roles' : 'Bienvenue & Rôles' },
-            { id: 'community', icon: '🏆', label: isEn ? 'Community & Tools' : 'Communauté & Outils' }
+            { id: 'community', icon: '🏆', label: isEn ? 'Community & Tools' : 'Communauté & Outils' },
+            { id: 'announce', icon: '📢', label: isEn ? 'Announcements' : 'Annonces' },
+            { id: 'activity', icon: '🧾', label: isEn ? 'Activity & Backup' : 'Journal & Export' }
         ];
 
         $('app-root').innerHTML = `
@@ -1127,6 +1138,154 @@
         const d = activeGuildData;
         const c = d.config;
         const r = d.resources;
+
+        // ------------------------------------------
+        // TAB: ANNOUNCEMENTS (composer + live Discord preview)
+        // ------------------------------------------
+        if (activeTab === 'announce') {
+            const ann = { channelId: '', title: '', message: '', color: '#ED4245' };
+            body.innerHTML = `
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">📢 ${isEn ? 'Send an announcement to Discord' : 'Envoyer une annonce sur Discord'}</h3></div>
+                        <div class="form-group">
+                            <label class="form-label">📍 ${isEn ? 'Target channel' : 'Salon cible'}</label>
+                            <select id="an-chan" class="select">${channelOptions(r.textChannels, '')}</select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">✏️ ${isEn ? 'Title' : 'Titre'}</label>
+                            <input type="text" id="an-title" class="input" maxlength="256" placeholder="${isEn ? 'Big news!' : 'Grande nouvelle !'}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">📝 ${isEn ? 'Message (\\n = new line)' : 'Message (\\n = saut de ligne)'}</label>
+                            <textarea id="an-msg" class="textarea" maxlength="3500"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">🌈 ${isEn ? 'Accent color' : 'Couleur'}</label>
+                            <div class="input-row">
+                                <input type="color" id="an-color" value="#ED4245" style="width:44px;height:40px;border:none;background:none;cursor:pointer">
+                                <input type="text" id="an-color-txt" class="input mono" value="#ED4245">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary btn-full" id="an-send">🚀 ${isEn ? 'Send to Discord' : 'Envoyer sur Discord'}</button>
+                        <p class="muted small" style="margin:10px 0 0">${isEn ? 'Mentions are disabled for safety (no @everyone).' : 'Les mentions sont désactivées par sécurité (pas de @everyone).'}</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">👁️ ${isEn ? 'Live Discord preview' : 'Aperçu Discord en direct'}</h3></div>
+                        <div class="discord-preview">
+                            <div class="discord-msg-head">
+                                <div class="discord-bot-avatar">SG</div>
+                                <div><strong>ShieldGuard</strong><span class="discord-bot-tag">APP</span></div>
+                            </div>
+                            <div class="discord-embed" id="an-prev-embed">
+                                <div class="discord-embed-title" id="an-prev-title"></div>
+                                <div class="discord-embed-desc" id="an-prev-desc"></div>
+                                <div class="discord-embed-footer">ShieldGuard • ${esc(session?.user?.globalName || 'Web Dashboard')}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            const paintAnn = () => {
+                ann.channelId = $('an-chan').value;
+                ann.title = $('an-title').value;
+                ann.message = $('an-msg').value;
+                ann.color = $('an-color-txt').value || '#ED4245';
+                $('an-prev-embed').style.borderLeftColor = ann.color;
+                $('an-prev-title').textContent = ann.title || (isEn ? 'Your title' : 'Votre titre');
+                $('an-prev-desc').textContent = (ann.message || (isEn ? 'Your message appears here.' : 'Votre message apparaît ici.')).replace(/\\n/g, '\n');
+            };
+            ['an-chan', 'an-title', 'an-msg', 'an-color-txt'].forEach(id => {
+                $(id)?.addEventListener('input', paintAnn);
+                $(id)?.addEventListener('change', paintAnn);
+            });
+            $('an-color')?.addEventListener('input', (e) => { $('an-color-txt').value = e.target.value.toUpperCase(); paintAnn(); });
+            paintAnn();
+            $('an-send')?.addEventListener('click', async () => {
+                if (!ann.channelId) return toast(isEn ? 'Choose a channel.' : 'Choisissez un salon.', 'error');
+                if (!ann.title.trim() && !ann.message.trim()) return toast(isEn ? 'Write something first.' : 'Écrivez un message.', 'error');
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'send_announcement', ...ann });
+                    toast(isEn ? '📢 Announcement queued → Discord!' : '📢 Annonce envoyée vers Discord !');
+                    $('an-title').value = ''; $('an-msg').value = '';
+                    paintAnn();
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            return;
+        }
+
+        // ------------------------------------------
+        // TAB: ACTIVITY JOURNAL + EXPORT / IMPORT
+        // ------------------------------------------
+        if (activeTab === 'activity') {
+            const acts = d.activity || [];
+            body.innerHTML = `
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">🧾 ${isEn ? 'Web activity journal' : 'Journal des actions web'}</h3>
+                            <span class="badge badge-info">${acts.length}</span>
+                        </div>
+                        ${acts.length ? `<div class="item-list">${acts.map(a => `
+                            <div class="item-row">
+                                <div>
+                                    <strong>${esc(a.label || a.section)}</strong>${a.action ? ` <span class="mono small muted">(${esc(a.action)})</span>` : ''}
+                                    <div class="muted small">👤 ${esc(a.actor)}</div>
+                                </div>
+                                <span class="muted mono" style="font-size:0.74rem">${formatRelativeAgo(a.at)}</span>
+                            </div>`).join('')}</div>`
+                        : `<p class="muted small">${isEn ? 'No web actions yet. Every change you make here will be logged.' : 'Aucune action pour le moment. Chaque modification faite ici sera journalisée.'}</p>`}
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">📦 ${isEn ? 'Export / Import configuration' : 'Export / Import de configuration'}</h3></div>
+                        <p class="muted small" style="margin-top:0;line-height:1.6">${isEn
+                            ? 'Download your whole setup (security, auto-mod, tickets, logs, welcome, auto-responder) as JSON, or import it into another server in one click.'
+                            : 'Téléchargez toute votre configuration (sécurité, auto-mod, tickets, logs, bienvenue, auto-réponses) en JSON, ou importez-la sur un autre serveur en un clic.'}</p>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap">
+                            <button class="btn btn-secondary" id="cfg-export">⬇️ ${isEn ? 'Export JSON' : 'Exporter en JSON'}</button>
+                            <button class="btn btn-primary" id="cfg-import-btn">⬆️ ${isEn ? 'Import JSON' : 'Importer un JSON'}</button>
+                            <input type="file" id="cfg-import-file" accept="application/json" class="hidden">
+                        </div>
+                        <p class="muted small" style="margin:12px 0 0">⚠️ ${isEn ? 'Channel and role IDs are server-specific: re-select them after importing on another server.' : 'Les salons et rôles sont propres à chaque serveur : re-sélectionnez-les après un import sur un autre serveur.'}</p>
+                    </div>
+                </div>
+            `;
+            $('cfg-export')?.addEventListener('click', () => {
+                const payload = {
+                    app: 'ShieldGuard', version: '6.0', exportedAt: new Date().toISOString(),
+                    guildName: d.guild.name, config: d.config, welcome: d.welcome, tickets: d.tickets, autoResponder: d.autoResponder
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `shieldguard-${d.guild.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.json`;
+                a.click();
+                URL.revokeObjectURL(a.href);
+                toast(isEn ? '⬇️ Configuration exported' : '⬇️ Configuration exportée');
+            });
+            $('cfg-import-btn')?.addEventListener('click', () => $('cfg-import-file').click());
+            $('cfg-import-file')?.addEventListener('change', async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                try {
+                    const data = JSON.parse(await file.text());
+                    if (data.app !== 'ShieldGuard' || !data.config) throw new Error(isEn ? 'Invalid ShieldGuard file.' : 'Fichier ShieldGuard invalide.');
+                    const { advancedLogs, ...cfg } = data.config;
+                    await API.saveGuildSection(activeGuildId, 'security', cfg);
+                    await API.saveGuildSection(activeGuildId, 'automod', cfg);
+                    await API.saveGuildSection(activeGuildId, 'community', cfg);
+                    if (data.welcome) await API.saveGuildSection(activeGuildId, 'welcome', { ...data.welcome, autoroles: cfg.autoroles });
+                    if (data.tickets) await API.saveGuildSection(activeGuildId, 'tickets', { ...data.tickets, syncLive: false });
+                    activeGuildData = await API.getGuildOverview(activeGuildId);
+                    toast(isEn ? '⬆️ Configuration imported & synced!' : '⬆️ Configuration importée et synchronisée !');
+                    renderDashboardFrame();
+                } catch (err) {
+                    toast(err.message, 'error');
+                }
+                e.target.value = '';
+            });
+            return;
+        }
 
         // ------------------------------------------
         // TAB 1: OVERVIEW & SECURITY AUDIT
@@ -1866,7 +2025,7 @@
         const pages = [
             { icon: '🏠', title: isEn ? 'Home' : 'Accueil', sub: '#home', action: () => { window.location.hash = '#home'; } },
             { icon: '📡', title: isEn ? 'Live Status & Telemetry' : 'Statut & Télémétrie Live', sub: '#status', action: () => { window.location.hash = '#status'; } },
-            { icon: '📦', title: isEn ? '33 Slash Commands' : 'Explorateur 33 Commandes', sub: '#commands', action: () => { window.location.hash = '#commands'; } },
+            { icon: '📦', title: isEn ? '33 Slash Commands' : 'Explorateur 35 Commandes', sub: '#commands', action: () => { window.location.hash = '#commands'; } },
             { icon: '👤', title: isEn ? 'My Profile & Servers' : 'Mon Profil & Mes Serveurs', sub: '#profile', action: () => { window.location.hash = '#profile'; } },
             { icon: '🔐', title: isEn ? 'Sign in with Discord' : 'Se connecter avec Discord', sub: 'OAuth2', action: openConnectModal }
         ];
@@ -2054,3 +2213,4 @@
 
     document.addEventListener('DOMContentLoaded', bootstrap);
 })();
+
