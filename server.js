@@ -32,6 +32,7 @@ const oauthStates = new Map();
 
 // Données 100% réelles collectées en temps réel + Queue de synchro bidirectionnelle Web <-> Discord
 let liveBotStats = null;        // Poussé par le bot Pterodactyl toutes les 3s (ou via DISCORD_TOKEN REST)
+let liveBotCommands = [];       // Commandes slash réelles poussées en direct par le bot
 let liveBotGuilds = new Map();  // guildId -> résumé + overview
 let guildHashes = new Map();    // guildId -> hash pour détecter les modifs faites sur Discord
 let pendingCommands = [];       // Queue Web -> Bot exécutée en temps réel toutes les 3s
@@ -542,6 +543,9 @@ async function handleRequest(req, res) {
 
             if (body && typeof body.servers === 'number') {
                 liveBotStats = { ...body, source: 'bot-push', timestamp: now };
+                if (Array.isArray(body.commandsList) && body.commandsList.length > 0) {
+                    liveBotCommands = body.commandsList;
+                }
                 if (Array.isArray(body.guildSummaries)) {
                     for (const g of body.guildSummaries) {
                         const hasPending = pendingCommands.some(c => c.guildId === g.id);
@@ -603,7 +607,7 @@ async function handleRequest(req, res) {
                 if (r.ok) return sendJson(req, res, 200, await r.json());
             } catch {}
         }
-        return sendJson(req, res, 200, { count: 0, commands: [] });
+        return sendJson(req, res, 200, { count: liveBotCommands.length, commands: liveBotCommands });
     }
 
     // 6. DISCORD OAUTH2 LOGIN
