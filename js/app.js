@@ -2110,7 +2110,10 @@
                                 return `
                                 <div class="item-row">
                                     <div><strong>${esc(b.name || b.id)}</strong><div class="muted small mono">${esc(b.id)}</div></div>
-                                    <span class="badge badge-info">${chCount} ${isEn ? 'ch' : 'salons'} • ${rCount} ${isEn ? 'roles' : 'rôles'}</span>
+                                    <div style="display:flex;align-items:center;gap:6px">
+                                        <span class="badge badge-info">${chCount} ${isEn ? 'ch' : 'salons'} • ${rCount} ${isEn ? 'roles' : 'rôles'}</span>
+                                        <button class="btn btn-ghost btn-sm" data-del-backup="${esc(b.id)}" style="padding:3px 7px;font-size:0.74rem" title="${isEn ? 'Delete backup' : 'Supprimer'}">🗑️</button>
+                                    </div>
                                 </div>`;
                             }).join('')}</div>`
                             : `<p class="muted small">${isEn ? 'No snapshots yet. Click "Create Backup" above.' : 'Aucune sauvegarde. Cliquez sur "Créer une Backup".'}</p>`
@@ -2151,6 +2154,17 @@
 
             $('act-full-shield')?.addEventListener('click', () => triggerAction('full_shield', isEn ? '⚡ Full Shield 100% activated!' : '⚡ Bouclier Full Shield 100% activé !'));
             $('act-create-backup')?.addEventListener('click', () => triggerAction('create_backup', isEn ? '💾 Server backup created!' : '💾 Sauvegarde du serveur créée !'));
+            body.querySelectorAll('[data-del-backup]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const backupId = btn.getAttribute('data-del-backup');
+                    if (!confirm(isEn ? `Delete backup ${backupId}?` : `Supprimer la sauvegarde ${backupId} ?`)) return;
+                    try {
+                        activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'delete_backup', backupId });
+                        toast(isEn ? `🗑️ Backup ${backupId} deleted!` : `🗑️ Sauvegarde ${backupId} supprimée !`);
+                        renderDashboardFrame();
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+            });
             $('act-toggle-lockdown')?.addEventListener('click', () => triggerAction('toggle_lockdown', isEn ? '🔒 Lockdown toggled!' : '🔒 État Lockdown mis à jour !'));
             $('act-test-sec')?.addEventListener('click', () => triggerAction('test_security_alert', isEn ? '🧪 Test Security Alert sent to Discord!' : '🧪 Alerte Sécurité de test envoyée sur Discord !'));
             $('act-test-log')?.addEventListener('click', () => triggerAction('test_log', isEn ? '🧪 Test Log sent to Discord!' : '🧪 Log de test envoyé sur Discord !'));
