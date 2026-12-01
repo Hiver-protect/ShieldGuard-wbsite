@@ -1181,6 +1181,7 @@
                 title: isEn ? 'PROTECTION' : 'PROTECTION',
                 items: [
                     { id: 'security', icon: '🛡️', label: isEn ? 'Security & Guard' : 'Sécurité & Guard' },
+                    { id: 'members', icon: '👥', label: isEn ? 'Members & Mod' : 'Membres & Mod', badge: `${(d.members || []).length}` },
                     { id: 'automod', icon: '🤖', label: isEn ? 'Auto-Moderation' : 'Auto-Modération', badge: d.config?.badWords?.length ? `${d.config.badWords.length}` : '' }
                 ]
             },
@@ -1301,6 +1302,107 @@
         const d = activeGuildData;
         const c = d.config;
         const r = d.resources;
+
+        // ------------------------------------------
+        // TAB: MEMBERS & LIVE MODERATION
+        // ------------------------------------------
+        if (activeTab === 'members') {
+            const members = d.members || [];
+            let memQuery = '';
+            let memFilter = 'all';
+
+            const paintMembers = () => {
+                const filtered = members.filter(m => {
+                    if (memFilter === 'humans' && m.bot) return false;
+                    if (memFilter === 'bots' && !m.bot) return false;
+                    if (memFilter === 'quarantine' && !m.isQuarantined) return false;
+                    if (memFilter === 'muted' && !m.timedOutUntil) return false;
+                    if (memQuery) {
+                        const q = memQuery.toLowerCase();
+                        return (m.globalName || '').toLowerCase().includes(q)
+                            || (m.username || '').toLowerCase().includes(q)
+                            || m.id.includes(q);
+                    }
+                    return true;
+                });
+
+                body.innerHTML = `
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">👥 ${isEn ? 'Members & Live Moderation' : 'Gestion des Membres & Modération Live'} (${members.length})</h3>
+                                <div class="muted small">${isEn ? 'Mute, Quarantine, assign roles, kick or ban directly in real time on Discord.' : 'Mute, Quarantaine, attribuer un rôle, kick ou ban en temps réel sur Discord.'}</div>
+                            </div>
+                        </div>
+
+                        <div class="filter-bar" style="margin-bottom:16px">
+                            <div class="pill-group">
+                                <button class="pill ${memFilter === 'all' ? 'active' : ''}" data-mfilter="all">${isEn ? 'All' : 'Tous'} (${members.length})</button>
+                                <button class="pill ${memFilter === 'humans' ? 'active' : ''}" data-mfilter="humans">👤 ${isEn ? 'Humans' : 'Humains'}</button>
+                                <button class="pill ${memFilter === 'bots' ? 'active' : ''}" data-mfilter="bots">🤖 Bots</button>
+                                <button class="pill ${memFilter === 'quarantine' ? 'active' : ''}" data-mfilter="quarantine">🔒 ${isEn ? 'Quarantine' : 'Quarantaine'}</button>
+                                <button class="pill ${memFilter === 'muted' ? 'active' : ''}" data-mfilter="muted">🔇 Mute</button>
+                            </div>
+                            <input type="search" id="mem-search" class="input" style="max-width:250px;padding:8px 12px" value="${esc(memQuery)}" placeholder="${isEn ? 'Search member or ID...' : 'Rechercher un membre ou ID...'}">
+                        </div>
+
+                        <div class="item-list">
+                            ${filtered.length ? filtered.map(m => `
+                                <div class="member-row">
+                                    <div class="member-info">
+                                        <img class="member-avatar" src="${esc(m.avatar)}" alt="">
+                                        <div style="min-width:0">
+                                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                                                <strong>${esc(m.globalName)}</strong>
+                                                ${m.bot ? '<span class="badge badge-info">BOT</span>' : ''}
+                                                ${m.isQuarantined ? '<span class="badge badge-danger">🔒 QUARANTAINE</span>' : ''}
+                                                ${m.timedOutUntil ? '<span class="badge badge-warning">🔇 MUTE</span>' : ''}
+                                            </div>
+                                            <div class="muted small mono">@${esc(m.username)} • Lv.${m.level || 0} • 📨 ${m.invites || 0}</div>
+                                        </div>
+                                    </div>
+                                    <div class="member-actions">
+                                        ${m.timedOutUntil
+                                            ? `<button class="btn btn-success btn-sm" data-mact="member_untimeout" data-uid="${esc(m.id)}">🔊 ${isEn ? 'Unmute' : 'Démute'}</button>`
+                                            : `<button class="btn btn-secondary btn-sm" data-mact="member_timeout" data-uid="${esc(m.id)}">🔇 Mute 10m</button>`}
+                                        ${m.isQuarantined
+                                            ? `<button class="btn btn-success btn-sm" data-mact="release_quarantine" data-uid="${esc(m.id)}">🔓 ${isEn ? 'Release' : 'Libérer'}</button>`
+                                            : `<button class="btn btn-secondary btn-sm" data-mact="member_quarantine" data-uid="${esc(m.id)}">🔒 ${isEn ? 'Quarantine' : 'Quarantaine'}</button>`}
+                                        <button class="btn btn-danger btn-sm" data-mact="member_kick" data-uid="${esc(m.id)}">👢 Kick</button>
+                                        <button class="btn btn-danger btn-sm" data-mact="member_ban" data-uid="${esc(m.id)}">🔨 Ban</button>
+                                    </div>
+                                </div>
+                            `).join('') : `<p class="muted small" style="text-align:center;padding:24px">${isEn ? 'No matching members.' : 'Aucun membre trouvé.'}</p>`}
+                        </div>
+                    </div>
+                `;
+
+                body.querySelectorAll('[data-mfilter]').forEach(btn => {
+                    btn.addEventListener('click', () => { memFilter = btn.getAttribute('data-mfilter'); paintMembers(); });
+                });
+                $('mem-search')?.addEventListener('input', (e) => {
+                    memQuery = e.target.value;
+                    paintMembers();
+                    const inp = $('mem-search');
+                    if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+                });
+                body.querySelectorAll('[data-mact]').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const action = btn.getAttribute('data-mact');
+                        const userId = btn.getAttribute('data-uid');
+                        if ((action === 'member_kick' || action === 'member_ban') && !confirm(isEn ? `Confirm ${action} on user ${userId}?` : `Confirmer l'action ${action} sur ce membre ?`)) return;
+                        try {
+                            activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action, userId, minutes: 10 });
+                            toast(isEn ? '✅ Action synced to Discord!' : '✅ Action synchronisée vers Discord !');
+                            renderDashboardFrame();
+                        } catch (err) { toast(err.message, 'error'); }
+                    });
+                });
+            };
+
+            paintMembers();
+            return;
+        }
 
         // ------------------------------------------
         // TAB: VIRTUAL DISCORD SERVER VIEW (Voir ce qui est déjà sur Discord + aperçu live!)
@@ -1521,6 +1623,22 @@
                     </div>
                 </div>
 
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">➕ ${isEn ? 'Create a Real Channel on Discord' : 'Créer un Salon sur Discord en Direct'}</h3>
+                        <span class="badge badge-info">SYNC 3s</span>
+                    </div>
+                    <div class="input-row" style="flex-wrap:wrap">
+                        <input type="text" id="vch-new-name" class="input" style="flex:1;min-width:180px" placeholder="${isEn ? 'Channel name (e.g. announcements, vip-voice)' : 'Nom du salon (ex: annonces, vocal-vip)'}" maxlength="40">
+                        <select id="vch-new-type" class="select" style="max-width:150px">
+                            <option value="text"># Texte</option>
+                            <option value="voice">🔊 Vocal</option>
+                        </select>
+                        <select id="vch-new-parent" class="select" style="max-width:210px">${channelOptions(allCats, '', '')}</select>
+                        <button class="btn btn-primary btn-sm" id="btn-vch-create">➕ ${isEn ? 'Create' : 'Créer'}</button>
+                    </div>
+                </div>
+
                 <div class="vdiscord-shell">
                     <div class="vdiscord-channels">
                         <div class="vdiscord-srv-head">
@@ -1561,6 +1679,17 @@
                 </div>
             `;
 
+            $('btn-vch-create')?.addEventListener('click', async () => {
+                const name = $('vch-new-name').value.trim();
+                const type = $('vch-new-type').value;
+                const parentId = $('vch-new-parent').value || null;
+                if (!name) return toast(isEn ? 'Enter a channel name.' : 'Entrez un nom de salon.', 'error');
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'channel_create', name, type, parentId });
+                    toast(isEn ? `✅ Channel "${name}" queued to Discord!` : `✅ Salon "${name}" en cours de création sur Discord !`);
+                    $('vch-new-name').value = '';
+                } catch (err) { toast(err.message, 'error'); }
+            });
             body.querySelectorAll('[data-vch]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     virtualSelectedChannelId = btn.getAttribute('data-vch');

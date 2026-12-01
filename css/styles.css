@@ -1248,6 +1248,23 @@ body.compact .dash-content { gap: 14px; }
     gap: 6px;
 }
 
+.member-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 13px 16px;
+    border-radius: 13px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    transition: border-color 0.16s ease, background 0.16s ease;
+}
+.member-row:hover { border-color: rgba(var(--accent-rgb), 0.4); background: rgba(255,255,255,0.05); }
+.member-info { display: flex; align-items: center; gap: 12px; min-width: 220px; flex: 1; }
+.member-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-strong); flex-shrink: 0; }
+.member-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
 @media (max-width: 1120px) {
     .vdiscord-shell { grid-template-columns: 230px 1fr; }
     .vdiscord-roles { display: none; }
