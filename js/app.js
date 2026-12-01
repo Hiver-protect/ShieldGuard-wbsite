@@ -1062,7 +1062,7 @@
                 stopGuildLiveSync();
                 return;
             }
-            if (pendingSaveFn) return; // ne pas écraser une édition en cours
+            if (draftSection) return; // ne pas écraser une édition en cours
             try {
                 const fresh = await API.getGuildOverview(guildId);
                 if (!fresh || activeGuildId !== guildId) return;
