@@ -1643,6 +1643,7 @@
                                     <button class="btn btn-ghost btn-sm" id="btn-vch-fetch" style="padding:4px 9px;font-size:0.74rem">📥 ${isEn ? 'Load' : 'Messages'}</button>
                                     <button class="btn btn-ghost btn-sm" id="btn-vch-lock" style="padding:4px 8px;font-size:0.74rem" title="Verrouiller ce salon">🔒</button>
                                     <button class="btn btn-ghost btn-sm" id="btn-vch-unlock" style="padding:4px 8px;font-size:0.74rem" title="Déverrouiller ce salon">🔓</button>
+                                    <button class="btn btn-ghost btn-sm" id="btn-vch-purge" style="padding:4px 8px;font-size:0.74rem" title="Supprimer les 10 derniers messages">🧹</button>
                                     <select id="vch-slowmode" class="select" style="width:auto;padding:3px 7px;font-size:0.72rem">
                                         <option value="">⏱️ Slow</option>
                                         <option value="0">0s</option>
@@ -1777,6 +1778,14 @@
                 try {
                     await API.saveGuildSection(activeGuildId, 'actions', { action: 'channel_lock', channelId: selectedCh.id, locked: false });
                     toast(isEn ? `🔓 #${selectedCh.name} unlocked on Discord!` : `🔓 #${selectedCh.name} déverrouillé sur Discord !`);
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            $('btn-vch-purge')?.addEventListener('click', async () => {
+                if (!selectedCh) return;
+                if (!confirm(isEn ? `Delete the last 10 messages in #${selectedCh.name}?` : `Supprimer les 10 derniers messages dans #${selectedCh.name} ?`)) return;
+                try {
+                    await API.saveGuildSection(activeGuildId, 'actions', { action: 'channel_purge', channelId: selectedCh.id, amount: 10 });
+                    toast(isEn ? `🧹 Purging 10 messages in #${selectedCh.name}...` : `🧹 Suppression des 10 derniers messages dans #${selectedCh.name}...`);
                 } catch (err) { toast(err.message, 'error'); }
             });
             $('vch-slowmode')?.addEventListener('change', async (e) => {
