@@ -64,6 +64,7 @@ window.SHIELDGUARD_CONFIG = {
         { name: 'antiraid', cat: 'security', fr: 'Contrôle rapide Anti-Raid & Anti-Nuke (statut, mode MAX 100 %, seuil)', en: 'Quick Anti-Raid & Anti-Nuke control (status, MAX 100%, threshold)', subs: ['status', 'max', 'threshold'] },
         { name: 'scan', cat: 'security', fr: 'Scanner complet des vulnérabilités (rôles admin, @everyone, hiérarchie bot)', en: 'Full server vulnerability scanner (admin roles, @everyone perms, hierarchy)', subs: [] },
         { name: 'serverinfo', cat: 'community', fr: 'Statistiques complètes du serveur (propriétaire, membres, salons, rôles, boosts)', en: 'Complete server statistics (owner, members, channels, roles, boosts)', subs: [] },
+        { name: 'poll', cat: 'community', fr: 'Sondages interactifs jusqu\'à 4 choix avec réactions de vote automatiques', en: 'Interactive polls with up to 4 choices and automatic vote reactions', subs: [] },
         { name: 'remind', cat: 'community', fr: 'Rappels personnels persistants livrés automatiquement', en: 'Persistent personal reminders delivered automatically', subs: ['set', 'list', 'cancel'] },
         { name: 'afk', cat: 'community', fr: 'Statut AFK intelligent avec alerte automatique lors des mentions', en: 'Smart AFK status with automatic mention notifications', subs: [] },
         { name: 'utility', cat: 'community', fr: 'Boîte à outils : ping, avatar, bannière, snipe et lien d\'invitation', en: 'Utility toolkit: ping, avatar, banner, snipe & invite link', subs: ['ping', 'avatar', 'banner', 'snipe', 'invite'] },

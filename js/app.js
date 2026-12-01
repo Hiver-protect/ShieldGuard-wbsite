@@ -300,7 +300,7 @@
                             ➕ ${isEn ? 'Add ShieldGuard' : 'Inviter ShieldGuard'}
                         </a>
                         <a href="#commands" class="btn btn-secondary btn-lg">
-                            📦 ${isEn ? '36 Commands' : '36 Commandes'}
+                            📦 ${isEn ? '40 Commands' : '40 Commandes'}
                         </a>
                     </div>
                     <div class="hero-trust">
@@ -380,7 +380,7 @@
                             <span class="badge badge-danger">LIVE</span>
                         </div>
                         <div class="pillar-val">${isEn ? 'Live Dashboard' : 'Dashboard Live'}</div>
-                        <div class="pillar-label">${isEn ? 'Virtual Discord view, member mod & 36 commands' : 'Vue Discord virtuelle, modération & 36 commandes'}</div>
+                        <div class="pillar-label">${isEn ? 'Virtual Discord view, member mod & 40 commands' : 'Vue Discord virtuelle, modération & 40 commandes'}</div>
                     </div>
                 </section>
 
@@ -409,7 +409,7 @@
                     <div class="footer-col">
                         <h4>${isEn ? 'Navigation' : 'Navigation'}</h4>
                         <a href="#home">${isEn ? 'Home' : 'Accueil'}</a>
-                        <a href="#commands">${isEn ? '36 Commands' : '36 Commandes'}</a>
+                        <a href="#commands">${isEn ? '40 Commands' : '40 Commandes'}</a>
                         <a href="#status">${isEn ? 'Live Status' : 'Statut Temps Réel'}</a>
                         <a href="#profile">Dashboard</a>
                     </div>
@@ -428,7 +428,7 @@
                 </div>
                 <div class="footer-bottom">
                     <span>© ${new Date().getFullYear()} ShieldGuard Core Security. ${isEn ? 'All rights reserved.' : 'Tous droits réservés.'}</span>
-                    <span class="mono">ShieldGuard v6.0 • 36 Commands • 24/7</span>
+                    <span class="mono">ShieldGuard v6.0 • 40 Commands • 24/7</span>
                 </div>
             </footer>
         `;
