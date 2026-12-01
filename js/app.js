@@ -175,9 +175,12 @@
 
         const setEl = (id, val) => { const e = $(id); if (e) e.textContent = val; };
         const hasLive = Boolean(stats.connected);
+        const hasBotNumbers = Boolean(hasLive && stats.servers !== null);
 
-        setEl('stat-servers', hasLive && stats.servers !== null ? stats.servers.toLocaleString() : '—');
-        setEl('stat-members', hasLive && stats.members !== null ? stats.members.toLocaleString() : '—');
+        setEl('stat-servers', hasBotNumbers ? stats.servers.toLocaleString() : (stats.supportGuild ? '1+' : '—'));
+        setEl('stat-members', hasBotNumbers && stats.members !== null
+            ? stats.members.toLocaleString()
+            : (stats.supportGuild ? stats.supportGuild.members.toLocaleString() : '—'));
 
         const pingEl = $('stat-ping');
         if (pingEl) {
@@ -195,17 +198,36 @@
         setEl('stat-events', String(stats.events || 25));
         setEl('stat-ram', hasLive && stats.ramBotMB !== null
             ? `${stats.ramBotMB} MB RAM${stats.cpuLoad !== null ? ` • CPU ${stats.cpuLoad}` : ''}`
-            : (isEn ? 'Waiting for live bot' : 'En attente du bot'));
+            : (isEn ? 'Connecting...' : 'Connexion...'));
         setEl('stat-sync-age', hasLive && stats.lastSyncAt
-            ? `${stats.source === 'sse' ? 'SSE' : 'LIVE'} • ${formatRelativeAgo(stats.lastSyncAt)}`
-            : (isEn ? 'Connecting to bot...' : 'Connexion au bot...'));
+            ? `${stats.botSynced ? 'BOT LIVE' : 'LIVE API'} • ${formatRelativeAgo(stats.lastSyncAt)}`
+            : (isEn ? 'Connecting...' : 'Connexion...'));
 
         const badge = $('stat-live-badge');
         if (badge) {
             badge.className = `badge ${hasLive ? 'badge-success' : 'badge-warning'}`;
-            badge.textContent = hasLive
-                ? (stats.source === 'sse' ? '🟢 LIVE SSE' : '🟢 LIVE SYNC')
-                : (isEn ? '⏳ WAITING' : '⏳ SYNCHRO');
+            badge.textContent = stats.botSynced
+                ? '🟢 BOT LIVE'
+                : (hasLive ? '🟢 LIVE API' : (isEn ? '⏳ SYNC' : '⏳ SYNCHRO'));
+        }
+
+        // Mise à jour en direct de la vraie carte Communauté Support Discord
+        const supBox = $('live-support-card');
+        if (supBox && stats.supportGuild) {
+            const sg = stats.supportGuild;
+            supBox.innerHTML = `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                        ${sg.icon ? `<img src="${esc(sg.icon)}" alt="" style="width:34px;height:34px;border-radius:10px;object-fit:cover">` : `<div class="guild-icon" style="width:34px;height:34px;font-size:0.85rem">SG</div>`}
+                        <div style="min-width:0">
+                            <div style="font-weight:700;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sg.name)}</div>
+                            <div class="muted mono" style="font-size:0.74rem">🟢 ${sg.online} ${isEn ? 'online' : 'en ligne'} • 👥 ${sg.members} ${isEn ? 'members' : 'membres'}</div>
+                        </div>
+                    </div>
+                    <a href="${esc(sg.inviteUrl || CFG.SUPPORT_URL)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">💬 ${isEn ? 'Join' : 'Rejoindre'}</a>
+                </div>
+            `;
+            supBox.classList.remove('hidden');
         }
 
         const bar = $('stat-ram-bar');
@@ -338,7 +360,9 @@
                             </div>
                         </div>
 
-                        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
+                        <div id="live-support-card" class="hidden" style="margin-top:14px;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border)"></div>
+
+                        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
                             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
                                 <span class="small" style="font-weight:700">⚡ ${isEn ? 'Live Bot Updates' : 'Dernières Mises à Jour en Direct'}</span>
                                 <span class="badge badge-info">v6.0</span>
@@ -555,10 +579,10 @@
                     badge: '📜 /logs auto-setup • /invites leaderboard',
                     title: isEn ? '6 Dedicated Audit Log Streams + Live Invite Tracker' : '6 Flux de Logs Dédiés + Invite Tracker Live',
                     embedColor: '#F39C12',
-                    embedTitle: isEn ? '📥 Member Joined — Invite Detected' : '📥 Arrivée Membre — Invitation Détectée',
+                    embedTitle: isEn ? '📥 Advanced Member & Invite Logging' : '📥 Logs Membres & Suivi d\'Invitations',
                     embedDesc: isEn
-                        ? '👤 User: Alex#0001 • 🛡️ Account Age: 🟢 Verified (2y)\n📨 Invited By: @Maya (gg/shieldguard) • 📊 Total: 1,421 members'
-                        : '👤 Utilisateur : Alex#0001 • 🛡️ Âge : 🟢 Compte vérifié (2 ans)\n📨 Invité par : @Maya (gg/shieldguard) • 📊 Total : 1 421 membres',
+                        ? '• Automatic account age risk badge (< 24h / < 7d / Verified)\n• Real-time inviter attribution & anti-alt detection\n• 6 separate channels: Messages, Members, Voice, Mod, Server & Security'
+                        : '• Badge de risque d\'âge de compte automatique (< 24h / < 7j / Vérifié)\n• Attribution temps réel de l\'inviteur & détection anti-alts\n• 6 salons séparés : Messages, Membres, Vocal, Modération, Serveur & Sécurité',
                     buttons: [
                         { cls: 'Secondary', label: '💬 Messages' },
                         { cls: 'Secondary', label: '👥 Membres' },

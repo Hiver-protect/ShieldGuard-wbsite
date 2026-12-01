@@ -7,7 +7,7 @@ window.SHIELDGUARD_CONFIG = {
     BOT_NAME: 'ShieldGuard',
     VERSION: '6.0.0',
     SUPPORT_URL: 'https://discord.gg/xzFhXQU9WR',
-    DEFAULT_INVITE_URL: 'https://discord.com/oauth2/authorize?client_id=123456789012345678&permissions=8&scope=bot%20applications.commands',
+    DEFAULT_INVITE_URL: 'https://discord.gg/xzFhXQU9WR',
     // Utilise automatiquement l'origine du serveur Render / local (same-origin HTTPS)
     API_URL: window.location.hostname.endsWith('github.io') ? '' : window.location.origin,
     // Flux public des stats temps réel publiées par le bot (branche live-data)
