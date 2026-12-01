@@ -2374,40 +2374,133 @@
             const w = { ...(d.welcome || {}) };
             const arMem = new Set(c.autoroles?.members || []);
             const arBot = new Set(c.autoroles?.bots || []);
+            let previewMode = 'welcome'; // 'welcome' | 'leave'
+            let selTheme = w.cardTheme || 'aurora';
+            let selLeaveTheme = w.leaveCardTheme || 'crimson';
+
+            const CARD_GRADIENTS = {
+                aurora: 'linear-gradient(135deg,#0F2027,#203A43,#2C5364)',
+                crimson: 'linear-gradient(135deg,#2A0812,#7B1E2B,#181028)',
+                cyber: 'linear-gradient(135deg,#0F172A,#312E81,#1E3A8A)',
+                sunset: 'linear-gradient(135deg,#2D142C,#801336,#C72C41)',
+                emerald: 'linear-gradient(135deg,#06281E,#0F5132,#134E4A)',
+                midnight: 'linear-gradient(135deg,#0B0D14,#161B2E,#0F172A)'
+            };
 
             body.innerHTML = `
                 <div class="two-col">
                     <div class="card">
-                        <div class="card-header"><h3 class="card-title">👋 ${isEn ? 'Welcome & Departures' : 'Bienvenue & Départs'}</h3></div>
-                        <div class="toggle-row">
-                            <div><div class="toggle-title">${isEn ? 'Enable Welcome Messages' : 'Activer les Messages de Bienvenue'}</div></div>
-                            <label class="switch"><input type="checkbox" id="w-enabled" ${w.enabled !== false ? 'checked' : ''}><span class="slider"></span></label>
+                        <div class="card-header">
+                            <h3 class="card-title">🎨 ${isEn ? 'Welcome & Goodbye Card Studio' : 'Studio Cartes Bienvenue & Départ'}</h3>
+                            <div style="display:flex;gap:6px">
+                                <button class="pill active" id="w-mode-welcome">📥 ${isEn ? 'Welcome' : 'Bienvenue'}</button>
+                                <button class="pill" id="w-mode-leave">🚪 ${isEn ? 'Goodbye' : 'Départ'}</button>
+                            </div>
                         </div>
-                        <div class="form-group" style="margin-top:12px">
-                            <label class="form-label">📥 ${isEn ? 'Welcome Channel' : 'Salon de Bienvenue'}</label>
-                            <select id="w-chan" class="select">${channelOptions(r.textChannels, w.channelId)}</select>
+
+                        <div id="w-panel-welcome">
+                            <div class="toggle-row">
+                                <div><div class="toggle-title">${isEn ? 'Enable Welcome' : 'Activer la Bienvenue'}</div></div>
+                                <label class="switch"><input type="checkbox" id="w-enabled" ${w.enabled !== false ? 'checked' : ''}><span class="slider"></span></label>
+                            </div>
+                            <div class="toggle-row">
+                                <div><div class="toggle-title">🖼️ ${isEn ? 'Graphical Banner Card (PNG)' : 'Carte Graphique Bannière (PNG)'}</div></div>
+                                <label class="switch"><input type="checkbox" id="w-card-enabled" ${w.cardEnabled !== false ? 'checked' : ''}><span class="slider"></span></label>
+                            </div>
+                            <div class="form-group" style="margin-top:12px">
+                                <label class="form-label">📥 ${isEn ? 'Welcome Channel' : 'Salon de Bienvenue'}</label>
+                                <select id="w-chan" class="select">${channelOptions(r.textChannels, w.channelId)}</select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">💬 ${isEn ? 'Message above card' : 'Message au-dessus de la carte'} ({user}, {server}, {count})</label>
+                                <input type="text" id="w-msg" class="input" value="${esc(w.message || 'Bienvenue {user} sur **{server}** !')}">
+                            </div>
+                            <div class="two-col" style="gap:10px">
+                                <div class="form-group">
+                                    <label class="form-label">🏷️ ${isEn ? 'Card Title' : 'Titre sur la Carte'}</label>
+                                    <input type="text" id="w-card-title" class="input" maxlength="28" value="${esc(w.cardTitle || 'BIENVENUE')}">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">✨ ${isEn ? 'Subtitle (optional)' : 'Sous-titre (optionnel)'}</label>
+                                    <input type="text" id="w-card-sub" class="input" maxlength="50" value="${esc(w.cardSubtitle ?? 'Membre #{count}')}">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">🖼️ ${isEn ? 'Custom Background Image URL (optional)' : 'URL Image de Fond Custom (optionnel)'}</label>
+                                <input type="url" id="w-card-bg" class="input" value="${esc(w.cardBackgroundUrl || '')}" placeholder="https://...">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">🎨 ${isEn ? 'Theme Preset & Avatar Ring' : 'Thème de Fond & Anneau Avatar'}</label>
+                                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                                    <div class="banner-presets" style="flex:1;min-width:180px">
+                                        ${Object.entries(CARD_GRADIENTS).map(([k, bg]) => `
+                                            <button class="banner-chip ${selTheme === k ? 'active' : ''}" style="background:${bg};height:32px" data-w-theme="${k}" title="${k}"></button>
+                                        `).join('')}
+                                    </div>
+                                    <input type="color" id="w-card-accent" value="${esc(w.cardAccent || '#FFFFFF')}" style="width:38px;height:34px;border:none;background:none;cursor:pointer" title="Couleur anneau avatar">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">🌑 ${isEn ? 'Background Darkness' : 'Assombrissement du Fond'} (<span id="w-ov-val">${w.cardOverlay ?? 42}</span>%)</label>
+                                <input type="range" id="w-card-ov" min="0" max="80" value="${w.cardOverlay ?? 42}" style="width:100%">
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label class="form-label">💬 ${isEn ? 'Welcome Message' : 'Message de Bienvenue'} ({user}, {server}, {count})</label>
-                            <textarea id="w-msg" class="textarea">${esc(w.message || '')}</textarea>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">🚪 ${isEn ? 'Leave Channel' : 'Salon des Départs'}</label>
-                            <select id="w-lchan" class="select">${channelOptions(r.textChannels, w.leaveChannelId)}</select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">👋 ${isEn ? 'Leave Message' : 'Message de Départ'}</label>
-                            <textarea id="w-lmsg" class="textarea">${esc(w.leaveMessage || '')}</textarea>
+
+                        <div id="w-panel-leave" class="hidden">
+                            <div class="toggle-row">
+                                <div><div class="toggle-title">🖼️ ${isEn ? 'Goodbye Banner Card (PNG)' : 'Carte Graphique de Départ (PNG)'}</div></div>
+                                <label class="switch"><input type="checkbox" id="w-lcard-enabled" ${w.leaveCardEnabled !== false ? 'checked' : ''}><span class="slider"></span></label>
+                            </div>
+                            <div class="form-group" style="margin-top:12px">
+                                <label class="form-label">🚪 ${isEn ? 'Leave Channel' : 'Salon des Départs'}</label>
+                                <select id="w-lchan" class="select">${channelOptions(r.textChannels, w.leaveChannelId)}</select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">👋 ${isEn ? 'Leave Message' : 'Message de Départ'}</label>
+                                <input type="text" id="w-lmsg" class="input" value="${esc(w.leaveMessage || 'Au revoir **{username}**, bonne continuation !')}">
+                            </div>
+                            <div class="two-col" style="gap:10px">
+                                <div class="form-group">
+                                    <label class="form-label">🏷️ ${isEn ? 'Card Title' : 'Titre sur la Carte'}</label>
+                                    <input type="text" id="w-lcard-title" class="input" maxlength="28" value="${esc(w.leaveCardTitle || 'AU REVOIR')}">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">✨ ${isEn ? 'Subtitle' : 'Sous-titre'}</label>
+                                    <input type="text" id="w-lcard-sub" class="input" maxlength="50" value="${esc(w.leaveCardSubtitle ?? '{server}')}">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">🖼️ ${isEn ? 'Goodbye Background URL (optional)' : 'URL Image de Fond Départ (optionnel)'}</label>
+                                <input type="url" id="w-lcard-bg" class="input" value="${esc(w.leaveCardBackgroundUrl || '')}" placeholder="https://...">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">🎨 ${isEn ? 'Theme & Ring Color' : 'Thème & Anneau Avatar'}</label>
+                                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                                    <div class="banner-presets" style="flex:1;min-width:180px">
+                                        ${Object.entries(CARD_GRADIENTS).map(([k, bg]) => `
+                                            <button class="banner-chip ${selLeaveTheme === k ? 'active' : ''}" style="background:${bg};height:32px" data-wl-theme="${k}" title="${k}"></button>
+                                        `).join('')}
+                                    </div>
+                                    <input type="color" id="w-lcard-accent" value="${esc(w.leaveCardAccent || '#ED4245')}" style="width:38px;height:34px;border:none;background:none;cursor:pointer">
+                                </div>
+                            </div>
                         </div>
                     </div>
 
                     <div style="display:flex;flex-direction:column;gap:18px">
                         <div class="card">
-                            <div class="card-header"><h3 class="card-title">👁️ ${isEn ? 'Welcome Live Preview' : 'Aperçu Bienvenue en Direct'}</h3></div>
-                            <div class="discord-preview">
-                                <div class="discord-embed" style="border-left-color:${esc(w.color || '#ED4245')}">
-                                    <div class="discord-embed-title">✨ Nouveau Membre • ${esc(d.guild.name)}</div>
-                                    <div class="discord-embed-desc" id="w-preview-text"></div>
+                            <div class="card-header">
+                                <h3 class="card-title">👁️ ${isEn ? 'Live Discord Card Preview' : 'Aperçu Discord en Direct'}</h3>
+                                <span class="badge badge-success">PNG 16:9</span>
+                            </div>
+                            <div class="discord-preview" style="padding:16px">
+                                <div id="w-preview-msg" style="margin-bottom:10px;font-size:0.9rem;color:#DBDEE1"></div>
+                                <div class="wcard-preview" id="w-card-preview">
+                                    <div class="wcard-overlay" id="w-card-ov-layer"></div>
+                                    <img class="wcard-av" id="w-card-av" src="${esc(session.user.avatar)}" alt="">
+                                    <div class="wcard-title" id="w-card-title-prev">BIENVENUE</div>
+                                    <div class="wcard-user">${esc((session.user.globalName || session.user.username).toUpperCase())}</div>
+                                    <div class="wcard-sub" id="w-card-sub-prev"></div>
                                 </div>
                             </div>
                         </div>
@@ -2425,12 +2518,32 @@
                 </div>
             `;
 
+            const repVars = (str) => String(str || '')
+                .replace(/{user}/g, `@${session.user.globalName}`)
+                .replace(/{username}/g, session.user.username)
+                .replace(/{server}/g, d.guild.name)
+                .replace(/{count}/g, String(d.guild.memberCount));
+
             const updateWelcomePreview = () => {
-                const raw = ($('w-msg').value || '👋 Bienvenue {user} sur {server} !')
-                    .replace(/{user}/g, `@${session.user.globalName}`)
-                    .replace(/{server}/g, d.guild.name)
-                    .replace(/{count}/g, String(d.guild.memberCount));
-                $('w-preview-text').textContent = raw;
+                const isLeave = previewMode === 'leave';
+                const rawMsg = isLeave ? $('w-lmsg').value : $('w-msg').value;
+                const title = isLeave ? $('w-lcard-title').value : $('w-card-title').value;
+                const sub = isLeave ? $('w-lcard-sub').value : $('w-card-sub').value;
+                const bgUrl = (isLeave ? $('w-lcard-bg').value : $('w-card-bg').value).trim();
+                const theme = isLeave ? selLeaveTheme : selTheme;
+                const accent = isLeave ? $('w-lcard-accent').value : $('w-card-accent').value;
+                const ov = Number($('w-card-ov').value || 42);
+                $('w-ov-val').textContent = String(ov);
+
+                $('w-preview-msg').textContent = repVars(rawMsg || 'Bienvenue {user} sur {server} !');
+                const cardEl = $('w-card-preview');
+                cardEl.style.backgroundImage = bgUrl && /^https?:\/\//i.test(bgUrl)
+                    ? `url("${bgUrl.replace(/"/g, '')}")`
+                    : (CARD_GRADIENTS[theme] || CARD_GRADIENTS.aurora);
+                $('w-card-ov-layer').style.background = `linear-gradient(180deg, rgba(8,10,16,${(ov * 0.006).toFixed(2)}), rgba(8,10,16,${Math.min(0.88, ov * 0.01 + 0.18).toFixed(2)}))`;
+                $('w-card-av').style.borderColor = accent;
+                $('w-card-title-prev').textContent = repVars(title || (isLeave ? 'AU REVOIR' : 'BIENVENUE')).toUpperCase();
+                $('w-card-sub-prev').textContent = repVars(sub);
             };
             updateWelcomePreview();
 
@@ -2438,14 +2551,58 @@
                 updateWelcomePreview();
                 showSaveBar('welcome', {
                     enabled: $('w-enabled').checked,
+                    cardEnabled: $('w-card-enabled').checked,
                     channelId: $('w-chan').value || null,
                     message: $('w-msg').value,
+                    cardTitle: $('w-card-title').value,
+                    cardSubtitle: $('w-card-sub').value,
+                    cardBackgroundUrl: $('w-card-bg').value.trim(),
+                    cardTheme: selTheme,
+                    cardAccent: $('w-card-accent').value,
+                    cardOverlay: Number($('w-card-ov').value || 42),
                     leaveEnabled: Boolean($('w-lchan').value),
+                    leaveCardEnabled: $('w-lcard-enabled').checked,
                     leaveChannelId: $('w-lchan').value || null,
                     leaveMessage: $('w-lmsg').value,
+                    leaveCardTitle: $('w-lcard-title').value,
+                    leaveCardSubtitle: $('w-lcard-sub').value,
+                    leaveCardBackgroundUrl: $('w-lcard-bg').value.trim(),
+                    leaveCardTheme: selLeaveTheme,
+                    leaveCardAccent: $('w-lcard-accent').value,
                     autoroles: { members: Array.from(arMem), bots: Array.from(arBot) }
                 });
             };
+
+            $('w-mode-welcome')?.addEventListener('click', () => {
+                previewMode = 'welcome';
+                $('w-mode-welcome').classList.add('active');
+                $('w-mode-leave').classList.remove('active');
+                $('w-panel-welcome').classList.remove('hidden');
+                $('w-panel-leave').classList.add('hidden');
+                updateWelcomePreview();
+            });
+            $('w-mode-leave')?.addEventListener('click', () => {
+                previewMode = 'leave';
+                $('w-mode-leave').classList.add('active');
+                $('w-mode-welcome').classList.remove('active');
+                $('w-panel-leave').classList.remove('hidden');
+                $('w-panel-welcome').classList.add('hidden');
+                updateWelcomePreview();
+            });
+            body.querySelectorAll('[data-w-theme]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selTheme = btn.getAttribute('data-w-theme');
+                    body.querySelectorAll('[data-w-theme]').forEach(b => b.classList.toggle('active', b === btn));
+                    emitWelcome();
+                });
+            });
+            body.querySelectorAll('[data-wl-theme]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selLeaveTheme = btn.getAttribute('data-wl-theme');
+                    body.querySelectorAll('[data-wl-theme]').forEach(b => b.classList.toggle('active', b === btn));
+                    emitWelcome();
+                });
+            });
             body.querySelectorAll('input, select, textarea').forEach(el => {
                 el.addEventListener('input', emitWelcome);
                 el.addEventListener('change', emitWelcome);
