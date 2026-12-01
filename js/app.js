@@ -698,14 +698,15 @@
     async function renderCommands() {
         const isEn = lang === 'en';
         const commands = await API.getCommands();
+        const countCat = (id) => commands.filter(c => c.cat === id).length;
         const cats = [
             { id: 'all', label: isEn ? `All (${commands.length})` : `Tout (${commands.length})` },
-            { id: 'security', label: isEn ? '🛡️ Security' : '🛡️ Sécurité' },
-            { id: 'tickets', label: '🎫 Tickets Pro' },
-            { id: 'voice', label: isEn ? '🔊 Voice & Logs' : '🔊 Vocaux & Logs' },
-            { id: 'community', label: isEn ? '🏆 Community' : '🏆 Communauté' },
-            { id: 'mod', label: isEn ? '⚖️ Moderation' : '⚖️ Modération' },
-            { id: 'config', label: '⚙️ Config' }
+            { id: 'security', label: `${isEn ? '🛡️ Security' : '🛡️ Sécurité'} (${countCat('security')})` },
+            { id: 'tickets', label: `🎫 Tickets (${countCat('tickets')})` },
+            { id: 'voice', label: `${isEn ? '🔊 Voice & Logs' : '🔊 Vocaux & Logs'} (${countCat('voice')})` },
+            { id: 'community', label: `${isEn ? '🏆 Community' : '🏆 Communauté'} (${countCat('community')})` },
+            { id: 'mod', label: `${isEn ? '⚖️ Mod' : '⚖️ Mod'} (${countCat('mod')})` },
+            { id: 'config', label: `⚙️ Config (${countCat('config')})` }
         ];
 
         const filtered = commands.filter(c => {
@@ -724,7 +725,7 @@
             <div class="container">
                 <div style="margin-bottom:24px">
                     <h1 style="margin:0 0 8px;font-size:2rem">📦 ${isEn ? 'Slash Commands Explorer' : 'Explorateur des Commandes Slash'}</h1>
-                    <p class="muted" style="margin:0">${isEn ? 'all 35 bilingual ShieldGuard v6.0 commands with native Discord autocompletion.' : 'Les 35 Commandes bilingues de ShieldGuard v6.0 avec autocomplétion Discord native.'}</p>
+                    <p class="muted" style="margin:0">${isEn ? `All ${commands.length} bilingual ShieldGuard v6.0 commands with native Discord autocompletion.` : `Les ${commands.length} commandes bilingues de ShieldGuard v6.0 avec autocomplétion Discord native.`}</p>
                 </div>
 
                 <div class="filter-bar">
