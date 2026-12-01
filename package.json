@@ -7,7 +7,7 @@
     "node": ">=18.0.0"
   },
   "scripts": {
-    "build": "node -e \"console.log('ShieldGuard Website ready for Render')\"",
+    "build": "echo ShieldGuard Website Ready",
     "start": "node server.js"
   },
   "license": "MIT"
