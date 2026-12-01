@@ -1923,6 +1923,34 @@
                     </div>
                     <button class="btn btn-primary btn-sm" id="btn-poll-send" style="margin-top:12px">📊 ${isEn ? 'Publish Poll to Discord' : 'Publier le Sondage sur Discord'}</button>
                 </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">🎉 ${isEn ? 'Live Giveaway Launcher' : 'Lancer un Giveaway en Direct'}</h3>
+                        <span class="badge badge-success">LIVE</span>
+                    </div>
+                    <div class="two-col" style="gap:10px">
+                        <div class="form-group">
+                            <label class="form-label">📍 ${isEn ? 'Channel' : 'Salon cible'}</label>
+                            <select id="gw-chan" class="select">${channelOptions(r.textChannels, '')}</select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">🎁 ${isEn ? 'Prize' : 'Récompense'}</label>
+                            <input type="text" id="gw-prize" class="input" maxlength="180" placeholder="${isEn ? 'Discord Nitro 1 Month' : 'Discord Nitro 1 Mois'}">
+                        </div>
+                    </div>
+                    <div class="two-col" style="gap:10px">
+                        <div class="form-group">
+                            <label class="form-label">⏰ ${isEn ? 'Duration (minutes)' : 'Durée (minutes)'}</label>
+                            <input type="number" id="gw-mins" class="input" min="1" max="10080" value="60">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">🏆 ${isEn ? 'Winners' : 'Gagnants'}</label>
+                            <input type="number" id="gw-win" class="input" min="1" max="10" value="1">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" id="btn-gw-send">🎉 ${isEn ? 'Start Giveaway on Discord' : 'Lancer le Giveaway sur Discord'}</button>
+                </div>
             `;
             const paintAnn = () => {
                 ann.channelId = $('an-chan').value;
@@ -1960,6 +1988,19 @@
                     toast(isEn ? '📊 Poll published to Discord!' : '📊 Sondage publié en direct sur Discord !');
                     $('poll-q').value = '';
                     ['poll-o1', 'poll-o2', 'poll-o3', 'poll-o4'].forEach(id => { if ($(id)) $(id).value = ''; });
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            $('btn-gw-send')?.addEventListener('click', async () => {
+                const channelId = $('gw-chan')?.value;
+                const prize = $('gw-prize')?.value.trim();
+                const minutes = Number($('gw-mins')?.value || 60);
+                const winners = Number($('gw-win')?.value || 1);
+                if (!channelId) return toast(isEn ? 'Choose a channel.' : 'Choisissez un salon.', 'error');
+                if (!prize) return toast(isEn ? 'Enter a prize.' : 'Entrez une récompense.', 'error');
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'create_giveaway', channelId, prize, minutes, winners });
+                    toast(isEn ? `🎉 Giveaway "${prize}" launched on Discord!` : `🎉 Giveaway "${prize}" lancé en direct sur Discord !`);
+                    $('gw-prize').value = '';
                 } catch (err) { toast(err.message, 'error'); }
             });
             return;
