@@ -2491,7 +2491,10 @@
                         <div class="card">
                             <div class="card-header">
                                 <h3 class="card-title">👁️ ${isEn ? 'Live Discord Card Preview' : 'Aperçu Discord en Direct'}</h3>
-                                <span class="badge badge-success">PNG 16:9</span>
+                                <div style="display:flex;gap:8px;align-items:center">
+                                    <span class="badge badge-success">PNG 16:9</span>
+                                    <button class="btn btn-primary btn-sm" id="btn-test-welcome">🚀 ${isEn ? 'Send Live Test' : 'Tester sur Discord'}</button>
+                                </div>
                             </div>
                             <div class="discord-preview" style="padding:16px">
                                 <div id="w-preview-msg" style="margin-bottom:10px;font-size:0.9rem;color:#DBDEE1"></div>
@@ -2502,6 +2505,11 @@
                                     <div class="wcard-user">${esc((session.user.globalName || session.user.username).toUpperCase())}</div>
                                     <div class="wcard-sub" id="w-card-sub-prev"></div>
                                 </div>
+                            </div>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px" id="w-saved-strip">
+                                <span class="badge ${w.channelId ? 'badge-success' : 'badge-warning'}">📥 ${isEn ? 'Welcome' : 'Bienvenue'}: ${esc((r.textChannels || []).find(ch => ch.id === w.channelId)?.name ? '#' + (r.textChannels || []).find(ch => ch.id === w.channelId).name : (isEn ? 'Not set' : 'Non défini'))}</span>
+                                <span class="badge ${w.leaveChannelId ? 'badge-success' : 'badge-info'}">🚪 ${isEn ? 'Leave' : 'Départ'}: ${esc((r.textChannels || []).find(ch => ch.id === w.leaveChannelId)?.name ? '#' + (r.textChannels || []).find(ch => ch.id === w.leaveChannelId).name : (isEn ? 'Not set' : 'Non défini'))}</span>
+                                <span class="badge badge-info">🖼️ ${w.cardEnabled !== false ? 'PNG 16:9 ACTIF' : 'Embed'}</span>
                             </div>
                         </div>
 
@@ -2547,31 +2555,51 @@
             };
             updateWelcomePreview();
 
+            const buildWelcomePayload = () => ({
+                enabled: $('w-enabled').checked,
+                cardEnabled: $('w-card-enabled').checked,
+                channelId: $('w-chan').value || null,
+                message: $('w-msg').value,
+                cardTitle: $('w-card-title').value,
+                cardSubtitle: $('w-card-sub').value,
+                cardBackgroundUrl: $('w-card-bg').value.trim(),
+                cardTheme: selTheme,
+                cardAccent: $('w-card-accent').value,
+                cardOverlay: Number($('w-card-ov').value || 42),
+                leaveEnabled: Boolean($('w-lchan').value),
+                leaveCardEnabled: $('w-lcard-enabled').checked,
+                leaveChannelId: $('w-lchan').value || null,
+                leaveMessage: $('w-lmsg').value,
+                leaveCardTitle: $('w-lcard-title').value,
+                leaveCardSubtitle: $('w-lcard-sub').value,
+                leaveCardBackgroundUrl: $('w-lcard-bg').value.trim(),
+                leaveCardTheme: selLeaveTheme,
+                leaveCardAccent: $('w-lcard-accent').value,
+                autoroles: { members: Array.from(arMem), bots: Array.from(arBot) }
+            });
+
             const emitWelcome = () => {
                 updateWelcomePreview();
-                showSaveBar('welcome', {
-                    enabled: $('w-enabled').checked,
-                    cardEnabled: $('w-card-enabled').checked,
-                    channelId: $('w-chan').value || null,
-                    message: $('w-msg').value,
-                    cardTitle: $('w-card-title').value,
-                    cardSubtitle: $('w-card-sub').value,
-                    cardBackgroundUrl: $('w-card-bg').value.trim(),
-                    cardTheme: selTheme,
-                    cardAccent: $('w-card-accent').value,
-                    cardOverlay: Number($('w-card-ov').value || 42),
-                    leaveEnabled: Boolean($('w-lchan').value),
-                    leaveCardEnabled: $('w-lcard-enabled').checked,
-                    leaveChannelId: $('w-lchan').value || null,
-                    leaveMessage: $('w-lmsg').value,
-                    leaveCardTitle: $('w-lcard-title').value,
-                    leaveCardSubtitle: $('w-lcard-sub').value,
-                    leaveCardBackgroundUrl: $('w-lcard-bg').value.trim(),
-                    leaveCardTheme: selLeaveTheme,
-                    leaveCardAccent: $('w-lcard-accent').value,
-                    autoroles: { members: Array.from(arMem), bots: Array.from(arBot) }
-                });
+                showSaveBar('welcome', buildWelcomePayload());
             };
+
+            $('btn-test-welcome')?.addEventListener('click', async () => {
+                const isLeave = previewMode === 'leave';
+                const chId = isLeave ? ($('w-lchan').value || $('w-chan').value) : $('w-chan').value;
+                if (!chId) return toast(isEn ? 'Select a target channel first!' : 'Sélectionnez d\'abord un salon cible !', 'error');
+                try {
+                    // Sauvegarde d'abord la config actuelle en temps réel, puis envoie le test
+                    await API.saveGuildSection(activeGuildId, 'welcome', buildWelcomePayload());
+                    hideSaveBar();
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', {
+                        action: isLeave ? 'test_leave' : 'test_welcome',
+                        channelId: chId,
+                        username: session.user.globalName || session.user.username,
+                        avatarUrl: session.user.avatar
+                    });
+                    toast(isEn ? '🚀 Live test card sent to Discord!' : '🚀 Carte de test envoyée en direct sur Discord !');
+                } catch (err) { toast(err.message, 'error'); }
+            });
 
             $('w-mode-welcome')?.addEventListener('click', () => {
                 previewMode = 'welcome';
