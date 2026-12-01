@@ -1173,11 +1173,14 @@
                             <div class="muted small">🛡️ ${d.audit?.score ?? 0}/100 • 👥 ${(g.memberCount || 0).toLocaleString()}</div>
                         </div>
                     </div>
-                    <div class="sync-chip ${d.syncStatus === 'syncing' ? 'syncing' : ''}" id="guild-sync-chip">
-                        <span class="pulse-dot"></span>
-                        <span id="guild-sync-text">${d.syncStatus === 'syncing'
-                            ? (isEn ? 'Syncing with Discord...' : 'Synchro vers Discord...')
-                            : (isEn ? `Synced (${syncTimeText})` : `Synchronisé (${syncTimeText})`)}</span>
+                    <div class="sync-chip ${d.syncStatus === 'syncing' ? 'syncing' : ''}" id="guild-sync-chip" style="justify-content:space-between">
+                        <span style="display:flex;align-items:center;gap:8px;min-width:0">
+                            <span class="pulse-dot"></span>
+                            <span id="guild-sync-text" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.syncStatus === 'syncing'
+                                ? (isEn ? 'Syncing with Discord...' : 'Synchro vers Discord...')
+                                : (isEn ? `Live (${syncTimeText})` : `En direct (${syncTimeText})`)}</span>
+                        </span>
+                        <button class="btn-icon" id="btn-guild-refresh" title="${isEn ? 'Refresh now' : 'Actualiser maintenant'}" style="width:24px;height:24px;font-size:0.78rem;border:none;background:transparent">🔄</button>
                     </div>
                     ${tabGroups.map(grp => `
                         <div class="sidebar-section-label">${esc(grp.title)}</div>
@@ -1240,14 +1243,16 @@
             renderDashboardFrame();
         });
 
-        $('btn-dash-refresh')?.addEventListener('click', async () => {
+        const doManualRefresh = async () => {
             try {
                 activeGuildData = await API.getGuildOverview(activeGuildId);
                 hideSaveBar();
                 toast(isEn ? '🔄 Refreshed live state from Discord!' : '🔄 État réel actualisé depuis Discord !');
                 renderDashboardFrame();
             } catch (err) { toast(err.message, 'error'); }
-        });
+        };
+        $('btn-dash-refresh')?.addEventListener('click', doManualRefresh);
+        $('btn-guild-refresh')?.addEventListener('click', doManualRefresh);
 
         renderDashTabBody();
     }

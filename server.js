@@ -399,7 +399,22 @@ function applyOptimisticOverviewPatch(overview, section, body, actorName = null)
         } else if (body.action === 'toggle_lockdown') {
             next.lockdownActive = !next.lockdownActive;
         } else if (body.action === 'release_quarantine' && body.userId) {
-            next.quarantine = next.quarantine.filter(q => q.userId !== body.userId);
+            next.quarantine = (next.quarantine || []).filter(q => q.userId !== body.userId);
+            if (Array.isArray(next.members)) {
+                const m = next.members.find(x => x.id === body.userId);
+                if (m) m.quarantined = false;
+            }
+        } else if (body.action === 'member_quarantine' && body.userId && Array.isArray(next.members)) {
+            const m = next.members.find(x => x.id === body.userId);
+            if (m) m.quarantined = true;
+        } else if (body.action === 'member_timeout' && body.userId && Array.isArray(next.members)) {
+            const m = next.members.find(x => x.id === body.userId);
+            if (m) m.timedOut = true;
+        } else if (body.action === 'member_untimeout' && body.userId && Array.isArray(next.members)) {
+            const m = next.members.find(x => x.id === body.userId);
+            if (m) m.timedOut = false;
+        } else if ((body.action === 'member_kick' || body.action === 'member_ban') && body.userId && Array.isArray(next.members)) {
+            next.members = next.members.filter(x => x.id !== body.userId);
         }
     }
 
