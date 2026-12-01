@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file config.js
  * @description Configuration globale du site ShieldGuard, catalogue des 33 commandes et données démo interactives.
  */

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file app.js
  * @description Application SPA complète ShieldGuard v6.0 : Accueil Temps Réel, Explorateur 35 Commandes, Profil Utilisateur & Dashboard Multi-Serveurs.
  */
@@ -69,10 +69,11 @@
     function showSaveBar(section, payload) {
         draftSection = section;
         draftPayload = payload;
+        const count = payload && typeof payload === 'object' ? Object.keys(payload).length : 1;
         $('save-bar').classList.remove('hidden');
         $('save-bar-text').textContent = lang === 'en'
-            ? '⚠️ You have unsaved changes'
-            : '⚠️ Modifications non enregistrées';
+            ? `⚠️ Unsaved changes (${count} field${count > 1 ? 's' : ''}) — Ready to sync to Discord`
+            : `⚠️ Modifications non enregistrées (${count} champ${count > 1 ? 's' : ''}) — Prêt à synchroniser sur Discord`;
     }
 
     function hideSaveBar() {
@@ -1072,25 +1073,50 @@
             (list || []).map(r => `<option value="${esc(r.id)}" ${r.id === selectedId ? 'selected' : ''}>@${esc(r.name)}</option>`).join('');
     }
 
+    let virtualSelectedChannelId = null;
+
     function renderDashboardFrame() {
         const isEn = lang === 'en';
         const d = activeGuildData;
         const g = d.guild;
         const initials = g.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-        const tabs = [
-            { id: 'overview', icon: '📊', label: isEn ? 'Overview & Audit' : 'Vue d\'Ensemble' },
-            { id: 'security', icon: '🛡️', label: isEn ? 'Security & Guard' : 'Sécurité & Guard' },
-            { id: 'automod', icon: '🤖', label: isEn ? 'Auto-Moderation' : 'Auto-Modération' },
-            { id: 'tickets', icon: '🎫', label: 'Tickets Pro Studio' },
-            { id: 'voicelogs', icon: '🔊', label: isEn ? 'TempVoice & Logs' : 'Vocaux & 6 Logs' },
-            { id: 'welcome', icon: '👋', label: isEn ? 'Welcome & Roles' : 'Bienvenue & Rôles' },
-            { id: 'community', icon: '🏆', label: isEn ? 'Community & Tools' : 'Communauté & Outils' },
-            { id: 'announce', icon: '📢', label: isEn ? 'Announcements' : 'Annonces' },
-            { id: 'activity', icon: '🧾', label: isEn ? 'Activity & Backup' : 'Journal & Export' }
+        const tabGroups = [
+            {
+                title: isEn ? 'GENERAL' : 'GÉNÉRAL',
+                items: [
+                    { id: 'overview', icon: '📊', label: isEn ? 'Overview & Audit' : 'Vue d\'Ensemble', badge: `${d.audit?.score ?? 0}/100` },
+                    { id: 'virtual', icon: '🖥️', label: isEn ? 'Virtual Discord View' : 'Aperçu Virtuel Discord', badge: 'LIVE' }
+                ]
+            },
+            {
+                title: isEn ? 'PROTECTION' : 'PROTECTION',
+                items: [
+                    { id: 'security', icon: '🛡️', label: isEn ? 'Security & Guard' : 'Sécurité & Guard' },
+                    { id: 'automod', icon: '🤖', label: isEn ? 'Auto-Moderation' : 'Auto-Modération', badge: d.config?.badWords?.length ? `${d.config.badWords.length}` : '' }
+                ]
+            },
+            {
+                title: isEn ? 'MODULES' : 'MODULES',
+                items: [
+                    { id: 'tickets', icon: '🎫', label: 'Tickets Pro Studio', badge: `${d.tickets?.categories?.length || 0}` },
+                    { id: 'voicelogs', icon: '🔊', label: isEn ? 'TempVoice & Logs' : 'Vocaux & 6 Logs' },
+                    { id: 'welcome', icon: '👋', label: isEn ? 'Welcome & Roles' : 'Bienvenue & Rôles' },
+                    { id: 'community', icon: '🏆', label: isEn ? 'Community & Tools' : 'Communauté & Outils' }
+                ]
+            },
+            {
+                title: isEn ? 'TOOLS' : 'OUTILS',
+                items: [
+                    { id: 'announce', icon: '📢', label: isEn ? 'Announcements' : 'Annonces' },
+                    { id: 'activity', icon: '🧾', label: isEn ? 'Activity & Export' : 'Journal & Export' }
+                ]
+            }
         ];
 
+        const syncTimeText = d.lastBotSyncAt ? formatRelativeAgo(d.lastBotSyncAt) : (isEn ? 'live' : 'en direct');
+
         $('app-root').innerHTML = `
-            <div class="dash-layout">
+            <div class="dash-layout fade-up">
                 <aside class="dash-sidebar">
                     <div class="sidebar-guild">
                         <div class="guild-icon">
@@ -1105,19 +1131,52 @@
                         <span class="pulse-dot"></span>
                         <span id="guild-sync-text">${d.syncStatus === 'syncing'
                             ? (isEn ? 'Syncing with Discord...' : 'Synchro vers Discord...')
-                            : (isEn ? 'Synced with Discord' : 'Synchronisé avec Discord')}</span>
+                            : (isEn ? `Synced (${syncTimeText})` : `Synchronisé (${syncTimeText})`)}</span>
                     </div>
-                    ${tabs.map(t => `
-                        <button class="sidebar-btn ${activeTab === t.id ? 'active' : ''}" data-dash-tab="${t.id}">
-                            <span>${t.icon}</span><span>${esc(t.label)}</span>
-                        </button>
+                    ${tabGroups.map(grp => `
+                        <div class="sidebar-section-label">${esc(grp.title)}</div>
+                        ${grp.items.map(t => `
+                            <button class="sidebar-btn ${activeTab === t.id ? 'active' : ''}" data-dash-tab="${t.id}" style="justify-content:space-between">
+                                <span style="display:flex;align-items:center;gap:10px"><span>${t.icon}</span><span>${esc(t.label)}</span></span>
+                                ${t.badge ? `<span class="badge ${t.badge === 'LIVE' ? 'badge-success' : 'badge-info'}" style="font-size:0.65rem;padding:2px 7px">${esc(t.badge)}</span>` : ''}
+                            </button>
+                        `).join('')}
                     `).join('')}
-                    <div style="border-top:1px solid var(--border);margin-top:8px;padding-top:10px">
+                    <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px">
                         <a href="#profile" class="sidebar-btn" style="text-decoration:none">↩️ ${isEn ? 'Switch Server' : 'Changer de Serveur'}</a>
                     </div>
                 </aside>
 
-                <section class="dash-content" id="dash-tab-body"></section>
+                <section class="dash-content">
+                    <div class="dash-topbar">
+                        <div class="dash-topbar-left">
+                            <div class="guild-icon" style="width:46px;height:46px">
+                                ${g.icon ? `<img src="${esc(g.icon)}" alt="">` : esc(initials)}
+                            </div>
+                            <div style="min-width:0">
+                                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                                    <h2 style="margin:0;font-size:1.25rem;font-weight:800">${esc(g.name)}</h2>
+                                    <span class="badge ${(d.audit?.score ?? 0) >= 80 ? 'badge-success' : ((d.audit?.score ?? 0) >= 50 ? 'badge-warning' : 'badge-danger')}">🛡️ ${d.audit?.score ?? 0}/100</span>
+                                </div>
+                                <div class="dash-topbar-meta">
+                                    <span>👥 ${(g.memberCount || 0).toLocaleString()} ${isEn ? 'members' : 'membres'}</span>
+                                    <span>•</span>
+                                    <span>💬 ${(d.resources?.textChannels?.length || 0) + (d.resources?.voiceChannels?.length || 0)} ${isEn ? 'channels' : 'salons'}</span>
+                                    <span>•</span>
+                                    <span>🏷️ ${d.resources?.roles?.length || 0} ${isEn ? 'roles' : 'rôles'}</span>
+                                    <span>•</span>
+                                    <span>💎 ${g.boostCount || 0} boosts</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dash-topbar-actions">
+                            <button class="btn btn-secondary btn-sm" id="btn-dash-virtual-jump">🖥️ ${isEn ? 'Virtual View' : 'Vue Virtuelle'}</button>
+                            <button class="btn btn-secondary btn-sm" id="btn-dash-refresh">🔄 ${isEn ? 'Refresh from Discord' : 'Actualiser Discord'}</button>
+                        </div>
+                    </div>
+
+                    <div id="dash-tab-body" style="display:flex;flex-direction:column;gap:20px"></div>
+                </section>
             </div>
         `;
 
@@ -1129,6 +1188,21 @@
             });
         });
 
+        $('btn-dash-virtual-jump')?.addEventListener('click', () => {
+            hideSaveBar();
+            activeTab = 'virtual';
+            renderDashboardFrame();
+        });
+
+        $('btn-dash-refresh')?.addEventListener('click', async () => {
+            try {
+                activeGuildData = await API.getGuildOverview(activeGuildId);
+                hideSaveBar();
+                toast(isEn ? '🔄 Refreshed live state from Discord!' : '🔄 État réel actualisé depuis Discord !');
+                renderDashboardFrame();
+            } catch (err) { toast(err.message, 'error'); }
+        });
+
         renderDashTabBody();
     }
 
@@ -1138,6 +1212,281 @@
         const d = activeGuildData;
         const c = d.config;
         const r = d.resources;
+
+        // ------------------------------------------
+        // TAB: VIRTUAL DISCORD SERVER VIEW (Voir ce qui est déjà sur Discord + aperçu live!)
+        // ------------------------------------------
+        if (activeTab === 'virtual') {
+            const t = d.tickets || {};
+            const w = d.welcome || {};
+            const adv = c.advancedLogs || {};
+            const allText = r.textChannels || [];
+            const allVoice = r.voiceChannels || [];
+            const allCats = r.categories || [];
+            const allRoles = r.roles || [];
+
+            // Carte des badges déjà configurés sur Discord par ID de salon
+            const getChannelTags = (chId) => {
+                const tags = [];
+                if (t.panelChannelId === chId) tags.push({ label: '🎫 Panel', tab: 'tickets', kind: 'tickets' });
+                if (t.logChannelId === chId) tags.push({ label: '📜 Logs Tickets', tab: 'tickets', kind: 'logs' });
+                if (w.channelId === chId) tags.push({ label: '👋 Bienvenue', tab: 'welcome', kind: 'welcome' });
+                if (w.leaveChannelId === chId) tags.push({ label: '🚪 Départs', tab: 'welcome', kind: 'leave' });
+                if (c.honeypotChannel === chId) tags.push({ label: '🍯 Honeypot', tab: 'security', kind: 'honeypot' });
+                if (c.tempVoiceHub === chId) tags.push({ label: '➕ Hub Vocal', tab: 'voicelogs', kind: 'voicehub' });
+                if (c.tempVoicePanelChannel === chId) tags.push({ label: '🎛️ Panel Vocal', tab: 'voicelogs', kind: 'voicepanel' });
+                if (c.logChannel === chId) tags.push({ label: '🛡️ Logs Principal', tab: 'voicelogs', kind: 'logs' });
+                for (const [k, v] of Object.entries(adv)) {
+                    if (v === chId) tags.push({ label: `📜 Log ${k}`, tab: 'voicelogs', kind: 'logs' });
+                }
+                if (c.levelChannel === chId) tags.push({ label: '🏆 Niveaux', tab: 'community', kind: 'community' });
+                if (c.starboardChannel === chId) tags.push({ label: '⭐ Starboard', tab: 'community', kind: 'community' });
+                if (c.birthdayChannel === chId) tags.push({ label: '🎂 Anniv', tab: 'community', kind: 'community' });
+                if (c.suggestChannel === chId) tags.push({ label: '💡 Suggest', tab: 'community', kind: 'community' });
+                return tags;
+            };
+
+            const allChannels = [
+                ...allText.map(ch => ({ ...ch, isVoice: false })),
+                ...allVoice.map(ch => ({ ...ch, isVoice: true }))
+            ];
+
+            // Sélectionne par défaut un salon déjà configuré (ex: panel tickets ou bienvenue) sinon le premier salon
+            if (!virtualSelectedChannelId || !allChannels.some(ch => ch.id === virtualSelectedChannelId)) {
+                const prioritized = allChannels.find(ch => getChannelTags(ch.id).length > 0) || allChannels[0];
+                virtualSelectedChannelId = prioritized?.id || null;
+            }
+
+            const selectedCh = allChannels.find(ch => ch.id === virtualSelectedChannelId) || null;
+            const selectedTags = selectedCh ? getChannelTags(selectedCh.id) : [];
+
+            const renderChannelBtn = (ch) => {
+                const tags = getChannelTags(ch.id);
+                const icon = ch.isVoice ? '🔊' : '#';
+                return `
+                    <button class="vdiscord-ch ${ch.id === virtualSelectedChannelId ? 'active' : ''}" data-vch="${esc(ch.id)}">
+                        <span style="opacity:0.65">${icon}</span>
+                        <span class="vdiscord-ch-name">${esc(ch.name)}</span>
+                        ${tags[0] ? `<span class="vdiscord-ch-tag">${esc(tags[0].label)}</span>` : ''}
+                    </button>
+                `;
+            };
+
+            // Construction de l'arborescence réelle Discord (sans catégorie + par catégorie)
+            const orphanChs = allChannels.filter(ch => !ch.parentId);
+            const treeHtml = [
+                orphanChs.map(renderChannelBtn).join(''),
+                ...allCats.map(cat => {
+                    const kids = allChannels.filter(ch => ch.parentId === cat.id);
+                    if (!kids.length) return '';
+                    return `<div class="vdiscord-cat">▾ ${esc(cat.name)}</div>${kids.map(renderChannelBtn).join('')}`;
+                })
+            ].join('');
+
+            // Construction de l'aperçu en direct du salon sélectionné
+            let chatPreviewHtml = '';
+            if (!selectedCh) {
+                chatPreviewHtml = `<p class="muted small">${isEn ? 'No channels synced yet from Discord.' : 'Aucun salon synchronisé pour le moment.'}</p>`;
+            } else if (selectedTags.some(x => x.kind === 'tickets')) {
+                const desc = (t.panelDescription || 'Sélectionnez une catégorie ci-dessous.')
+                    .replace(/\\n/g, '\n')
+                    .replace(/{server}/g, d.guild.name)
+                    .replace(/{support}/g, '@Support');
+                const catsHtml = (t.categories || []).map(cat =>
+                    `<div>${esc(cat.emoji || '🎫')} <strong>${esc(cat.label)}</strong> — <span style="color:#B5BAC1">${esc(cat.description || '')}</span></div>`
+                ).join('');
+                const compHtml = t.panelStyle === 'buttons'
+                    ? (t.categories || []).slice(0, 5).map(cat => `<span class="discord-btn ${esc(cat.buttonStyle || 'Primary')}">${esc(cat.emoji || '🎫')} ${esc(cat.label)}</span>`).join('')
+                    : `<div class="discord-select"><span>🎫 ${isEn ? 'Choose a ticket category...' : 'Choisissez une catégorie pour ouvrir un ticket...'}</span><span>▾</span></div>`;
+                chatPreviewHtml = `
+                    <div class="discord-msg-head">
+                        <div class="discord-bot-avatar">SG</div>
+                        <div><strong>ShieldGuard</strong><span class="discord-bot-tag">APP</span> <span class="muted small">• ${isEn ? 'Live Ticket Panel' : 'Panneau Tickets Déployé'}</span></div>
+                    </div>
+                    <div class="discord-embed" style="border-left-color:${esc(t.panelColor || '#ED4245')}">
+                        <div class="discord-embed-author">${esc(d.guild.name.toUpperCase())} • ESPACE SUPPORT</div>
+                        <div class="discord-embed-title">${esc(t.panelTitle || '🎫 Centre de Support & Assistance')}</div>
+                        <div class="discord-embed-desc">${esc(desc)}</div>
+                        <div class="discord-embed-field">
+                            <div class="discord-embed-field-name">📂 ${isEn ? 'Categories' : 'Catégories'}</div>
+                            <div class="discord-embed-field-val">${catsHtml}</div>
+                        </div>
+                        ${t.panelBanner ? `<img class="discord-embed-banner" src="${esc(t.panelBanner)}" alt="">` : ''}
+                        <div class="discord-embed-footer">${esc(t.panelFooter || 'ShieldGuard Tickets • 24/7')}</div>
+                    </div>
+                    <div class="discord-components">${compHtml}</div>
+                `;
+            } else if (selectedTags.some(x => x.kind === 'welcome')) {
+                const rawW = (w.message || '👋 Bienvenue {user} sur {server} !')
+                    .replace(/{user}/g, `@${session?.user?.globalName || 'Membre'}`)
+                    .replace(/{server}/g, d.guild.name)
+                    .replace(/{count}/g, String(d.guild.memberCount || 0));
+                chatPreviewHtml = `
+                    <div class="discord-msg-head">
+                        <div class="discord-bot-avatar">SG</div>
+                        <div><strong>ShieldGuard</strong><span class="discord-bot-tag">APP</span> <span class="muted small">• ${isEn ? 'Welcome Channel' : 'Salon de Bienvenue'}</span></div>
+                    </div>
+                    <div class="discord-embed" style="border-left-color:${esc(w.color || '#ED4245')}">
+                        <div class="discord-embed-title">✨ Nouveau Membre • ${esc(d.guild.name)}</div>
+                        <div class="discord-embed-desc">${esc(rawW)}</div>
+                    </div>
+                `;
+            } else if (selectedTags.some(x => x.kind === 'honeypot')) {
+                chatPreviewHtml = `
+                    <div class="discord-msg-head">
+                        <div class="discord-bot-avatar">SG</div>
+                        <div><strong>ShieldGuard</strong><span class="discord-bot-tag">APP</span> <span class="muted small">• Honeypot</span></div>
+                    </div>
+                    <div class="discord-embed" style="border-left-color:#ED4245">
+                        <div class="discord-embed-title">🍯 Salon Piège Anti-Selfbot Actif</div>
+                        <div class="discord-embed-desc">${isEn ? 'Any raider or compromised account posting here is neutralized immediately.' : 'Tout raider ou selfbot qui envoie un message dans ce salon est banni instantanément.'}</div>
+                    </div>
+                `;
+            } else if (selectedTags.some(x => x.kind === 'voicepanel' || x.kind === 'voicehub')) {
+                chatPreviewHtml = `
+                    <div class="discord-msg-head">
+                        <div class="discord-bot-avatar">SG</div>
+                        <div><strong>ShieldGuard</strong><span class="discord-bot-tag">APP</span> <span class="muted small">• TempVoice</span></div>
+                    </div>
+                    <div class="discord-embed" style="border-left-color:#5865F2">
+                        <div class="discord-embed-title">🎛️ Interface des Salons Vocaux Privés</div>
+                        <div class="discord-embed-desc">${isEn ? 'Members joining the Hub automatically receive a private voice room controllable via 10 buttons.' : 'Les membres rejoignant le Hub reçoivent automatiquement un vocal privé contrôlable via 10 boutons.'}</div>
+                    </div>
+                    <div class="discord-components">
+                        <span class="discord-btn Danger">🔒 Lock</span>
+                        <span class="discord-btn Secondary">👁️ Hide</span>
+                        <span class="discord-btn Primary">✏️ Rename</span>
+                        <span class="discord-btn Success">✅ Permit</span>
+                        <span class="discord-btn Secondary">👑 Transfer</span>
+                    </div>
+                `;
+            } else if (selectedTags.some(x => x.kind === 'logs')) {
+                chatPreviewHtml = `
+                    <div class="discord-msg-head">
+                        <div class="discord-bot-avatar">SG</div>
+                        <div><strong>ShieldGuard</strong><span class="discord-bot-tag">APP</span> <span class="muted small">• Audit Logs</span></div>
+                    </div>
+                    <div class="discord-embed" style="border-left-color:#2ECC71">
+                        <div class="discord-embed-title">📜 Flux de Logs Actif sur #${esc(selectedCh.name)}</div>
+                        <div class="discord-embed-desc">${selectedTags.map(x => `• **${esc(x.label)}**`).join('\n')}</div>
+                    </div>
+                `;
+            } else {
+                chatPreviewHtml = `
+                    <div style="text-align:center;padding:42px 16px;color:#949BA4">
+                        <div style="font-size:2.1rem;margin-bottom:8px">${selectedCh.isVoice ? '🔊' : '💬'}</div>
+                        <strong style="color:#fff">${selectedCh.isVoice ? '🔊 ' : '#'}${esc(selectedCh.name)}</strong>
+                        <p class="small" style="margin:8px auto 18px;max-width:420px">${isEn
+                            ? 'No ShieldGuard module is assigned to this channel yet. You can customize and assign any module in 1 click:'
+                            : 'Aucun module ShieldGuard n\'est encore assigné à ce salon. Vous pouvez y affecter un module en 1 clic :'}</p>
+                        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+                            <button class="btn btn-secondary btn-sm" data-jump-tab="tickets">🎫 Tickets</button>
+                            <button class="btn btn-secondary btn-sm" data-jump-tab="welcome">👋 Bienvenue</button>
+                            <button class="btn btn-secondary btn-sm" data-jump-tab="voicelogs">📜 Logs / Vocal</button>
+                            <button class="btn btn-secondary btn-sm" data-jump-tab="security">🍯 Honeypot</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Résumé "Déjà configuré sur Discord"
+            const chNameById = (id) => {
+                if (!id) return null;
+                const found = allChannels.find(x => x.id === id) || allCats.find(x => x.id === id);
+                return found ? found.name : id;
+            };
+            const roleNameById = (id) => {
+                if (!id) return null;
+                const found = allRoles.find(x => x.id === id);
+                return found ? `@${found.name}` : id;
+            };
+
+            const savedCards = [
+                { icon: '🛡️', title: isEn ? 'Active Shields' : 'Boucliers Actifs', val: `${['antiRaid','antiNuke','protectServer','antiBot','antiLink','antiSpam','antiMention'].filter(k => c[k]).length}/7`, tab: 'security' },
+                { icon: '🎫', title: 'Tickets Pro', val: t.panelChannelId ? `#${chNameById(t.panelChannelId)} (${t.categories?.length || 0} cat.)` : (isEn ? 'Not deployed' : 'Non déployé'), tab: 'tickets' },
+                { icon: '👋', title: isEn ? 'Welcome' : 'Bienvenue', val: w.channelId ? `#${chNameById(w.channelId)}` : (isEn ? 'Disabled' : 'Désactivé'), tab: 'welcome' },
+                { icon: '🔊', title: 'TempVoice Hub', val: c.tempVoiceHub ? `🔊 ${chNameById(c.tempVoiceHub)}` : (isEn ? 'Not set' : 'Non défini'), tab: 'voicelogs' },
+                { icon: '📜', title: isEn ? '6-Flow Logs' : 'Logs 6 Flux', val: `${Object.values(adv).filter(Boolean).length}/6 ${isEn ? 'channels' : 'salons'}`, tab: 'voicelogs' },
+                { icon: '🤖', title: 'Auto-Responder', val: `${(d.autoResponder || []).length} trigger(s)`, tab: 'community' }
+            ];
+
+            body.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">✅ ${isEn ? 'Already Saved on Your Discord Server' : 'Déjà Configuré & Sauvegardé sur votre Discord'}</h3>
+                            <div class="muted small">${isEn ? 'Click any card to customize it immediately in real time.' : 'Cliquez sur n\'importe quelle carte pour personnaliser en temps réel.'}</div>
+                        </div>
+                        <span class="badge badge-success">LIVE DISCORD</span>
+                    </div>
+                    <div class="saved-summary-grid">
+                        ${savedCards.map(sc => `
+                            <div class="saved-chip-card">
+                                <div style="display:flex;justify-content:space-between;align-items:center">
+                                    <span style="font-weight:700;font-size:0.88rem">${sc.icon} ${esc(sc.title)}</span>
+                                    <button class="copy-btn" data-jump-tab="${sc.tab}">✏️ ${isEn ? 'Edit' : 'Custom'}</button>
+                                </div>
+                                <div class="muted small mono" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sc.val)}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="vdiscord-shell">
+                    <div class="vdiscord-channels">
+                        <div class="vdiscord-srv-head">
+                            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.guild.name)}</span>
+                            <span style="opacity:0.6;font-size:0.75rem">${allChannels.length}</span>
+                        </div>
+                        ${treeHtml || `<div class="muted small" style="padding:14px">${isEn ? 'No channels' : 'Aucun salon'}</div>`}
+                    </div>
+
+                    <div class="vdiscord-chat">
+                        <div class="vdiscord-chat-head">
+                            <span>${selectedCh ? `${selectedCh.isVoice ? '🔊' : '#'} ${esc(selectedCh.name)}` : 'Discord'}</span>
+                            <div style="display:flex;gap:6px;flex-wrap:wrap">
+                                ${selectedTags.map(tg => `<button class="btn btn-primary btn-sm" data-jump-tab="${tg.tab}">✏️ ${esc(tg.label)}</button>`).join('')}
+                            </div>
+                        </div>
+                        <div class="vdiscord-chat-body">${chatPreviewHtml}</div>
+                    </div>
+
+                    <div class="vdiscord-roles">
+                        <div style="font-size:0.72rem;font-weight:800;color:#949BA4;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px">
+                            🏷️ ${isEn ? 'Server Roles' : 'Rôles du Serveur'} (${allRoles.length})
+                        </div>
+                        ${allRoles.slice(0, 20).map(role => {
+                            const isSup = t.supportRoleId === role.id;
+                            const isAr = (c.autoroles?.members || []).includes(role.id);
+                            return `
+                                <div class="vdiscord-role-pill">
+                                    <span style="display:flex;align-items:center;gap:7px;min-width:0">
+                                        <span class="vdiscord-role-dot" style="background:${esc(role.color && role.color !== '#000000' ? role.color : '#99AAB5')}"></span>
+                                        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(role.name)}</span>
+                                    </span>
+                                    ${isSup ? '<span class="badge badge-info" style="font-size:0.62rem;padding:1px 5px">Support</span>' : (isAr ? '<span class="badge badge-success" style="font-size:0.62rem;padding:1px 5px">Auto</span>' : '')}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+
+            body.querySelectorAll('[data-vch]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    virtualSelectedChannelId = btn.getAttribute('data-vch');
+                    renderDashTabBody();
+                });
+            });
+            body.querySelectorAll('[data-jump-tab]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    hideSaveBar();
+                    activeTab = btn.getAttribute('data-jump-tab');
+                    renderDashboardFrame();
+                });
+            });
+            return;
+        }
 
         // ------------------------------------------
         // TAB: ANNOUNCEMENTS (composer + live Discord preview)
