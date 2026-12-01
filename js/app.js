@@ -2468,12 +2468,18 @@
             };
 
             const BG_GALLERY = [
-                { name: 'Cyber City', url: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1024&q=80' },
+                { name: 'Cyber Tokyo', url: 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1024&q=80' },
                 { name: 'Montagnes', url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1024&q=80' },
                 { name: 'Néon Space', url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1024&q=80' },
                 { name: 'Sunset', url: 'https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?auto=format&fit=crop&w=1024&q=80' },
                 { name: 'Gaming', url: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1024&q=80' },
-                { name: 'Forêt', url: 'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1024&q=80' }
+                { name: 'Forêt', url: 'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1024&q=80' },
+                { name: 'Aurore Boréale', url: 'https://images.unsplash.com/photo-1483347756197-71ef80e95f73?auto=format&fit=crop&w=1024&q=80' },
+                { name: 'Néon Rouge', url: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1024&q=80' },
+                { name: 'Ville de Nuit', url: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1024&q=80' },
+                { name: 'Océan Sombre', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1024&q=80' },
+                { name: 'Abstrait 3D', url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1024&q=80' },
+                { name: 'Château Brume', url: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1024&q=80' }
             ];
 
             body.innerHTML = `
@@ -2571,8 +2577,13 @@
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label class="form-label">🖼️ ${isEn ? 'Goodbye Background URL (optional)' : 'URL Image de Fond Départ (optionnel)'}</label>
-                                <input type="url" id="w-lcard-bg" class="input" value="${esc(w.leaveCardBackgroundUrl || '')}" placeholder="https://...">
+                                <label class="form-label">🖼️ ${isEn ? 'Goodbye HD Gallery (1-click) or Custom URL' : 'Galerie Fonds HD Départ (1 clic) ou URL Custom'}</label>
+                                <div class="banner-presets" style="margin-bottom:8px">
+                                    ${BG_GALLERY.map(bg => `
+                                        <button class="banner-chip" style="background:url('${bg.url}') center/cover;height:38px" data-bg-pick="${bg.url}" title="${bg.name}"></button>
+                                    `).join('')}
+                                </div>
+                                <input type="url" id="w-lcard-bg" class="input" value="${esc(w.leaveCardBackgroundUrl || '')}" placeholder="https://... (ou cliquez une image ci-dessus)">
                             </div>
                             <div class="form-group">
                                 <label class="form-label">🎨 ${isEn ? 'Theme & Ring Color' : 'Thème & Anneau Avatar'}</label>
