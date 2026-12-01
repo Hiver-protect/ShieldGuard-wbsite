@@ -2636,11 +2636,20 @@
                         </div>
 
                         <div class="card">
-                            <div class="card-header"><h3 class="card-title">🏷️ ${isEn ? 'Auto-Roles on Join' : 'Auto-Rôles à l\'Arrivée'}</h3></div>
-                            <p class="muted small" style="margin-top:0">${isEn ? 'Click roles to toggle automatic assignment for new members:' : 'Cliquez sur les rôles à attribuer automatiquement aux nouveaux membres :'}</p>
-                            <div class="tag-list">
+                            <div class="card-header">
+                                <h3 class="card-title">🏷️ ${isEn ? 'Auto-Roles (Humans & Bots Auto-Detect)' : 'Auto-Rôles (Auto-Détection Humains & Bots)'}</h3>
+                                <span class="badge badge-success">🤖 AUTO</span>
+                            </div>
+                            <p class="muted small" style="margin-top:0">👤 ${isEn ? 'Roles automatically given to Humans:' : 'Rôles attribués automatiquement aux Humains :'}</p>
+                            <div class="tag-list" style="margin-bottom:14px">
                                 ${(r.roles || []).map(role => `
                                     <button class="pill ${arMem.has(role.id) ? 'active' : ''}" data-ar-mem="${esc(role.id)}">@${esc(role.name)}</button>
+                                `).join('')}
+                            </div>
+                            <p class="muted small" style="margin-top:0">🤖 ${isEn ? 'Roles automatically given to Bots:' : 'Rôles attribués automatiquement aux Bots :'}</p>
+                            <div class="tag-list">
+                                ${(r.roles || []).map(role => `
+                                    <button class="pill ${arBot.has(role.id) ? 'active' : ''}" data-ar-bot="${esc(role.id)}">@${esc(role.name)}</button>
                                 `).join('')}
                             </div>
                         </div>
@@ -2788,6 +2797,14 @@
                     const rid = btn.getAttribute('data-ar-mem');
                     if (arMem.has(rid)) { arMem.delete(rid); btn.classList.remove('active'); }
                     else { arMem.add(rid); btn.classList.add('active'); }
+                    emitWelcome();
+                });
+            });
+            body.querySelectorAll('[data-ar-bot]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const rid = btn.getAttribute('data-ar-bot');
+                    if (arBot.has(rid)) { arBot.delete(rid); btn.classList.remove('active'); }
+                    else { arBot.add(rid); btn.classList.add('active'); }
                     emitWelcome();
                 });
             });
