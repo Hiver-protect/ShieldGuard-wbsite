@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ShieldGuard — Protection Discord 24/7 & Dashboard Temps Réel</title>
-    <meta name="description" content="ShieldGuard v6.0 : Anti-Raid, Anti-Nuke, Quarantaine, Tickets Pro Studio, Backups, Vocaux Privés, Logs 6 Catégories et Dashboard Web Temps Réel.">
+    <title>ShieldGuard — Sécurité Discord 24/7 & Dashboard Temps Réel</title>
+    <meta name="description" content="ShieldGuard v6.0 : Protection Anti-Raid & Anti-Nuke 24/7, Quarantaine, Tickets Pro Studio, Backups, Vocaux Privés, Logs 6 Catégories et Dashboard Web Temps Réel.">
     <meta name="theme-color" content="#ED4245">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FF5559'/%3E%3Cstop offset='100%25' stop-color='%23C0262D'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 4L8 14v16c0 15.5 10.2 28.8 24 32 13.8-3.2 24-16.5 24-32V14L32 4z' fill='url(%23g)'/%3E%3Cpath d='M28 42l-9-9 3.5-3.5L28 35l13.5-13.5L45 25 28 42z' fill='%23fff'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,17 +13,19 @@
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-    <!-- Ambient Background Glows -->
+    <!-- Ambient Layers -->
     <div class="bg-orb bg-orb-1"></div>
     <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
     <div class="bg-grid"></div>
 
     <!-- Top Navigation Bar -->
     <header class="navbar">
+        <div class="nav-hairline"></div>
         <div class="nav-inner">
             <a href="#home" class="brand" id="nav-brand">
                 <div class="brand-logo">
-                    <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+                    <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
                         <path d="M16 2L4 7v8c0 7.75 5.1 14.4 12 16 6.9-1.6 12-8.25 12-16V7L16 2z" fill="currentColor"/>
                         <path d="M14 21l-4.5-4.5 1.75-1.75L14 17.5l6.75-6.75L22.5 12.5 14 21z" fill="#0B0D13"/>
                     </svg>
@@ -37,15 +39,22 @@
             <nav class="nav-links" id="nav-links">
                 <a href="#home" class="nav-link" data-route="home" data-i18n="nav.home">Accueil</a>
                 <a href="#commands" class="nav-link" data-route="commands" data-i18n="nav.commands">Commandes</a>
+                <a href="#status" class="nav-link" data-route="status" data-i18n="nav.status">Statut</a>
                 <a href="#profile" class="nav-link" data-route="profile" data-i18n="nav.dashboard">Dashboard</a>
                 <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="nav-link" data-i18n="nav.support">Support</a>
             </nav>
 
             <div class="nav-actions">
-                <div class="live-pill" id="live-status-pill" title="Statut ShieldGuard en temps réel">
+                <button class="cmdk-trigger" id="btn-open-cmdk" title="Recherche rapide (Ctrl+K)">
+                    <span>🔍</span>
+                    <span class="cmdk-label" data-i18n="nav.search">Rechercher...</span>
+                    <kbd>Ctrl K</kbd>
+                </button>
+
+                <a href="#status" class="live-pill" id="live-status-pill" title="Statut ShieldGuard en temps réel">
                     <span class="pulse-dot" id="live-dot"></span>
-                    <span id="live-pill-text">En ligne</span>
-                </div>
+                    <span id="live-pill-text">Synchro...</span>
+                </a>
 
                 <button class="btn-icon" id="lang-toggle" title="Français / English">FR</button>
 
@@ -54,7 +63,18 @@
                         <span>Se connecter</span>
                     </button>
                 </div>
+
+                <button class="btn-icon mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu">☰</button>
             </div>
+        </div>
+
+        <!-- Mobile Slide Drawer -->
+        <div class="mobile-drawer hidden" id="mobile-drawer">
+            <a href="#home" class="mobile-link" data-route="home" data-i18n="nav.home">Accueil</a>
+            <a href="#commands" class="mobile-link" data-route="commands" data-i18n="nav.commands">Commandes</a>
+            <a href="#status" class="mobile-link" data-route="status" data-i18n="nav.status">Statut Temps Réel</a>
+            <a href="#profile" class="mobile-link" data-route="profile" data-i18n="nav.dashboard">Dashboard</a>
+            <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="mobile-link" data-i18n="nav.support">Serveur Support</a>
         </div>
     </header>
 
@@ -74,26 +94,26 @@
 
     <!-- Clean Discord OAuth2 Login Modal -->
     <div class="modal-backdrop hidden" id="connect-modal">
-        <div class="modal-card" style="max-width:440px;text-align:center">
-            <div class="modal-header" style="justify-content:flex-end;margin-bottom:4px">
+        <div class="modal-card modal-auth">
+            <div class="modal-header" style="justify-content:flex-end;margin-bottom:2px">
                 <button class="modal-close" id="close-connect-modal">&times;</button>
             </div>
-            <div class="modal-body" style="display:flex;flex-direction:column;align-items:center;gap:14px">
-                <div class="brand-logo" style="width:54px;height:54px;border-radius:15px">
+            <div class="modal-body auth-body">
+                <div class="brand-logo auth-logo">
                     <svg viewBox="0 0 32 32" width="30" height="30" fill="none">
                         <path d="M16 2L4 7v8c0 7.75 5.1 14.4 12 16 6.9-1.6 12-8.25 12-16V7L16 2z" fill="currentColor"/>
                         <path d="M14 21l-4.5-4.5 1.75-1.75L14 17.5l6.75-6.75L22.5 12.5 14 21z" fill="#0B0D13"/>
                     </svg>
                 </div>
                 <div>
-                    <h3 id="modal-connect-title" style="margin:0 0 6px;font-size:1.3rem">Connexion à ShieldGuard</h3>
+                    <h3 id="modal-connect-title" class="auth-title">Connexion à ShieldGuard</h3>
                     <p class="muted small" id="modal-connect-sub" style="margin:0">Connectez votre compte Discord pour accéder à votre profil et gérer vos serveurs en temps réel.</p>
                 </div>
 
-                <div style="width:100%;text-align:left;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:0.85rem;color:var(--text-muted)">
-                    <div>✅ Authentification officielle <strong>Discord OAuth2</strong></div>
-                    <div>🛡️ Accès exclusif à <strong>vos serveurs administrables</strong></div>
-                    <div>⚡ Synchronisation <strong>instantanée</strong> avec votre bot</div>
+                <div class="auth-perks">
+                    <div><span>✅</span><span>Authentification officielle <strong>Discord OAuth2</strong></span></div>
+                    <div><span>🛡️</span><span>Accès exclusif à <strong>vos serveurs administrables</strong></span></div>
+                    <div><span>⚡</span><span>Synchronisation <strong>instantanée</strong> avec votre bot</span></div>
                 </div>
 
                 <button class="btn btn-discord btn-lg btn-full" id="btn-oauth-login">
@@ -101,6 +121,18 @@
                     <span id="btn-oauth-label">Se connecter avec Discord</span>
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- Quick Command Palette (Ctrl+K) -->
+    <div class="modal-backdrop hidden" id="cmdk-modal">
+        <div class="cmdk-card">
+            <div class="cmdk-input-wrap">
+                <span>🔍</span>
+                <input type="text" id="cmdk-input" class="cmdk-input" placeholder="Rechercher une page ou une commande (/ticket, /protect, /backup...)" autocomplete="off">
+                <kbd>ESC</kbd>
+            </div>
+            <div class="cmdk-results" id="cmdk-results"></div>
         </div>
     </div>
 

@@ -92,8 +92,10 @@
             const dict = {
                 'nav.home': lang === 'en' ? 'Home' : 'Accueil',
                 'nav.commands': lang === 'en' ? 'Commands' : 'Commandes',
+                'nav.status': lang === 'en' ? 'Status' : 'Statut',
                 'nav.dashboard': 'Dashboard',
-                'nav.support': 'Support'
+                'nav.support': 'Support',
+                'nav.search': lang === 'en' ? 'Search...' : 'Rechercher...'
             };
             if (dict[k]) el.textContent = dict[k];
         });
@@ -278,6 +280,12 @@
                                 📦 ${isEn ? '33 Commands' : '33 Commandes'}
                             </a>
                         </div>
+                        <div class="hero-trust">
+                            <span>✅ ${isEn ? '100% Free & 24/7' : '100% Gratuit & 24/7'}</span>
+                            <span>⚡ ${isEn ? 'Real-Time Sync' : 'Synchro Temps Réel'}</span>
+                            <span>🌍 ${isEn ? 'Bilingual FR / EN' : 'Bilingue FR / EN'}</span>
+                            <span>🔒 ${isEn ? 'Discord OAuth2' : 'Discord OAuth2'}</span>
+                        </div>
                     </div>
 
                     <div class="live-telemetry-card">
@@ -343,6 +351,47 @@
                 </section>
 
                 <div class="section-head">
+                    <div class="section-eyebrow">${isEn ? 'INTERACTIVE PREVIEW' : 'APERÇU INTERACTIF'}</div>
+                    <h2>${isEn ? 'See ShieldGuard in action on Discord' : 'Découvrez ShieldGuard en action sur Discord'}</h2>
+                    <p class="muted">${isEn ? 'Click any module below to inspect how ShieldGuard renders directly inside your server.' : 'Cliquez sur un module ci-dessous pour voir son rendu exact directement sur votre serveur Discord.'}</p>
+                </div>
+
+                <section class="showcase-shell fade-up">
+                    <div class="showcase-tabs" id="showcase-tabs">
+                        <button class="showcase-tab active" data-sc="security">
+                            <div class="showcase-tab-icon">🛡️</div>
+                            <div>
+                                <strong>${isEn ? 'Security & /100 Audit' : 'Sécurité & Audit /100'}</strong>
+                                <div class="muted small">${isEn ? 'Anti-Raid, Anti-Nuke, Quarantine & Rollback' : 'Anti-Raid, Anti-Nuke, Quarantaine & Rollback'}</div>
+                            </div>
+                        </button>
+                        <button class="showcase-tab" data-sc="tickets">
+                            <div class="showcase-tab-icon">🎫</div>
+                            <div>
+                                <strong>Tickets Pro Studio</strong>
+                                <div class="muted small">${isEn ? 'Auto-Setup, 10 categories, Menu or Buttons' : 'Auto-Setup, 10 catégories, Menu ou Boutons'}</div>
+                            </div>
+                        </button>
+                        <button class="showcase-tab" data-sc="voice">
+                            <div class="showcase-tab-icon">🔊</div>
+                            <div>
+                                <strong>${isEn ? 'Private TempVoice' : 'Vocaux Privés Auto'}</strong>
+                                <div class="muted small">${isEn ? 'Join-to-Create + 10-button control hub' : 'Join-to-Create + panneau 10 boutons'}</div>
+                            </div>
+                        </button>
+                        <button class="showcase-tab" data-sc="logs">
+                            <div class="showcase-tab-icon">📜</div>
+                            <div>
+                                <strong>${isEn ? '6-Category Logs & Invites' : 'Logs 6 Flux & Invitations'}</strong>
+                                <div class="muted small">${isEn ? 'Messages, Members, Voice, Mod, Server, Security' : 'Messages, Membres, Vocal, Mod, Serveur, Sécurité'}</div>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="showcase-stage" id="showcase-stage"></div>
+                </section>
+
+                <div class="section-head">
+                    <div class="section-eyebrow">${isEn ? 'ALL-IN-ONE ARCHITECTURE' : 'ARCHITECTURE TOUT-EN-UN'}</div>
                     <h2>${isEn ? 'Everything your server needs, in one panel' : 'Tout ce dont votre serveur a besoin, en un seul panel'}</h2>
                     <p class="muted">${isEn ? 'Every user gets their own profile to configure their servers live without touching a single config file.' : 'Chaque utilisateur dispose de son profil personnel pour configurer ses serveurs en temps réel.'}</p>
                 </div>
@@ -356,13 +405,216 @@
                         </div>
                     `).join('')}
                 </section>
+
+                <div class="section-head">
+                    <div class="section-eyebrow">${isEn ? 'QUICK START' : 'DÉMARRAGE RAPIDE'}</div>
+                    <h2>${isEn ? 'Protected in under 60 seconds' : 'Protégé en moins de 60 secondes'}</h2>
+                </div>
+
+                <section class="steps-grid">
+                    <div class="step-card">
+                        <div class="step-num">01</div>
+                        <h3 style="margin:0 0 8px">${isEn ? 'Invite ShieldGuard' : 'Invitez ShieldGuard'}</h3>
+                        <p class="muted small" style="margin:0;line-height:1.6">${isEn ? 'Add ShieldGuard to your server and place its role at the top of your role hierarchy.' : 'Ajoutez ShieldGuard sur votre serveur et placez son rôle tout en haut de la hiérarchie.'}</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">02</div>
+                        <h3 style="margin:0 0 8px">${isEn ? '1-Click Auto-Setup' : 'Auto-Setup en 1 Clic'}</h3>
+                        <p class="muted small" style="margin:0;line-height:1.6">${isEn ? 'Run /security shield, /logs auto-setup, /ticket auto-setup or /voice setup — or open this Web Dashboard.' : 'Lancez /security shield, /logs auto-setup, /ticket auto-setup ou /voice setup — ou ouvrez ce Panel Web.'}</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">03</div>
+                        <h3 style="margin:0 0 8px">${isEn ? 'Manage Live Anytime' : 'Gérez en Temps Réel'}</h3>
+                        <p class="muted small" style="margin:0;line-height:1.6">${isEn ? 'Sign in with Discord to customize every module, ticket panel and security shield live.' : 'Connectez-vous avec Discord pour personnaliser chaque module, panel ticket et bouclier en direct.'}</p>
+                    </div>
+                </section>
+
+                <div class="section-head">
+                    <div class="section-eyebrow">FAQ</div>
+                    <h2>${isEn ? 'Frequently Asked Questions' : 'Questions Fréquentes'}</h2>
+                </div>
+
+                <section class="faq-list" id="faq-list">
+                    ${[
+                        [
+                            isEn ? 'Who can manage a server from this Web Dashboard?' : 'Qui peut gérer un serveur depuis ce Dashboard Web ?',
+                            isEn ? 'Only Discord users who hold the Administrator or Manage Server permission on that specific server. Every API request is strictly verified against Discord permissions.' : 'Uniquement les utilisateurs Discord disposant de la permission Administrateur ou Gérer le serveur sur ce serveur précis. Chaque requête est vérifiée côté serveur.'
+                        ],
+                        [
+                            isEn ? 'Do changes made on the Web Panel apply immediately on Discord?' : 'Les modifications sur le site s\'appliquent-elles immédiatement sur Discord ?',
+                            isEn ? 'Yes! Every toggle, ticket panel customization, badword rule or log channel syncs in real time with the bot and even updates deployed Ticket Panels in place.' : 'Oui ! Chaque réglage, personnalisation de panel ticket, mot interdit ou salon de log est synchronisé instantanément avec le bot et met à jour les panneaux Discord en direct.'
+                        ],
+                        [
+                            isEn ? 'How does ServerGuard & Backup protection work?' : 'Comment fonctionne la protection ServerGuard & Backups ?',
+                            isEn ? 'If a rogue admin deletes a protected channel, category or role, ShieldGuard automatically recreates it and rolls back unauthorized permission edits. You can also snapshot & restore your entire server with /backup.' : 'Si un administrateur compromis supprime un salon, une catégorie ou un rôle protégé, ShieldGuard le recrée automatiquement et annule les abus. Vous pouvez aussi sauvegarder/restaurer tout le serveur avec /backup.'
+                        ],
+                        [
+                            isEn ? 'Is ShieldGuard bilingual?' : 'ShieldGuard est-il entièrement bilingue ?',
+                            isEn ? '100% bilingual French and English across all 33 slash commands, Discord localizations, embeds, logs, tickets and this Web Dashboard.' : '100 % bilingue Français et Anglais sur les 33 commandes slash, localisations natives Discord, embeds, logs, tickets et ce site web.'
+                        ]
+                    ].map(([q, a], idx) => `
+                        <div class="faq-item ${idx === 0 ? 'open' : ''}">
+                            <button class="faq-q"><span>${esc(q)}</span><span class="faq-arrow">▾</span></button>
+                            <div class="faq-a">${esc(a)}</div>
+                        </div>
+                    `).join('')}
+                </section>
+
+                <section class="cta-banner">
+                    <h2>${isEn ? 'Ready to lock down & upgrade your Discord server?' : 'Prêt à sécuriser et propulser votre serveur Discord ?'}</h2>
+                    <p>${isEn ? 'Join communities protected 24/7 by ShieldGuard v6.0 — setup takes less than a minute.' : 'Rejoignez les communautés protégées 24/7 par ShieldGuard v6.0 — configuration en moins d\'une minute.'}</p>
+                    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
+                        <a href="${esc(inviteUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-lg">➕ ${isEn ? 'Add to Discord' : 'Ajouter à Discord'}</a>
+                        <button class="btn btn-discord btn-lg" id="cta-open-dash">🔐 ${isEn ? 'Open Dashboard' : 'Ouvrir le Dashboard'}</button>
+                    </div>
+                </section>
             </div>
+
             <footer class="site-footer">
-                🛡️ ShieldGuard v6.0 • ${isEn ? 'Real-Time Discord Protection & Server Dashboard' : 'Protection Discord 24/7 & Dashboard Web Temps Réel'}
+                <div class="footer-inner">
+                    <div>
+                        <div class="brand" style="margin-bottom:10px">
+                            <div class="brand-logo" style="width:32px;height:32px">🛡️</div>
+                            <span class="brand-name">ShieldGuard</span>
+                            <span class="brand-badge">v6.0</span>
+                        </div>
+                        <p class="muted small" style="margin:0;line-height:1.6;max-width:300px">
+                            ${isEn ? 'Next-generation Discord protection, Pro Ticketing, Backups, Private Voice & Real-Time Web Dashboard.' : 'Protection Discord nouvelle génération, Tickets Pro, Backups, Vocaux Privés & Dashboard Web Temps Réel.'}
+                        </p>
+                    </div>
+                    <div class="footer-col">
+                        <h4>${isEn ? 'Navigation' : 'Navigation'}</h4>
+                        <a href="#home">${isEn ? 'Home' : 'Accueil'}</a>
+                        <a href="#commands">${isEn ? '33 Commands' : '33 Commandes'}</a>
+                        <a href="#status">${isEn ? 'Live Status' : 'Statut Temps Réel'}</a>
+                        <a href="#profile">Dashboard</a>
+                    </div>
+                    <div class="footer-col">
+                        <h4>${isEn ? 'Core Modules' : 'Modules Clés'}</h4>
+                        <a href="#commands">Anti-Raid & Quarantaine</a>
+                        <a href="#commands">Tickets Pro Studio</a>
+                        <a href="#commands">Vocaux Privés Auto</a>
+                        <a href="#commands">Logs 6 Catégories</a>
+                    </div>
+                    <div class="footer-col">
+                        <h4>${isEn ? 'Community' : 'Communauté'}</h4>
+                        <a href="${esc(CFG.SUPPORT_URL)}" target="_blank" rel="noopener">${isEn ? 'Support Server' : 'Serveur Support'}</a>
+                        <a href="${esc(inviteUrl)}" target="_blank" rel="noopener">${isEn ? 'Invite ShieldGuard' : 'Inviter ShieldGuard'}</a>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <span>© ${new Date().getFullYear()} ShieldGuard Core Security. ${isEn ? 'All rights reserved.' : 'Tous droits réservés.'}</span>
+                    <span class="mono">ShieldGuard v6.0 • 33 Commands • 24/7</span>
+                </div>
             </footer>
         `;
 
+        const renderShowcaseStage = (key) => {
+            const stage = $('showcase-stage');
+            if (!stage) return;
+            const views = {
+                security: {
+                    badge: '🛡️ /security audit • /protect • /quarantine',
+                    title: isEn ? 'Proactive 8-Pillar Security & Quarantine' : 'Sécurité Proactive 8 Piliers & Quarantaine',
+                    embedColor: '#2ECC71',
+                    embedTitle: isEn ? '🛡️ Security Audit — 100 / 100 (MAX)' : '🛡️ Audit de Sécurité — 100 / 100 (MAX)',
+                    embedDesc: isEn
+                        ? '🟢 Anti-Raid 24/7 • 🟢 Anti-Nuke • 🟢 ServerGuard Rollback\n🟢 Honeypot Trap • 🟢 Quarantine Ready • 🟢 6-Category Logs'
+                        : '🟢 Anti-Raid 24/7 • 🟢 Anti-Nuke • 🟢 ServerGuard Rollback\n🟢 Piège Honeypot • 🟢 Quarantaine Prête • 🟢 Logs 6 Flux',
+                    buttons: [
+                        { cls: 'Success', label: isEn ? '⚡ Full Shield Active' : '⚡ Full Shield Actif' },
+                        { cls: 'Primary', label: isEn ? '🔒 Quarantine Member' : '🔒 Isoler en Quarantaine' }
+                    ]
+                },
+                tickets: {
+                    badge: '🎫 /ticket auto-setup • /ticket custom',
+                    title: isEn ? 'Custom Live Ticket Studio (Menu or Buttons)' : 'Studio Tickets Pro Personnalisable en Direct',
+                    embedColor: '#ED4245',
+                    embedTitle: isEn ? '🎫 Support & Assistance Center' : '🎫 Centre de Support & Assistance',
+                    embedDesc: isEn
+                        ? '🛠️ General Support — Technical & server help\n🚨 Report / Moderation — Report scams or rule breaks\n🤝 Partnership & VIP — Collaborations & inquiries'
+                        : '🛠️ Support Général — Aide technique & questions\n🚨 Signalement / Plainte — Arnaques & infractions\n🤝 Partenariat & VIP — Collaborations & boutique',
+                    select: isEn ? '🎫 Choose a ticket category to open...' : '🎫 Choisissez une catégorie pour ouvrir un ticket...'
+                },
+                voice: {
+                    badge: '🔊 /voice setup • /voice panel',
+                    title: isEn ? 'Automatic Private Voice Rooms + 10 Controls' : 'Vocaux Privés Automatiques + 10 Contrôles',
+                    embedColor: '#5865F2',
+                    embedTitle: isEn ? '🎛️ Private Voice Control Hub' : '🎛️ Interface de Contrôle Vocal Privé',
+                    embedDesc: isEn
+                        ? 'Join ➕ Create a Voice to get your own instant private channel.\nManage access, limit, rename, hide, kick or transfer ownership in 1 click.'
+                        : 'Rejoignez ➕ Créer un Vocal pour obtenir instantanément votre salon privé.\nGérez accès, limite, nom, visibilité, expulsion ou transfert en 1 clic.',
+                    buttons: [
+                        { cls: 'Danger', label: '🔒 Lock' },
+                        { cls: 'Secondary', label: '👁️ Hide' },
+                        { cls: 'Primary', label: '✏️ Rename' },
+                        { cls: 'Success', label: '✅ Permit' }
+                    ]
+                },
+                logs: {
+                    badge: '📜 /logs auto-setup • /invites leaderboard',
+                    title: isEn ? '6 Dedicated Audit Log Streams + Live Invite Tracker' : '6 Flux de Logs Dédiés + Invite Tracker Live',
+                    embedColor: '#F39C12',
+                    embedTitle: isEn ? '📥 Member Joined — Invite Detected' : '📥 Arrivée Membre — Invitation Détectée',
+                    embedDesc: isEn
+                        ? '👤 User: Alex#0001 • 🛡️ Account Age: 🟢 Verified (2y)\n📨 Invited By: @Maya (gg/shieldguard) • 📊 Total: 1,421 members'
+                        : '👤 Utilisateur : Alex#0001 • 🛡️ Âge : 🟢 Compte vérifié (2 ans)\n📨 Invité par : @Maya (gg/shieldguard) • 📊 Total : 1 421 membres',
+                    buttons: [
+                        { cls: 'Secondary', label: '💬 Messages' },
+                        { cls: 'Secondary', label: '👥 Membres' },
+                        { cls: 'Secondary', label: '🔊 Vocal' },
+                        { cls: 'Secondary', label: '⚖️ Modération' }
+                    ]
+                }
+            };
+            const v = views[key] || views.security;
+            stage.innerHTML = `
+                <div>
+                    <span class="badge badge-info" style="margin-bottom:10px">${esc(v.badge)}</span>
+                    <h3 style="margin:0 0 14px;font-size:1.25rem">${esc(v.title)}</h3>
+                    <div class="discord-preview">
+                        <div class="discord-msg-head">
+                            <div class="discord-bot-avatar">SG</div>
+                            <div><strong>ShieldGuard</strong><span class="discord-bot-tag">APP</span></div>
+                        </div>
+                        <div class="discord-embed" style="border-left-color:${v.embedColor}">
+                            <div class="discord-embed-title">${esc(v.embedTitle)}</div>
+                            <div class="discord-embed-desc">${esc(v.embedDesc)}</div>
+                        </div>
+                        <div class="discord-components">
+                            ${v.select
+                                ? `<div class="discord-select"><span>${esc(v.select)}</span><span>▾</span></div>`
+                                : (v.buttons || []).map(b => `<span class="discord-btn ${b.cls}">${esc(b.label)}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                    <span class="muted small">⚡ ${isEn ? '100% configurable from Discord or this Web Panel' : '100 % configurable depuis Discord ou ce Panel Web'}</span>
+                    <a href="#commands" class="btn btn-secondary btn-sm">${isEn ? 'Explore all 33 commands →' : 'Voir les 33 commandes →'}</a>
+                </div>
+            `;
+        };
+
+        renderShowcaseStage('security');
+        document.querySelectorAll('[data-sc]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-sc]').forEach(x => x.classList.remove('active'));
+                btn.classList.add('active');
+                renderShowcaseStage(btn.getAttribute('data-sc'));
+            });
+        });
+
+        document.querySelectorAll('.faq-q').forEach(btn => {
+            btn.addEventListener('click', () => {
+                btn.parentElement.classList.toggle('open');
+            });
+        });
+
         $('hero-open-dash')?.addEventListener('click', () => {
+            if (session) window.location.hash = '#profile';
+            else openConnectModal();
+        });
+        $('cta-open-dash')?.addEventListener('click', () => {
             if (session) window.location.hash = '#profile';
             else openConnectModal();
         });
@@ -383,6 +635,115 @@
                     <span class="muted mono" style="font-size:0.72rem;flex-shrink:0">${formatRelativeAgo(u.date)}</span>
                 </div>
             `).join('');
+        });
+    }
+
+    // ==========================================
+    // 📡 VIEW: DEDICATED LIVE STATUS PAGE
+    // ==========================================
+    function renderStatus() {
+        const isEn = lang === 'en';
+        const s = API.getStats();
+        const subsystems = [
+            ['🛡️ Anti-Raid & Anti-Nuke Core', isEn ? 'Real-time audit & join protection' : 'Protection raids & destructions 24/7'],
+            ['🏰 ServerGuard Rollback Engine', isEn ? 'Channels, categories & roles guard' : 'Auto-restauration salons & rôles'],
+            ['🎫 Tickets Pro & Live Studio', isEn ? 'Multi-category panels & transcripts' : 'Panels custom, catégories & archives'],
+            ['🔊 TempVoice Join-to-Create', isEn ? 'Private rooms & 10-button hub' : 'Salons privés auto & 10 boutons'],
+            ['📜 6-Category Advanced Logger', isEn ? 'Messages, Members, Voice, Mod, Server, Security' : '6 flux dédiés temps réel'],
+            ['📨 Live Invite Tracker & Anti-Alt', isEn ? 'Regular, Left & Fake tracking' : 'Suivi invitations & anti-alts'],
+            ['🏆 Levels, Starboard & Auto-Responder', isEn ? 'XP cards, rewards & custom triggers' : 'Cartes XP, récompenses & triggers'],
+            ['🌐 Web Dashboard SSE & OAuth2', isEn ? 'Live 3s telemetry & server management' : 'Télémétrie 3s & panel multi-serveurs']
+        ];
+
+        $('app-root').innerHTML = `
+            <div class="container fade-up">
+                <div class="status-hero-banner">
+                    <div style="display:flex;align-items:center;gap:14px">
+                        <span class="pulse-dot" style="width:12px;height:12px"></span>
+                        <div>
+                            <h1 style="margin:0 0 4px;font-size:1.65rem">${s.connected
+                                ? (isEn ? 'All ShieldGuard Systems Operational' : 'Tous les Systèmes ShieldGuard sont Opérationnels')
+                                : (isEn ? 'Synchronizing Live Telemetry...' : 'Synchronisation de la Télémétrie Live...')}</h1>
+                            <div class="muted small mono" id="stat-sync-age">${s.connected ? formatRelativeAgo(s.lastSyncAt) : (isEn ? 'Waiting for bot heartbeat...' : 'En attente du signal bot...')}</div>
+                        </div>
+                    </div>
+                    <span class="badge ${s.connected ? 'badge-success' : 'badge-warning'}" id="stat-live-badge">${s.connected ? '🟢 LIVE' : '⏳ SYNCHRO'}</span>
+                </div>
+
+                <div class="kpi-row" style="margin-bottom:20px">
+                    <div class="card">
+                        <div class="metric-label">🏰 ${isEn ? 'Servers' : 'Serveurs'}</div>
+                        <div class="metric-value" id="stat-servers">${s.connected && s.servers !== null ? s.servers.toLocaleString() : '—'}</div>
+                    </div>
+                    <div class="card">
+                        <div class="metric-label">👥 ${isEn ? 'Members' : 'Membres'}</div>
+                        <div class="metric-value" id="stat-members">${s.connected && s.members !== null ? s.members.toLocaleString() : '—'}</div>
+                    </div>
+                    <div class="card">
+                        <div class="metric-label">📡 ${isEn ? 'Latency' : 'Latence WS'}</div>
+                        <div class="metric-value" id="stat-ping">${s.connected && s.ping !== null ? `${s.ping} ms` : '—'}</div>
+                    </div>
+                    <div class="card">
+                        <div class="metric-label">⏱️ Uptime</div>
+                        <div class="metric-value" id="stat-uptime">${s.connected && s.uptimeMs !== null ? formatUptime(s.uptimeMs) : '—'}</div>
+                    </div>
+                </div>
+
+                <div class="two-col" style="margin-bottom:20px">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">📈 ${isEn ? 'Real-Time Latency Curve' : 'Courbe de Latence en Temps Réel'}</h3>
+                            <span class="mono small muted" id="stat-ram">${s.connected && s.ramBotMB !== null ? `${s.ramBotMB} MB RAM` : '—'}</span>
+                        </div>
+                        <div id="stat-sparkline">${buildPingSparkline(s.pingHistory)}</div>
+                        <div class="progress-track" style="margin-top:14px">
+                            <div class="progress-fill" id="stat-ram-bar" style="width:${s.connected && s.ramHostPercent !== null ? Math.min(100, s.ramHostPercent) : 0}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">⚡ ${isEn ? 'Latest Live Bot Deployments' : 'Derniers Déploiements du Bot'}</h3>
+                            <span class="badge badge-info">v6.0</span>
+                        </div>
+                        <div class="updates-feed" id="status-updates-feed">
+                            <div class="muted small">${isEn ? 'Loading live updates...' : 'Chargement...'}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">🧩 ${isEn ? 'Core Subsystems Health' : 'État des Sous-Systèmes ShieldGuard'}</h3>
+                        <span class="mono small muted"><strong id="stat-commands">${s.commands || 33}</strong> cmd • <strong id="stat-events">${s.events || 25}</strong> events</span>
+                    </div>
+                    <div class="status-matrix">
+                        ${subsystems.map(([name, desc]) => `
+                            <div class="status-node">
+                                <div>
+                                    <div style="font-weight:600;font-size:0.9rem">${name}</div>
+                                    <div class="muted" style="font-size:0.78rem">${desc}</div>
+                                </div>
+                                <span class="badge badge-success">ONLINE</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>
+        `;
+
+        updateLiveTelemetryUI(API.getStats());
+        API.getRecentBotUpdates().then(updates => {
+            const feed = $('status-updates-feed');
+            if (!feed) return;
+            feed.innerHTML = updates.length
+                ? updates.map(u => `
+                    <div class="update-row">
+                        <span class="update-sha">${esc(u.sha)}</span>
+                        <span class="update-msg" title="${esc(u.message)}">${esc(u.message)}</span>
+                        <span class="muted mono" style="font-size:0.72rem;flex-shrink:0">${formatRelativeAgo(u.date)}</span>
+                    </div>`).join('')
+                : `<div class="muted small">${isEn ? 'No recent updates.' : 'Aucune mise à jour récente.'}</div>`;
         });
     }
 
@@ -428,12 +789,15 @@
                     <input type="search" id="cmd-search" class="input" style="max-width:290px" value="${esc(cmdQuery)}" placeholder="${isEn ? 'Search a command...' : 'Rechercher une commande...'}">
                 </div>
 
-                <div class="cmd-grid">
+                <div class="cmd-grid fade-up">
                     ${filtered.map(c => `
                         <div class="cmd-card">
-                            <div style="display:flex;justify-content:space-between;align-items:center">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
                                 <span class="cmd-name">/${esc(c.name)}</span>
-                                ${c.subs?.length ? `<span class="badge badge-info">${c.subs.length} sub</span>` : ''}
+                                <div style="display:flex;gap:6px;align-items:center">
+                                    ${c.subs?.length ? `<span class="badge badge-info">${c.subs.length} sub</span>` : ''}
+                                    <button class="copy-btn" data-copy-cmd="/${esc(c.name)}">📋</button>
+                                </div>
                             </div>
                             <p class="muted small" style="margin:8px 0 0;line-height:1.5">${esc(isEn ? c.en : c.fr)}</p>
                             ${c.subs?.length ? `<div class="sub-tags">${c.subs.map(s => `<span class="sub-tag">${esc(s)}</span>`).join('')}</div>` : ''}
@@ -442,6 +806,14 @@
                 </div>
             </div>
         `;
+
+        document.querySelectorAll('[data-copy-cmd]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const text = btn.getAttribute('data-copy-cmd');
+                navigator.clipboard?.writeText(text).catch(() => {});
+                toast(isEn ? `📋 Copied ${text}` : `📋 Copié : ${text}`);
+            });
+        });
 
         document.querySelectorAll('[data-cmd-cat]').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -1479,19 +1851,85 @@
     }
 
     // ==========================================
+    // 🔍 QUICK COMMAND PALETTE (Ctrl+K)
+    // ==========================================
+    function openCmdK() {
+        $('cmdk-modal').classList.remove('hidden');
+        const inp = $('cmdk-input');
+        inp.value = '';
+        renderCmdKResults('');
+        setTimeout(() => inp.focus(), 20);
+    }
+
+    function closeCmdK() {
+        $('cmdk-modal').classList.add('hidden');
+    }
+
+    function renderCmdKResults(query) {
+        const isEn = lang === 'en';
+        const q = (query || '').trim().toLowerCase();
+        const pages = [
+            { icon: '🏠', title: isEn ? 'Home' : 'Accueil', sub: '#home', action: () => { window.location.hash = '#home'; } },
+            { icon: '📡', title: isEn ? 'Live Status & Telemetry' : 'Statut & Télémétrie Live', sub: '#status', action: () => { window.location.hash = '#status'; } },
+            { icon: '📦', title: isEn ? '33 Slash Commands' : 'Explorateur 33 Commandes', sub: '#commands', action: () => { window.location.hash = '#commands'; } },
+            { icon: '👤', title: isEn ? 'My Profile & Servers' : 'Mon Profil & Mes Serveurs', sub: '#profile', action: () => { window.location.hash = '#profile'; } },
+            { icon: '🔐', title: isEn ? 'Sign in with Discord' : 'Se connecter avec Discord', sub: 'OAuth2', action: openConnectModal }
+        ];
+
+        const cmds = CFG.COMMANDS_CATALOG.map(c => ({
+            icon: '⚡',
+            title: `/${c.name}`,
+            sub: isEn ? c.en : c.fr,
+            action: () => {
+                cmdFilter = 'all';
+                cmdQuery = c.name;
+                window.location.hash = '#commands';
+            }
+        }));
+
+        const all = [...pages, ...cmds].filter(item =>
+            !q || item.title.toLowerCase().includes(q) || item.sub.toLowerCase().includes(q)
+        ).slice(0, 12);
+
+        const box = $('cmdk-results');
+        box.innerHTML = all.length
+            ? all.map((it, idx) => `
+                <button class="cmdk-item" data-cmdk-idx="${idx}">
+                    <span style="display:flex;align-items:center;gap:10px;min-width:0">
+                        <span>${it.icon}</span>
+                        <strong style="flex-shrink:0">${esc(it.title)}</strong>
+                        <span class="muted small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(it.sub)}</span>
+                    </span>
+                    <span class="muted small">↵</span>
+                </button>`).join('')
+            : `<div class="muted small" style="padding:16px;text-align:center">${isEn ? 'No matching results.' : 'Aucun résultat.'}</div>`;
+
+        box.querySelectorAll('[data-cmdk-idx]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.getAttribute('data-cmdk-idx'), 10);
+                closeCmdK();
+                all[idx]?.action();
+            });
+        });
+    }
+
+    // ==========================================
     // 🚦 SPA ROUTER & INIT
     // ==========================================
     async function router() {
         hideSaveBar();
+        $('mobile-drawer')?.classList.add('hidden');
         const hash = (window.location.hash || '#home').replace(/^#/, '');
         const [route, param] = hash.split('/');
 
-        document.querySelectorAll('.nav-link[data-route]').forEach(a => {
+        document.querySelectorAll('.nav-link[data-route], .mobile-link[data-route]').forEach(a => {
             const r = a.getAttribute('data-route');
             a.classList.toggle('active', r === route || (route === 'dashboard' && r === 'profile'));
         });
 
+        window.scrollTo({ top: 0, behavior: 'instant' });
         if (route === 'commands') return await renderCommands();
+        if (route === 'status') return renderStatus();
         if (route === 'profile') return await renderProfile();
         if (route === 'dashboard' && param) return await renderDashboard(param);
         return renderHome();
@@ -1511,6 +1949,25 @@
             applyUserTheme(session.profile);
         }
         renderNavbarAuth();
+
+        // Mobile drawer & Ctrl+K
+        $('mobile-menu-btn')?.addEventListener('click', () => {
+            $('mobile-drawer')?.classList.toggle('hidden');
+        });
+        $('btn-open-cmdk')?.addEventListener('click', openCmdK);
+        $('cmdk-modal')?.addEventListener('click', (e) => {
+            if (e.target.id === 'cmdk-modal') closeCmdK();
+        });
+        $('cmdk-input')?.addEventListener('input', (e) => renderCmdKResults(e.target.value));
+        window.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                openCmdK();
+            } else if (e.key === 'Escape') {
+                closeCmdK();
+                closeConnectModal();
+            }
+        });
 
         // Global Event Listeners
         $('close-connect-modal')?.addEventListener('click', closeConnectModal);
