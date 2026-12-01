@@ -202,22 +202,6 @@
             ? `${stats.botSynced ? 'BOT LIVE' : 'LIVE API'} • ${formatRelativeAgo(stats.lastSyncAt)}`
             : (isEn ? 'Connecting...' : 'Connexion...'));
 
-        // Ruban temps réel ultra-clean sur la page d'accueil
-        const ribbon = $('home-live-ribbon');
-        if (ribbon) {
-            const parts = [];
-            if (hasBotNumbers) parts.push(`🏰 <strong>${stats.servers.toLocaleString()}</strong> ${isEn ? 'server(s)' : 'serveur(s)'}`);
-            if (hasBotNumbers && stats.members !== null) parts.push(`👥 <strong>${stats.members.toLocaleString()}</strong> ${isEn ? 'members' : 'membres'}`);
-            if (hasLive && stats.ping !== null) parts.push(`📡 <strong style="color:var(--success)">${stats.ping} ms</strong>`);
-            if (hasLive && stats.uptimeMs !== null) parts.push(`⏱️ <strong>${formatUptime(stats.uptimeMs)}</strong>`);
-            if (stats.supportGuild) parts.push(`💬 ${esc(stats.supportGuild.name)} (<strong>${stats.supportGuild.online}</strong> ${isEn ? 'online' : 'en ligne'})`);
-
-            if (parts.length > 0) {
-                ribbon.innerHTML = `<span class="pulse-dot"></span>` + parts.join('<span class="live-ribbon-sep">•</span>');
-                ribbon.classList.remove('hidden');
-            }
-        }
-
         const badge = $('stat-live-badge');
         if (badge) {
             badge.className = `badge ${hasLive ? 'badge-success' : 'badge-warning'}`;
@@ -325,7 +309,6 @@
                         <span>🌍 ${isEn ? 'Native Bilingual FR / EN' : 'Bilingue Natif FR / EN'}</span>
                         <span>🔒 ${isEn ? 'Official Discord OAuth2' : 'Discord OAuth2 Officiel'}</span>
                     </div>
-                    <a href="#status" id="home-live-ribbon" class="live-ribbon hidden"></a>
                 </section>
 
                 <section class="hero-pillars fade-up">
