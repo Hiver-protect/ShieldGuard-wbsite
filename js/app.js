@@ -284,41 +284,79 @@
                 <section class="hero-centered fade-up">
                     <div class="hero-eyebrow">
                         <span class="pulse-dot"></span>
-                        <span>ShieldGuard v6.0 • ${isEn ? 'Next-Gen Discord Security & Dashboard' : 'Sécurité Discord 24/7 & Dashboard Temps Réel'}</span>
+                        <span>ShieldGuard v6.0 • ${isEn ? 'Next-Gen Discord Security & Live Dashboard' : 'Sécurité Discord 24/7 & Dashboard Temps Réel'}</span>
                     </div>
-                    <h1>${isEn ? 'Protect & Manage your Discord Server ' : 'Protégez & Gérez votre Serveur Discord '}<span class="gradient-text">${isEn ? 'Effortlessly.' : 'en Temps Réel.'}</span></h1>
+                    <h1>${isEn ? 'Protect & Manage your Discord Server ' : 'Protégez & Gérez votre Serveur Discord '}<span class="gradient-text">${isEn ? 'in Real Time.' : 'en Temps Réel.'}</span></h1>
                     <p class="hero-desc">
                         ${isEn
-                            ? 'All-in-one proactive Anti-Raid, Tickets Pro Studio, Backups, Private TempVoice, 6-category Logs and Community suite — with a personal Discord profile to manage all your servers live.'
-                            : 'Sécurité proactive 24/7, Studio Tickets Pro, Backups complets, Vocaux Privés Auto, Logs 6 catégories et suite communautaire — avec un profil Discord personnel pour tout gérer en direct.'}
+                            ? 'Anti-Raid, Tickets Pro Studio, Private TempVoice, 6-Flow Logs and Live Member Moderation — controlled from one clean Web Dashboard.'
+                            : 'Anti-Raid, Studio Tickets Pro, Vocaux Privés Auto, Logs 6 Flux et Modération Membres — tout piloté depuis un seul Dashboard Web.'}
                     </p>
                     <div class="hero-cta">
                         <button class="btn btn-discord btn-lg" id="hero-open-dash">
-                            🔐 ${session ? (isEn ? 'Open My Dashboard' : 'Ouvrir mon Dashboard') : (isEn ? 'Login & Manage Servers' : 'Gérer mes Serveurs')}
+                            🔐 ${session ? (isEn ? 'Open My Dashboard' : 'Ouvrir mon Dashboard') : (isEn ? 'Manage My Servers' : 'Gérer mes Serveurs')}
                         </button>
                         <a href="${esc(inviteUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-lg" id="hero-invite-btn">
                             ➕ ${isEn ? 'Add ShieldGuard' : 'Inviter ShieldGuard'}
                         </a>
                         <a href="#commands" class="btn btn-secondary btn-lg">
-                            📦 ${isEn ? '35 Commands' : '35 Commandes'}
+                            📦 ${isEn ? '36 Commands' : '36 Commandes'}
                         </a>
                     </div>
                     <div class="hero-trust">
                         <span>✅ ${isEn ? '100% Free & 24/7' : '100 % Gratuit & 24/7'}</span>
-                        <span>⚡ ${isEn ? 'Real-Time Discord Sync' : 'Synchro Discord Temps Réel'}</span>
-                        <span>🌍 ${isEn ? 'Native Bilingual FR / EN' : 'Bilingue Natif FR / EN'}</span>
-                        <span>🔒 ${isEn ? 'Official Discord OAuth2' : 'Discord OAuth2 Officiel'}</span>
+                        <span>⚡ ${isEn ? 'Real-Time Sync' : 'Synchro Temps Réel'}</span>
+                        <span>🌍 ${isEn ? 'Bilingual FR / EN' : 'Bilingue FR / EN'}</span>
                     </div>
                 </section>
 
-                <section class="hero-pillars fade-up">
+                <!-- Centerpiece Interactive Virtual Discord Preview -->
+                <section class="showcase-shell fade-up" style="margin-top:10px">
+                    <div class="showcase-tabs" id="showcase-tabs">
+                        <div style="font-size:0.7rem;font-weight:800;color:var(--text-dim);letter-spacing:0.08em;text-transform:uppercase;padding:4px 8px 6px">
+                            🖥️ ${isEn ? 'VIRTUAL DISCORD PREVIEW' : 'APERÇU VIRTUEL DISCORD'}
+                        </div>
+                        <button class="showcase-tab active" data-sc="security">
+                            <div class="showcase-tab-icon">🛡️</div>
+                            <div>
+                                <strong>#sécurité-audit</strong>
+                                <div class="muted small">${isEn ? 'Anti-Raid, Anti-Nuke & Rollback' : 'Anti-Raid, Anti-Nuke & Rollback'}</div>
+                            </div>
+                        </button>
+                        <button class="showcase-tab" data-sc="tickets">
+                            <div class="showcase-tab-icon">🎫</div>
+                            <div>
+                                <strong>#tickets-support</strong>
+                                <div class="muted small">${isEn ? 'Tickets Pro Studio & Categories' : 'Studio Tickets Pro & Catégories'}</div>
+                            </div>
+                        </button>
+                        <button class="showcase-tab" data-sc="voice">
+                            <div class="showcase-tab-icon">🔊</div>
+                            <div>
+                                <strong>#vocaux-privés</strong>
+                                <div class="muted small">${isEn ? 'Join-to-Create + 10-Button Hub' : 'Join-to-Create + Panel 10 Boutons'}</div>
+                            </div>
+                        </button>
+                        <button class="showcase-tab" data-sc="logs">
+                            <div class="showcase-tab-icon">📜</div>
+                            <div>
+                                <strong>#logs-serveur</strong>
+                                <div class="muted small">${isEn ? '6-Flow Real-Time Activity Logs' : 'Logs Temps Réel 6 Catégories'}</div>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="showcase-stage" id="showcase-stage"></div>
+                </section>
+
+                <!-- Clean 4-Pillar Essentials -->
+                <section class="hero-pillars fade-up" style="margin-top:42px">
                     <div class="pillar-card spotlight-card">
                         <div class="pillar-top">
                             <div class="pillar-icon">🛡️</div>
                             <span class="badge badge-success">24/7</span>
                         </div>
-                        <div class="pillar-val">8 Piliers</div>
-                        <div class="pillar-label">${isEn ? 'Anti-Raid, Anti-Nuke, Quarantine & Rollback' : 'Anti-Raid, Anti-Nuke, Quarantaine & Rollback'}</div>
+                        <div class="pillar-val">${isEn ? '8-Pillar Guard' : 'Sécurité 24/7'}</div>
+                        <div class="pillar-label">${isEn ? 'Anti-Raid, Anti-Nuke, Quarantine & Auto-Rollback' : 'Anti-Raid, Anti-Nuke, Quarantaine & Rollback auto'}</div>
                     </div>
                     <div class="pillar-card spotlight-card">
                         <div class="pillar-top">
@@ -326,146 +364,29 @@
                             <span class="badge badge-info">STUDIO</span>
                         </div>
                         <div class="pillar-val">Tickets Pro</div>
-                        <div class="pillar-label">${isEn ? 'Auto-Setup, 10 categories, Menu & Buttons' : 'Auto-Setup, 10 catégories, Menu & Boutons'}</div>
+                        <div class="pillar-label">${isEn ? '1-click setup, 10 categories, Menu & Transcripts' : 'Setup 1 clic, 10 catégories, Menu & Transcripts'}</div>
                     </div>
                     <div class="pillar-card spotlight-card">
                         <div class="pillar-top">
                             <div class="pillar-icon">🔊</div>
                             <span class="badge badge-info">AUTO</span>
                         </div>
-                        <div class="pillar-val">10 Boutons</div>
-                        <div class="pillar-label">${isEn ? 'Join-to-Create TempVoice & 6-Flow Logs' : 'Vocaux Privés Auto & Logs 6 Catégories'}</div>
+                        <div class="pillar-val">${isEn ? 'TempVoice & Logs' : 'Vocaux & Logs'}</div>
+                        <div class="pillar-label">${isEn ? 'Private voice rooms + 6-category audit logs' : 'Salons vocaux privés + logs complets 6 flux'}</div>
                     </div>
                     <div class="pillar-card spotlight-card">
                         <div class="pillar-top">
-                            <div class="pillar-icon">📦</div>
-                            <span class="badge badge-danger">v6.0</span>
+                            <div class="pillar-icon">⚡</div>
+                            <span class="badge badge-danger">LIVE</span>
                         </div>
-                        <div class="pillar-val">35 Cmds</div>
-                        <div class="pillar-label">${isEn ? 'Bilingual slash commands & 25 live events' : 'Commandes slash bilingues & 25 événements'}</div>
+                        <div class="pillar-val">${isEn ? 'Live Dashboard' : 'Dashboard Live'}</div>
+                        <div class="pillar-label">${isEn ? 'Virtual Discord view, member mod & 36 commands' : 'Vue Discord virtuelle, modération & 36 commandes'}</div>
                     </div>
                 </section>
 
-                <div class="section-divider"></div>
-
-                <div class="section-head">
-                    <div class="section-eyebrow">${isEn ? 'INTERACTIVE PREVIEW' : 'APERÇU INTERACTIF'}</div>
-                    <h2>${isEn ? 'See ShieldGuard in action on Discord' : 'Découvrez ShieldGuard en action sur Discord'}</h2>
-                    <p class="muted">${isEn ? 'Click any module below to inspect how ShieldGuard renders directly inside your server.' : 'Cliquez sur un module ci-dessous pour voir son rendu exact directement sur votre serveur Discord.'}</p>
-                </div>
-
-                <section class="showcase-shell fade-up">
-                    <div class="showcase-tabs" id="showcase-tabs">
-                        <button class="showcase-tab active" data-sc="security">
-                            <div class="showcase-tab-icon">🛡️</div>
-                            <div>
-                                <strong>${isEn ? 'Security & /100 Audit' : 'Sécurité & Audit /100'}</strong>
-                                <div class="muted small">${isEn ? 'Anti-Raid, Anti-Nuke, Quarantine & Rollback' : 'Anti-Raid, Anti-Nuke, Quarantaine & Rollback'}</div>
-                            </div>
-                        </button>
-                        <button class="showcase-tab" data-sc="tickets">
-                            <div class="showcase-tab-icon">🎫</div>
-                            <div>
-                                <strong>Tickets Pro Studio</strong>
-                                <div class="muted small">${isEn ? 'Auto-Setup, 10 categories, Menu or Buttons' : 'Auto-Setup, 10 catégories, Menu ou Boutons'}</div>
-                            </div>
-                        </button>
-                        <button class="showcase-tab" data-sc="voice">
-                            <div class="showcase-tab-icon">🔊</div>
-                            <div>
-                                <strong>${isEn ? 'Private TempVoice' : 'Vocaux Privés Auto'}</strong>
-                                <div class="muted small">${isEn ? 'Join-to-Create + 10-button control hub' : 'Join-to-Create + panneau 10 boutons'}</div>
-                            </div>
-                        </button>
-                        <button class="showcase-tab" data-sc="logs">
-                            <div class="showcase-tab-icon">📜</div>
-                            <div>
-                                <strong>${isEn ? '6-Category Logs & Invites' : 'Logs 6 Flux & Invitations'}</strong>
-                                <div class="muted small">${isEn ? 'Messages, Members, Voice, Mod, Server, Security' : 'Messages, Membres, Vocal, Mod, Serveur, Sécurité'}</div>
-                            </div>
-                        </button>
-                    </div>
-                    <div class="showcase-stage" id="showcase-stage"></div>
-                </section>
-
-                <div class="section-head">
-                    <div class="section-eyebrow">${isEn ? 'ALL-IN-ONE ARCHITECTURE' : 'ARCHITECTURE TOUT-EN-UN'}</div>
-                    <h2>${isEn ? 'Everything your server needs, in one panel' : 'Tout ce dont votre serveur a besoin, en un seul panel'}</h2>
-                    <p class="muted">${isEn ? 'Every user gets their own profile to configure their servers live without touching a single config file.' : 'Chaque utilisateur dispose de son profil personnel pour configurer ses serveurs en temps réel.'}</p>
-                </div>
-
-                <section class="bento-grid">
-                    ${features.map(f => `
-                        <div class="feature-card spotlight-card">
-                            <div class="feature-card-top">
-                                <div class="feature-icon">${f.icon}</div>
-                                <span class="badge badge-info">${esc(f.tag)}</span>
-                            </div>
-                            <h3>${esc(f.title)}</h3>
-                            <p>${esc(f.desc)}</p>
-                        </div>
-                    `).join('')}
-                </section>
-
-                <div class="section-divider"></div>
-
-                <div class="section-head">
-                    <div class="section-eyebrow">${isEn ? 'QUICK START' : 'DÉMARRAGE RAPIDE'}</div>
-                    <h2>${isEn ? 'Protected in under 60 seconds' : 'Protégé en moins de 60 secondes'}</h2>
-                </div>
-
-                <section class="steps-grid">
-                    <div class="step-card spotlight-card">
-                        <div class="step-num">01</div>
-                        <h3 style="margin:0 0 8px">${isEn ? 'Invite ShieldGuard' : 'Invitez ShieldGuard'}</h3>
-                        <p class="muted small" style="margin:0;line-height:1.6">${isEn ? 'Add ShieldGuard to your server and place its role at the top of your role hierarchy.' : 'Ajoutez ShieldGuard sur votre serveur et placez son rôle tout en haut de la hiérarchie.'}</p>
-                    </div>
-                    <div class="step-card spotlight-card">
-                        <div class="step-num">02</div>
-                        <h3 style="margin:0 0 8px">${isEn ? '1-Click Auto-Setup' : 'Auto-Setup en 1 Clic'}</h3>
-                        <p class="muted small" style="margin:0;line-height:1.6">${isEn ? 'Run /security shield, /logs auto-setup, /ticket auto-setup or /voice setup — or open this Web Dashboard.' : 'Lancez /security shield, /logs auto-setup, /ticket auto-setup ou /voice setup — ou ouvrez ce Panel Web.'}</p>
-                    </div>
-                    <div class="step-card spotlight-card">
-                        <div class="step-num">03</div>
-                        <h3 style="margin:0 0 8px">${isEn ? 'Manage Live Anytime' : 'Gérez en Temps Réel'}</h3>
-                        <p class="muted small" style="margin:0;line-height:1.6">${isEn ? 'Sign in with Discord to customize every module, ticket panel and security shield live.' : 'Connectez-vous avec Discord pour personnaliser chaque module, panel ticket et bouclier en direct.'}</p>
-                    </div>
-                </section>
-
-                <div class="section-head">
-                    <div class="section-eyebrow">FAQ</div>
-                    <h2>${isEn ? 'Frequently Asked Questions' : 'Questions Fréquentes'}</h2>
-                </div>
-
-                <section class="faq-list" id="faq-list">
-                    ${[
-                        [
-                            isEn ? 'Who can manage a server from this Web Dashboard?' : 'Qui peut gérer un serveur depuis ce Dashboard Web ?',
-                            isEn ? 'Only Discord users who hold the Administrator or Manage Server permission on that specific server. Every API request is strictly verified against Discord permissions.' : 'Uniquement les utilisateurs Discord disposant de la permission Administrateur ou Gérer le serveur sur ce serveur précis. Chaque requête est vérifiée côté serveur.'
-                        ],
-                        [
-                            isEn ? 'Do changes made on the Web Panel apply immediately on Discord?' : 'Les modifications sur le site s\'appliquent-elles immédiatement sur Discord ?',
-                            isEn ? 'Yes! Every toggle, ticket panel customization, badword rule or log channel syncs in real time with the bot and even updates deployed Ticket Panels in place.' : 'Oui ! Chaque réglage, personnalisation de panel ticket, mot interdit ou salon de log est synchronisé instantanément avec le bot et met à jour les panneaux Discord en direct.'
-                        ],
-                        [
-                            isEn ? 'How does ServerGuard & Backup protection work?' : 'Comment fonctionne la protection ServerGuard & Backups ?',
-                            isEn ? 'If a rogue admin deletes a protected channel, category or role, ShieldGuard automatically recreates it and rolls back unauthorized permission edits. You can also snapshot & restore your entire server with /backup.' : 'Si un administrateur compromis supprime un salon, une catégorie ou un rôle protégé, ShieldGuard le recrée automatiquement et annule les abus. Vous pouvez aussi sauvegarder/restaurer tout le serveur avec /backup.'
-                        ],
-                        [
-                            isEn ? 'Is ShieldGuard bilingual?' : 'ShieldGuard est-il entièrement bilingue ?',
-                            isEn ? '100% bilingual French and English across all 35 slash commands, Discord localizations, embeds, logs, tickets and this Web Dashboard.' : '100 % bilingue Français et Anglais sur les 35 Commandes slash, localisations natives Discord, embeds, logs, tickets et ce site web.'
-                        ]
-                    ].map(([q, a], idx) => `
-                        <div class="faq-item ${idx === 0 ? 'open' : ''}">
-                            <button class="faq-q"><span>${esc(q)}</span><span class="faq-arrow">▾</span></button>
-                            <div class="faq-a">${esc(a)}</div>
-                        </div>
-                    `).join('')}
-                </section>
-
-                <section class="cta-banner">
-                    <h2>${isEn ? 'Ready to lock down & upgrade your Discord server?' : 'Prêt à sécuriser et propulser votre serveur Discord ?'}</h2>
-                    <p>${isEn ? 'Join communities protected 24/7 by ShieldGuard v6.0 — setup takes less than a minute.' : 'Rejoignez les communautés protégées 24/7 par ShieldGuard v6.0 — configuration en moins d\'une minute.'}</p>
+                <section class="cta-banner" style="margin-top:52px">
+                    <h2>${isEn ? 'Ready to protect your Discord server?' : 'Prêt à sécuriser votre serveur Discord ?'}</h2>
+                    <p>${isEn ? 'Setup takes less than 60 seconds — 100% free and synced live.' : 'Configuration en moins de 60 secondes — 100 % gratuit et synchronisé en direct.'}</p>
                     <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
                         <a href="${esc(inviteUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-lg">➕ ${isEn ? 'Add to Discord' : 'Ajouter à Discord'}</a>
                         <button class="btn btn-discord btn-lg" id="cta-open-dash">🔐 ${isEn ? 'Open Dashboard' : 'Ouvrir le Dashboard'}</button>
@@ -482,13 +403,13 @@
                             <span class="brand-badge">v6.0</span>
                         </div>
                         <p class="muted small" style="margin:0;line-height:1.6;max-width:300px">
-                            ${isEn ? 'Next-generation Discord protection, Pro Ticketing, Backups, Private Voice & Real-Time Web Dashboard.' : 'Protection Discord nouvelle génération, Tickets Pro, Backups, Vocaux Privés & Dashboard Web Temps Réel.'}
+                            ${isEn ? 'Next-generation Discord protection, Pro Ticketing, Private Voice & Real-Time Web Dashboard.' : 'Protection Discord nouvelle génération, Tickets Pro, Vocaux Privés & Dashboard Web Temps Réel.'}
                         </p>
                     </div>
                     <div class="footer-col">
                         <h4>${isEn ? 'Navigation' : 'Navigation'}</h4>
                         <a href="#home">${isEn ? 'Home' : 'Accueil'}</a>
-                        <a href="#commands">${isEn ? '35 Commands' : '35 Commandes'}</a>
+                        <a href="#commands">${isEn ? '36 Commands' : '36 Commandes'}</a>
                         <a href="#status">${isEn ? 'Live Status' : 'Statut Temps Réel'}</a>
                         <a href="#profile">Dashboard</a>
                     </div>
@@ -507,7 +428,7 @@
                 </div>
                 <div class="footer-bottom">
                     <span>© ${new Date().getFullYear()} ShieldGuard Core Security. ${isEn ? 'All rights reserved.' : 'Tous droits réservés.'}</span>
-                    <span class="mono">ShieldGuard v6.0 • 35 Commands • 24/7</span>
+                    <span class="mono">ShieldGuard v6.0 • 36 Commands • 24/7</span>
                 </div>
             </footer>
         `;
