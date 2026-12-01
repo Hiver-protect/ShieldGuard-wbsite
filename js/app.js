@@ -982,6 +982,19 @@
             </div>
         `;
 
+        if (guilds.length > 0 && guilds.every(g => !g.botPresent) && !renderProfile._retried) {
+            renderProfile._retried = true;
+            setTimeout(async () => {
+                try {
+                    const freshMe = await API.getMe();
+                    if (freshMe?.guilds?.some(g => g.botPresent)) {
+                        session = freshMe;
+                        if (window.location.hash === '#profile') renderProfile();
+                    }
+                } catch {}
+            }, 3500);
+        }
+
         $('btn-toggle-studio')?.addEventListener('click', () => {
             const panel = $('profile-studio-panel');
             const grid = $('profile-grid-wrap');
