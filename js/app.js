@@ -2078,12 +2078,24 @@
                             </div>
                         </div>
                         <div style="flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px">
-                            ${(d.audit?.checks || []).map(ch => `
-                                <div class="item-row" style="padding:9px 12px">
-                                    <span class="small">${ch.ok ? '🟢' : '🔴'} <strong>${esc(ch.key)}</strong></span>
-                                    <span class="mono small muted">+${ch.pts}</span>
-                                </div>
-                            `).join('')}
+                            ${(() => {
+                                const CHECK_LABELS = {
+                                    antiRaid: 'Anti-Raid 24/7',
+                                    antiNuke: 'Anti-Nuke',
+                                    antiBot: 'Anti-Bot',
+                                    antiLink: isEn ? 'Anti-Links' : 'Anti-Liens',
+                                    antiSpam: 'Anti-Spam',
+                                    protectServer: 'ServerGuard',
+                                    honeypot: 'Honeypot',
+                                    logs: isEn ? 'Audit Logs' : 'Logs 6 Flux'
+                                };
+                                return (d.audit?.checks || []).map(ch => `
+                                    <div class="item-row" style="padding:9px 12px;cursor:pointer" data-dash-tab="${ch.key === 'logs' ? 'voicelogs' : 'security'}">
+                                        <span class="small">${ch.ok ? '🟢' : '🔴'} <strong>${esc(CHECK_LABELS[ch.key] || ch.key)}</strong></span>
+                                        <span class="mono small muted">+${ch.pts}</span>
+                                    </div>
+                                `).join('');
+                            })()}
                         </div>
                     </div>
                 </div>
@@ -2092,22 +2104,30 @@
                     <div class="card">
                         <div class="card-header"><h3 class="card-title">💾 ${isEn ? 'Recent Backups' : 'Sauvegardes Récentes'}</h3></div>
                         ${d.backups?.length
-                            ? `<div class="item-list">${d.backups.slice(0, 5).map(b => `
+                            ? `<div class="item-list">${d.backups.slice(0, 5).map(b => {
+                                const chCount = Array.isArray(b.channels) ? b.channels.length : (typeof b.channels === 'number' ? b.channels : 0);
+                                const rCount = Array.isArray(b.roles) ? b.roles.length : (typeof b.roles === 'number' ? b.roles : 0);
+                                return `
                                 <div class="item-row">
                                     <div><strong>${esc(b.name || b.id)}</strong><div class="muted small mono">${esc(b.id)}</div></div>
-                                    <span class="badge badge-info">${b.channels || '?'} ch • ${b.roles || '?'} r</span>
-                                </div>`).join('')}</div>`
+                                    <span class="badge badge-info">${chCount} ${isEn ? 'ch' : 'salons'} • ${rCount} ${isEn ? 'roles' : 'rôles'}</span>
+                                </div>`;
+                            }).join('')}</div>`
                             : `<p class="muted small">${isEn ? 'No snapshots yet. Click "Create Backup" above.' : 'Aucune sauvegarde. Cliquez sur "Créer une Backup".'}</p>`
                         }
                     </div>
                     <div class="card">
                         <div class="card-header"><h3 class="card-title">📨 ${isEn ? 'Top Inviters' : 'Top Invitations'}</h3></div>
                         ${d.topInvites?.length
-                            ? `<div class="item-list">${d.topInvites.slice(0, 5).map((u, i) => `
+                            ? `<div class="item-list">${d.topInvites.slice(0, 5).map((u, i) => {
+                                const foundM = (d.members || []).find(m => m.id === u.userId);
+                                const label = u.tag || foundM?.displayName || foundM?.username || u.userId;
+                                return `
                                 <div class="item-row">
-                                    <span><strong>#${i + 1}</strong> ${esc(u.tag || u.userId)}</span>
-                                    <span class="badge badge-success">${u.total} valid</span>
-                                </div>`).join('')}</div>`
+                                    <span><strong>#${i + 1}</strong> ${esc(label)}</span>
+                                    <span class="badge badge-success">${u.total} ${isEn ? 'valid' : 'valide(s)'}</span>
+                                </div>`;
+                            }).join('')}</div>`
                             : `<p class="muted small">${isEn ? 'Invite tracking updates live as members join.' : 'Le classement se remplit en direct à chaque arrivée.'}</p>`
                         }
                     </div>
