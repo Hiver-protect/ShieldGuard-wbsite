@@ -60,6 +60,7 @@ window.SHIELDGUARD_CONFIG = {
         { name: 'rolepanel', cat: 'community', fr: 'Panneaux de rôles auto-attribuables par boutons sécurisés', en: 'Secure self-assignable button role panels', subs: ['create'] },
         { name: 'announce', cat: 'community', fr: 'Créateur d\'annonces stylisées avec embed, couleur et mention optionnelle', en: 'Styled announcement builder with custom embed & optional ping', subs: [] },
         { name: 'embed', cat: 'community', fr: 'Créateur d\'embeds Discord 100 % personnalisés (couleur, bannière, miniature, footer)', en: 'Fully customizable Discord embed builder (color, banner, thumbnail, footer)', subs: [] },
+        { name: 'serverinfo', cat: 'community', fr: 'Statistiques complètes du serveur (propriétaire, membres, salons, rôles, boosts)', en: 'Complete server statistics (owner, members, channels, roles, boosts)', subs: [] },
         { name: 'remind', cat: 'community', fr: 'Rappels personnels persistants livrés automatiquement', en: 'Persistent personal reminders delivered automatically', subs: ['set', 'list', 'cancel'] },
         { name: 'afk', cat: 'community', fr: 'Statut AFK intelligent avec alerte automatique lors des mentions', en: 'Smart AFK status with automatic mention notifications', subs: [] },
         { name: 'utility', cat: 'community', fr: 'Boîte à outils : ping, avatar, bannière, snipe et lien d\'invitation', en: 'Utility toolkit: ping, avatar, banner, snipe & invite link', subs: ['ping', 'avatar', 'banner', 'snipe', 'invite'] },
