@@ -1941,11 +1941,42 @@
                         }
                     </div>
                 </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">🧪 ${isEn ? 'Live Test Center & Emergency Defense' : 'Centre de Tests en Direct & Urgence'}</h3>
+                            <div class="muted small">${isEn ? 'Send real test notifications to Discord or trigger 1-click emergency lockdown.' : 'Envoyez de vrais tests sur votre Discord ou déclenchez le Mode Panique en 1 clic.'}</div>
+                        </div>
+                        <span class="badge badge-success">LIVE</span>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap">
+                        <button class="btn btn-secondary btn-sm" id="act-test-sec">🛡️ ${isEn ? 'Test Security Alert' : 'Tester Alerte Sécurité'}</button>
+                        <button class="btn btn-secondary btn-sm" id="act-test-log">📜 ${isEn ? 'Test Server Logs' : 'Tester Logs Serveur'}</button>
+                        <button class="btn btn-secondary btn-sm" id="act-test-wel">🖼️ ${isEn ? 'Test Welcome Card' : 'Tester Carte Bienvenue'}</button>
+                        <button class="btn btn-danger btn-sm" id="act-panic-mode">🚨 ${isEn ? 'PANIC MODE (Lock All + Shield 100%)' : 'MODE PANIQUE (Lock + Shield 100%)'}</button>
+                    </div>
+                </div>
             `;
 
             $('act-full-shield')?.addEventListener('click', () => triggerAction('full_shield', isEn ? '⚡ Full Shield 100% activated!' : '⚡ Bouclier Full Shield 100% activé !'));
             $('act-create-backup')?.addEventListener('click', () => triggerAction('create_backup', isEn ? '💾 Server backup created!' : '💾 Sauvegarde du serveur créée !'));
             $('act-toggle-lockdown')?.addEventListener('click', () => triggerAction('toggle_lockdown', isEn ? '🔒 Lockdown toggled!' : '🔒 État Lockdown mis à jour !'));
+            $('act-test-sec')?.addEventListener('click', () => triggerAction('test_security_alert', isEn ? '🧪 Test Security Alert sent to Discord!' : '🧪 Alerte Sécurité de test envoyée sur Discord !'));
+            $('act-test-log')?.addEventListener('click', () => triggerAction('test_log', isEn ? '🧪 Test Log sent to Discord!' : '🧪 Log de test envoyé sur Discord !'));
+            $('act-test-wel')?.addEventListener('click', async () => {
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', {
+                        action: 'test_welcome',
+                        username: session.user.globalName || session.user.username,
+                        avatarUrl: session.user.avatar
+                    });
+                    toast(isEn ? '🖼️ Test Welcome Card sent to Discord!' : '🖼️ Carte Bienvenue de test envoyée sur Discord !');
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            $('act-panic-mode')?.addEventListener('click', () => {
+                if (!confirm(isEn ? 'Activate PANIC MODE (locks all text channels + 100% shields)?' : 'Activer le MODE PANIQUE (verrouille tous les salons + Shield 100%) ?')) return;
+                triggerAction('panic_mode', isEn ? '🚨 PANIC MODE activated on Discord!' : '🚨 MODE PANIQUE activé sur Discord !');
+            });
             return;
         }
 
