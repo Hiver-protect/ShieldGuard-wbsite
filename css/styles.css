@@ -231,6 +231,8 @@ body.compact .dash-content { gap: 14px; }
     font-size: 0.8rem;
     cursor: pointer;
     transition: 0.18s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 .cmdk-trigger:hover { border-color: var(--border-strong); color: #fff; background: rgba(255,255,255,0.07); }
 .cmdk-trigger kbd, .cmdk-input-wrap kbd {
@@ -241,6 +243,8 @@ body.compact .dash-content { gap: 14px; }
     background: rgba(255,255,255,0.08);
     border: 1px solid var(--border);
     color: var(--text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .live-pill {
@@ -978,10 +982,30 @@ body.compact .dash-content { gap: 14px; }
 /* ==========================================
    USER PROFILE & MY SERVERS
    ========================================== */
-.profile-banner-card { position: relative; overflow: hidden; padding: 0; margin-bottom: 24px; }
-.profile-cover { height: 132px; background: linear-gradient(135deg, var(--accent), #5865F2); opacity: 0.88; }
+.profile-banner-card {
+    position: relative;
+    overflow: hidden;
+    padding: 0;
+    margin-bottom: 26px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.profile-cover {
+    position: relative;
+    z-index: 1;
+    height: 124px;
+    background: linear-gradient(135deg, var(--accent), #5865F2);
+}
+.profile-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(11, 13, 19, 0.05) 0%, rgba(11, 13, 19, 0.72) 100%);
+    pointer-events: none;
+}
 .profile-body {
-    padding: 0 28px 26px;
+    position: relative;
+    z-index: 2;
+    padding: 0 28px 24px;
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
@@ -991,46 +1015,114 @@ body.compact .dash-content { gap: 14px; }
 }
 .profile-identity { display: flex; align-items: flex-end; gap: 18px; }
 .profile-avatar {
+    position: relative;
+    z-index: 3;
     width: 92px; height: 92px;
     border-radius: 50%;
-    border: 4px solid var(--bg-card-solid);
-    background: var(--bg-card-solid);
+    border: 4px solid #0E111A;
+    background: #0E111A;
     object-fit: cover;
-    box-shadow: 0 10px 26px rgba(0,0,0,0.5);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
 }
-.profile-grid { display: grid; grid-template-columns: 350px 1fr; gap: 24px; align-items: start; }
+.profile-kpis {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.profile-kpi-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.profile-kpi-chip strong { color: #fff; font-weight: 700; }
+.profile-grid { display: grid; grid-template-columns: 340px 1fr; gap: 24px; align-items: start; }
+.profile-studio-card { position: sticky; top: 86px; }
 
 .color-swatches { display: flex; gap: 8px; flex-wrap: wrap; }
-.swatch { width: 32px; height: 32px; border-radius: 10px; border: 2px solid transparent; cursor: pointer; transition: 0.16s ease; }
+.swatch { width: 30px; height: 30px; border-radius: 9px; border: 2px solid transparent; cursor: pointer; transition: 0.16s ease; }
 .swatch.active { border-color: #fff; transform: scale(1.1); }
 
-.guild-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.guild-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
 .guild-card {
     background: var(--bg-card);
     backdrop-filter: blur(18px);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 19px;
+    padding: 18px;
     display: flex;
     flex-direction: column;
     gap: 14px;
-    transition: 0.18s ease;
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
     box-shadow: var(--specular);
 }
-.guild-card:hover { border-color: rgba(var(--accent-rgb), 0.48); transform: translateY(-2px); }
+.guild-card:hover {
+    border-color: rgba(var(--accent-rgb), 0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35), var(--specular);
+}
 .guild-head { display: flex; align-items: center; gap: 13px; }
+.guild-icon-wrap { position: relative; flex-shrink: 0; }
 .guild-icon {
     width: 48px; height: 48px;
     border-radius: 14px;
-    background: rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.08);
     display: grid;
     place-items: center;
     font-weight: 800;
-    font-size: 1.05rem;
+    font-size: 1.02rem;
     overflow: hidden;
-    flex-shrink: 0;
 }
 .guild-icon img { width: 100%; height: 100%; object-fit: cover; }
+.guild-status-dot {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 2.5px solid #10131E;
+}
+.guild-status-dot.online { background: var(--success); box-shadow: 0 0 8px rgba(46, 204, 113, 0.6); }
+.guild-status-dot.offline { background: #64748B; }
+.guild-score-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 11px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.028);
+    border: 1px solid rgba(255, 255, 255, 0.055);
+}
+.guild-score-bar {
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+}
+.guild-score-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), #2ECC71);
+    transition: width 0.35s ease;
+}
+.guild-card-foot {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 2px;
+}
 
 /* ==========================================
    SERVER MANAGEMENT DASHBOARD

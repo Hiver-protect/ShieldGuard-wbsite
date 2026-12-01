@@ -895,7 +895,9 @@
                                 <div class="muted small" id="prof-bio-preview" style="margin-top:4px">${esc(profile?.bio || '')}</div>
                             </div>
                         </div>
-                        <div style="display:flex;gap:10px;flex-wrap:wrap">
+                        <div class="profile-kpis">
+                            <span class="profile-kpi-chip">🟢 <strong>${guilds.filter(g => g.botPresent).length}</strong> ${isEn ? 'Active' : 'Actifs'}</span>
+                            <span class="profile-kpi-chip">🏰 <strong>${guilds.length}</strong> ${isEn ? 'Servers' : 'Serveurs'}</span>
                             <button class="btn btn-danger btn-sm" id="btn-logout">🚪 ${isEn ? 'Sign Out' : 'Déconnexion'}</button>
                         </div>
                     </div>
@@ -903,7 +905,7 @@
 
                 <div class="profile-grid">
                     <!-- Personal Profile Customizer Studio -->
-                    <div class="card">
+                    <div class="card profile-studio-card">
                         <div class="card-header">
                             <h3 class="card-title">🎨 ${isEn ? 'Customize My Profile' : 'Personnaliser mon Profil'}</h3>
                             <span class="badge badge-info">LIVE</span>
@@ -984,22 +986,32 @@
                                 return `
                                     <div class="guild-card">
                                         <div class="guild-head">
-                                            <div class="guild-icon">
-                                                ${g.icon ? `<img src="${esc(g.icon)}" alt="">` : esc(initials)}
+                                            <div class="guild-icon-wrap">
+                                                <div class="guild-icon">
+                                                    ${g.icon ? `<img src="${esc(g.icon)}" alt="">` : esc(initials)}
+                                                </div>
+                                                <span class="guild-status-dot ${g.botPresent ? 'online' : 'offline'}"></span>
                                             </div>
                                             <div style="flex:1;min-width:0">
-                                                <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.name)}</div>
+                                                <div style="font-weight:700;font-size:0.96rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.name)}</div>
                                                 <div class="muted small">
-                                                    ${g.botPresent ? `👥 ${(g.memberCount || 0).toLocaleString()} • 🛡️ ${g.securityScore ?? 0}/100` : (isEn ? 'ShieldGuard not added yet' : 'ShieldGuard non présent')}
+                                                    ${g.botPresent ? `👥 ${(g.memberCount || 0).toLocaleString()} ${isEn ? 'members' : 'membres'}` : (isEn ? 'ShieldGuard not added yet' : 'ShieldGuard non présent')}
                                                 </div>
                                             </div>
                                             <button class="btn-icon" data-pin-guild="${esc(g.id)}" title="${isEn ? 'Pin server' : 'Épingler'}">${isPinned ? '⭐' : '☆'}</button>
                                         </div>
-                                        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+                                        ${g.botPresent ? `
+                                            <div class="guild-score-wrap">
+                                                <span class="muted small" style="white-space:nowrap">🛡️ ${isEn ? 'Protection' : 'Sécurité'}</span>
+                                                <div class="guild-score-bar"><div class="guild-score-fill" style="width:${Math.min(100, Math.max(0, g.securityScore ?? 0))}%"></div></div>
+                                                <span class="mono small" style="font-weight:700;color:#fff">${g.securityScore ?? 0}%</span>
+                                            </div>
+                                        ` : ''}
+                                        <div class="guild-card-foot">
                                             <span class="badge ${g.botPresent ? 'badge-success' : 'badge-warning'}">${g.botPresent ? (isEn ? '🟢 ACTIVE' : '🟢 ACTIF') : (isEn ? '➕ SETUP' : '➕ INVITER')}</span>
                                             ${g.botPresent
-                                                ? `<a href="#dashboard/${esc(g.id)}" class="btn btn-primary btn-sm">⚙️ ${isEn ? 'Manage Server' : 'Gérer le serveur'}</a>`
-                                                : `<a href="${esc(g.inviteUrl || CFG.DEFAULT_INVITE_URL)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">➕ ${isEn ? 'Invite Bot' : 'Inviter le Bot'}</a>`
+                                                ? `<a href="#dashboard/${esc(g.id)}" class="btn btn-primary btn-sm">⚙️ ${isEn ? 'Manage' : 'Gérer'}</a>`
+                                                : `<a href="${esc(g.inviteUrl || CFG.DEFAULT_INVITE_URL)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">➕ ${isEn ? 'Invite Bot' : 'Inviter'}</a>`
                                             }
                                         </div>
                                     </div>
