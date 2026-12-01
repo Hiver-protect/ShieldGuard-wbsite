@@ -1639,7 +1639,18 @@
                         <div class="vdiscord-chat-head">
                             <span>${selectedCh ? `${selectedCh.isVoice ? '🔊' : '#'} ${esc(selectedCh.name)}` : 'Discord'}</span>
                             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-                                ${selectedCh && !selectedCh.isVoice ? `<button class="btn btn-ghost btn-sm" id="btn-vch-fetch" style="padding:4px 9px;font-size:0.74rem">📥 ${isEn ? 'Load Messages' : 'Charger Messages'}</button>` : ''}
+                                ${selectedCh && !selectedCh.isVoice ? `
+                                    <button class="btn btn-ghost btn-sm" id="btn-vch-fetch" style="padding:4px 9px;font-size:0.74rem">📥 ${isEn ? 'Load' : 'Messages'}</button>
+                                    <button class="btn btn-ghost btn-sm" id="btn-vch-lock" style="padding:4px 8px;font-size:0.74rem" title="Verrouiller ce salon">🔒</button>
+                                    <button class="btn btn-ghost btn-sm" id="btn-vch-unlock" style="padding:4px 8px;font-size:0.74rem" title="Déverrouiller ce salon">🔓</button>
+                                    <select id="vch-slowmode" class="select" style="width:auto;padding:3px 7px;font-size:0.72rem">
+                                        <option value="">⏱️ Slow</option>
+                                        <option value="0">0s</option>
+                                        <option value="5">5s</option>
+                                        <option value="15">15s</option>
+                                        <option value="60">60s</option>
+                                    </select>
+                                ` : ''}
                                 <span class="badge badge-success" style="font-size:0.65rem">🟢 LIVE</span>
                                 ${selectedTags.map(tg => `<button class="btn btn-primary btn-sm" data-jump-tab="${tg.tab}">✏️ ${esc(tg.label)}</button>`).join('')}
                             </div>
@@ -1752,6 +1763,28 @@
                             if (activeTab === 'virtual') renderDashTabBody();
                         } catch {}
                     }, 3800);
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            $('btn-vch-lock')?.addEventListener('click', async () => {
+                if (!selectedCh) return;
+                try {
+                    await API.saveGuildSection(activeGuildId, 'actions', { action: 'channel_lock', channelId: selectedCh.id, locked: true });
+                    toast(isEn ? `🔒 #${selectedCh.name} locked on Discord!` : `🔒 #${selectedCh.name} verrouillé sur Discord !`);
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            $('btn-vch-unlock')?.addEventListener('click', async () => {
+                if (!selectedCh) return;
+                try {
+                    await API.saveGuildSection(activeGuildId, 'actions', { action: 'channel_lock', channelId: selectedCh.id, locked: false });
+                    toast(isEn ? `🔓 #${selectedCh.name} unlocked on Discord!` : `🔓 #${selectedCh.name} déverrouillé sur Discord !`);
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            $('vch-slowmode')?.addEventListener('change', async (e) => {
+                if (!selectedCh || e.target.value === '') return;
+                const seconds = Number(e.target.value);
+                try {
+                    await API.saveGuildSection(activeGuildId, 'actions', { action: 'channel_slowmode', channelId: selectedCh.id, seconds });
+                    toast(isEn ? `⏱️ Slowmode set to ${seconds}s on #${selectedCh.name}!` : `⏱️ Slowmode réglé à ${seconds}s sur #${selectedCh.name} !`);
                 } catch (err) { toast(err.message, 'error'); }
             });
 
