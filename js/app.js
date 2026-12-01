@@ -1026,7 +1026,7 @@
                     accent: selectedAccent,
                     lang: newLang,
                     compact: $('prof-compact').checked
-                });
+                }, user.id);
                 session.profile = updated;
                 lang = updated.lang;
                 localStorage.setItem('sg_lang', lang);
@@ -1044,7 +1044,7 @@
                 const gid = btn.getAttribute('data-pin-guild');
                 const set = new Set(session.profile?.pinnedGuilds || []);
                 if (set.has(gid)) set.delete(gid); else set.add(gid);
-                session.profile = await API.updateProfile({ pinnedGuilds: Array.from(set) });
+                session.profile = await API.updateProfile({ pinnedGuilds: Array.from(set) }, user.id);
                 renderProfile();
             });
         });
@@ -2006,11 +2006,18 @@
             router();
         });
 
-        $('btn-oauth-login')?.addEventListener('click', () => {
+        $('btn-oauth-login')?.addEventListener('click', async () => {
+            const btn = $('btn-oauth-login');
+            const label = $('btn-oauth-label');
+            const prev = label ? label.textContent : '';
+            if (btn) btn.disabled = true;
+            if (label) label.textContent = lang === 'en' ? 'Connecting to Discord...' : 'Connexion à Discord...';
             try {
-                API.startOAuthLogin();
+                await API.startOAuthLogin();
             } catch (err) {
                 toast(err.message, 'error');
+                if (btn) btn.disabled = false;
+                if (label) label.textContent = prev;
             }
         });
 

@@ -27,6 +27,7 @@ const SESSION_SECRET = process.env.SESSION_SECRET
 
 const sseClients = new Set();
 const sessions = new Map();
+const discordTokenCache = new Map(); // access_token -> { user, guilds, expiresAt }
 const oauthStates = new Map();
 
 // Données 100% réelles collectées en temps réel
@@ -128,6 +129,37 @@ function getSession(req) {
         return null;
     }
     return { sid, ...sess };
+}
+
+async function resolveSession(req) {
+    const sess = getSession(req);
+    if (sess) return sess;
+
+    const dTok = (req.headers['x-discord-token'] || '').trim();
+    if (!dTok || dTok.length < 16) return null;
+
+    const cached = discordTokenCache.get(dTok);
+    if (cached && Date.now() < cached.expiresAt) return cached;
+
+    try {
+        const [uRes, gRes] = await Promise.all([
+            fetch('https://discord.com/api/v10/users/@me', { headers: { Authorization: `Bearer ${dTok}` } }),
+            fetch('https://discord.com/api/v10/users/@me/guilds', { headers: { Authorization: `Bearer ${dTok}` } })
+        ]);
+        if (!uRes.ok) return null;
+        const user = await uRes.json();
+        const guilds = gRes.ok ? await gRes.json() : [];
+        const entry = {
+            sid: null,
+            user,
+            guilds: Array.isArray(guilds) ? guilds : [],
+            expiresAt: Date.now() + 60 * 1000
+        };
+        discordTokenCache.set(dTok, entry);
+        return entry;
+    } catch {
+        return null;
+    }
 }
 
 function hasManagePerm(permStr) {
@@ -322,7 +354,7 @@ function setCors(req, res) {
         res.setHeader('Access-Control-Allow-Origin', '*');
     }
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Sync-Secret');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Sync-Secret, X-Discord-Token');
 }
 
 function sendJson(req, res, code, data) {
@@ -371,7 +403,16 @@ async function handleRequest(req, res) {
 
     // 1. HEALTH CHECK RENDER
     if (req.method === 'GET' && pathname === '/api/health') {
-        return sendJson(req, res, 200, { ok: true, botSynced: Boolean(liveBotStats), supportGuild: liveSupportGuild?.name || null, timestamp: Date.now() });
+        const discordClientId = process.env.DISCORD_CLIENT_ID || liveBotStats?.botId || null;
+        const oauthConfigured = Boolean(discordClientId && process.env.DISCORD_CLIENT_SECRET);
+        return sendJson(req, res, 200, {
+            ok: true,
+            botSynced: Boolean(liveBotStats),
+            oauthConfigured,
+            discordClientId,
+            supportGuild: liveSupportGuild?.name || null,
+            timestamp: Date.now()
+        });
     }
 
     // 2. RÉCEPTION DES VRAIES STATS EN TEMPS RÉEL DEPUIS LE BOT PTERODACTYL
@@ -508,7 +549,7 @@ async function handleRequest(req, res) {
 
     // 8. AUTH ME
     if (req.method === 'GET' && pathname === '/api/auth/me') {
-        const sess = getSession(req);
+        const sess = await resolveSession(req);
         if (!sess) return sendJson(req, res, 401, { error: 'UNAUTHORIZED' });
 
         const manageable = (sess.guilds || [])
@@ -553,7 +594,7 @@ async function handleRequest(req, res) {
 
     // 10. PROFIL UTILISATEUR
     if (req.method === 'PATCH' && pathname === '/api/profile') {
-        const sess = getSession(req);
+        const sess = await resolveSession(req);
         if (!sess) return sendJson(req, res, 401, { error: 'UNAUTHORIZED' });
         const body = await readJson(req);
         return sendJson(req, res, 200, { ok: true, profile: saveProfilePrefs(sess.user.id, body) });
@@ -562,7 +603,7 @@ async function handleRequest(req, res) {
     // 11. GESTION SERVEURS (/api/guilds/:id...)
     const guildMatch = pathname.match(/^\/api\/guilds\/(\d{17,20})(?:\/([a-z-]+))?$/);
     if (guildMatch) {
-        const sess = getSession(req);
+        const sess = await resolveSession(req);
         if (!sess) return sendJson(req, res, 401, { error: 'UNAUTHORIZED' });
         const guildId = guildMatch[1];
         const canManage = (sess.guilds || []).some(g => g.id === guildId && (g.owner || hasManagePerm(g.permissions)));

@@ -1,10 +1,12 @@
 /**
  * @file api.js
- * @description Client 100% temps réel (SSE 3s + live-stats.json + REST + Discord OAuth2) — Zéro fausse statistique.
+ * @description Client 100% temps réel (SSE 3s + Vraie connexion Discord OAuth2 serveur & directe + Profils & Serveurs réels).
  */
 
 window.ShieldGuardAPI = (() => {
     const LS_TOKEN = 'sg_auth_token';
+    const LS_DISCORD_TOKEN = 'sg_discord_access_token';
+    const LS_PROFILE_LOCAL = 'sg_user_profile_prefs';
 
     let eventSource = null;
     let pollTimer = null;
@@ -16,6 +18,7 @@ window.ShieldGuardAPI = (() => {
         status: 'connecting',
         version: window.SHIELDGUARD_CONFIG.VERSION,
         botName: 'ShieldGuard',
+        botId: window.SHIELDGUARD_CONFIG.DISCORD_CLIENT_ID || null,
         avatar: null,
         servers: null,
         members: null,
@@ -31,8 +34,11 @@ window.ShieldGuardAPI = (() => {
         nodeVersion: null,
         inviteUrl: window.SHIELDGUARD_CONFIG.DEFAULT_INVITE_URL,
         supportUrl: window.SHIELDGUARD_CONFIG.SUPPORT_URL,
+        supportGuild: null,
+        oauthConfigured: false,
         connected: false,
-        source: null, // 'sse' | 'snapshot' | null
+        botSynced: false,
+        source: null,
         lastSyncAt: null,
         pingHistory: []
     };
@@ -41,13 +47,16 @@ window.ShieldGuardAPI = (() => {
         return (window.SHIELDGUARD_CONFIG.API_URL || '').trim().replace(/\/+$/, '');
     }
 
-    function getToken() {
-        return localStorage.getItem(LS_TOKEN) || '';
-    }
-
+    function getToken() { return localStorage.getItem(LS_TOKEN) || ''; }
     function setToken(tok) {
         if (tok) localStorage.setItem(LS_TOKEN, tok);
         else localStorage.removeItem(LS_TOKEN);
+    }
+
+    function getDiscordToken() { return localStorage.getItem(LS_DISCORD_TOKEN) || ''; }
+    function setDiscordToken(tok) {
+        if (tok) localStorage.setItem(LS_DISCORD_TOKEN, tok);
+        else localStorage.removeItem(LS_DISCORD_TOKEN);
     }
 
     function logout() {
@@ -60,13 +69,28 @@ window.ShieldGuardAPI = (() => {
             }).catch(() => {});
         }
         setToken('');
+        setDiscordToken('');
     }
 
+    /**
+     * Capture le retour Discord OAuth2 :
+     * - #sg_token=... (flux serveur Render /api/auth/callback)
+     * - #access_token=... (flux direct Discord OAuth2 Implicit Grant)
+     */
     function captureOAuthHash() {
-        const hash = window.location.hash || '';
-        const match = hash.match(/sg_token=([^&]+)/);
-        if (match) {
-            setToken(decodeURIComponent(match[1]));
+        const hash = (window.location.hash || '').replace(/^#/, '');
+        if (!hash) return false;
+        const params = new URLSearchParams(hash);
+
+        if (params.get('sg_token')) {
+            setToken(params.get('sg_token'));
+            setDiscordToken('');
+            window.location.hash = '#profile';
+            return true;
+        }
+        if (params.get('access_token')) {
+            setDiscordToken(params.get('access_token'));
+            setToken('');
             window.location.hash = '#profile';
             return true;
         }
@@ -78,20 +102,59 @@ window.ShieldGuardAPI = (() => {
         if (!base) throw new Error('API_UNAVAILABLE');
         const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
         const tok = getToken();
+        const dTok = getDiscordToken();
         if (tok) headers.Authorization = `Bearer ${tok}`;
+        if (dTok) headers['X-Discord-Token'] = dTok;
+
         const res = await fetch(`${base}${path}`, { ...options, headers });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.message || data.error || `HTTP ${res.status}`);
         return data;
     }
 
-    function startOAuthLogin() {
+    /**
+     * Lance la vraie connexion Discord OAuth2 (jamais d'erreur "Cannot GET /api/auth/discord")
+     */
+    async function startOAuthLogin() {
         const base = getApiUrl();
-        if (!base) {
-            throw new Error('Configurez API_URL dans js/config.js (URL de votre serveur ShieldGuard).');
+        let health = null;
+
+        if (base) {
+            try {
+                const res = await fetch(`${base}/api/health`, { cache: 'no-store' });
+                if (res.ok) health = await res.json();
+            } catch {}
         }
-        const returnTo = `${window.location.origin}${window.location.pathname}`;
-        window.location.href = `${base}/api/auth/discord?returnTo=${encodeURIComponent(returnTo)}`;
+
+        // 1. Flux OAuth2 serveur complet (Render avec DISCORD_CLIENT_ID + DISCORD_CLIENT_SECRET)
+        if (health?.ok && health?.oauthConfigured) {
+            const returnTo = `${window.location.origin}${window.location.pathname}`;
+            window.location.href = `${base}/api/auth/discord?returnTo=${encodeURIComponent(returnTo)}`;
+            return;
+        }
+
+        // 2. Flux OAuth2 Discord officiel direct (fonctionne même sans CLIENT_SECRET, sur Render, GitHub Pages ou Live Server)
+        const clientId = (
+            window.SHIELDGUARD_CONFIG.DISCORD_CLIENT_ID ||
+            health?.discordClientId ||
+            currentStats.botId ||
+            ''
+        ).trim();
+
+        if (clientId && /^\d{17,20}$/.test(clientId)) {
+            const redirectUri = `${window.location.origin}${window.location.pathname}`;
+            const oauthUrl = new URL('https://discord.com/oauth2/authorize');
+            oauthUrl.searchParams.set('client_id', clientId);
+            oauthUrl.searchParams.set('redirect_uri', redirectUri);
+            oauthUrl.searchParams.set('response_type', 'token');
+            oauthUrl.searchParams.set('scope', 'identify guilds');
+            window.location.href = oauthUrl.toString();
+            return;
+        }
+
+        throw new Error(
+            'Ajoutez DISCORD_CLIENT_ID et DISCORD_CLIENT_SECRET dans les variables Render (ou DISCORD_CLIENT_ID dans js/config.js) pour activer la connexion Discord.'
+        );
     }
 
     // ==========================================
@@ -120,12 +183,12 @@ window.ShieldGuardAPI = (() => {
         const startedAt = typeof raw.startedAt === 'number'
             ? raw.startedAt
             : (typeof raw.uptimeMs === 'number' && typeof raw.timestamp === 'number' ? raw.timestamp - raw.uptimeMs : currentStats.startedAt);
-
         const uptimeMs = startedAt ? Math.max(0, Date.now() - startedAt) : (raw.uptimeMs ?? null);
 
         emitStats({
             ...currentStats,
             ...raw,
+            botId: raw.botId || currentStats.botId,
             ping: pingVal,
             startedAt,
             uptimeMs,
@@ -152,26 +215,18 @@ window.ShieldGuardAPI = (() => {
     }
 
     function connectRealtime() {
-        if (eventSource) {
-            try { eventSource.close(); } catch {}
-            eventSource = null;
-        }
+        if (eventSource) { try { eventSource.close(); } catch {} eventSource = null; }
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
         if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
 
-        // Ticker 1s pour mettre à jour l'uptime en continu à partir du vrai startedAt + l'âge de synchro
         tickTimer = setInterval(() => {
             if (currentStats.connected && currentStats.startedAt) {
-                emitStats({
-                    ...currentStats,
-                    uptimeMs: Math.max(0, Date.now() - currentStats.startedAt)
-                });
+                emitStats({ ...currentStats, uptimeMs: Math.max(0, Date.now() - currentStats.startedAt) });
             }
         }, 1000);
 
         const base = getApiUrl();
         if (base) {
-            // 1. Fetch immédiat /api/stats puis flux SSE 3s en direct
             fetch(`${base}/api/stats`, { cache: 'no-store' })
                 .then(r => r.ok ? r.json() : null)
                 .then(data => { if (data) ingestRealStats(data, 'sse'); })
@@ -180,22 +235,14 @@ window.ShieldGuardAPI = (() => {
             try {
                 eventSource = new EventSource(`${base}/api/stream`);
                 eventSource.addEventListener('stats', (e) => {
-                    try {
-                        ingestRealStats(JSON.parse(e.data), 'sse');
-                    } catch {}
+                    try { ingestRealStats(JSON.parse(e.data), 'sse'); } catch {}
                 });
-                eventSource.onerror = () => {
-                    fetchSnapshotFallback();
-                };
+                eventSource.onerror = () => { fetchSnapshotFallback(); };
             } catch {}
         }
 
-        // 2. Fallback live-data/live-stats.json (toutes les 15s si SSE direct non connecté)
-        fetchSnapshotFallback();
         pollTimer = setInterval(() => {
-            if (currentStats.source !== 'sse') {
-                fetchSnapshotFallback();
-            }
+            if (currentStats.source !== 'sse') fetchSnapshotFallback();
         }, 15000);
     }
 
@@ -221,26 +268,112 @@ window.ShieldGuardAPI = (() => {
     }
 
     // ==========================================
-    // 👤 AUTH & PROFIL
+    // 👤 VRAI PROFIL DISCORD & VRAIS SERVEURS
     // ==========================================
-    async function getMe() {
-        if (!getToken() || !getApiUrl()) return null;
+    function loadLocalProfile(userId) {
         try {
-            return await apiFetch('/api/auth/me');
+            const all = JSON.parse(localStorage.getItem(LS_PROFILE_LOCAL) || '{}');
+            return all[userId] || { lang: 'fr', accent: '#ED4245', compact: false, bio: '', pinnedGuilds: [] };
         } catch {
-            setToken('');
-            return null;
+            return { lang: 'fr', accent: '#ED4245', compact: false, bio: '', pinnedGuilds: [] };
         }
     }
 
-    async function updateProfile(patch) {
-        const res = await apiFetch('/api/profile', { method: 'PATCH', body: JSON.stringify(patch) });
-        return res.profile;
+    function saveLocalProfile(userId, patch) {
+        try {
+            const all = JSON.parse(localStorage.getItem(LS_PROFILE_LOCAL) || '{}');
+            all[userId] = { ...(all[userId] || {}), ...patch, updatedAt: Date.now() };
+            localStorage.setItem(LS_PROFILE_LOCAL, JSON.stringify(all));
+            return all[userId];
+        } catch {
+            return patch;
+        }
     }
 
-    // ==========================================
-    // 🏰 SERVEURS & CONFIGURATION TEMPS RÉEL
-    // ==========================================
+    function hasManagePerm(permStr) {
+        try {
+            const bits = BigInt(permStr || '0');
+            return (bits & 0x8n) === 0x8n || (bits & 0x20n) === 0x20n;
+        } catch {
+            return false;
+        }
+    }
+
+    async function getMe() {
+        // 1. Session serveur Render (/api/auth/me)
+        if ((getToken() || getDiscordToken()) && getApiUrl()) {
+            try {
+                return await apiFetch('/api/auth/me');
+            } catch {
+                if (getToken()) setToken('');
+            }
+        }
+
+        // 2. Fallback direct vers l'API officielle Discord v10 avec le vrai token OAuth2 de l'utilisateur
+        const dTok = getDiscordToken();
+        if (dTok) {
+            try {
+                const [uRes, gRes] = await Promise.all([
+                    fetch('https://discord.com/api/v10/users/@me', { headers: { Authorization: `Bearer ${dTok}` } }),
+                    fetch('https://discord.com/api/v10/users/@me/guilds', { headers: { Authorization: `Bearer ${dTok}` } })
+                ]);
+                if (!uRes.ok) {
+                    setDiscordToken('');
+                    return null;
+                }
+                const user = await uRes.json();
+                const guildsRaw = gRes.ok ? await gRes.json() : [];
+                const clientId = window.SHIELDGUARD_CONFIG.DISCORD_CLIENT_ID || currentStats.botId || '';
+                const inviteBase = clientId
+                    ? `https://discord.com/oauth2/authorize?client_id=${clientId}&permissions=8&scope=bot%20applications.commands`
+                    : window.SHIELDGUARD_CONFIG.SUPPORT_URL;
+
+                const guilds = (Array.isArray(guildsRaw) ? guildsRaw : [])
+                    .filter(g => g.owner || hasManagePerm(g.permissions))
+                    .map(g => ({
+                        id: g.id,
+                        name: g.name,
+                        icon: g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=128` : null,
+                        owner: Boolean(g.owner),
+                        botPresent: false,
+                        memberCount: null,
+                        securityScore: null,
+                        inviteUrl: clientId ? `${inviteBase}&guild_id=${g.id}` : inviteBase
+                    }))
+                    .sort((a, b) => a.name.localeCompare(b.name));
+
+                return {
+                    user: {
+                        id: user.id,
+                        username: user.username,
+                        globalName: user.global_name || user.username,
+                        avatar: user.avatar
+                            ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=256`
+                            : `https://cdn.discordapp.com/embed/avatars/${Number(BigInt(user.id) % 6n)}.png`,
+                        bannerColor: user.banner_color || '#ED4245'
+                    },
+                    profile: loadLocalProfile(user.id),
+                    guilds
+                };
+            } catch {
+                setDiscordToken('');
+                return null;
+            }
+        }
+        return null;
+    }
+
+    async function updateProfile(patch, userId = null) {
+        if ((getToken() || getDiscordToken()) && getApiUrl()) {
+            try {
+                const res = await apiFetch('/api/profile', { method: 'PATCH', body: JSON.stringify(patch) });
+                return res.profile;
+            } catch {}
+        }
+        if (userId) return saveLocalProfile(userId, patch);
+        return patch;
+    }
+
     async function getGuildOverview(guildId) {
         return await apiFetch(`/api/guilds/${guildId}`);
     }

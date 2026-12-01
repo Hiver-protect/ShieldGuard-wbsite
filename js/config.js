@@ -8,8 +8,19 @@ window.SHIELDGUARD_CONFIG = {
     VERSION: '6.0.0',
     SUPPORT_URL: 'https://discord.gg/xzFhXQU9WR',
     DEFAULT_INVITE_URL: 'https://discord.gg/xzFhXQU9WR',
-    // Utilise automatiquement l'origine du serveur Render / local (same-origin HTTPS)
-    API_URL: window.location.hostname.endsWith('github.io') ? '' : window.location.origin,
+    // ID public de votre application Discord (Portail Développeur Discord -> General Information -> Application ID)
+    // Auto-détecté aussi en temps réel dès que le bot est synchronisé avec Render !
+    DISCORD_CLIENT_ID: '',
+    // URL du backend Render temps réel (auto-détectée sur Render / port Node ; sur Live Server 5500 ou GitHub Pages, pointe sur Render)
+    RENDER_API_URL: 'https://shieldguard-wbsite.onrender.com',
+    API_URL: (() => {
+        const host = window.location.hostname;
+        const port = window.location.port;
+        if (host.endsWith('github.io') || port === '5500' || port === '5501' || window.location.protocol === 'file:') {
+            return 'https://shieldguard-wbsite.onrender.com';
+        }
+        return window.location.origin;
+    })(),
     // Flux public des stats temps réel publiées par le bot (branche live-data)
     LIVE_STATS_JSON_URL: 'https://raw.githubusercontent.com/Hiver-protect/ShieldGuard-wbsite/live-data/live-stats.json',
     // Flux public temps réel des dernières mises à jour du bot
