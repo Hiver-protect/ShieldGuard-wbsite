@@ -492,14 +492,22 @@
                 }
             };
             const v = views[key] || views.security;
+            const liveS = API.getStats();
+            const livePill = (liveS && liveS.servers !== null)
+                ? `<span class="badge badge-success" style="font-size:0.68rem">🟢 LIVE • ${liveS.servers} srv • ${liveS.ping ?? '--'} ms</span>`
+                : `<span class="badge badge-success" style="font-size:0.68rem">🟢 LIVE</span>`;
+
             stage.innerHTML = `
                 <div>
                     <div class="window-chrome">
                         <div class="window-dots"><span></span><span></span><span></span></div>
-                        <span class="badge badge-info">${esc(v.badge)}</span>
+                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                            ${livePill}
+                            <span class="badge badge-info">${esc(v.badge)}</span>
+                        </div>
                     </div>
-                    <h3 style="margin:0 0 14px;font-size:1.25rem">${esc(v.title)}</h3>
-                    <div class="discord-preview">
+                    <h3 style="margin:0 0 14px;font-size:1.22rem">${esc(v.title)}</h3>
+                    <div class="discord-preview" style="background:#313338;border:1px solid rgba(255,255,255,0.06)">
                         <div class="discord-msg-head">
                             <div class="discord-bot-avatar">SG</div>
                             <div><strong>ShieldGuard</strong><span class="discord-bot-tag">APP</span></div>
@@ -511,18 +519,35 @@
                         <div class="discord-components">
                             ${v.select
                                 ? `<div class="discord-select"><span>${esc(v.select)}</span><span>▾</span></div>`
-                                : (v.buttons || []).map(b => `<span class="discord-btn ${b.cls}">${esc(b.label)}</span>`).join('')}
+                                : (v.buttons || []).map(b => `<button type="button" class="discord-btn ${b.cls}" data-demo-btn="${esc(b.label)}" style="cursor:pointer;border:none;font-family:inherit">${esc(b.label)}</button>`).join('')}
                         </div>
                     </div>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-                    <span class="muted small">⚡ ${isEn ? '100% configurable from Discord or this Web Panel' : '100 % configurable depuis Discord ou ce Panel Web'}</span>
-                    <a href="#commands" class="btn btn-secondary btn-sm">${isEn ? 'Explore all 35 Commands →' : 'Voir les 35 Commandes →'}</a>
+                    <span class="muted small">⚡ ${isEn ? '100% real-time synced with your Discord server' : '100 % synchronisé en temps réel avec votre serveur Discord'}</span>
+                    <a href="#commands" class="btn btn-secondary btn-sm">${isEn ? 'Explore all 40 Commands →' : 'Voir les 40 Commandes →'}</a>
                 </div>
             `;
+            stage.querySelectorAll('[data-demo-btn]').forEach(b => {
+                b.addEventListener('click', () => {
+                    toast(`🖥️ Aperçu : "${b.getAttribute('data-demo-btn')}" — ${isEn ? 'Sign in to run live on your server!' : 'Connectez-vous pour l\'exécuter en direct sur votre serveur !'}`);
+                });
+            });
         };
 
         renderShowcaseStage('security');
+        const stage3d = $('showcase-stage');
+        if (stage3d) {
+            stage3d.addEventListener('mousemove', (e) => {
+                const r = stage3d.getBoundingClientRect();
+                const x = (e.clientX - r.left) / r.width - 0.5;
+                const y = (e.clientY - r.top) / r.height - 0.5;
+                stage3d.style.transform = `perspective(1200px) rotateY(${(x * 7).toFixed(2)}deg) rotateX(${(-y * 6).toFixed(2)}deg) translateY(-2px)`;
+            });
+            stage3d.addEventListener('mouseleave', () => {
+                stage3d.style.transform = 'perspective(1200px) rotateY(0deg) rotateX(0deg) translateY(0)';
+            });
+        }
         document.querySelectorAll('[data-sc]').forEach(btn => {
             btn.addEventListener('click', () => {
                 document.querySelectorAll('[data-sc]').forEach(x => x.classList.remove('active'));
