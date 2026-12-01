@@ -1,0 +1,14 @@
+{
+  "name": "shieldguard-website",
+  "version": "6.0.0",
+  "description": "ShieldGuard v6.0 Official Real-Time Website, Discord OAuth2 User Profiles & Server Dashboard",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "node -e \"console.log('ShieldGuard Website ready for Render')\"",
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}

@@ -8,10 +8,8 @@ window.SHIELDGUARD_CONFIG = {
     VERSION: '6.0.0',
     SUPPORT_URL: 'https://discord.gg/xzFhXQU9WR',
     DEFAULT_INVITE_URL: 'https://discord.com/oauth2/authorize?client_id=123456789012345678&permissions=8&scope=bot%20applications.commands',
-    // URL de votre serveur API ShieldGuard (ex: 'https://api.votre-domaine.com' ou origine locale si hébergé sur le bot)
-    API_URL: (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-        ? window.location.origin
-        : '',
+    // Utilise automatiquement l'origine du serveur Render / local (same-origin HTTPS)
+    API_URL: window.location.hostname.endsWith('github.io') ? '' : window.location.origin,
     // Flux public des stats temps réel publiées par le bot (branche live-data)
     LIVE_STATS_JSON_URL: 'https://raw.githubusercontent.com/Hiver-protect/ShieldGuard-wbsite/live-data/live-stats.json',
     // Flux public temps réel des dernières mises à jour du bot
