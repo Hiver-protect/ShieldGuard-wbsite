@@ -1119,7 +1119,7 @@
                         ? (lang === 'en' ? 'Syncing with Discord...' : 'Synchro vers Discord...')
                         : (lang === 'en' ? `Live (${tTxt})` : `En direct (${tTxt})`);
                 }
-                const liveTabs = new Set(['overview', 'virtual', 'members', 'activity']);
+                const liveTabs = new Set(['overview', 'virtual', 'members', 'activity', 'music']);
                 const activeEl = document.activeElement;
                 const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
                 if (liveTabs.has(activeTab) && !isTyping) {
@@ -1190,6 +1190,7 @@
                 title: isEn ? 'MODULES' : 'MODULES',
                 items: [
                     { id: 'tickets', icon: '🎫', label: 'Tickets Pro Studio', badge: `${d.tickets?.categories?.length || 0}` },
+                    { id: 'music', icon: '🎵', label: isEn ? 'Music & 24/7' : 'Musique & 24/7', badge: d.music?.connected ? 'LIVE' : '' },
                     { id: 'voicelogs', icon: '🔊', label: isEn ? 'TempVoice & Logs' : 'Vocaux & 6 Logs' },
                     { id: 'welcome', icon: '👋', label: isEn ? 'Welcome & Roles' : 'Bienvenue & Rôles' },
                     { id: 'community', icon: '🏆', label: isEn ? 'Community & Tools' : 'Communauté & Outils' }
@@ -1848,6 +1849,132 @@
                     hideSaveBar();
                     activeTab = btn.getAttribute('data-jump-tab');
                     renderDashboardFrame();
+                });
+            });
+            return;
+        }
+
+        // ------------------------------------------
+        // TAB: MUSIC & 24/7 RADIO STUDIO
+        // ------------------------------------------
+        if (activeTab === 'music') {
+            const m = d.music || { connected: false, mode247: true, paused: false, current: null, queue: [], playlists: [] };
+            const playlists = m.playlists?.length ? m.playlists : [
+                { id: 'lofi', name: '🎧 Lo-Fi Chill 24/7', genre: 'Chill / Study' },
+                { id: 'rap', name: '🔥 Rap & Hip-Hop 24/7', genre: 'Rap / Urban' },
+                { id: 'gaming', name: '🎮 Gaming & Bass 24/7', genre: 'Gaming / Phonk' },
+                { id: 'synthwave', name: '⚡ Electro & Dance 24/7', genre: 'Electro / Club' },
+                { id: 'pop', name: '🌟 Top Hits & Pop 24/7', genre: 'Pop / Hits' },
+                { id: 'night', name: '🌙 Night & Relax 24/7', genre: 'Ambient / Night' }
+            ];
+
+            body.innerHTML = `
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">🎵 ${isEn ? 'Live Music Player & 24/7 Voice' : 'Lecteur Musique & Vocal 24/7'}</h3>
+                            <span class="badge ${m.connected ? 'badge-success' : 'badge-warning'}">${m.connected ? `🔊 ${esc(m.channelName || 'Connecté')}` : (isEn ? 'Disconnected' : 'Déconnecté')}</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">🎙️ ${isEn ? 'Voice Channel (24/7 Stay)' : 'Salon Vocal (Mode 24/7)'}</label>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                                <select id="mu-vchan" class="select" style="flex:1;min-width:160px">${channelOptions(r.voiceChannels, m.channelId, '🔊 ')}</select>
+                                <button class="btn btn-primary btn-sm" id="btn-mu-join">🎙️ ${isEn ? 'Join 24/7' : 'Rejoindre 24/7'}</button>
+                                <button class="btn btn-danger btn-sm" id="btn-mu-leave">🚪 ${isEn ? 'Leave' : 'Quitter'}</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">🔎 ${isEn ? 'Play Spotify / YouTube / Direct Stream' : 'Jouer Spotify / YouTube / Lien ou Recherche'}</label>
+                            <div style="display:flex;gap:8px">
+                                <input type="text" id="mu-query" class="input" placeholder="${isEn ? 'Spotify link, YouTube URL or song name...' : 'Lien Spotify, YouTube ou nom de musique...'}">
+                                <button class="btn btn-primary btn-sm" id="btn-mu-play">▶️ ${isEn ? 'Play' : 'Jouer'}</button>
+                            </div>
+                        </div>
+
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                            <button class="btn btn-secondary btn-sm" id="btn-mu-pause">${m.paused ? '▶️ Reprendre' : '⏸️ Pause'}</button>
+                            <button class="btn btn-secondary btn-sm" id="btn-mu-skip">⏭️ Skip</button>
+                            <button class="btn btn-secondary btn-sm" id="btn-mu-stop">⏹️ Stop</button>
+                            <button class="btn ${m.mode247 ? 'btn-success' : 'btn-secondary'} btn-sm" id="btn-mu-247">♾️ 24/7 : ${m.mode247 ? 'ON' : 'OFF'}</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">📻 ${isEn ? 'Now Playing & Queue' : 'Lecture en Cours & File d\'Attente'}</h3>
+                            <span class="badge badge-info">${m.queue?.length || 0} ${isEn ? 'queued' : 'en file'}</span>
+                        </div>
+                        <div class="item-row" style="margin-bottom:12px;border-color:rgba(var(--accent-rgb),0.4)">
+                            <div>
+                                <div style="font-weight:700">${m.current ? `▶️ ${esc(m.current.title)}` : (isEn ? 'Nothing playing' : 'Aucune lecture en cours')}</div>
+                                <div class="muted small">${m.current ? `${esc(m.current.source)} • ${esc(m.current.requestedBy || 'Dashboard')}` : (isEn ? 'Pick an Auto-Playlist below!' : 'Cliquez une Playlist Auto ci-dessous !')}</div>
+                            </div>
+                            <span class="badge ${m.current ? 'badge-success' : 'badge-info'}">${m.paused ? 'PAUSE' : (m.current ? 'LIVE' : 'IDLE')}</span>
+                        </div>
+                        ${(m.queue || []).length ? `<div class="item-list">${m.queue.map((t, i) => `
+                            <div class="item-row">
+                                <span><strong>#${i + 1}</strong> ${esc(t.title)}</span>
+                                <span class="badge badge-info">${esc(t.source)}</span>
+                            </div>`).join('')}</div>` : `<p class="muted small" style="margin:0">${isEn ? 'Queue is empty.' : 'La file d\'attente est vide.'}</p>`}
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">✨ ${isEn ? '6 Auto-Playlists 24/7 (1-Click)' : '6 Playlists Automatiques 24/7 (1 Clic)'}</h3>
+                        <span class="badge badge-success">AUTO 24/7</span>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
+                        ${playlists.map(pl => `
+                            <button class="item-row" data-mu-pl="${esc(pl.id)}" style="cursor:pointer;text-align:left;width:100%;font-family:inherit;color:inherit">
+                                <div>
+                                    <div style="font-weight:700;font-size:0.9rem">${esc(pl.name)}</div>
+                                    <div class="muted small">${esc(pl.genre)}</div>
+                                </div>
+                                <span class="badge badge-primary">▶️</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            const sendMusic = async (payload, msg) => {
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', payload);
+                    toast(msg);
+                    setTimeout(async () => {
+                        try {
+                            activeGuildData = await API.getGuildOverview(activeGuildId);
+                            if (activeTab === 'music') renderDashTabBody();
+                        } catch {}
+                    }, 3500);
+                } catch (err) { toast(err.message, 'error'); }
+            };
+
+            $('btn-mu-join')?.addEventListener('click', () => {
+                const channelId = $('mu-vchan')?.value;
+                if (!channelId) return toast(isEn ? 'Select a voice channel.' : 'Sélectionnez un salon vocal.', 'error');
+                sendMusic({ action: 'music_join', channelId }, isEn ? '🎙️ Joining voice in 24/7 mode...' : '🎙️ Connexion vocale 24/7 en cours...');
+            });
+            $('btn-mu-leave')?.addEventListener('click', () => sendMusic({ action: 'music_leave' }, isEn ? '🚪 Leaving voice...' : '🚪 Déconnexion du salon vocal...'));
+            $('btn-mu-play')?.addEventListener('click', () => {
+                const query = $('mu-query')?.value.trim();
+                const channelId = $('mu-vchan')?.value || m.channelId;
+                if (!query) return toast(isEn ? 'Enter a song or URL.' : 'Entrez un titre ou un lien.', 'error');
+                $('mu-query').value = '';
+                sendMusic({ action: 'music_play', query, channelId }, `🎵 "${query}" envoyé au lecteur Discord !`);
+            });
+            $('btn-mu-pause')?.addEventListener('click', () => sendMusic({ action: m.paused ? 'music_resume' : 'music_pause' }, m.paused ? '▶️ Reprise !' : '⏸️ Pause !'));
+            $('btn-mu-skip')?.addEventListener('click', () => sendMusic({ action: 'music_skip' }, '⏭️ Titre suivant !'));
+            $('btn-mu-stop')?.addEventListener('click', () => sendMusic({ action: 'music_stop' }, '⏹️ Lecture arrêtée !'));
+            $('btn-mu-247')?.addEventListener('click', () => sendMusic({ action: 'music_toggle_247' }, '♾️ Mode 24/7 basculé !'));
+            body.querySelectorAll('[data-mu-pl]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const playlistId = btn.getAttribute('data-mu-pl');
+                    const channelId = $('mu-vchan')?.value || m.channelId;
+                    if (!channelId) return toast(isEn ? 'Select a voice channel first!' : 'Sélectionnez d\'abord un salon vocal !', 'error');
+                    sendMusic({ action: 'music_playlist', playlistId, channelId }, `📻 Playlist 24/7 lancée sur Discord !`);
                 });
             });
             return;
