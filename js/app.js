@@ -1090,6 +1090,12 @@
                             <div class="muted small">🛡️ ${d.audit?.score ?? 0}/100 • 👥 ${(g.memberCount || 0).toLocaleString()}</div>
                         </div>
                     </div>
+                    <div class="sync-chip ${d.syncStatus === 'syncing' ? 'syncing' : ''}" id="guild-sync-chip">
+                        <span class="pulse-dot"></span>
+                        <span id="guild-sync-text">${d.syncStatus === 'syncing'
+                            ? (isEn ? 'Syncing with Discord...' : 'Synchro vers Discord...')
+                            : (isEn ? 'Synced with Discord' : 'Synchronisé avec Discord')}</span>
+                    </div>
                     ${tabs.map(t => `
                         <button class="sidebar-btn ${activeTab === t.id ? 'active' : ''}" data-dash-tab="${t.id}">
                             <span>${t.icon}</span><span>${esc(t.label)}</span>
@@ -2013,6 +2019,36 @@
         });
 
         window.addEventListener('hashchange', router);
+
+        // Synchro bidirectionnelle : toute modif faite sur Discord (ou par un autre admin) se reflète en direct
+        API.onGuildUpdated(async (evt) => {
+            if (!activeGuildId || evt.guildId !== activeGuildId) return;
+            if (!window.location.hash.startsWith('#dashboard/')) return;
+            if (draftSection) return; // ne jamais écraser des modifications non enregistrées
+            try {
+                const fresh = await API.getGuildOverview(activeGuildId);
+                activeGuildData = fresh;
+                renderDashboardFrame();
+                if (evt.source === 'discord') {
+                    toast(lang === 'en' ? '🔄 Updated live from Discord' : '🔄 Mis à jour en direct depuis Discord');
+                }
+            } catch {}
+        });
+
+        // Après une modif web, repasse le badge en "Synchronisé" une fois confirmé par le bot (≤ 3s)
+        setInterval(async () => {
+            if (!activeGuildId || !window.location.hash.startsWith('#dashboard/')) return;
+            const chip = $('guild-sync-chip');
+            if (!chip || !chip.classList.contains('syncing') || draftSection) return;
+            try {
+                const fresh = await API.getGuildOverview(activeGuildId);
+                if (fresh.syncStatus !== 'syncing') {
+                    activeGuildData = fresh;
+                    renderDashboardFrame();
+                }
+            } catch {}
+        }, 2500);
+
         router();
     }
 

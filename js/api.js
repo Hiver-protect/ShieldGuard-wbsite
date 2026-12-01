@@ -12,6 +12,7 @@ window.ShieldGuardAPI = (() => {
     let pollTimer = null;
     let tickTimer = null;
     let statsListeners = [];
+    let guildListeners = [];
     let pingHistory = [];
 
     let currentStats = {
@@ -165,6 +166,10 @@ window.ShieldGuardAPI = (() => {
         cb(currentStats);
     }
 
+    function onGuildUpdated(cb) {
+        guildListeners.push(cb);
+    }
+
     function emitStats(next) {
         currentStats = next;
         for (const cb of statsListeners) {
@@ -236,6 +241,12 @@ window.ShieldGuardAPI = (() => {
                 eventSource = new EventSource(`${base}/api/stream`);
                 eventSource.addEventListener('stats', (e) => {
                     try { ingestRealStats(JSON.parse(e.data), 'sse'); } catch {}
+                });
+                eventSource.addEventListener('guild_updated', (e) => {
+                    try {
+                        const evt = JSON.parse(e.data);
+                        for (const cb of guildListeners) { try { cb(evt); } catch {} }
+                    } catch {}
                 });
                 eventSource.onerror = () => { fetchSnapshotFallback(); };
             } catch {}
@@ -415,6 +426,7 @@ window.ShieldGuardAPI = (() => {
         logout,
         connectRealtime,
         onStats,
+        onGuildUpdated,
         getStats: () => currentStats,
         getRecentBotUpdates,
         getMe,

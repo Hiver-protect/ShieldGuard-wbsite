@@ -30,9 +30,11 @@ const sessions = new Map();
 const discordTokenCache = new Map(); // access_token -> { user, guilds, expiresAt }
 const oauthStates = new Map();
 
-// Données 100% réelles collectées en temps réel
-let liveBotStats = null;        // Poussé par le bot Pterodactyl toutes les 5s (ou via DISCORD_TOKEN REST)
+// Données 100% réelles collectées en temps réel + Queue de synchro bidirectionnelle Web <-> Discord
+let liveBotStats = null;        // Poussé par le bot Pterodactyl toutes les 3s (ou via DISCORD_TOKEN REST)
 let liveBotGuilds = new Map();  // guildId -> résumé + overview
+let guildHashes = new Map();    // guildId -> hash pour détecter les modifs faites sur Discord
+let pendingCommands = [];       // Queue Web -> Bot exécutée en temps réel toutes les 3s
 let liveSupportGuild = null;    // Vraies données du serveur Support Discord (discord.gg/xzFhXQU9WR)
 let liveDiscordApiPing = null;  // Vraie latence mesurée vers Discord API v10
 
@@ -319,12 +321,82 @@ function buildPublicStatsPayload() {
     };
 }
 
-function broadcastStats() {
+function broadcastEvent(eventName, payload) {
     if (sseClients.size === 0) return;
-    const frame = `event: stats\ndata: ${JSON.stringify(buildPublicStatsPayload())}\n\n`;
+    const frame = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
     for (const res of sseClients) {
         try { res.write(frame); } catch { sseClients.delete(res); }
     }
+}
+
+function broadcastStats() {
+    broadcastEvent('stats', buildPublicStatsPayload());
+}
+
+function recomputeAudit(gConf = {}, tConf = {}) {
+    const checks = [
+        { key: 'antiRaid', pts: 15, ok: Boolean(gConf.antiRaid) },
+        { key: 'antiNuke', pts: 15, ok: Boolean(gConf.antiNuke) },
+        { key: 'antiBot', pts: 10, ok: Boolean(gConf.antiBot) },
+        { key: 'antiLink', pts: 10, ok: Boolean(gConf.antiLink) },
+        { key: 'antiSpam', pts: 10, ok: Boolean(gConf.antiSpam) },
+        { key: 'protectServer', pts: 15, ok: Boolean(gConf.protectServer) },
+        { key: 'honeypot', pts: 10, ok: Boolean(gConf.honeypotChannel) },
+        { key: 'logs', pts: 15, ok: Boolean(gConf.logChannel || (gConf.advancedLogs && Object.values(gConf.advancedLogs).some(Boolean))) }
+    ];
+    const score = checks.reduce((acc, c) => acc + (c.ok ? c.pts : 0), 0);
+    return { score, checks, hasTickets: Boolean(tConf?.categoryId) };
+}
+
+function applyOptimisticOverviewPatch(overview, section, body) {
+    const next = JSON.parse(JSON.stringify(overview || {}));
+    next.config = next.config || {};
+    next.welcome = next.welcome || {};
+    next.tickets = next.tickets || {};
+    next.autoResponder = Array.isArray(next.autoResponder) ? next.autoResponder : [];
+    next.quarantine = Array.isArray(next.quarantine) ? next.quarantine : [];
+
+    if (section === 'security' || section === 'automod' || section === 'voice-logs') {
+        Object.assign(next.config, body);
+        if (body.advancedLogs) {
+            next.config.advancedLogs = { ...(next.config.advancedLogs || {}), ...body.advancedLogs };
+        }
+    } else if (section === 'tickets') {
+        Object.assign(next.tickets, body);
+    } else if (section === 'welcome') {
+        const { autoroles, ...wRest } = body;
+        Object.assign(next.welcome, wRest);
+        if (autoroles) next.config.autoroles = autoroles;
+    } else if (section === 'community') {
+        const { addTrigger, removeTrigger, ...cRest } = body;
+        Object.assign(next.config, cRest);
+        if (addTrigger?.trigger && addTrigger?.response) {
+            const clean = String(addTrigger.trigger).trim().toLowerCase();
+            next.autoResponder = next.autoResponder.filter(t => t.trigger !== clean);
+            next.autoResponder.push({ trigger: clean, response: addTrigger.response, mode: addTrigger.mode || 'exact' });
+        }
+        if (removeTrigger) {
+            const clean = String(removeTrigger).trim().toLowerCase();
+            next.autoResponder = next.autoResponder.filter(t => t.trigger !== clean);
+        }
+    } else if (section === 'actions') {
+        if (body.action === 'full_shield') {
+            Object.assign(next.config, {
+                antiRaid: true, raidThreshold: 4, antiNuke: true, antiBot: true,
+                antiLink: true, antiSpam: true, antiMention: true, protectServer: true,
+                warnTiers: 'strict', nightMode: 'auto'
+            });
+        } else if (body.action === 'toggle_lockdown') {
+            next.lockdownActive = !next.lockdownActive;
+        } else if (body.action === 'release_quarantine' && body.userId) {
+            next.quarantine = next.quarantine.filter(q => q.userId !== body.userId);
+        }
+    }
+
+    next.audit = recomputeAudit(next.config, next.tickets);
+    next.syncStatus = 'syncing';
+    next.lastUpdatedAt = Date.now();
+    return next;
 }
 
 // Collecte immédiate au démarrage + intervalles propres
@@ -415,7 +487,7 @@ async function handleRequest(req, res) {
         });
     }
 
-    // 2. RÉCEPTION DES VRAIES STATS EN TEMPS RÉEL DEPUIS LE BOT PTERODACTYL
+    // 2. SYNCHRO BIDIRECTIONNELLE TEMPS RÉEL (Bot Pterodactyl <-> Site Web Render)
     if (req.method === 'POST' && pathname === '/api/push-stats') {
         const expectedSecret = (process.env.SYNC_SECRET || '').trim();
         const providedSecret = (req.headers['x-sync-secret'] || '').trim();
@@ -424,14 +496,47 @@ async function handleRequest(req, res) {
         }
         try {
             const body = await readJson(req);
+
+            // Nettoie les commandes Web déjà exécutées par le bot Discord
+            if (Array.isArray(body.ackIds) && body.ackIds.length > 0) {
+                const ackSet = new Set(body.ackIds);
+                pendingCommands = pendingCommands.filter(c => !ackSet.has(c.id));
+            }
+            // Expire les commandes trop anciennes (> 5 min)
+            const now = Date.now();
+            pendingCommands = pendingCommands.filter(c => (now - c.createdAt) < 5 * 60 * 1000);
+
             if (body && typeof body.servers === 'number') {
-                liveBotStats = { ...body, source: 'bot-push', timestamp: Date.now() };
+                liveBotStats = { ...body, source: 'bot-push', timestamp: now };
                 if (Array.isArray(body.guildSummaries)) {
-                    liveBotGuilds = new Map(body.guildSummaries.map(g => [g.id, g]));
+                    for (const g of body.guildSummaries) {
+                        const hasPending = pendingCommands.some(c => c.guildId === g.id);
+                        const prev = liveBotGuilds.get(g.id);
+                        const nextOverview = g.overview ? { ...g.overview, syncStatus: hasPending ? 'syncing' : 'synced', lastBotSyncAt: now } : prev?.overview;
+
+                        // Si aucune commande web n'est en attente pour ce serveur, on accepte l'état Discord et on notifie si modifié !
+                        if (!hasPending) {
+                            liveBotGuilds.set(g.id, { ...g, overview: nextOverview });
+                            const h = crypto.createHash('md5').update(JSON.stringify({
+                                c: g.overview?.config,
+                                w: g.overview?.welcome,
+                                t: g.overview?.tickets,
+                                a: g.overview?.autoResponder,
+                                q: g.overview?.quarantine,
+                                l: g.overview?.lockdownActive
+                            })).digest('hex');
+                            if (guildHashes.has(g.id) && guildHashes.get(g.id) !== h) {
+                                broadcastEvent('guild_updated', { guildId: g.id, source: 'discord', timestamp: now });
+                            }
+                            guildHashes.set(g.id, h);
+                        } else if (!prev) {
+                            liveBotGuilds.set(g.id, { ...g, overview: nextOverview });
+                        }
+                    }
                 }
                 broadcastStats();
             }
-            return sendJson(req, res, 200, { ok: true });
+            return sendJson(req, res, 200, { ok: true, commands: pendingCommands });
         } catch (err) {
             return sendJson(req, res, 400, { error: err.message });
         }
@@ -600,12 +705,13 @@ async function handleRequest(req, res) {
         return sendJson(req, res, 200, { ok: true, profile: saveProfilePrefs(sess.user.id, body) });
     }
 
-    // 11. GESTION SERVEURS (/api/guilds/:id...)
+    // 11. GESTION SERVEURS (/api/guilds/:id...) — Synchro bidirectionnelle temps réel !
     const guildMatch = pathname.match(/^\/api\/guilds\/(\d{17,20})(?:\/([a-z-]+))?$/);
     if (guildMatch) {
         const sess = await resolveSession(req);
         if (!sess) return sendJson(req, res, 401, { error: 'UNAUTHORIZED' });
         const guildId = guildMatch[1];
+        const section = guildMatch[2] || 'overview';
         const canManage = (sess.guilds || []).some(g => g.id === guildId && (g.owner || hasManagePerm(g.permissions)));
         if (!canManage) return sendJson(req, res, 403, { error: 'FORBIDDEN' });
 
@@ -617,28 +723,47 @@ async function handleRequest(req, res) {
                     method: req.method,
                     headers: {
                         'Content-Type': 'application/json',
-                        ...(req.headers.authorization ? { Authorization: req.headers.authorization } : {})
+                        ...(req.headers.authorization ? { Authorization: req.headers.authorization } : {}),
+                        ...(req.headers['x-discord-token'] ? { 'X-Discord-Token': req.headers['x-discord-token'] } : {})
                     },
                     body
                 });
                 const upData = await upRes.json().catch(() => ({}));
                 return sendJson(req, res, upRes.status, upData);
-            } catch (err) {
-                return sendJson(req, res, 502, { error: 'BOT_API_UNREACHABLE', message: err.message });
-            }
+            } catch {}
         }
 
-        const store = readJsonSafe(GUILD_SETTINGS_FILE, {});
         const liveG = liveBotGuilds.get(guildId);
         if (!liveG) return sendJson(req, res, 404, { error: 'BOT_NOT_IN_GUILD', inviteUrl: getInviteUrl(guildId) });
 
         if (req.method === 'GET') {
-            return sendJson(req, res, 200, store[guildId] || liveG.overview || { guild: liveG, config: {}, welcome: {}, tickets: {}, resources: { textChannels: [], voiceChannels: [], categories: [], roles: [] } });
+            const ov = liveG.overview || { guild: liveG, config: {}, welcome: {}, tickets: {}, resources: { textChannels: [], voiceChannels: [], categories: [], roles: [] } };
+            const hasPending = pendingCommands.some(c => c.guildId === guildId);
+            return sendJson(req, res, 200, { ...ov, syncStatus: hasPending ? 'syncing' : 'synced', lastBotSyncAt: liveBotStats?.timestamp || Date.now() });
         }
+
         const body = await readJson(req);
-        store[guildId] = { ...(store[guildId] || liveG.overview || {}), lastUpdated: Date.now(), pendingPatch: body };
-        writeJsonAtomic(GUILD_SETTINGS_FILE, store);
-        return sendJson(req, res, 200, { ok: true, data: store[guildId] });
+        const updatedOverview = applyOptimisticOverviewPatch(liveG.overview, section, body);
+        liveBotGuilds.set(guildId, {
+            ...liveG,
+            securityScore: updatedOverview.audit?.score ?? liveG.securityScore,
+            overview: updatedOverview
+        });
+
+        // Ajoute dans la file temps réel Web -> Bot (exécutée par le bot Discord en <= 3s !)
+        const cmd = {
+            id: `cmd_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
+            guildId,
+            section,
+            payload: body,
+            actorId: sess.user.id,
+            createdAt: Date.now()
+        };
+        pendingCommands.push(cmd);
+        if (pendingCommands.length > 200) pendingCommands = pendingCommands.slice(-200);
+
+        broadcastEvent('guild_updated', { guildId, source: 'web', timestamp: Date.now() });
+        return sendJson(req, res, 200, { ok: true, commandId: cmd.id, data: updatedOverview });
     }
 
     // 12. FICHIERS STATIQUES FRONTEND

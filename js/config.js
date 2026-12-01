@@ -66,6 +66,7 @@ window.SHIELDGUARD_CONFIG = {
         { name: 'removerole', cat: 'mod', fr: 'Retirer un rôle à un membre en toute sécurité', en: 'Safely remove a role from a member', subs: [] },
         { name: 'autoroles', cat: 'config', fr: 'Attribution automatique de rôles à l\'arrivée des membres et des bots', en: 'Automatic role assignment on member and bot join', subs: ['add', 'remove', 'list', 'clear'] },
         { name: 'setting', cat: 'config', fr: 'Panneau de configuration interactif multi-onglets directement sur Discord', en: 'Interactive multi-tab configuration dashboard directly in Discord', subs: [] },
+        { name: 'dashboard', cat: 'config', fr: 'Ouvrir le panel web temps réel synchronisé bidirectionnellement avec ce serveur', en: 'Open the real-time bidirectionally synced web dashboard for this server', subs: [] },
         { name: 'language', cat: 'config', fr: 'Basculer le serveur entre Français et Anglais instantanément', en: 'Switch server language between French and English instantly', subs: [] },
         { name: 'changelog', cat: 'config', fr: 'Consulter les dernières mises à jour de ShieldGuard', en: 'View latest ShieldGuard releases and updates', subs: [] },
         { name: 'help', cat: 'config', fr: 'Centre d\'aide interactif bilingue par catégories', en: 'Interactive bilingual command center by category', subs: [] }

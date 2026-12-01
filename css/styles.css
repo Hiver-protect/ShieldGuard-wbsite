@@ -1026,6 +1026,27 @@ body.compact .dash-content { gap: 14px; }
     margin-bottom: 6px;
     border-bottom: 1px solid var(--border);
 }
+.sync-chip {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    background: rgba(46, 204, 113, 0.1);
+    border: 1px solid rgba(46, 204, 113, 0.32);
+    color: #7CF5AC;
+    font-size: 0.76rem;
+    font-weight: 600;
+    font-family: var(--font-mono);
+}
+.sync-chip.syncing {
+    background: rgba(241, 196, 15, 0.1);
+    border-color: rgba(241, 196, 15, 0.34);
+    color: #F9DC5C;
+}
+.sync-chip.syncing .pulse-dot { background: #F1C40F; box-shadow: 0 0 10px #F1C40F; }
+
 .sidebar-btn {
     display: flex;
     align-items: center;
