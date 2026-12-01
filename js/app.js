@@ -1838,6 +1838,30 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📊 ${isEn ? 'Live Discord Poll Creator' : 'Créer un Sondage en Direct sur Discord'}</h3>
+                        <span class="badge badge-success">LIVE</span>
+                    </div>
+                    <div class="two-col" style="gap:12px">
+                        <div class="form-group">
+                            <label class="form-label">📍 ${isEn ? 'Channel' : 'Salon cible'}</label>
+                            <select id="poll-chan" class="select">${channelOptions(r.textChannels, '')}</select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">❓ ${isEn ? 'Question' : 'Question du sondage'}</label>
+                            <input type="text" id="poll-q" class="input" maxlength="250" placeholder="${isEn ? 'Which event this weekend?' : 'Quel événement ce week-end ?'}">
+                        </div>
+                    </div>
+                    <div class="two-col" style="gap:10px">
+                        <input type="text" id="poll-o1" class="input" maxlength="100" placeholder="1️⃣ ${isEn ? 'Choice 1 (required)' : 'Choix 1 (requis)'}">
+                        <input type="text" id="poll-o2" class="input" maxlength="100" placeholder="2️⃣ ${isEn ? 'Choice 2 (required)' : 'Choix 2 (requis)'}">
+                        <input type="text" id="poll-o3" class="input" maxlength="100" placeholder="3️⃣ ${isEn ? 'Choice 3 (optional)' : 'Choix 3 (optionnel)'}">
+                        <input type="text" id="poll-o4" class="input" maxlength="100" placeholder="4️⃣ ${isEn ? 'Choice 4 (optional)' : 'Choix 4 (optionnel)'}">
+                    </div>
+                    <button class="btn btn-primary btn-sm" id="btn-poll-send" style="margin-top:12px">📊 ${isEn ? 'Publish Poll to Discord' : 'Publier le Sondage sur Discord'}</button>
+                </div>
             `;
             const paintAnn = () => {
                 ann.channelId = $('an-chan').value;
@@ -1862,6 +1886,19 @@
                     toast(isEn ? '📢 Announcement queued → Discord!' : '📢 Annonce envoyée vers Discord !');
                     $('an-title').value = ''; $('an-msg').value = '';
                     paintAnn();
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            $('btn-poll-send')?.addEventListener('click', async () => {
+                const channelId = $('poll-chan')?.value;
+                const question = $('poll-q')?.value.trim();
+                const options = ['poll-o1', 'poll-o2', 'poll-o3', 'poll-o4'].map(id => $(id)?.value.trim()).filter(Boolean);
+                if (!channelId) return toast(isEn ? 'Choose a channel.' : 'Choisissez un salon.', 'error');
+                if (!question || options.length < 2) return toast(isEn ? 'Enter a question and at least 2 choices.' : 'Entrez une question et au moins 2 choix.', 'error');
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'create_poll', channelId, question, options });
+                    toast(isEn ? '📊 Poll published to Discord!' : '📊 Sondage publié en direct sur Discord !');
+                    $('poll-q').value = '';
+                    ['poll-o1', 'poll-o2', 'poll-o3', 'poll-o4'].forEach(id => { if ($(id)) $(id).value = ''; });
                 } catch (err) { toast(err.message, 'error'); }
             });
             return;
