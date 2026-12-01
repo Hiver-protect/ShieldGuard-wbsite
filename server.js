@@ -144,7 +144,7 @@ function getSession(req) {
     return { sid, ...sess };
 }
 
-async function resolveSession(req) {
+async function resolveSession(req, forceRefresh = false) {
     const sess = getSession(req);
     if (sess) return sess;
 
@@ -152,7 +152,7 @@ async function resolveSession(req) {
     if (!dTok || dTok.length < 16) return null;
 
     const cached = discordTokenCache.get(dTok);
-    if (cached && Date.now() < cached.expiresAt && cached.guilds.length > 0) return cached;
+    if (!forceRefresh && cached && Date.now() < cached.expiresAt && cached.guilds.length > 0) return cached;
 
     try {
         const [uRes, gRes] = await Promise.all([
@@ -750,7 +750,9 @@ async function handleRequest(req, res) {
         if (!sess) return sendJson(req, res, 401, { error: 'UNAUTHORIZED' });
         const guildId = guildMatch[1];
         const section = guildMatch[2] || 'overview';
-        const canManage = (sess.guilds || []).some(g => g.id === guildId && (g.owner || hasManagePerm(g.permissions)));
+        const liveG = liveBotGuilds.get(guildId);
+        const isLiveOwner = Boolean(liveG?.overview?.guild?.ownerId && liveG.overview.guild.ownerId === sess.user.id);
+        const canManage = isLiveOwner || (sess.guilds || []).some(g => g.id === guildId && (g.owner || hasManagePerm(g.permissions || g.permissions_new)));
         if (!canManage) return sendJson(req, res, 403, { error: 'FORBIDDEN' });
 
         const upstream = (process.env.BOT_API_URL || '').trim().replace(/\/+$/, '');
@@ -771,7 +773,6 @@ async function handleRequest(req, res) {
             } catch {}
         }
 
-        const liveG = liveBotGuilds.get(guildId);
         if (!liveG) return sendJson(req, res, 404, { error: 'BOT_NOT_IN_GUILD', inviteUrl: getInviteUrl(guildId) });
 
         if (req.method === 'GET') {
