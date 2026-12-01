@@ -1125,8 +1125,47 @@
     // ==========================================
     // 🎛️ VIEW: FULL SERVER MANAGEMENT DASHBOARD
     // ==========================================
+    let guildLiveTimer = null;
+
+    function stopGuildLiveSync() {
+        if (guildLiveTimer) {
+            clearInterval(guildLiveTimer);
+            guildLiveTimer = null;
+        }
+    }
+
+    function startGuildLiveSync(guildId) {
+        stopGuildLiveSync();
+        guildLiveTimer = setInterval(async () => {
+            if (!window.location.hash.startsWith(`#dashboard/${guildId}`)) {
+                stopGuildLiveSync();
+                return;
+            }
+            if (pendingSaveFn) return; // ne pas écraser une édition en cours
+            try {
+                const fresh = await API.getGuildOverview(guildId);
+                if (!fresh || activeGuildId !== guildId) return;
+                activeGuildData = fresh;
+                const syncEl = $('guild-sync-text');
+                if (syncEl) {
+                    const tTxt = fresh.lastBotSyncAt ? formatRelativeAgo(fresh.lastBotSyncAt) : (lang === 'en' ? 'live' : 'en direct');
+                    syncEl.textContent = fresh.syncStatus === 'syncing'
+                        ? (lang === 'en' ? 'Syncing with Discord...' : 'Synchro vers Discord...')
+                        : (lang === 'en' ? `Live (${tTxt})` : `En direct (${tTxt})`);
+                }
+                const liveTabs = new Set(['overview', 'virtual', 'members', 'activity']);
+                const activeEl = document.activeElement;
+                const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
+                if (liveTabs.has(activeTab) && !isTyping) {
+                    renderDashTabBody();
+                }
+            } catch { /* silent background sync */ }
+        }, 6000);
+    }
+
     async function renderDashboard(guildId) {
         if (!session) {
+            stopGuildLiveSync();
             window.location.hash = '#profile';
             return;
         }
@@ -1143,6 +1182,7 @@
             }
         }
         renderDashboardFrame();
+        startGuildLiveSync(guildId);
     }
 
     function channelOptions(list, selectedId, prefix = '#') {
@@ -1646,18 +1686,40 @@
                     <div class="vdiscord-chat">
                         <div class="vdiscord-chat-head">
                             <span>${selectedCh ? `${selectedCh.isVoice ? '🔊' : '#'} ${esc(selectedCh.name)}` : 'Discord'}</span>
-                            <div style="display:flex;gap:6px;flex-wrap:wrap">
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                                <span class="badge badge-success" style="font-size:0.65rem">🟢 LIVE</span>
                                 ${selectedTags.map(tg => `<button class="btn btn-primary btn-sm" data-jump-tab="${tg.tab}">✏️ ${esc(tg.label)}</button>`).join('')}
                             </div>
                         </div>
                         <div class="vdiscord-chat-body">${chatPreviewHtml}</div>
+                        ${selectedCh && !selectedCh.isVoice ? `
+                            <div class="vdiscord-input-bar">
+                                <input type="text" id="vch-quick-msg" class="vdiscord-input" maxlength="1500" placeholder="${isEn ? `Send a live message to #${selectedCh.name}...` : `Envoyer un message en direct dans #${selectedCh.name}...`}">
+                                <button class="btn btn-primary btn-sm" id="btn-vch-send">🚀 ${isEn ? 'Send' : 'Envoyer'}</button>
+                            </div>
+                        ` : ''}
                     </div>
 
                     <div class="vdiscord-roles">
-                        <div style="font-size:0.72rem;font-weight:800;color:#949BA4;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px">
-                            🏷️ ${isEn ? 'Server Roles' : 'Rôles du Serveur'} (${allRoles.length})
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+                            <span style="font-size:0.72rem;font-weight:800;color:#949BA4;text-transform:uppercase;letter-spacing:0.06em">
+                                👥 ${isEn ? 'Live Members' : 'Membres'} (${(d.members || []).length})
+                            </span>
+                            <button class="btn btn-ghost btn-sm" style="padding:2px 7px;font-size:0.7rem" data-jump-tab="members">${isEn ? 'Manage' : 'Gérer'}</button>
                         </div>
-                        ${allRoles.slice(0, 20).map(role => {
+                        <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:16px">
+                            ${(d.members || []).slice(0, 10).map(m => `
+                                <div class="vdiscord-member-row" data-jump-tab="members" title="${esc(m.tag || m.username)}">
+                                    <img class="vdiscord-member-av" src="${esc(m.avatar)}" alt="">
+                                    <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;font-size:0.8rem">${esc(m.displayName || m.username)}</span>
+                                    ${m.quarantined ? '<span title="Quarantaine">☣️</span>' : (m.timedOut ? '<span title="Mute">🔇</span>' : (m.bot ? '<span class="badge badge-info" style="font-size:0.58rem;padding:1px 4px">BOT</span>' : ''))}
+                                </div>
+                            `).join('') || `<div class="muted small">${isEn ? 'Syncing members...' : 'Synchro des membres...'}</div>`}
+                        </div>
+                        <div style="font-size:0.72rem;font-weight:800;color:#949BA4;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px">
+                            🏷️ ${isEn ? 'Server Roles' : 'Rôles'} (${allRoles.length})
+                        </div>
+                        ${allRoles.slice(0, 14).map(role => {
                             const isSup = t.supportRoleId === role.id;
                             const isAr = (c.autoroles?.members || []).includes(role.id);
                             return `
@@ -1673,6 +1735,25 @@
                     </div>
                 </div>
             `;
+
+            const sendQuickMsg = async () => {
+                const input = $('vch-quick-msg');
+                const message = input?.value.trim();
+                if (!message || !selectedCh) return;
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', {
+                        action: 'announce',
+                        channelId: selectedCh.id,
+                        title: '',
+                        message,
+                        color: '#ED4245'
+                    });
+                    input.value = '';
+                    toast(isEn ? `✅ Sent to #${selectedCh.name}!` : `✅ Envoyé dans #${selectedCh.name} !`);
+                } catch (err) { toast(err.message, 'error'); }
+            };
+            $('btn-vch-send')?.addEventListener('click', sendQuickMsg);
+            $('vch-quick-msg')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendQuickMsg(); });
 
             $('btn-vch-create')?.addEventListener('click', async () => {
                 const name = $('vch-new-name').value.trim();
