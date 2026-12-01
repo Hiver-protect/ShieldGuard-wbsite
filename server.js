@@ -151,21 +151,27 @@ async function resolveSession(req) {
     if (!dTok || dTok.length < 16) return null;
 
     const cached = discordTokenCache.get(dTok);
-    if (cached && Date.now() < cached.expiresAt) return cached;
+    if (cached && Date.now() < cached.expiresAt && cached.guilds.length > 0) return cached;
 
     try {
         const [uRes, gRes] = await Promise.all([
             fetch('https://discord.com/api/v10/users/@me', { headers: { Authorization: `Bearer ${dTok}` } }),
             fetch('https://discord.com/api/v10/users/@me/guilds', { headers: { Authorization: `Bearer ${dTok}` } })
         ]);
-        if (!uRes.ok) return null;
+        if (!uRes.ok) {
+            if (cached && cached.guilds.length > 0) return cached;
+            return null;
+        }
         const user = await uRes.json();
-        const guilds = gRes.ok ? await gRes.json() : [];
+        const fetchedGuilds = gRes.ok ? await gRes.json() : null;
+        const guilds = Array.isArray(fetchedGuilds)
+            ? fetchedGuilds
+            : (cached?.guilds || []);
         const entry = {
             sid: null,
             user,
-            guilds: Array.isArray(guilds) ? guilds : [],
-            expiresAt: Date.now() + 60 * 1000
+            guilds,
+            expiresAt: Date.now() + (guilds.length > 0 ? 15 * 60 * 1000 : 10 * 1000)
         };
         discordTokenCache.set(dTok, entry);
         return entry;
@@ -506,6 +512,8 @@ async function handleRequest(req, res) {
         return sendJson(req, res, 200, {
             ok: true,
             botSynced: Boolean(liveBotStats),
+            pendingCommands: pendingCommands.length,
+            lastBotPushAgoMs: liveBotStats?.timestamp ? (Date.now() - liveBotStats.timestamp) : null,
             oauthConfigured,
             discordClientId,
             supportGuild: liveSupportGuild?.name || null,
