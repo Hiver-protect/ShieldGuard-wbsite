@@ -2772,7 +2772,7 @@
                         </div>
                     </div>
 
-                    <div style="display:flex;flex-direction:column;gap:18px">
+                    <div style="display:flex;flex-direction:column;gap:18px;position:sticky;top:86px">
                         <div class="card">
                             <div class="card-header">
                                 <h3 class="card-title">👁️ ${isEn ? 'Live Discord Card Preview' : 'Aperçu Discord en Direct'}</h3>
