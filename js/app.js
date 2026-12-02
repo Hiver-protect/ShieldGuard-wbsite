@@ -2377,7 +2377,7 @@
         }
 
         // ------------------------------------------
-        // TAB: MUSIC & 24/7 RADIO STUDIO
+        // TAB: MUSIC & 24/7 RADIO STUDIO PRO
         // ------------------------------------------
         if (activeTab === 'music') {
             const m = d.music || { connected: false, mode247: true, paused: false, current: null, queue: [], playlists: [] };
@@ -2395,101 +2395,170 @@
                 return true;
             });
             const playlists = filterPlaylists();
+            const isActivelyPlaying = Boolean(m.current && !m.paused);
+            const curVol = m.volume ?? 80;
+
+            const SVG_PLAY = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
+            const SVG_PAUSE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`;
+            const SVG_SKIP = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5l9 7-9 7V5zm11 0h3v14h-3V5z"/></svg>`;
+            const SVG_STOP = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>`;
+
+            const catEmoji = (cat) => ({ qc: '🍁', fr: '🇫🇷', country: '🤠', rap: '🔥', electro: '⚡', pop: '🎸' }[cat] || '📻');
+            const renderStationCard = (pl) => {
+                const isPlaying = m.current && m.current.title === pl.name;
+                const cat = pl.cat || 'pop';
+                return `
+                    <button class="station-card ${isPlaying ? 'is-playing' : ''}" data-mu-pl="${esc(pl.id)}">
+                        <div class="station-art ${esc(cat)}">${catEmoji(cat)}</div>
+                        <div class="station-meta">
+                            <div class="station-name">${esc(pl.name)}</div>
+                            <div class="station-genre">${esc(pl.genre)}</div>
+                        </div>
+                        <div class="station-play-btn" title="${isPlaying ? 'En lecture' : 'Lancer'}">
+                            ${isPlaying ? '<span class="eq-bars" style="margin:0"><span></span><span></span><span></span></span>' : SVG_PLAY}
+                        </div>
+                    </button>`;
+            };
 
             body.innerHTML = `
-                <div class="two-col">
+                <!-- HERO NOW PLAYING STAGE -->
+                <div class="music-stage">
+                    <div class="vinyl-wrap">
+                        <div class="vinyl-disc ${isActivelyPlaying ? 'playing' : ''}">
+                            <div class="vinyl-center">${isActivelyPlaying ? '🎵' : '💿'}</div>
+                        </div>
+                    </div>
+
+                    <div class="music-stage-info">
+                        <div class="music-stage-eyebrow">
+                            <span class="badge ${isActivelyPlaying ? 'badge-success' : (m.paused ? 'badge-warning' : 'badge-info')}">
+                                ${isActivelyPlaying ? '● ON AIR • LIVE' : (m.paused ? '⏸ PAUSE' : '○ PRÊT')}
+                            </span>
+                            <span class="badge ${m.connected ? 'badge-success' : 'badge-warning'}">
+                                ${m.connected ? `🔊 ${esc(m.channelName || 'Connecté')}` : (isEn ? '🔇 Disconnected' : '🔇 Déconnecté')}
+                            </span>
+                            ${m.current?.source ? `<span class="badge badge-info">${esc(m.current.source)}</span>` : ''}
+                        </div>
+                        <h3 class="music-stage-title">${m.current ? esc(m.current.title) : (isEn ? 'Ready to Stream 24/7' : 'Prêt à Diffuser en 24/7')}</h3>
+                        ${m.current?.nowPlaying ? `<div class="music-stage-icy">🎶 ${esc(m.current.nowPlaying)}</div>` : ''}
+                        <div class="music-stage-sub">
+                            <span>${m.current ? `${isEn ? 'Requested by' : 'Lancé par'} <strong>${esc(m.current.requestedBy || 'Dashboard')}</strong>` : (isEn ? 'Select a voice channel and pick from 195+ live stations below.' : 'Choisissez un salon vocal et lancez une des 195+ radios live ci-dessous.')}</span>
+                        </div>
+                        <div class="audio-spectrum ${isActivelyPlaying ? 'active' : ''}" aria-hidden="true">
+                            <span></span><span></span><span></span><span></span><span></span><span></span>
+                            <span></span><span></span><span></span><span></span><span></span><span></span>
+                        </div>
+                    </div>
+
+                    <div class="music-deck-controls">
+                        <div class="transport-row">
+                            <button class="transport-btn" id="btn-mu-stop" title="Stop">${SVG_STOP}</button>
+                            <button class="transport-play" id="btn-mu-pause" title="${m.paused ? 'Reprendre' : 'Pause'}">
+                                ${m.paused || !m.current ? SVG_PLAY : SVG_PAUSE}
+                            </button>
+                            <button class="transport-btn" id="btn-mu-skip" title="Skip">${SVG_SKIP}</button>
+                            <button class="transport-247 ${m.mode247 ? 'active' : ''}" id="btn-mu-247" title="Mode 24/7">
+                                ♾️ 24/7 ${m.mode247 ? 'ON' : 'OFF'}
+                            </button>
+                        </div>
+
+                        <div class="mixer-vol-box">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px">
+                                <button class="btn-icon" id="btn-mu-mute" title="Muet / Son" style="width:24px;height:24px;font-size:0.78rem;border:none;background:transparent">${curVol === 0 ? '🔇' : '🔊'}</button>
+                                <span class="mono" style="font-size:0.76rem;font-weight:700;color:#fff"><span id="mu-vol-val">${curVol}</span>%</span>
+                                <div style="display:flex;gap:3px;margin-left:auto">
+                                    ${[15, 40, 75, 100, 130].map(v => `<button class="pill ${curVol === v ? 'active' : ''}" data-mu-vol-preset="${v}" style="padding:1px 6px;font-size:0.66rem">${v}%</button>`).join('')}
+                                </div>
+                            </div>
+                            <input type="range" id="mu-vol" min="0" max="150" value="${curVol}" style="width:100%">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STUDIO SPLIT: VOICE + SEARCH DECK & LIVE QUEUE -->
+                <div class="music-studio-grid">
                     <div class="card">
                         <div class="card-header">
-                            <h3 class="card-title">🎵 ${isEn ? 'Live Music Player & 24/7 Voice' : 'Lecteur Musique & Vocal 24/7'}</h3>
-                            <span class="badge ${m.connected ? 'badge-success' : 'badge-warning'}">${m.connected ? `🔊 ${esc(m.channelName || 'Connecté')}` : (isEn ? 'Disconnected' : 'Déconnecté')}</span>
+                            <div>
+                                <h3 class="card-title">🎛️ ${isEn ? 'Voice Bridge & Track Search' : 'Connexion Vocale & Recherche'}</h3>
+                                <div class="muted small">${isEn ? 'Connect 24/7 or play any Spotify, YouTube or direct audio URL.' : 'Connectez le bot en 24/7 ou jouez un lien Spotify, YouTube ou titre.'}</div>
+                            </div>
                         </div>
+
                         <div class="form-group">
-                            <label class="form-label">🎙️ ${isEn ? 'Voice Channel (24/7 Stay)' : 'Salon Vocal (Mode 24/7)'}</label>
+                            <label class="form-label">🎙️ ${isEn ? 'Target Voice Channel' : 'Salon Vocal Cible'}</label>
                             <div style="display:flex;gap:8px;flex-wrap:wrap">
-                                <select id="mu-vchan" class="select" style="flex:1;min-width:160px">${channelOptions(r.voiceChannels, m.channelId, '🔊 ')}</select>
+                                <select id="mu-vchan" class="select" style="flex:1;min-width:170px">${channelOptions(r.voiceChannels, m.channelId, '🔊 ')}</select>
                                 <button class="btn btn-primary btn-sm" id="btn-mu-join">🎙️ ${isEn ? 'Join 24/7' : 'Rejoindre 24/7'}</button>
                                 <button class="btn btn-danger btn-sm" id="btn-mu-leave">🚪 ${isEn ? 'Leave' : 'Quitter'}</button>
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            <label class="form-label">🔎 ${isEn ? 'Play Spotify / YouTube / Direct Stream' : 'Jouer Spotify / YouTube / Lien ou Recherche'}</label>
+                        <div class="form-group" style="margin-bottom:10px">
+                            <label class="form-label">🔎 ${isEn ? 'Play Spotify / YouTube / Search' : 'Jouer Spotify / YouTube / Recherche'}</label>
                             <div style="display:flex;gap:8px">
-                                <input type="text" id="mu-query" class="input" placeholder="${isEn ? 'Spotify link, YouTube URL or song name...' : 'Lien Spotify, YouTube ou nom de musique...'}">
-                                <button class="btn btn-primary btn-sm" id="btn-mu-play">▶️ ${isEn ? 'Play' : 'Jouer'}</button>
+                                <input type="text" id="mu-query" class="input" placeholder="${isEn ? 'Paste Spotify/YouTube URL or type a song...' : 'Collez un lien Spotify/YouTube ou tapez un titre...'}">
+                                <button class="btn btn-primary btn-sm" id="btn-mu-play" style="white-space:nowrap">▶ ${isEn ? 'Play' : 'Jouer'}</button>
                             </div>
                         </div>
 
-                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
-                            <button class="btn btn-secondary btn-sm" id="btn-mu-pause">${m.paused ? '▶️ Reprendre' : '⏸️ Pause'}</button>
-                            <button class="btn btn-secondary btn-sm" id="btn-mu-skip">⏭️ Skip</button>
-                            <button class="btn btn-secondary btn-sm" id="btn-mu-stop">⏹️ Stop</button>
-                            <button class="btn ${m.mode247 ? 'btn-success' : 'btn-secondary'} btn-sm" id="btn-mu-247">♾️ 24/7 : ${m.mode247 ? 'ON' : 'OFF'}</button>
-                        </div>
-                        <div class="form-group" style="margin-top:12px;margin-bottom:0">
-                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-                                <label class="form-label" style="margin:0">🔊 Volume (<span id="mu-vol-val">${m.volume ?? 80}</span>%)</label>
-                                <div style="display:flex;gap:4px">
-                                    ${[25, 50, 80, 100].map(v => `<button class="pill ${(m.volume ?? 80) === v ? 'active' : ''}" data-mu-vol-preset="${v}" style="padding:2px 8px;font-size:0.7rem">${v}%</button>`).join('')}
-                                </div>
-                            </div>
-                            <input type="range" id="mu-vol" min="0" max="150" value="${m.volume ?? 80}" style="width:100%">
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                            <span class="muted small" style="margin-right:2px">⚡ ${isEn ? 'Quick:' : 'Rapide :'}</span>
+                            ${[
+                                { q: 'Top Hits 2026 Mix', lbl: '🔥 Top Hits' },
+                                { q: 'Rap Québécois Hits', lbl: '🍁 Rap QC' },
+                                { q: 'Country Roads Classics', lbl: '🤠 Country' },
+                                { q: 'Lofi Hip Hop Beats', lbl: '🎧 Lo-Fi' }
+                            ].map(ch => `<button class="pill" data-mu-quick="${esc(ch.q)}" style="padding:3px 9px;font-size:0.72rem">${ch.lbl}</button>`).join('')}
                         </div>
                     </div>
 
                     <div class="card">
                         <div class="card-header">
-                            <h3 class="card-title">📻 ${isEn ? 'Now Playing & Queue' : 'Lecture en Cours & File d\'Attente'}</h3>
-                            <span class="badge badge-info">${m.queue?.length || 0} ${isEn ? 'queued' : 'en file'}</span>
-                        </div>
-                        <div class="item-row" style="margin-bottom:12px;border-color:rgba(var(--accent-rgb),0.4)">
-                            <div style="display:flex;align-items:center;gap:10px">
-                                ${m.current && !m.paused ? '<span class="eq-bars"><span></span><span></span><span></span></span>' : ''}
-                                <div>
-                                    <div style="font-weight:700">${m.current ? esc(m.current.title) : (isEn ? 'Nothing playing' : 'Aucune lecture en cours')}</div>
-                                    ${m.current?.nowPlaying ? `<div style="font-size:0.82rem;color:#7CF5AC;font-weight:600;margin-top:2px">🎶 ${esc(m.current.nowPlaying)}</div>` : ''}
-                                    <div class="muted small">${m.current ? `${esc(m.current.source)} • ${esc(m.current.requestedBy || 'Dashboard')}` : (isEn ? 'Pick an Auto-Playlist below!' : 'Cliquez une Playlist Auto ci-dessous !')}</div>
-                                </div>
+                            <div>
+                                <h3 class="card-title">📜 ${isEn ? 'Up Next Queue' : 'File d\'Attente Live'}</h3>
+                                <div class="muted small">${isEn ? 'Auto-advances seamlessly in 24/7 mode.' : 'Enchaînement automatique sans coupure en 24/7.'}</div>
                             </div>
-                            <span class="badge ${m.current ? 'badge-success' : 'badge-info'}">${m.paused ? 'PAUSE' : (m.current ? 'LIVE' : 'IDLE')}</span>
+                            <span class="badge badge-info">${m.queue?.length || 0} ${isEn ? 'tracks' : 'titres'}</span>
                         </div>
-                        ${(m.queue || []).length ? `<div class="item-list">${m.queue.map((t, i) => `
-                            <div class="item-row">
-                                <span><strong>#${i + 1}</strong> ${esc(t.title)}</span>
-                                <span class="badge badge-info">${esc(t.source)}</span>
-                            </div>`).join('')}</div>` : `<p class="muted small" style="margin:0">${isEn ? 'Queue is empty.' : 'La file d\'attente est vide.'}</p>`}
+                        ${(m.queue || []).length ? `<div class="item-list" style="max-height:220px;overflow-y:auto;padding-right:4px">${m.queue.map((t, i) => `
+                            <div class="item-row" style="padding:9px 12px">
+                                <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                                    <span class="badge badge-info" style="font-size:0.68rem;min-width:28px;justify-content:center">#${i + 1}</span>
+                                    <span style="font-weight:600;font-size:0.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.title)}</span>
+                                </div>
+                                <span class="badge badge-info" style="font-size:0.66rem;flex-shrink:0">${esc(t.source)}</span>
+                            </div>`).join('')}</div>`
+                        : `<div style="text-align:center;padding:30px 12px;color:#8793ae">
+                            <div style="font-size:1.6rem;margin-bottom:6px">🎧</div>
+                            <div class="small">${isEn ? 'Queue is empty. Click any live station below or search a song!' : 'La file est vide. Lancez une radio ci-dessous ou recherchez un titre !'}</div>
+                        </div>`}
                     </div>
                 </div>
 
+                <!-- 195+ LIVE RADIOS & PLAYLISTS CATALOG -->
                 <div class="card">
-                    <div class="card-header">
-                        <h3 class="card-title">📻 ${isEn ? `105+ Live Playlists & Radios 24/7` : `105 Playlists Auto & Radios Live 24/7`}</h3>
-                        <span class="badge badge-success">${allPlaylists.length} FLUX LIVE</span>
-                    </div>
-                    <div class="filter-bar" style="margin-bottom:14px">
-                        <div class="pill-group">
-                            <button class="pill ${plCatFilter === 'all' ? 'active' : ''}" data-pl-cat="all">🌍 ${isEn ? 'All' : 'Tout'} (${allPlaylists.length})</button>
-                            <button class="pill ${plCatFilter === 'qc' ? 'active' : ''}" data-pl-cat="qc">🍁 Québécois</button>
-                            <button class="pill ${plCatFilter === 'fr' ? 'active' : ''}" data-pl-cat="fr">🇫🇷 Français</button>
-                            <button class="pill ${plCatFilter === 'country' ? 'active' : ''}" data-pl-cat="country">🤠 Country</button>
-                            <button class="pill ${plCatFilter === 'rap' ? 'active' : ''}" data-pl-cat="rap">🔥 Rap / Trap</button>
-                            <button class="pill ${plCatFilter === 'electro' ? 'active' : ''}" data-pl-cat="electro">⚡ Electro / Gaming</button>
-                            <button class="pill ${plCatFilter === 'pop' ? 'active' : ''}" data-pl-cat="pop">🎸 Pop / Rock / Chill</button>
+                    <div class="card-header" style="flex-wrap:wrap;gap:12px">
+                        <div>
+                            <h3 class="card-title">📻 ${isEn ? `Live Radios & 24/7 Stations Catalog` : `Catalogue Radios Live & Playlists 24/7`}</h3>
+                            <div class="muted small">${isEn ? 'Click any station to stream instantly in your Discord voice channel.' : 'Cliquez sur n\'importe quelle station pour la diffuser en direct sur Discord.'}</div>
                         </div>
-                        <input type="search" id="mu-pl-search" class="input" style="max-width:220px;padding:7px 11px" placeholder="${isEn ? 'Search playlist...' : 'Rechercher une playlist...'}">
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                            <input type="search" id="mu-pl-search" class="input" style="width:230px;padding:7px 12px;font-size:0.82rem" placeholder="🔎 ${isEn ? 'Search 195+ stations...' : 'Chercher parmi 195+ radios...'}">
+                            <span class="badge badge-success">${allPlaylists.length} FLUX LIVE</span>
+                        </div>
                     </div>
-                    <div id="mu-pl-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;max-height:460px;overflow-y:auto;padding-right:4px">
-                        ${playlists.map(pl => {
-                            const isPlaying = m.current && m.current.title === pl.name;
-                            return `
-                            <button class="item-row" data-mu-pl="${esc(pl.id)}" style="cursor:pointer;text-align:left;width:100%;font-family:inherit;color:inherit;${isPlaying ? 'border-color:rgba(46,204,113,0.65);background:rgba(46,204,113,0.08)' : ''}">
-                                <div>
-                                    <div style="font-weight:700;font-size:0.88rem">${esc(pl.name)}</div>
-                                    <div class="muted small">${esc(pl.genre)}</div>
-                                </div>
-                                <span class="badge ${isPlaying ? 'badge-success' : 'badge-primary'}">${isPlaying ? 'LIVE' : '▶️'}</span>
-                            </button>`;
-                        }).join('')}
+                    <div class="pill-group" style="margin-bottom:14px">
+                        <button class="pill ${plCatFilter === 'all' ? 'active' : ''}" data-pl-cat="all">🌍 ${isEn ? 'All' : 'Tout'} (${allPlaylists.length})</button>
+                        <button class="pill ${plCatFilter === 'qc' ? 'active' : ''}" data-pl-cat="qc">🍁 Québécois</button>
+                        <button class="pill ${plCatFilter === 'fr' ? 'active' : ''}" data-pl-cat="fr">🇫🇷 Français</button>
+                        <button class="pill ${plCatFilter === 'country' ? 'active' : ''}" data-pl-cat="country">🤠 Country</button>
+                        <button class="pill ${plCatFilter === 'rap' ? 'active' : ''}" data-pl-cat="rap">🔥 Rap / Trap</button>
+                        <button class="pill ${plCatFilter === 'electro' ? 'active' : ''}" data-pl-cat="electro">⚡ Electro / Gaming</button>
+                        <button class="pill ${plCatFilter === 'pop' ? 'active' : ''}" data-pl-cat="pop">🎸 Pop / Rock / Chill</button>
+                    </div>
+                    <div id="mu-pl-grid" class="station-grid">
+                        ${playlists.map(renderStationCard).join('')}
                     </div>
                 </div>
             `;
@@ -2511,8 +2580,16 @@
                                 window.scrollTo(0, sy);
                             }
                         } catch {}
-                    }, 3800);
+                    }, 3400);
                 } catch (err) { toast(err.message, 'error'); }
+            };
+
+            const triggerSearchPlay = (customQuery = null) => {
+                const query = customQuery || $('mu-query')?.value.trim();
+                const channelId = $('mu-vchan')?.value || m.channelId;
+                if (!query) return toast(isEn ? 'Enter a song or URL.' : 'Entrez un titre ou un lien.', 'error');
+                if (!customQuery && $('mu-query')) $('mu-query').value = '';
+                sendMusic({ action: 'music_play', query, channelId }, `🎵 "${query}" envoyé au lecteur Discord !`);
             };
 
             $('btn-mu-join')?.addEventListener('click', () => {
@@ -2521,17 +2598,21 @@
                 sendMusic({ action: 'music_join', channelId }, isEn ? '🎙️ Joining voice in 24/7 mode...' : '🎙️ Connexion vocale 24/7 en cours...');
             });
             $('btn-mu-leave')?.addEventListener('click', () => sendMusic({ action: 'music_leave' }, isEn ? '🚪 Leaving voice...' : '🚪 Déconnexion du salon vocal...'));
-            $('btn-mu-play')?.addEventListener('click', () => {
-                const query = $('mu-query')?.value.trim();
-                const channelId = $('mu-vchan')?.value || m.channelId;
-                if (!query) return toast(isEn ? 'Enter a song or URL.' : 'Entrez un titre ou un lien.', 'error');
-                $('mu-query').value = '';
-                sendMusic({ action: 'music_play', query, channelId }, `🎵 "${query}" envoyé au lecteur Discord !`);
+            $('btn-mu-play')?.addEventListener('click', () => triggerSearchPlay());
+            $('mu-query')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') triggerSearchPlay(); });
+            body.querySelectorAll('[data-mu-quick]').forEach(btn => {
+                btn.addEventListener('click', () => triggerSearchPlay(btn.getAttribute('data-mu-quick')));
             });
             $('btn-mu-pause')?.addEventListener('click', () => sendMusic({ action: m.paused ? 'music_resume' : 'music_pause' }, m.paused ? '▶️ Reprise !' : '⏸️ Pause !'));
             $('btn-mu-skip')?.addEventListener('click', () => sendMusic({ action: 'music_skip' }, '⏭️ Titre suivant !'));
             $('btn-mu-stop')?.addEventListener('click', () => sendMusic({ action: 'music_stop' }, '⏹️ Lecture arrêtée !'));
             $('btn-mu-247')?.addEventListener('click', () => sendMusic({ action: 'music_toggle_247' }, '♾️ Mode 24/7 basculé !'));
+            $('btn-mu-mute')?.addEventListener('click', () => {
+                const nextV = Number($('mu-vol')?.value || 0) > 0 ? 0 : 75;
+                if ($('mu-vol')) $('mu-vol').value = String(nextV);
+                if ($('mu-vol-val')) $('mu-vol-val').textContent = String(nextV);
+                sendMusic({ action: 'music_volume', volume: nextV }, nextV === 0 ? '🔇 Audio mis en sourdine' : '🔊 Audio rétabli (75%)');
+            });
             $('mu-vol')?.addEventListener('input', (e) => { if ($('mu-vol-val')) $('mu-vol-val').textContent = e.target.value; });
             $('mu-vol')?.addEventListener('change', (e) => sendMusic({ action: 'music_volume', volume: Number(e.target.value) }, `🔊 Volume réglé à ${e.target.value}% !`));
             body.querySelectorAll('[data-mu-vol-preset]').forEach(btn => {
@@ -2548,24 +2629,14 @@
                         const playlistId = btn.getAttribute('data-mu-pl');
                         const channelId = $('mu-vchan')?.value || m.channelId;
                         if (!channelId) return toast(isEn ? 'Select a voice channel first!' : 'Sélectionnez d\'abord un salon vocal !', 'error');
-                        sendMusic({ action: 'music_playlist', playlistId, channelId }, `📻 Playlist 24/7 lancée sur Discord !`);
+                        sendMusic({ action: 'music_playlist', playlistId, channelId }, `📻 Station 24/7 lancée sur Discord !`);
                     });
                 });
             };
             const repaintPlGrid = () => {
                 const grid = $('mu-pl-grid');
                 if (!grid) return;
-                grid.innerHTML = filterPlaylists().map(pl => {
-                    const isPlaying = m.current && m.current.title === pl.name;
-                    return `
-                    <button class="item-row" data-mu-pl="${esc(pl.id)}" style="cursor:pointer;text-align:left;width:100%;font-family:inherit;color:inherit;${isPlaying ? 'border-color:rgba(46,204,113,0.65);background:rgba(46,204,113,0.08)' : ''}">
-                        <div>
-                            <div style="font-weight:700;font-size:0.88rem">${esc(pl.name)}</div>
-                            <div class="muted small">${esc(pl.genre)}</div>
-                        </div>
-                        <span class="badge ${isPlaying ? 'badge-success' : 'badge-primary'}">${isPlaying ? 'LIVE' : '▶️'}</span>
-                    </button>`;
-                }).join('') || `<p class="muted small">${isEn ? 'No playlist found.' : 'Aucune playlist trouvée.'}</p>`;
+                grid.innerHTML = filterPlaylists().map(renderStationCard).join('') || `<p class="muted small">${isEn ? 'No station found.' : 'Aucune station trouvée.'}</p>`;
                 bindPlButtons();
             };
             body.querySelectorAll('[data-pl-cat]').forEach(btn => {
