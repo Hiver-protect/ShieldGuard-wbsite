@@ -2711,6 +2711,23 @@
                         <div class="music-stage-sub">
                             <span>${m.current ? `${isEn ? 'Requested by' : 'Lancé par'} <strong>${esc(m.current.requestedBy || 'Dashboard')}</strong>` : (isEn ? 'Select a voice channel and pick a YouTube/Spotify playlist or live radio below.' : 'Choisissez un salon vocal et lancez une playlist YouTube/Spotify ou une radio live ci-dessous.')}</span>
                         </div>
+                        ${m.current ? (() => {
+                            const isRadio = /Radio/i.test(m.current.source || '');
+                            const dur = Number(m.current.durationSec || 0);
+                            const elapsed = m.startedAt ? Math.max(0, Math.floor((Date.now() - m.startedAt - (m.pausedTotalMs || 0)) / 1000)) : 0;
+                            const fmtT = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+                            const pct = dur > 0 ? Math.min(100, Math.round((elapsed / dur) * 100)) : (isRadio ? 100 : 35);
+                            return `
+                                <div style="margin:8px 0 6px;max-width:420px">
+                                    <div style="display:flex;justify-content:space-between;font-size:0.68rem;color:#A1A1AA;margin-bottom:4px" class="mono">
+                                        <span id="mu-prog-elapsed">${isRadio ? '● LIVE' : fmtT(dur > 0 ? Math.min(elapsed, dur) : elapsed)}</span>
+                                        <span>${isRadio ? '24/7' : (dur > 0 ? fmtT(dur) : 'HD')}</span>
+                                    </div>
+                                    <div style="height:5px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden">
+                                        <div id="mu-prog-bar" style="width:${pct}%;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),#60A5FA);transition:width 0.8s linear"></div>
+                                    </div>
+                                </div>`;
+                        })() : ''}
                         <div class="audio-spectrum ${isActivelyPlaying ? 'active' : ''}" aria-hidden="true">
                             <span></span><span></span><span></span><span></span><span></span><span></span>
                             <span></span><span></span><span></span><span></span><span></span><span></span>
@@ -2725,6 +2742,9 @@
                             </button>
                             <button class="transport-btn" id="btn-mu-skip" title="Skip">${SVG_SKIP}</button>
                             <button class="transport-btn" id="btn-mu-shuffle" title="${isEn ? 'Shuffle queue' : 'Mélanger la file'}">🔀</button>
+                            <button class="transport-btn ${m.loopMode && m.loopMode !== 'off' ? 'active' : ''}" id="btn-mu-loop" title="Boucle (${m.loopMode || 'off'})" style="font-size:0.74rem;padding:0 8px;width:auto">
+                                ${m.loopMode === 'track' ? '🔂 1' : (m.loopMode === 'queue' ? '🔁 File' : '🔁 Off')}
+                            </button>
                             <button class="transport-247 ${m.mode247 ? 'active' : ''}" id="btn-mu-247" title="Mode 24/7">
                                 ♾️ 24/7 ${m.mode247 ? 'ON' : 'OFF'}
                             </button>
@@ -2739,6 +2759,15 @@
                                 </div>
                             </div>
                             <input type="range" id="mu-vol" min="0" max="150" value="${curVol}" style="width:100%">
+                            <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:8px">
+                                ${[
+                                    ['normal', '🎛️ Normal'],
+                                    ['bassboost', '🔊 BassBoost'],
+                                    ['8d', '🌌 8D'],
+                                    ['nightcore', '⚡ Nightcore'],
+                                    ['vaporwave', '🌙 Chill']
+                                ].map(([fk, flbl]) => `<button type="button" class="pill ${(m.audioFilter || 'normal') === fk ? 'active' : ''}" data-mu-filter="${fk}" style="padding:2px 7px;font-size:0.66rem">${flbl}</button>`).join('')}
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -2808,14 +2837,17 @@
                                 <h3 class="card-title">📜 ${isEn ? 'Up Next Queue' : 'File d\'Attente Live'}</h3>
                                 <div class="muted small">${isEn ? 'Auto-advances seamlessly in 24/7 mode.' : 'Enchaînement automatique sans coupure en 24/7.'}</div>
                             </div>
-                            <span class="badge badge-info">${m.queue?.length || 0} ${isEn ? 'tracks' : 'titres'}</span>
+                            <div style="display:flex;align-items:center;gap:6px">
+                                <span class="badge badge-info">${m.queue?.length || 0} ${isEn ? 'tracks' : 'titres'}</span>
+                                ${(m.queue || []).length ? `<button type="button" class="btn btn-ghost btn-sm" id="btn-mu-q-clear" style="padding:2px 7px;font-size:0.7rem">🗑️ ${isEn ? 'Clear' : 'Vider'}</button>` : ''}
+                            </div>
                         </div>
                         ${(m.queue || []).length ? `<div class="item-list" style="max-height:220px;overflow-y:auto;padding-right:4px">${m.queue.map((t, i) => `
                             <div class="item-row" style="padding:8px 10px">
-                                <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                                <button type="button" data-mu-q-jump="${i}" title="${isEn ? 'Play now' : 'Lire maintenant'}" style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0">
                                     <span class="badge badge-info" style="font-size:0.68rem;min-width:28px;justify-content:center">#${i + 1}</span>
                                     <span style="font-weight:600;font-size:0.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.title)}</span>
-                                </div>
+                                </button>
                                 <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
                                     <span class="badge badge-info" style="font-size:0.66rem">${esc(t.source)}</span>
                                     <button type="button" data-mu-q-rm="${i}" title="${isEn ? 'Remove' : 'Retirer'}" style="border:none;background:rgba(239,68,68,0.14);color:#fca5a5;border-radius:6px;width:22px;height:22px;cursor:pointer;font-size:0.78rem;line-height:1">&times;</button>
@@ -2999,6 +3031,17 @@
             $('btn-mu-pause')?.addEventListener('click', () => sendMusic({ action: m.paused ? 'music_resume' : 'music_pause' }, m.paused ? '▶️ Reprise !' : '⏸️ Pause !'));
             $('btn-mu-skip')?.addEventListener('click', () => sendMusic({ action: 'music_skip' }, '⏭️ Titre suivant !'));
             $('btn-mu-shuffle')?.addEventListener('click', () => sendMusic({ action: 'music_shuffle' }, '🔀 File mélangée !'));
+            $('btn-mu-loop')?.addEventListener('click', () => sendMusic({ action: 'music_cycle_loop' }, '🔁 Mode boucle mis à jour !'));
+            $('btn-mu-q-clear')?.addEventListener('click', () => sendMusic({ action: 'music_clear_queue' }, '🗑️ File d\'attente vidée !'));
+            body.querySelectorAll('[data-mu-q-jump]').forEach(btn => {
+                btn.addEventListener('click', () => sendMusic({ action: 'music_jump_queue', index: Number(btn.getAttribute('data-mu-q-jump')) }, '▶️ Lecture directe du titre !'));
+            });
+            body.querySelectorAll('[data-mu-filter]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const filter = btn.getAttribute('data-mu-filter');
+                    sendMusic({ action: 'music_filter', filter }, `🎛️ Filtre audio : ${filter}`);
+                });
+            });
             $('btn-mu-stop')?.addEventListener('click', () => sendMusic({ action: 'music_stop' }, '⏹️ Lecture arrêtée !'));
             $('btn-mu-247')?.addEventListener('click', () => sendMusic({ action: 'music_toggle_247' }, '♾️ Mode 24/7 basculé !'));
             body.querySelectorAll('[data-mu-q-rm]').forEach(btn => {
