@@ -1902,13 +1902,19 @@
         if (activeTab === 'music') {
             const m = d.music || { connected: false, mode247: true, paused: false, current: null, queue: [], playlists: [] };
             const allPlaylists = m.playlists?.length ? m.playlists : [
-                { id: 'lofi', name: '🎧 Lo-Fi Chill 24/7', genre: 'Chill / Study', lang: 'en' }
+                { id: 'lofi', name: '🎧 Lo-Fi Chill 24/7', genre: 'Chill / Study', cat: 'pop', lang: 'en' }
             ];
-            let plLangFilter = isEn ? 'en' : 'fr';
-            const playlists = allPlaylists.filter(pl => {
-                const pLang = pl.lang || (/FR|NRJ|Skyrock|Fun|Chérie|RFM|RTL2/i.test(pl.genre + pl.name) ? 'fr' : 'en');
-                return pLang === plLangFilter;
+            let plCatFilter = window._sgPlCat || 'all';
+            let plSearch = '';
+            const filterPlaylists = () => allPlaylists.filter(pl => {
+                if (plCatFilter !== 'all' && (pl.cat || 'pop') !== plCatFilter) return false;
+                if (plSearch) {
+                    const q = plSearch.toLowerCase();
+                    return (pl.name || '').toLowerCase().includes(q) || (pl.genre || '').toLowerCase().includes(q);
+                }
+                return true;
             });
+            const playlists = filterPlaylists();
 
             body.innerHTML = `
                 <div class="two-col">
@@ -1977,16 +1983,28 @@
 
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title">📻 ${isEn ? `English Playlists & Live Radios (${playlists.length})` : `Playlists & Radios Françaises 24/7 (${playlists.length})`}</h3>
-                        <span class="badge badge-success">${isEn ? '🇬🇧 ENGLISH' : '🇫🇷 FRANÇAIS'}</span>
+                        <h3 class="card-title">📻 ${isEn ? `105+ Live Playlists & Radios 24/7` : `105 Playlists Auto & Radios Live 24/7`}</h3>
+                        <span class="badge badge-success">${allPlaylists.length} FLUX LIVE</span>
                     </div>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
+                    <div class="filter-bar" style="margin-bottom:14px">
+                        <div class="pill-group">
+                            <button class="pill ${plCatFilter === 'all' ? 'active' : ''}" data-pl-cat="all">🌍 ${isEn ? 'All' : 'Tout'} (${allPlaylists.length})</button>
+                            <button class="pill ${plCatFilter === 'qc' ? 'active' : ''}" data-pl-cat="qc">🍁 Québécois</button>
+                            <button class="pill ${plCatFilter === 'fr' ? 'active' : ''}" data-pl-cat="fr">🇫🇷 Français</button>
+                            <button class="pill ${plCatFilter === 'country' ? 'active' : ''}" data-pl-cat="country">🤠 Country</button>
+                            <button class="pill ${plCatFilter === 'rap' ? 'active' : ''}" data-pl-cat="rap">🔥 Rap / Trap</button>
+                            <button class="pill ${plCatFilter === 'electro' ? 'active' : ''}" data-pl-cat="electro">⚡ Electro / Gaming</button>
+                            <button class="pill ${plCatFilter === 'pop' ? 'active' : ''}" data-pl-cat="pop">🎸 Pop / Rock / Chill</button>
+                        </div>
+                        <input type="search" id="mu-pl-search" class="input" style="max-width:220px;padding:7px 11px" placeholder="${isEn ? 'Search playlist...' : 'Rechercher une playlist...'}">
+                    </div>
+                    <div id="mu-pl-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;max-height:460px;overflow-y:auto;padding-right:4px">
                         ${playlists.map(pl => {
                             const isPlaying = m.current && m.current.title === pl.name;
                             return `
                             <button class="item-row" data-mu-pl="${esc(pl.id)}" style="cursor:pointer;text-align:left;width:100%;font-family:inherit;color:inherit;${isPlaying ? 'border-color:rgba(46,204,113,0.65);background:rgba(46,204,113,0.08)' : ''}">
                                 <div>
-                                    <div style="font-weight:700;font-size:0.9rem">${esc(pl.name)}</div>
+                                    <div style="font-weight:700;font-size:0.88rem">${esc(pl.name)}</div>
                                     <div class="muted small">${esc(pl.genre)}</div>
                                 </div>
                                 <span class="badge ${isPlaying ? 'badge-success' : 'badge-primary'}">${isPlaying ? 'LIVE' : '▶️'}</span>
@@ -2044,14 +2062,45 @@
                     sendMusic({ action: 'music_volume', volume: v }, `🔊 Volume réglé à ${v}% !`);
                 });
             });
-            body.querySelectorAll('[data-mu-pl]').forEach(btn => {
+            const bindPlButtons = () => {
+                body.querySelectorAll('[data-mu-pl]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const playlistId = btn.getAttribute('data-mu-pl');
+                        const channelId = $('mu-vchan')?.value || m.channelId;
+                        if (!channelId) return toast(isEn ? 'Select a voice channel first!' : 'Sélectionnez d\'abord un salon vocal !', 'error');
+                        sendMusic({ action: 'music_playlist', playlistId, channelId }, `📻 Playlist 24/7 lancée sur Discord !`);
+                    });
+                });
+            };
+            const repaintPlGrid = () => {
+                const grid = $('mu-pl-grid');
+                if (!grid) return;
+                grid.innerHTML = filterPlaylists().map(pl => {
+                    const isPlaying = m.current && m.current.title === pl.name;
+                    return `
+                    <button class="item-row" data-mu-pl="${esc(pl.id)}" style="cursor:pointer;text-align:left;width:100%;font-family:inherit;color:inherit;${isPlaying ? 'border-color:rgba(46,204,113,0.65);background:rgba(46,204,113,0.08)' : ''}">
+                        <div>
+                            <div style="font-weight:700;font-size:0.88rem">${esc(pl.name)}</div>
+                            <div class="muted small">${esc(pl.genre)}</div>
+                        </div>
+                        <span class="badge ${isPlaying ? 'badge-success' : 'badge-primary'}">${isPlaying ? 'LIVE' : '▶️'}</span>
+                    </button>`;
+                }).join('') || `<p class="muted small">${isEn ? 'No playlist found.' : 'Aucune playlist trouvée.'}</p>`;
+                bindPlButtons();
+            };
+            body.querySelectorAll('[data-pl-cat]').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    const playlistId = btn.getAttribute('data-mu-pl');
-                    const channelId = $('mu-vchan')?.value || m.channelId;
-                    if (!channelId) return toast(isEn ? 'Select a voice channel first!' : 'Sélectionnez d\'abord un salon vocal !', 'error');
-                    sendMusic({ action: 'music_playlist', playlistId, channelId }, `📻 Playlist 24/7 lancée sur Discord !`);
+                    plCatFilter = btn.getAttribute('data-pl-cat');
+                    window._sgPlCat = plCatFilter;
+                    body.querySelectorAll('[data-pl-cat]').forEach(b => b.classList.toggle('active', b === btn));
+                    repaintPlGrid();
                 });
             });
+            $('mu-pl-search')?.addEventListener('input', (e) => {
+                plSearch = e.target.value;
+                repaintPlGrid();
+            });
+            bindPlButtons();
             return;
         }
 
