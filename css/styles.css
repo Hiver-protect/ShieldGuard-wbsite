@@ -1760,6 +1760,27 @@ body.compact .dash-content { gap: 14px; }
 ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(var(--accent-rgb), 0.55); }
 
+.eq-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2.5px;
+    height: 14px;
+    margin-right: 4px;
+}
+.eq-bars span {
+    width: 3px;
+    border-radius: 2px;
+    background: var(--success);
+    animation: eqPulse 0.9s ease-in-out infinite alternate;
+}
+.eq-bars span:nth-child(1) { height: 6px; animation-delay: 0s; }
+.eq-bars span:nth-child(2) { height: 13px; animation-delay: 0.2s; }
+.eq-bars span:nth-child(3) { height: 9px; animation-delay: 0.4s; }
+@keyframes eqPulse {
+    from { transform: scaleY(0.35); }
+    to { transform: scaleY(1); }
+}
+
 input[type="range"] {
     -webkit-appearance: none;
     appearance: none;

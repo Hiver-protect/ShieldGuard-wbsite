@@ -1919,9 +1919,12 @@
                             <span class="badge badge-info">${m.queue?.length || 0} ${isEn ? 'queued' : 'en file'}</span>
                         </div>
                         <div class="item-row" style="margin-bottom:12px;border-color:rgba(var(--accent-rgb),0.4)">
-                            <div>
-                                <div style="font-weight:700">${m.current ? `▶️ ${esc(m.current.title)}` : (isEn ? 'Nothing playing' : 'Aucune lecture en cours')}</div>
-                                <div class="muted small">${m.current ? `${esc(m.current.source)} • ${esc(m.current.requestedBy || 'Dashboard')}` : (isEn ? 'Pick an Auto-Playlist below!' : 'Cliquez une Playlist Auto ci-dessous !')}</div>
+                            <div style="display:flex;align-items:center;gap:10px">
+                                ${m.current && !m.paused ? '<span class="eq-bars"><span></span><span></span><span></span></span>' : ''}
+                                <div>
+                                    <div style="font-weight:700">${m.current ? esc(m.current.title) : (isEn ? 'Nothing playing' : 'Aucune lecture en cours')}</div>
+                                    <div class="muted small">${m.current ? `${esc(m.current.source)} • ${esc(m.current.requestedBy || 'Dashboard')}` : (isEn ? 'Pick an Auto-Playlist below!' : 'Cliquez une Playlist Auto ci-dessous !')}</div>
+                                </div>
                             </div>
                             <span class="badge ${m.current ? 'badge-success' : 'badge-info'}">${m.paused ? 'PAUSE' : (m.current ? 'LIVE' : 'IDLE')}</span>
                         </div>
@@ -1938,16 +1941,18 @@
                         <h3 class="card-title">✨ ${isEn ? '6 Auto-Playlists 24/7 (1-Click)' : '6 Playlists Automatiques 24/7 (1 Clic)'}</h3>
                         <span class="badge badge-success">AUTO 24/7</span>
                     </div>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
-                        ${playlists.map(pl => `
-                            <button class="item-row" data-mu-pl="${esc(pl.id)}" style="cursor:pointer;text-align:left;width:100%;font-family:inherit;color:inherit">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
+                        ${playlists.map(pl => {
+                            const isPlaying = m.current && m.current.title === pl.name;
+                            return `
+                            <button class="item-row" data-mu-pl="${esc(pl.id)}" style="cursor:pointer;text-align:left;width:100%;font-family:inherit;color:inherit;${isPlaying ? 'border-color:rgba(46,204,113,0.65);background:rgba(46,204,113,0.08)' : ''}">
                                 <div>
                                     <div style="font-weight:700;font-size:0.9rem">${esc(pl.name)}</div>
                                     <div class="muted small">${esc(pl.genre)}</div>
                                 </div>
-                                <span class="badge badge-primary">▶️</span>
-                            </button>
-                        `).join('')}
+                                <span class="badge ${isPlaying ? 'badge-success' : 'badge-primary'}">${isPlaying ? 'LIVE' : '▶️'}</span>
+                            </button>`;
+                        }).join('')}
                     </div>
                 </div>
             `;
