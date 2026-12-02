@@ -2047,7 +2047,7 @@
         }
 
         // ------------------------------------------
-        // TAB: ÉCONOMIE, BOUTIQUE DE RÔLES & XP VOCAL / AFK
+        // TAB: ÉCONOMIE, BOUTIQUE, CARTE RANG & XP VOCAL STUDIO V4
         // ------------------------------------------
         if (activeTab === 'economy') {
             const eco = d.economy || {
@@ -2066,148 +2066,219 @@
             };
             const topEco = d.topEconomy || [];
             const topLvl = d.topLevels || [];
+            let ecoSub = window._sgEcoSub || 'rank'; // 'rank' | 'currency' | 'shop' | 'admin'
+            let rankStyle = c.rankCardStyle || 'sapphire';
+            let xpMult = Number(c.xpMultiplier || 1);
+
+            const RANK_STYLES = {
+                sapphire: { name: '🌌 Sapphire', bg: 'linear-gradient(135deg,#050914,#0D1730,#140B1C)', a1: '#3B82F6', a2: '#ED4245' },
+                crimson:  { name: '🔴 Crimson',  bg: 'linear-gradient(135deg,#140509,#2B0A14,#0E0714)', a1: '#ED4245', a2: '#FF7B7E' },
+                gold:     { name: '👑 Gold VIP', bg: 'linear-gradient(135deg,#120E05,#261C08,#0D0B07)', a1: '#F5C443', a2: '#FEF08A' },
+                emerald:  { name: '🟢 Emerald',  bg: 'linear-gradient(135deg,#04120C,#0A291C,#061418)', a1: '#10B981', a2: '#34D399' },
+                cyber:    { name: '⚡ Cyber',    bg: 'linear-gradient(135deg,#040B16,#0A1E36,#190A2E)', a1: '#06B6D4', a2: '#A855F7' },
+                minimal:  { name: '🖤 Minimal',  bg: 'linear-gradient(135deg,#08090C,#12141B,#0A0B0F)', a1: '#CBD5E1', a2: '#64748B' }
+            };
 
             body.innerHTML = `
-                <div class="two-col">
+                <!-- TOP STUDIO TOOLBAR -->
+                <div class="tk-toolbar">
+                    <div class="tk-seg-tabs" style="margin:0;grid-template-columns:repeat(4,1fr);min-width:460px">
+                        <button type="button" class="tk-seg-btn ${ecoSub === 'rank' ? 'active' : ''}" data-eco-sub="rank">🎨 ${isEn ? 'Rank Card & XP' : 'Carte Rang & XP'}</button>
+                        <button type="button" class="tk-seg-btn ${ecoSub === 'currency' ? 'active' : ''}" data-eco-sub="currency">💰 ${isEn ? 'Economy' : 'Économie'}</button>
+                        <button type="button" class="tk-seg-btn ${ecoSub === 'shop' ? 'active' : ''}" data-eco-sub="shop">🛒 ${isEn ? 'Shop' : 'Boutique'} (${shop.length})</button>
+                        <button type="button" class="tk-seg-btn ${ecoSub === 'admin' ? 'active' : ''}" data-eco-sub="admin">🏆 ${isEn ? 'Roles & Top' : 'Rôles & Top'}</button>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                        <span class="badge ${xpMult > 1 ? 'badge-warning' : 'badge-info'}">⚡ XP ×${xpMult}</span>
+                        <span class="badge badge-success">${esc(sym)} ${esc(eco.currencyName || 'ShieldCoins')}</span>
+                    </div>
+                </div>
+
+                <!-- PANE 1: RANK CARD STUDIO + VOICE XP + AFK CHANNEL -->
+                <div data-eco-pane="rank" style="${ecoSub === 'rank' ? '' : 'display:none'}">
+                    <div class="tk-studio-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h3 class="card-title">🎨 ${isEn ? 'Rank Card Style, Voice XP & AFK' : 'Studio Carte de Rang, XP Vocal & AFK'}</h3>
+                                    <div class="muted small">${isEn ? 'Synced 1:1 with /level rank PNG on Discord.' : 'Synchronisé 1:1 avec la carte PNG /level rank sur Discord.'}</div>
+                                </div>
+                                <span class="badge ${c.levelsEnabled !== false ? 'badge-success' : 'badge-danger'}">${c.levelsEnabled !== false ? 'ON' : 'OFF'}</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">✨ ${isEn ? '6 Custom Rank Card Styles (1-Click)' : '6 Styles de Carte de Rang (1 Clic)'}</label>
+                                <div class="tk-theme-grid">
+                                    ${Object.entries(RANK_STYLES).map(([k, st]) => `
+                                        <button type="button" class="tk-theme-card ${rankStyle === k ? 'active' : ''}" data-rk-style="${k}" style="${rankStyle === k ? `border-color:${st.a1}` : ''}">
+                                            <div class="tk-theme-swatch" style="background:linear-gradient(90deg,${st.a1},${st.a2})"></div>
+                                            <span class="tk-theme-name">${st.name}</span>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div class="two-col" style="gap:10px">
+                                <div class="form-group">
+                                    <label class="form-label">🌈 ${isEn ? 'Custom Accent (optional)' : 'Accent Custom (optionnel)'}</label>
+                                    <input type="color" id="rk-accent" value="${esc(c.rankCardAccent || RANK_STYLES[rankStyle]?.a1 || '#3B82F6')}" style="width:100%;height:38px;border:none;background:none;cursor:pointer">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">⚡ ${isEn ? 'XP Event Multiplier' : 'Multiplicateur XP (Event)'}</label>
+                                    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">
+                                        ${[1, 1.5, 2, 3].map(mv => `<button type="button" class="pill ${xpMult === mv ? 'active' : ''}" data-xp-mult="${mv}" style="padding:6px 4px;justify-content:center;font-size:0.74rem">×${mv}</button>`).join('')}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">🖼️ ${isEn ? 'Rank Card Background URL (optional)' : 'Fond HD Carte de Rang (URL optionnel)'}</label>
+                                <input type="url" id="rk-bg" class="input" value="${esc(c.rankCardBg || '')}" placeholder="https://... (vide = fond du thème)">
+                            </div>
+
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+                                <label class="toggle-row" style="margin:0"><span style="font-weight:700;font-size:0.8rem">🏆 XP Actif</span><input type="checkbox" id="lvl-enabled" ${c.levelsEnabled !== false ? 'checked' : ''}></label>
+                                <label class="toggle-row" style="margin:0"><span style="font-weight:700;font-size:0.8rem">🎙️ XP Vocal</span><input type="checkbox" id="lvl-voice-enabled" ${c.voiceXpEnabled !== false ? 'checked' : ''}></label>
+                            </div>
+
+                            <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+                                <div class="form-group" style="margin:0"><label>🎙️ XP/min</label><input type="number" class="input" id="lvl-voice-rate" min="1" max="200" value="${c.voiceXpPerMin || 12}"></div>
+                                <div class="form-group" style="margin:0"><label>💬 Msg Min</label><input type="number" class="input" id="lvl-msg-min" min="1" max="200" value="${c.msgXpMin || 15}"></div>
+                                <div class="form-group" style="margin:0"><label>💬 Msg Max</label><input type="number" class="input" id="lvl-msg-max" min="1" max="500" value="${c.msgXpMax || 25}"></div>
+                            </div>
+
+                            <div class="form-group" style="margin-bottom:8px">
+                                <label>💤 ${isEn ? 'AFK Voice Channel (Excluded from XP & Coins)' : 'Salon Vocal AFK (Exclu de l\'XP & Coins)'}</label>
+                                <select class="select" id="lvl-afk-ch">${chOptions(r.voiceChannels, c.afkVoiceChannelId, isEn ? '— No AFK channel —' : '— Aucun salon AFK —')}</select>
+                            </div>
+                            <div class="form-grid" style="grid-template-columns:1.5fr 1fr;gap:8px;margin-bottom:10px;align-items:center">
+                                <label style="display:flex;align-items:center;gap:7px;font-size:0.78rem;cursor:pointer">
+                                    <input type="checkbox" id="lvl-sync-discord-afk" checked>
+                                    <span>${isEn ? 'Sync Discord official AFK' : 'Synchro salon AFK Discord'}</span>
+                                </label>
+                                <select class="select" id="lvl-afk-timeout">
+                                    <option value="60" ${c.discordAfkTimeout === 60 ? 'selected' : ''}>⏱️ 1 min</option>
+                                    <option value="300" ${!c.discordAfkTimeout || c.discordAfkTimeout === 300 ? 'selected' : ''}>⏱️ 5 min</option>
+                                    <option value="900" ${c.discordAfkTimeout === 900 ? 'selected' : ''}>⏱️ 15 min</option>
+                                    <option value="1800" ${c.discordAfkTimeout === 1800 ? 'selected' : ''}>⏱️ 30 min</option>
+                                    <option value="3600" ${c.discordAfkTimeout === 3600 ? 'selected' : ''}>⏱️ 1 heure</option>
+                                </select>
+                            </div>
+                            <div class="two-col" style="gap:8px;margin-bottom:12px">
+                                <select class="select" id="lvl-ch">${chOptions(r.textChannels, c.levelChannel, isEn ? '— Level-Up Channel —' : '— Salon Level-Up —')}</select>
+                                <input class="input" id="lvl-msg" maxlength="250" placeholder="Bravo {user} ! Niveau {level} 🏆" value="${esc(c.levelUpMessage || '')}">
+                            </div>
+                            <button class="btn btn-primary btn-full" id="btn-save-levels">💾 ${isEn ? 'Save Rank Card, XP & AFK' : 'Enregistrer Carte Rang, XP & AFK'}</button>
+                        </div>
+
+                        <!-- LIVE RANK CARD PREVIEW -->
+                        <div class="card tk-preview-sticky">
+                            <div class="card-header">
+                                <div>
+                                    <h3 class="card-title">👁️ ${isEn ? 'Live /level rank Preview' : 'Aperçu /level rank en Direct'}</h3>
+                                    <div class="muted small">${isEn ? 'Exact replica of the 1024×340 PNG generated on Discord.' : 'Rendu fidèle 1:1 de la carte PNG 1024×340 sur Discord.'}</div>
+                                </div>
+                                <span class="badge badge-success">PNG HD</span>
+                            </div>
+                            <div id="rk-live-preview" style="border-radius:16px;padding:18px;border:1px solid rgba(148,185,255,0.2);background-size:cover;background-position:center;position:relative;overflow:hidden">
+                                <div style="position:relative;z-index:1;background:rgba(8,12,24,0.74);border:1px solid rgba(255,255,255,0.16);border-radius:14px;padding:16px;display:flex;align-items:center;gap:16px">
+                                    <div style="position:relative;flex-shrink:0">
+                                        <img src="${esc(session.user.avatar)}" id="rk-prev-av" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid #3B82F6">
+                                        <span style="position:absolute;right:2px;bottom:2px;width:13px;height:13px;border-radius:50%;background:#2ECC71;border:2px solid #090E1C"></span>
+                                    </div>
+                                    <div style="flex:1;min-width:0">
+                                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+                                            <div style="min-width:0">
+                                                <div style="font-weight:900;font-size:1.05rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(session.user.globalName || session.user.username)}</div>
+                                                <div style="font-size:0.68rem;color:#8FA4C9;text-transform:uppercase">${esc(d.guild.name)}</div>
+                                            </div>
+                                            <div style="display:flex;gap:6px;flex-shrink:0">
+                                                <span style="padding:4px 9px;border-radius:8px;border:1px solid #FDE047;color:#FDE047;font-weight:800;font-size:0.76rem">#1</span>
+                                                <span id="rk-prev-lvl" style="padding:4px 10px;border-radius:8px;background:#3B82F6;color:#fff;font-weight:800;font-size:0.76rem">LVL 12</span>
+                                            </div>
+                                        </div>
+                                        <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:#CBD5E1;margin-bottom:4px">
+                                            <span><strong>68%</strong></span>
+                                            <span>960 / 1,420 XP</span>
+                                        </div>
+                                        <div style="height:10px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;margin-bottom:10px">
+                                            <div id="rk-prev-bar" style="width:68%;height:100%;border-radius:999px;background:linear-gradient(90deg,#3B82F6,#ED4245)"></div>
+                                        </div>
+                                        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:0.68rem">
+                                            <div style="padding:5px 7px;border-radius:8px;background:rgba(255,255,255,0.04)"><div style="color:#7E90B2;font-size:0.58rem">MESSAGES</div><strong style="color:#93C5FD">342</strong></div>
+                                            <div style="padding:5px 7px;border-radius:8px;background:rgba(255,255,255,0.04)"><div style="color:#7E90B2;font-size:0.58rem">VOCAL</div><strong style="color:#6EE7B7">185m</strong></div>
+                                            <div style="padding:5px 7px;border-radius:8px;background:rgba(255,255,255,0.04)"><div style="color:#7E90B2;font-size:0.58rem">TOTAL XP</div><strong style="color:#C4B5FD">8,920</strong></div>
+                                            <div style="padding:5px 7px;border-radius:8px;background:rgba(255,255,255,0.04)"><div style="color:#7E90B2;font-size:0.58rem">BANQUE</div><strong style="color:#FDE047">2,450</strong></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANE 2: ECONOMY & CURRENCY -->
+                <div data-eco-pane="currency" style="${ecoSub === 'currency' ? '' : 'display:none'}">
                     <div class="card">
                         <div class="card-header">
                             <div>
-                                <h3 class="card-title">💰 ${isEn ? 'Economy & Currency' : 'Économie & Devise Custom'}</h3>
-                                <div class="muted small">${isEn ? 'Customize currency, daily, work, message & voice coins.' : 'Personnalisez la monnaie, le daily, le travail et les gains vocaux.'}</div>
+                                <h3 class="card-title">💰 ${isEn ? 'Economy & Custom Currency' : 'Économie & Devise Personnalisée'}</h3>
+                                <div class="muted small">${isEn ? 'Pick a 1-click currency theme or set your own rewards.' : 'Choisissez un preset en 1 clic ou réglez chaque récompense.'}</div>
                             </div>
                             <span class="badge ${eco.enabled ? 'badge-success' : 'badge-danger'}">${eco.enabled ? 'ON' : 'OFF'}</span>
+                        </div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+                            <button type="button" class="pill" data-cur-preset="ShieldCoins|🪙">🪙 ShieldCoins</button>
+                            <button type="button" class="pill" data-cur-preset="Gems|💎">💎 Gems</button>
+                            <button type="button" class="pill" data-cur-preset="Dollars|💵">💵 Dollars</button>
+                            <button type="button" class="pill" data-cur-preset="Sparks|⚡">⚡ Sparks</button>
                         </div>
                         <label class="toggle-row" style="margin-bottom:14px">
                             <span><strong>${isEn ? 'Enable Economy System' : 'Activer le système d\'Économie'}</strong></span>
                             <input type="checkbox" id="eco-enabled" ${eco.enabled ? 'checked' : ''}>
                         </label>
                         <div class="form-grid" style="grid-template-columns:2fr 1fr;gap:10px;margin-bottom:10px">
-                            <div class="form-group">
-                                <label>${isEn ? 'Currency Name' : 'Nom de la monnaie'}</label>
-                                <input class="input" id="eco-cur-name" maxlength="24" value="${esc(eco.currencyName || 'ShieldCoins')}">
-                            </div>
-                            <div class="form-group">
-                                <label>${isEn ? 'Symbol / Emoji' : 'Symbole'}</label>
-                                <input class="input" id="eco-cur-sym" maxlength="6" value="${esc(sym)}">
-                            </div>
+                            <div class="form-group"><label>${isEn ? 'Currency Name' : 'Nom de la monnaie'}</label><input class="input" id="eco-cur-name" maxlength="24" value="${esc(eco.currencyName || 'ShieldCoins')}"></div>
+                            <div class="form-group"><label>${isEn ? 'Symbol' : 'Symbole'}</label><input class="input" id="eco-cur-sym" maxlength="6" value="${esc(sym)}"></div>
                         </div>
-                        <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
-                            <div class="form-group">
-                                <label>🎁 Daily (${isEn ? 'Base' : 'Base'})</label>
-                                <input type="number" class="input" id="eco-daily" min="10" max="100000" value="${eco.dailyAmount || 250}">
-                            </div>
-                            <div class="form-group">
-                                <label>🔥 ${isEn ? 'Daily Streak Bonus' : 'Bonus Série / jour'}</label>
-                                <input type="number" class="input" id="eco-streak" min="0" max="25000" value="${eco.dailyStreakBonus ?? 50}">
-                            </div>
-                            <div class="form-group">
-                                <label>💼 Work Min</label>
-                                <input type="number" class="input" id="eco-work-min" min="1" max="50000" value="${eco.workMin || 60}">
-                            </div>
-                            <div class="form-group">
-                                <label>💼 Work Max</label>
-                                <input type="number" class="input" id="eco-work-max" min="1" max="100000" value="${eco.workMax || 180}">
-                            </div>
-                            <div class="form-group">
-                                <label>⏱️ ${isEn ? 'Work Cooldown (min)' : 'Cooldown Work (min)'}</label>
-                                <input type="number" class="input" id="eco-work-cd" min="1" max="1440" value="${eco.workCooldownMin || 30}">
-                            </div>
-                            <div class="form-group">
-                                <label>🎙️ ${isEn ? 'Voice Coins / min' : 'Coins Vocal / min'}</label>
-                                <input type="number" class="input" id="eco-voice-coins" min="0" max="500" value="${eco.voiceCoinsPerMin ?? 5}">
-                            </div>
-                            <div class="form-group">
-                                <label>💬 Coins / Msg Min</label>
-                                <input type="number" class="input" id="eco-msg-min" min="0" max="500" value="${eco.msgCoinsMin ?? 3}">
-                            </div>
-                            <div class="form-group">
-                                <label>💬 Coins / Msg Max</label>
-                                <input type="number" class="input" id="eco-msg-max" min="0" max="1000" value="${eco.msgCoinsMax ?? 10}">
-                            </div>
+                        <div class="form-grid" style="grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px">
+                            <div class="form-group"><label>🎁 Daily</label><input type="number" class="input" id="eco-daily" min="10" max="100000" value="${eco.dailyAmount || 250}"></div>
+                            <div class="form-group"><label>🔥 Bonus Série</label><input type="number" class="input" id="eco-streak" min="0" max="25000" value="${eco.dailyStreakBonus ?? 50}"></div>
+                            <div class="form-group"><label>💼 Work Min</label><input type="number" class="input" id="eco-work-min" min="1" max="50000" value="${eco.workMin || 60}"></div>
+                            <div class="form-group"><label>💼 Work Max</label><input type="number" class="input" id="eco-work-max" min="1" max="100000" value="${eco.workMax || 180}"></div>
+                            <div class="form-group"><label>⏱️ CD Work (m)</label><input type="number" class="input" id="eco-work-cd" min="1" max="1440" value="${eco.workCooldownMin || 30}"></div>
+                            <div class="form-group"><label>🎙️ Vocal / min</label><input type="number" class="input" id="eco-voice-coins" min="0" max="500" value="${eco.voiceCoinsPerMin ?? 5}"></div>
+                            <div class="form-group"><label>💬 Msg Min</label><input type="number" class="input" id="eco-msg-min" min="0" max="500" value="${eco.msgCoinsMin ?? 3}"></div>
+                            <div class="form-group"><label>💬 Msg Max</label><input type="number" class="input" id="eco-msg-max" min="0" max="1000" value="${eco.msgCoinsMax ?? 10}"></div>
                         </div>
-                        <button class="btn btn-primary" id="btn-save-eco" style="width:100%">💾 ${isEn ? 'Save Economy Settings' : 'Enregistrer l\'Économie'}</button>
-                    </div>
-
-                    <div class="card">
-                        <div class="card-header">
-                            <div>
-                                <h3 class="card-title">🏆 ${isEn ? 'Levels, Voice XP & AFK Channel' : 'Niveaux, XP Vocal & Salon Vocal AFK'}</h3>
-                                <div class="muted small">${isEn ? 'Exclude an AFK voice channel from XP & Coins and sync Discord AFK.' : 'Excluez un salon vocal AFK de l\'XP/Coins et synchronisez le salon AFK Discord.'}</div>
-                            </div>
-                            <span class="badge ${c.levelsEnabled !== false ? 'badge-success' : 'badge-danger'}">${c.levelsEnabled !== false ? 'ON' : 'OFF'}</span>
-                        </div>
-                        <label class="toggle-row" style="margin-bottom:8px">
-                            <span><strong>${isEn ? 'Enable XP & Levels' : 'Activer le système d\'XP & Niveaux'}</strong></span>
-                            <input type="checkbox" id="lvl-enabled" ${c.levelsEnabled !== false ? 'checked' : ''}>
-                        </label>
-                        <label class="toggle-row" style="margin-bottom:12px">
-                            <span><strong>🎙️ ${isEn ? 'Enable Voice XP (every 1 min)' : 'Activer l\'XP Vocal (chaque minute)'}</strong></span>
-                            <input type="checkbox" id="lvl-voice-enabled" ${c.voiceXpEnabled !== false ? 'checked' : ''}>
-                        </label>
-                        <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
-                            <div class="form-group">
-                                <label>🎙️ XP / min Vocal</label>
-                                <input type="number" class="input" id="lvl-voice-rate" min="1" max="200" value="${c.voiceXpPerMin || 12}">
-                            </div>
-                            <div class="form-group">
-                                <label>💬 XP Msg Min</label>
-                                <input type="number" class="input" id="lvl-msg-min" min="1" max="200" value="${c.msgXpMin || 15}">
-                            </div>
-                            <div class="form-group">
-                                <label>💬 XP Msg Max</label>
-                                <input type="number" class="input" id="lvl-msg-max" min="1" max="500" value="${c.msgXpMax || 25}">
-                            </div>
-                        </div>
-                        <div class="form-group" style="margin-bottom:10px">
-                            <label>💤 ${isEn ? 'AFK Voice Channel (Excluded from Voice XP & Coins)' : 'Salon Vocal AFK (Exclu de l\'XP & Coins Vocaux)'}</label>
-                            <select class="select" id="lvl-afk-ch">${chOptions(r.voiceChannels, c.afkVoiceChannelId, isEn ? '— No AFK channel —' : '— Aucun salon AFK —')}</select>
-                        </div>
-                        <div class="form-grid" style="grid-template-columns:1.5fr 1fr;gap:10px;margin-bottom:10px;align-items:center">
-                            <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;cursor:pointer">
-                                <input type="checkbox" id="lvl-sync-discord-afk" checked>
-                                <span>${isEn ? 'Also set as Discord official AFK' : 'Appliquer comme salon AFK Discord'}</span>
-                            </label>
-                            <select class="select" id="lvl-afk-timeout">
-                                <option value="60" ${c.discordAfkTimeout === 60 ? 'selected' : ''}>⏱️ 1 min</option>
-                                <option value="300" ${!c.discordAfkTimeout || c.discordAfkTimeout === 300 ? 'selected' : ''}>⏱️ 5 min</option>
-                                <option value="900" ${c.discordAfkTimeout === 900 ? 'selected' : ''}>⏱️ 15 min</option>
-                                <option value="1800" ${c.discordAfkTimeout === 1800 ? 'selected' : ''}>⏱️ 30 min</option>
-                                <option value="3600" ${c.discordAfkTimeout === 3600 ? 'selected' : ''}>⏱️ 1 heure</option>
-                            </select>
-                        </div>
-                        <div class="form-group" style="margin-bottom:10px">
-                            <label>📢 ${isEn ? 'Level-Up Announcement Channel' : 'Salon d\'annonces de Niveau'}</label>
-                            <select class="select" id="lvl-ch">${chOptions(r.textChannels, c.levelChannel, isEn ? '— Active chat channel —' : '— Salon actif actuel —')}</select>
-                        </div>
-                        <div class="form-group" style="margin-bottom:12px">
-                            <label>✨ ${isEn ? 'Custom Level-Up Message' : 'Message personnalisé de Level-Up'} <span class="muted small">({user}, {level}, {xp}, {server})</span></label>
-                            <input class="input" id="lvl-msg" maxlength="250" placeholder="Bravo {user} ! Tu passes Niveau {level} 🏆" value="${esc(c.levelUpMessage || '')}">
-                        </div>
-                        <button class="btn btn-primary" id="btn-save-levels" style="width:100%">💾 ${isEn ? 'Save Levels & AFK Voice' : 'Enregistrer Niveaux & Vocal AFK'}</button>
+                        <button class="btn btn-primary btn-full" id="btn-save-eco">💾 ${isEn ? 'Save Economy Settings' : 'Enregistrer l\'Économie'}</button>
                     </div>
                 </div>
 
-                <div class="two-col" style="margin-top:16px">
+                <!-- PANE 3: CUSTOM ROLE SHOP -->
+                <div data-eco-pane="shop" style="${ecoSub === 'shop' ? '' : 'display:none'}">
                     <div class="card">
-                        <div class="card-header">
+                        <div class="card-header" style="flex-wrap:wrap;gap:10px">
                             <div>
                                 <h3 class="card-title">🛒 ${isEn ? 'Custom Role & Item Shop' : 'Boutique Custom de Rôles & Articles'}</h3>
                                 <div class="muted small">${isEn ? 'Members buy items via /shop buy. Dangerous roles are auto-blocked.' : 'Les membres achètent via /shop buy. Les rôles dangereux sont bloqués.'}</div>
                             </div>
-                            <span class="badge badge-info">${shop.length} / 25</span>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                                <button type="button" class="btn btn-secondary btn-sm" id="btn-shop-starter">✨ + Pack Starter (4)</button>
+                                <select class="select" id="shop-pub-ch" style="width:170px;padding:5px 28px 5px 9px;font-size:0.78rem">${chOptions(r.textChannels, null, '📢 Salon Discord...')}</select>
+                                <button type="button" class="btn btn-primary btn-sm" id="btn-shop-publish">🚀 Publier</button>
+                            </div>
                         </div>
-                        <div class="form-grid" style="grid-template-columns:70px 1.6fr 1fr;gap:8px;margin-bottom:8px">
+                        <div class="form-grid" style="grid-template-columns:68px 1.5fr 1fr 1.4fr 100px;gap:8px;margin-bottom:8px">
                             <input class="input" id="shop-emoji" maxlength="6" placeholder="👑" value="👑">
                             <input class="input" id="shop-name" maxlength="48" placeholder="${isEn ? 'Item name (e.g. VIP Role)' : 'Nom (ex: Rôle VIP)'}">
-                            <input type="number" class="input" id="shop-price" min="1" placeholder="${isEn ? 'Price' : 'Prix'}" value="500">
-                        </div>
-                        <div class="form-grid" style="grid-template-columns:1.6fr 1fr;gap:8px;margin-bottom:8px">
-                            <select class="select" id="shop-role">${roleOptions(safeRoles, null, isEn ? '— Optional Role Reward —' : '— Rôle attribué (optionnel) —')}</select>
-                            <input type="number" class="input" id="shop-stock" min="-1" placeholder="Stock (-1 = ∞)">
+                            <input type="number" class="input" id="shop-price" min="1" placeholder="Prix" value="500">
+                            <select class="select" id="shop-role">${roleOptions(safeRoles, null, isEn ? '— Role (optional) —' : '— Rôle (optionnel) —')}</select>
+                            <input type="number" class="input" id="shop-stock" min="-1" placeholder="Stock ∞">
                         </div>
                         <div style="display:flex;gap:8px;margin-bottom:14px">
                             <input class="input" id="shop-desc" maxlength="140" placeholder="${isEn ? 'Short description...' : 'Description courte...'}">
-                            <button class="btn btn-primary btn-sm" id="btn-shop-add" style="white-space:nowrap">➕ ${isEn ? 'Add' : 'Ajouter'}</button>
+                            <button class="btn btn-primary btn-sm" id="btn-shop-add" style="white-space:nowrap">➕ ${isEn ? 'Add Item' : 'Ajouter'}</button>
                         </div>
                         ${shop.length ? `<div class="item-list">${shop.map(it => `
                             <div class="item-row">
@@ -2220,69 +2291,124 @@
                                 </div>
                                 <button class="btn btn-danger btn-sm" data-shop-del="${esc(it.id)}">🗑️</button>
                             </div>
-                        `).join('')}</div>` : `<p class="muted small">${isEn ? 'No items in the shop yet. Add your first custom role above!' : 'Aucun article dans la boutique. Ajoutez votre premier rôle ci-dessus !'}</p>`}
-                    </div>
-
-                    <div class="card">
-                        <div class="card-header">
-                            <div>
-                                <h3 class="card-title">🎁 ${isEn ? 'Level Role Rewards & Quick Admin' : 'Rôles par Niveau & Gestion Rapide'}</h3>
-                                <div class="muted small">${isEn ? 'Auto-grant roles at target levels + edit any member.' : 'Attribution auto de rôles par palier + gestion directe des membres.'}</div>
-                            </div>
-                            <span class="badge badge-success">${rewardEntries.length}</span>
-                        </div>
-                        <div style="display:flex;gap:8px;margin-bottom:12px">
-                            <input type="number" class="input" id="lvl-rew-num" min="1" max="200" style="width:92px" placeholder="Niv." value="5">
-                            <select class="select" id="lvl-rew-role">${roleOptions(safeRoles, null, isEn ? 'Choose a safe role...' : 'Choisir un rôle...')}</select>
-                            <button class="btn btn-primary btn-sm" id="btn-lvl-rew-add" style="white-space:nowrap">➕</button>
-                        </div>
-                        ${rewardEntries.length ? `<div class="item-list" style="margin-bottom:16px">${rewardEntries.map(([lvl, rId]) => `
-                            <div class="item-row">
-                                <span>🏆 <strong>${isEn ? 'Level' : 'Niveau'} ${esc(lvl)}</strong> → <span class="badge badge-info">${esc(roleName(rId))}</span></span>
-                                <button class="btn btn-danger btn-sm" data-lvl-rew-del="${esc(lvl)}">🗑️</button>
-                            </div>
-                        `).join('')}</div>` : `<p class="muted small" style="margin-bottom:16px">${isEn ? 'No level role rewards configured yet.' : 'Aucun rôle de niveau configuré.'}</p>`}
-
-                        <div style="border-top:1px solid var(--border);padding-top:14px">
-                            <strong style="font-size:0.86rem">⚡ ${isEn ? 'Quick Member Adjustment' : 'Ajuster un Membre en Direct'}</strong>
-                            <div class="form-grid" style="grid-template-columns:1.5fr 1fr;gap:8px;margin:10px 0 8px">
-                                <select class="select" id="eco-adm-member">
-                                    <option value="">${isEn ? '— Select Member —' : '— Choisir un membre —'}</option>
-                                    ${(d.members || []).filter(m => !m.bot).map(m => `<option value="${esc(m.id)}">${esc(m.globalName)} (Niv.${m.level || 0} • ${(m.balance || 0).toLocaleString()} ${esc(sym)})</option>`).join('')}
-                                </select>
-                                <input type="number" class="input" id="eco-adm-val" placeholder="Montant / Niv." value="500">
-                            </div>
-                            <div style="display:flex;gap:6px;flex-wrap:wrap">
-                                <button class="btn btn-secondary btn-sm" id="btn-eco-give">➕ ${esc(sym)} Give</button>
-                                <button class="btn btn-secondary btn-sm" id="btn-eco-set">🎯 Set ${esc(sym)}</button>
-                                <button class="btn btn-secondary btn-sm" id="btn-lvl-set">🏆 Set Niveau</button>
-                                <button class="btn btn-danger btn-sm" id="btn-lvl-reset">🧹 Reset XP</button>
-                            </div>
-                        </div>
+                        `).join('')}</div>` : `<p class="muted small">${isEn ? 'No items in the shop yet. Click "+ Pack Starter (4)" or add your own!' : 'Boutique vide. Cliquez "+ Pack Starter (4)" ou ajoutez vos propres rôles !'}</p>`}
                     </div>
                 </div>
 
-                <div class="two-col" style="margin-top:16px">
-                    <div class="card">
-                        <div class="card-header"><h3 class="card-title">${esc(sym)} ${isEn ? 'Top Richest Members' : 'Classement Richesse Live'}</h3></div>
-                        ${topEco.length ? `<div class="item-list">${topEco.map((e, i) => `
-                            <div class="item-row">
-                                <span><strong>#${i + 1}</strong> ${esc(e.username || e.userId)}</span>
-                                <span class="mono"><strong>${Number(e.netWorth || 0).toLocaleString()}</strong> ${esc(sym)}</span>
+                <!-- PANE 4: LEVEL ROLES, QUICK ADMIN & LEADERBOARDS -->
+                <div data-eco-pane="admin" style="${ecoSub === 'admin' ? '' : 'display:none'}">
+                    <div class="two-col">
+                        <div class="card">
+                            <div class="card-header"><h3 class="card-title">🎁 ${isEn ? 'Level Role Rewards' : 'Rôles Récompenses par Niveau'}</h3><span class="badge badge-success">${rewardEntries.length}</span></div>
+                            <div style="display:flex;gap:8px;margin-bottom:12px">
+                                <input type="number" class="input" id="lvl-rew-num" min="1" max="200" style="width:92px" placeholder="Niv." value="5">
+                                <select class="select" id="lvl-rew-role">${roleOptions(safeRoles, null, isEn ? 'Choose a safe role...' : 'Choisir un rôle...')}</select>
+                                <button class="btn btn-primary btn-sm" id="btn-lvl-rew-add">➕</button>
                             </div>
-                        `).join('')}</div>` : `<p class="muted small">${isEn ? 'No balances yet. Use /economy daily or /economy work!' : 'Aucun solde encore. Utilisez /economy daily ou /economy work !'}</p>`}
-                    </div>
-                    <div class="card">
-                        <div class="card-header"><h3 class="card-title">🏆 ${isEn ? 'Top XP & Voice Levels' : 'Classement Niveaux & Temps Vocal'}</h3></div>
-                        ${topLvl.length ? `<div class="item-list">${topLvl.map((e, i) => `
-                            <div class="item-row">
-                                <span><strong>#${i + 1}</strong> ${esc(e.username || e.userId)}</span>
-                                <span class="mono"><strong>Niv. ${e.level || 0}</strong> • ${(e.totalXp || 0).toLocaleString()} XP • 🎙️ ${e.voiceMinutes || 0}m</span>
+                            ${rewardEntries.length ? `<div class="item-list" style="margin-bottom:16px">${rewardEntries.map(([lvl, rId]) => `
+                                <div class="item-row">
+                                    <span>🏆 <strong>${isEn ? 'Level' : 'Niveau'} ${esc(lvl)}</strong> → <span class="badge badge-info">${esc(roleName(rId))}</span></span>
+                                    <button class="btn btn-danger btn-sm" data-lvl-rew-del="${esc(lvl)}">🗑️</button>
+                                </div>
+                            `).join('')}</div>` : `<p class="muted small" style="margin-bottom:16px">${isEn ? 'No level role rewards yet.' : 'Aucun rôle de niveau configuré.'}</p>`}
+
+                            <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:14px">
+                                <strong style="font-size:0.86rem">⚡ ${isEn ? 'Quick Member Adjustment' : 'Ajuster un Membre en Direct'}</strong>
+                                <div class="form-grid" style="grid-template-columns:1.5fr 1fr;gap:8px;margin:10px 0 8px">
+                                    <select class="select" id="eco-adm-member">
+                                        <option value="">${isEn ? '— Select Member —' : '— Choisir un membre —'}</option>
+                                        ${(d.members || []).filter(m => !m.bot).map(m => `<option value="${esc(m.id)}">${esc(m.globalName)} (Niv.${m.level || 0} • ${(m.balance || 0).toLocaleString()} ${esc(sym)})</option>`).join('')}
+                                    </select>
+                                    <input type="number" class="input" id="eco-adm-val" placeholder="Montant / Niv." value="500">
+                                </div>
+                                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                                    <button class="btn btn-secondary btn-sm" id="btn-eco-give">➕ ${esc(sym)} Give</button>
+                                    <button class="btn btn-secondary btn-sm" id="btn-eco-set">🎯 Set ${esc(sym)}</button>
+                                    <button class="btn btn-secondary btn-sm" id="btn-lvl-set">🏆 Set Niveau</button>
+                                    <button class="btn btn-danger btn-sm" id="btn-lvl-reset">🧹 Reset XP</button>
+                                </div>
                             </div>
-                        `).join('')}</div>` : `<p class="muted small">${isEn ? 'No XP activity yet.' : 'Aucune activité XP encore.'}</p>`}
+                        </div>
+
+                        <div style="display:flex;flex-direction:column;gap:16px">
+                            <div class="card">
+                                <div class="card-header"><h3 class="card-title">${esc(sym)} ${isEn ? 'Top Richest Members' : 'Classement Richesse Live'}</h3></div>
+                                ${topEco.length ? `<div class="item-list">${topEco.map((e, i) => `
+                                    <div class="item-row">
+                                        <span><strong>#${i + 1}</strong> ${esc(e.username || e.userId)}</span>
+                                        <span class="mono"><strong>${Number(e.netWorth || 0).toLocaleString()}</strong> ${esc(sym)}</span>
+                                    </div>
+                                `).join('')}</div>` : `<p class="muted small">${isEn ? 'No balances yet.' : 'Aucun solde encore.'}</p>`}
+                            </div>
+                            <div class="card">
+                                <div class="card-header"><h3 class="card-title">🏆 ${isEn ? 'Top XP & Voice Levels' : 'Classement Niveaux & Temps Vocal'}</h3></div>
+                                ${topLvl.length ? `<div class="item-list">${topLvl.map((e, i) => `
+                                    <div class="item-row">
+                                        <span><strong>#${i + 1}</strong> ${esc(e.username || e.userId)}</span>
+                                        <span class="mono"><strong>Niv. ${e.level || 0}</strong> • ${(e.totalXp || 0).toLocaleString()} XP • 🎙️ ${e.voiceMinutes || 0}m</span>
+                                    </div>
+                                `).join('')}</div>` : `<p class="muted small">${isEn ? 'No XP activity yet.' : 'Aucune activité XP encore.'}</p>`}
+                            </div>
+                        </div>
                     </div>
                 </div>
             `;
+
+            const paintRankPreview = () => {
+                const st = RANK_STYLES[rankStyle] || RANK_STYLES.sapphire;
+                const acc = $('rk-accent')?.value || st.a1;
+                const bgUrl = ($('rk-bg')?.value || '').trim();
+                const holder = $('rk-live-preview');
+                if (holder) {
+                    holder.style.background = bgUrl && /^https?:\/\//i.test(bgUrl) ? `url("${bgUrl.replace(/"/g, '')}") center/cover` : st.bg;
+                    holder.style.borderColor = acc;
+                }
+                if ($('rk-prev-av')) $('rk-prev-av').style.borderColor = acc;
+                if ($('rk-prev-lvl')) {
+                    $('rk-prev-lvl').style.background = `linear-gradient(90deg,${acc},${st.a2})`;
+                    $('rk-prev-lvl').style.color = (rankStyle === 'gold' || rankStyle === 'minimal') ? '#090C14' : '#fff';
+                }
+                if ($('rk-prev-bar')) $('rk-prev-bar').style.background = `linear-gradient(90deg,${acc},${st.a2})`;
+            };
+            paintRankPreview();
+
+            body.querySelectorAll('[data-eco-sub]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    ecoSub = btn.getAttribute('data-eco-sub');
+                    window._sgEcoSub = ecoSub;
+                    body.querySelectorAll('[data-eco-sub]').forEach(b => b.classList.toggle('active', b === btn));
+                    body.querySelectorAll('[data-eco-pane]').forEach(p => { p.style.display = p.getAttribute('data-eco-pane') === ecoSub ? '' : 'none'; });
+                });
+            });
+            body.querySelectorAll('[data-rk-style]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    rankStyle = btn.getAttribute('data-rk-style');
+                    const st = RANK_STYLES[rankStyle];
+                    if (st && $('rk-accent')) $('rk-accent').value = st.a1;
+                    body.querySelectorAll('[data-rk-style]').forEach(b => {
+                        const on = b === btn;
+                        b.classList.toggle('active', on);
+                        b.style.borderColor = on ? st.a1 : '';
+                    });
+                    paintRankPreview();
+                });
+            });
+            $('rk-accent')?.addEventListener('input', paintRankPreview);
+            $('rk-bg')?.addEventListener('input', paintRankPreview);
+            body.querySelectorAll('[data-xp-mult]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    xpMult = Number(btn.getAttribute('data-xp-mult')) || 1;
+                    body.querySelectorAll('[data-xp-mult]').forEach(b => b.classList.toggle('active', b === btn));
+                });
+            });
+            body.querySelectorAll('[data-cur-preset]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const [nm, sm] = btn.getAttribute('data-cur-preset').split('|');
+                    if ($('eco-cur-name')) $('eco-cur-name').value = nm;
+                    if ($('eco-cur-sym')) $('eco-cur-sym').value = sm;
+                    toast(`${sm} Devise "${nm}" sélectionnée ! Cliquez Enregistrer.`);
+                });
+            });
 
             $('btn-save-eco')?.addEventListener('click', async () => {
                 try {
@@ -2299,7 +2425,7 @@
                         msgCoinsMin: Number($('eco-msg-min').value) || 0,
                         msgCoinsMax: Number($('eco-msg-max').value) || 0
                     });
-                    toast(isEn ? '✅ Economy settings saved in real time!' : '✅ Économie enregistrée en temps réel !');
+                    toast(isEn ? '✅ Economy saved in real time!' : '✅ Économie enregistrée en temps réel !');
                     renderDashTabBody();
                 } catch (err) { toast(err.message, 'error'); }
             });
@@ -2312,14 +2438,36 @@
                         voiceXpPerMin: Number($('lvl-voice-rate').value) || 12,
                         msgXpMin: Number($('lvl-msg-min').value) || 15,
                         msgXpMax: Number($('lvl-msg-max').value) || 25,
+                        xpMultiplier: xpMult,
+                        rankCardStyle: rankStyle,
+                        rankCardAccent: $('rk-accent')?.value || '',
+                        rankCardBg: ($('rk-bg')?.value || '').trim(),
                         afkVoiceChannelId: $('lvl-afk-ch').value || null,
                         syncDiscordAfk: $('lvl-sync-discord-afk').checked,
                         discordAfkTimeout: Number($('lvl-afk-timeout').value) || 300,
                         levelChannel: $('lvl-ch').value || null,
                         levelUpMessage: $('lvl-msg').value.trim()
                     });
-                    toast(isEn ? '✅ Levels, Voice XP & AFK channel saved!' : '✅ Niveaux, XP Vocal & Salon AFK enregistrés !');
+                    toast(isEn ? '✅ Rank Card, XP & AFK Voice saved live!' : '✅ Carte de Rang, XP & Vocal AFK synchronisés sur Discord !');
                     renderDashTabBody();
+                } catch (err) { toast(err.message, 'error'); }
+            });
+
+            $('btn-shop-starter')?.addEventListener('click', async () => {
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'shop_seed_starter' });
+                    toast('✨ Pack Starter (4 articles) ajouté à la boutique !');
+                    setTimeout(async () => {
+                        try { activeGuildData = await API.getGuildOverview(activeGuildId); if (activeTab === 'economy') renderDashTabBody(); } catch {}
+                    }, 2200);
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            $('btn-shop-publish')?.addEventListener('click', async () => {
+                const channelId = $('shop-pub-ch')?.value;
+                if (!channelId) return toast(isEn ? 'Pick a channel first.' : 'Choisissez un salon Discord d\'abord.', 'error');
+                try {
+                    await API.saveGuildSection(activeGuildId, 'actions', { action: 'shop_publish_panel', channelId });
+                    toast('🚀 Boutique publiée en direct sur Discord !');
                 } catch (err) { toast(err.message, 'error'); }
             });
 
