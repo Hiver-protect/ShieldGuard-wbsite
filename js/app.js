@@ -1405,6 +1405,10 @@
                                         </div>
                                     </div>
                                     <div class="member-actions">
+                                        <select class="select" data-mrole-uid="${esc(m.id)}" style="width:auto;max-width:130px;padding:4px 8px;font-size:0.74rem">
+                                            <option value="">+ ${isEn ? 'Role' : 'Rôle'}</option>
+                                            ${(r.roles || []).filter(ro => !ro.dangerous).slice(0, 20).map(ro => `<option value="${esc(ro.id)}">@${esc(ro.name)}</option>`).join('')}
+                                        </select>
                                         ${m.timedOutUntil
                                             ? `<button class="btn btn-success btn-sm" data-mact="member_untimeout" data-uid="${esc(m.id)}">🔊 ${isEn ? 'Unmute' : 'Démute'}</button>`
                                             : `<button class="btn btn-secondary btn-sm" data-mact="member_timeout" data-uid="${esc(m.id)}">🔇 Mute 10m</button>`}
@@ -1437,7 +1441,19 @@
                         try {
                             activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action, userId, minutes: 10 });
                             toast(isEn ? '✅ Action synced to Discord!' : '✅ Action synchronisée vers Discord !');
-                            renderDashboardFrame();
+                            paintMembers();
+                        } catch (err) { toast(err.message, 'error'); }
+                    });
+                });
+                body.querySelectorAll('[data-mrole-uid]').forEach(sel => {
+                    sel.addEventListener('change', async () => {
+                        const roleId = sel.value;
+                        const userId = sel.getAttribute('data-mrole-uid');
+                        if (!roleId) return;
+                        try {
+                            await API.saveGuildSection(activeGuildId, 'actions', { action: 'member_add_role', userId, roleId });
+                            toast(isEn ? '🏷️ Role assigned live on Discord!' : '🏷️ Rôle attribué en temps réel sur Discord !');
+                            sel.value = '';
                         } catch (err) { toast(err.message, 'error'); }
                     });
                 });
