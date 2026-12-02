@@ -1945,7 +1945,12 @@
                             <button class="btn ${m.mode247 ? 'btn-success' : 'btn-secondary'} btn-sm" id="btn-mu-247">♾️ 24/7 : ${m.mode247 ? 'ON' : 'OFF'}</button>
                         </div>
                         <div class="form-group" style="margin-top:12px;margin-bottom:0">
-                            <label class="form-label">🔊 Volume (<span id="mu-vol-val">${m.volume ?? 80}</span>%)</label>
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                                <label class="form-label" style="margin:0">🔊 Volume (<span id="mu-vol-val">${m.volume ?? 80}</span>%)</label>
+                                <div style="display:flex;gap:4px">
+                                    ${[25, 50, 80, 100].map(v => `<button class="pill ${(m.volume ?? 80) === v ? 'active' : ''}" data-mu-vol-preset="${v}" style="padding:2px 8px;font-size:0.7rem">${v}%</button>`).join('')}
+                                </div>
+                            </div>
                             <input type="range" id="mu-vol" min="0" max="150" value="${m.volume ?? 80}" style="width:100%">
                         </div>
                     </div>
@@ -2035,6 +2040,14 @@
             $('btn-mu-247')?.addEventListener('click', () => sendMusic({ action: 'music_toggle_247' }, '♾️ Mode 24/7 basculé !'));
             $('mu-vol')?.addEventListener('input', (e) => { if ($('mu-vol-val')) $('mu-vol-val').textContent = e.target.value; });
             $('mu-vol')?.addEventListener('change', (e) => sendMusic({ action: 'music_volume', volume: Number(e.target.value) }, `🔊 Volume réglé à ${e.target.value}% !`));
+            body.querySelectorAll('[data-mu-vol-preset]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const v = Number(btn.getAttribute('data-mu-vol-preset'));
+                    if ($('mu-vol')) $('mu-vol').value = String(v);
+                    if ($('mu-vol-val')) $('mu-vol-val').textContent = String(v);
+                    sendMusic({ action: 'music_volume', volume: v }, `🔊 Volume réglé à ${v}% !`);
+                });
+            });
             body.querySelectorAll('[data-mu-pl]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const playlistId = btn.getAttribute('data-mu-pl');
