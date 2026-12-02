@@ -1415,6 +1415,7 @@
                                         ${m.isQuarantined
                                             ? `<button class="btn btn-success btn-sm" data-mact="release_quarantine" data-uid="${esc(m.id)}">🔓 ${isEn ? 'Release' : 'Libérer'}</button>`
                                             : `<button class="btn btn-secondary btn-sm" data-mact="member_quarantine" data-uid="${esc(m.id)}">🔒 ${isEn ? 'Quarantine' : 'Quarantaine'}</button>`}
+                                        <button class="btn btn-secondary btn-sm" data-mnick-uid="${esc(m.id)}" title="${isEn ? 'Change nickname' : 'Renommer'}">✏️</button>
                                         <button class="btn btn-danger btn-sm" data-mact="member_kick" data-uid="${esc(m.id)}">👢 Kick</button>
                                         <button class="btn btn-danger btn-sm" data-mact="member_ban" data-uid="${esc(m.id)}">🔨 Ban</button>
                                     </div>
@@ -1442,6 +1443,17 @@
                             activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action, userId, minutes: 10 });
                             toast(isEn ? '✅ Action synced to Discord!' : '✅ Action synchronisée vers Discord !');
                             paintMembers();
+                        } catch (err) { toast(err.message, 'error'); }
+                    });
+                });
+                body.querySelectorAll('[data-mnick-uid]').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const userId = btn.getAttribute('data-mnick-uid');
+                        const nickname = prompt(isEn ? 'New server nickname (leave empty to reset):' : 'Nouveau pseudo sur le serveur (laisser vide pour réinitialiser) :');
+                        if (nickname === null) return;
+                        try {
+                            await API.saveGuildSection(activeGuildId, 'actions', { action: 'member_nick', userId, nickname });
+                            toast(isEn ? '✏️ Nickname updated live on Discord!' : '✏️ Pseudo mis à jour en temps réel sur Discord !');
                         } catch (err) { toast(err.message, 'error'); }
                     });
                 });
