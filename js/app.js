@@ -1328,6 +1328,13 @@
                         </span>
                         <button class="btn-icon" id="btn-guild-refresh" title="${isEn ? 'Refresh now' : 'Actualiser maintenant'}" style="width:22px;height:22px;font-size:0.74rem;border:none;background:transparent">🔄</button>
                     </div>
+                    ${(session?.guilds || []).filter(sg => sg.botPresent).length > 1 ? `
+                        <div style="margin-bottom:8px">
+                            <select id="dash-server-switch" class="select" style="font-size:0.76rem;padding:6px 26px 6px 9px" title="${isEn ? 'Switch server instantly' : 'Changer de serveur en 1 clic'}">
+                                ${(session.guilds || []).filter(sg => sg.botPresent).map(sg => `<option value="${esc(sg.id)}" ${sg.id === g.id ? 'selected' : ''}>🏰 ${esc(sg.name)}</option>`).join('')}
+                            </select>
+                        </div>
+                    ` : ''}
                     <div id="sidebar-nav-list">
                         ${tabGroups.map(grp => `
                             <div class="sidebar-section-label">${esc(grp.title)}</div>
@@ -1482,6 +1489,12 @@
         };
         $('btn-dash-refresh')?.addEventListener('click', doManualRefresh);
         $('btn-guild-refresh')?.addEventListener('click', doManualRefresh);
+        $('dash-server-switch')?.addEventListener('change', (e) => {
+            const nextId = e.target.value;
+            if (nextId && nextId !== activeGuildId) {
+                window.location.hash = `#dashboard/${nextId}`;
+            }
+        });
 
         renderDashTabBody();
     }
@@ -5685,11 +5698,55 @@
         const q = (query || '').trim().toLowerCase();
         const pages = [
             { icon: '🏠', title: isEn ? 'Home' : 'Accueil', sub: '#home', action: () => { window.location.hash = '#home'; } },
+            { icon: '👑', title: isEn ? 'Premium & VIP (Coming Soon)' : 'Premium & VIP (Bientôt)', sub: '#premium', action: () => { window.location.hash = '#premium'; } },
             { icon: '📡', title: isEn ? 'Live Status & Telemetry' : 'Statut & Télémétrie Live', sub: '#status', action: () => { window.location.hash = '#status'; } },
-            { icon: '📦', title: isEn ? '33 Slash Commands' : 'Explorateur 35 Commandes', sub: '#commands', action: () => { window.location.hash = '#commands'; } },
+            { icon: '📦', title: isEn ? '51 Slash Commands Explorer' : 'Explorateur 51 Commandes', sub: '#commands', action: () => { window.location.hash = '#commands'; } },
             { icon: '👤', title: isEn ? 'My Profile & Servers' : 'Mon Profil & Mes Serveurs', sub: '#profile', action: () => { window.location.hash = '#profile'; } },
             { icon: '🔐', title: isEn ? 'Sign in with Discord' : 'Se connecter avec Discord', sub: 'OAuth2', action: openConnectModal }
         ];
+
+        const dashTabs = activeGuildId ? [
+            ['overview', '📊', isEn ? 'Dashboard: Overview' : 'Panel : Vue d\'Ensemble'],
+            ['analytics', '📈', isEn ? 'Dashboard: Analytics & Health' : 'Panel : Analytique & Santé'],
+            ['virtual', '🖥️', isEn ? 'Dashboard: Virtual Discord' : 'Panel : Client Virtuel Discord'],
+            ['security', '🛡️', isEn ? 'Dashboard: Security & Guard' : 'Panel : Sécurité & Guard'],
+            ['members', '👥', isEn ? 'Dashboard: Members & Mod' : 'Panel : Membres & Modération'],
+            ['automod', '🤖', isEn ? 'Dashboard: Auto-Mod' : 'Panel : Auto-Modération'],
+            ['tickets', '🎫', isEn ? 'Dashboard: Tickets Pro' : 'Panel : Tickets Pro Studio'],
+            ['economy', '💰', isEn ? 'Dashboard: Economy & XP' : 'Panel : Économie, Shop & Carte Rang'],
+            ['music', '🎵', isEn ? 'Dashboard: Music Studio HD' : 'Panel : Studio Musique HD'],
+            ['voicelogs', '🔊', isEn ? 'Dashboard: Voice & 6-Flow Logs' : 'Panel : Vocaux & Logs 6 Flux'],
+            ['welcome', '👋', isEn ? 'Dashboard: Welcome HD & Roles' : 'Panel : Cartes Bienvenue & Rôles'],
+            ['community', '🏆', isEn ? 'Dashboard: Community & RolePanel' : 'Panel : Communauté & RolePanel'],
+            ['announce', '📢', isEn ? 'Dashboard: Embeds, Polls & Giveaways' : 'Panel : Annonces, Sondages & Giveaways']
+        ].map(([tid, icon, title]) => ({
+            icon,
+            title,
+            sub: 'Dashboard',
+            action: () => {
+                if (!window.location.hash.startsWith('#dashboard/')) window.location.hash = `#dashboard/${activeGuildId}`;
+                setTimeout(() => switchDashTab(tid), 40);
+            }
+        })) : [];
+
+        const themeActions = [
+            ['carbon', '◆', 'Thème Carbon Pro'],
+            ['aurora', '🌅', 'Thème Aurora Glass'],
+            ['frost', '❄️', 'Thème Frost Arctic'],
+            ['emerald', '🌿', 'Thème Emerald Noir'],
+            ['cyber', '⚡', 'Thème Cyber Néon']
+        ].map(([tid, icon, title]) => ({
+            icon,
+            title,
+            sub: isEn ? 'Switch visual theme' : 'Changer le thème visuel',
+            action: () => {
+                document.documentElement.setAttribute('data-theme', tid);
+                localStorage.setItem('sg_site_theme_v5', tid);
+                if ($('theme-cycle-ico')) $('theme-cycle-ico').textContent = icon;
+                if ($('theme-cycle-lbl')) $('theme-cycle-lbl').textContent = title.replace('Thème ', '').split(' ')[0];
+                toast(`${icon} ${title} activé !`);
+            }
+        }));
 
         const cmds = CFG.COMMANDS_CATALOG.map(c => ({
             icon: '⚡',
@@ -5702,9 +5759,9 @@
             }
         }));
 
-        const all = [...pages, ...cmds].filter(item =>
+        const all = [...dashTabs, ...pages, ...themeActions, ...cmds].filter(item =>
             !q || item.title.toLowerCase().includes(q) || item.sub.toLowerCase().includes(q)
-        ).slice(0, 12);
+        ).slice(0, 14);
 
         const box = $('cmdk-results');
         box.innerHTML = all.length
