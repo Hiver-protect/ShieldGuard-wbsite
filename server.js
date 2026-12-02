@@ -605,6 +605,8 @@ async function handleRequest(req, res) {
                                 c: g.overview?.config,
                                 w: g.overview?.welcome,
                                 t: g.overview?.tickets,
+                                e: g.overview?.economy,
+                                m: g.overview?.music?.current?.title || null,
                                 a: g.overview?.autoResponder,
                                 q: g.overview?.quarantine,
                                 l: g.overview?.lockdownActive

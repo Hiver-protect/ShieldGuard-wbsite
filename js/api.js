@@ -410,7 +410,7 @@ window.ShieldGuardAPI = (() => {
                         const meta = window.SHIELDGUARD_CONFIG.COMMANDS_CATALOG.find(m => m.name === c.name);
                         return {
                             name: c.name,
-                            cat: meta?.cat || 'config',
+                            cat: c.cat || meta?.cat || 'config',
                             fr: c.description,
                             en: c.descriptionEn || c.description,
                             subs: (c.subcommands || []).map(s => s.name)

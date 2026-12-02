@@ -1504,7 +1504,7 @@
                                                 ${m.isQuarantined ? '<span class="badge badge-danger">🔒 QUARANTAINE</span>' : ''}
                                                 ${m.timedOutUntil ? '<span class="badge badge-warning">🔇 MUTE</span>' : ''}
                                             </div>
-                                            <div class="muted small mono">@${esc(m.username)} • Lv.${m.level || 0} • 📨 ${m.invites || 0}</div>
+                                            <div class="muted small mono">@${esc(m.username)} • Lv.${m.level || 0} • 🎙️ ${m.voiceMinutes || 0}m • ${esc(d.economy?.currencySymbol || '🪙')} ${Number(m.balance || 0).toLocaleString()} • 📨 ${m.invites || 0}</div>
                                         </div>
                                     </div>
                                     <div class="member-actions">
@@ -2677,114 +2677,192 @@
         }
 
         // ------------------------------------------
-        // TAB: ANNOUNCEMENTS (composer + live Discord preview)
+        // TAB: ANNOUNCEMENTS, POLLS & GIVEAWAYS STUDIO V4
         // ------------------------------------------
         if (activeTab === 'announce') {
-            const ann = { channelId: '', title: '', message: '', color: '#ED4245' };
+            const ann = { channelId: '', title: '', message: '', color: '#ED4245', image: '' };
+            let annSub = window._sgAnnSub || 'embed';
             body.innerHTML = `
-                <div class="two-col">
-                    <div class="card">
-                        <div class="card-header"><h3 class="card-title">📢 ${isEn ? 'Send an announcement to Discord' : 'Envoyer une annonce sur Discord'}</h3></div>
-                        <div class="form-group">
-                            <label class="form-label">📍 ${isEn ? 'Target channel' : 'Salon cible'}</label>
-                            <select id="an-chan" class="select">${channelOptions(r.textChannels, '')}</select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">✏️ ${isEn ? 'Title' : 'Titre'}</label>
-                            <input type="text" id="an-title" class="input" maxlength="256" placeholder="${isEn ? 'Big news!' : 'Grande nouvelle !'}">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">📝 ${isEn ? 'Message (\\n = new line)' : 'Message (\\n = saut de ligne)'}</label>
-                            <textarea id="an-msg" class="textarea" maxlength="3500"></textarea>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">🌈 ${isEn ? 'Accent color' : 'Couleur'}</label>
-                            <div class="input-row">
-                                <input type="color" id="an-color" value="#ED4245" style="width:44px;height:40px;border:none;background:none;cursor:pointer">
-                                <input type="text" id="an-color-txt" class="input mono" value="#ED4245">
-                            </div>
-                        </div>
-                        <button class="btn btn-primary btn-full" id="an-send">🚀 ${isEn ? 'Send to Discord' : 'Envoyer sur Discord'}</button>
-                        <p class="muted small" style="margin:10px 0 0">${isEn ? 'Mentions are disabled for safety (no @everyone).' : 'Les mentions sont désactivées par sécurité (pas de @everyone).'}</p>
+                <div class="tk-toolbar">
+                    <div class="tk-seg-tabs" style="margin:0;min-width:340px">
+                        <button type="button" class="tk-seg-btn ${annSub === 'embed' ? 'active' : ''}" data-ann-sub="embed">📢 ${isEn ? 'Embed' : 'Annonce Embed'}</button>
+                        <button type="button" class="tk-seg-btn ${annSub === 'poll' ? 'active' : ''}" data-ann-sub="poll">📊 ${isEn ? 'Live Poll' : 'Sondage Live'}</button>
+                        <button type="button" class="tk-seg-btn ${annSub === 'giveaway' ? 'active' : ''}" data-ann-sub="giveaway">🎉 Giveaway</button>
                     </div>
-                    <div class="card">
-                        <div class="card-header"><h3 class="card-title">👁️ ${isEn ? 'Live Discord preview' : 'Aperçu Discord en direct'}</h3></div>
-                        <div class="discord-preview">
-                            <div class="discord-msg-head">
-                                <div class="discord-bot-avatar">SG</div>
-                                <div><strong>ShieldGuard</strong><span class="discord-bot-tag">APP</span></div>
+                    <span class="badge badge-success">🟢 ENVOI DIRECT DISCORD</span>
+                </div>
+
+                <!-- SUB-TAB: EMBED ANNOUNCEMENT -->
+                <div data-ann-pane="embed" style="${annSub === 'embed' ? '' : 'display:none'}">
+                    <div class="tk-studio-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h3 class="card-title">📢 ${isEn ? 'Rich Embed Composer' : 'Compositeur d\'Annonce Embed'}</h3>
+                                    <div class="muted small">${isEn ? 'Publish clean branded announcements directly to any channel.' : 'Publiez des annonces propres en direct dans n\'importe quel salon.'}</div>
+                                </div>
                             </div>
-                            <div class="discord-embed" id="an-prev-embed">
-                                <div class="discord-embed-title" id="an-prev-title"></div>
-                                <div class="discord-embed-desc" id="an-prev-desc"></div>
-                                <div class="discord-embed-footer">ShieldGuard • ${esc(session?.user?.globalName || 'Web Dashboard')}</div>
+                            <div class="form-group">
+                                <label class="form-label">📍 ${isEn ? 'Target channel' : 'Salon cible'}</label>
+                                <select id="an-chan" class="select">${channelOptions(r.textChannels, '')}</select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">✏️ ${isEn ? 'Title' : 'Titre'}</label>
+                                <input type="text" id="an-title" class="input" maxlength="256" placeholder="${isEn ? 'Big news!' : 'Grande nouvelle !'}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">📝 ${isEn ? 'Message (\\n = new line)' : 'Message (\\n = saut de ligne)'}</label>
+                                <textarea id="an-msg" class="textarea" rows="4" maxlength="3500"></textarea>
+                            </div>
+                            <div class="two-col" style="gap:10px">
+                                <div class="form-group">
+                                    <label class="form-label">🌈 ${isEn ? 'Accent Color' : 'Couleur'}</label>
+                                    <div class="input-row">
+                                        <input type="color" id="an-color" value="#ED4245" style="width:42px;height:38px;border:none;background:none;cursor:pointer">
+                                        <input type="text" id="an-color-txt" class="input mono" value="#ED4245">
+                                    </div>
+                                    <div style="display:flex;gap:5px;margin-top:6px">
+                                        ${['#ED4245', '#3B82F6', '#2ECC71', '#F59E0B', '#A855F7'].map(col => `<button type="button" data-an-swatch="${col}" style="width:22px;height:22px;border-radius:6px;border:1px solid rgba(255,255,255,0.25);background:${col};cursor:pointer"></button>`).join('')}
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">🖼️ ${isEn ? 'Image URL (optional)' : 'Image URL (optionnel)'}</label>
+                                    <input type="url" id="an-img" class="input" placeholder="https://...">
+                                </div>
+                            </div>
+                            <button class="btn btn-primary btn-full" id="an-send">🚀 ${isEn ? 'Send to Discord' : 'Envoyer sur Discord'}</button>
+                            <p class="muted small" style="margin:10px 0 0">${isEn ? 'Mentions are disabled for safety (no @everyone).' : 'Les mentions sont désactivées par sécurité (pas de @everyone).'}</p>
+                        </div>
+
+                        <div class="card tk-preview-sticky">
+                            <div class="card-header"><h3 class="card-title">👁️ ${isEn ? 'Live Discord Preview' : 'Aperçu Discord en Direct'}</h3></div>
+                            <div class="dc-window">
+                                <div class="dc-window-bar">
+                                    <span id="an-prev-ch"># annonces</span>
+                                    <span style="font-size:0.7rem;color:#7bf2ac">● LIVE</span>
+                                </div>
+                                <div class="dc-window-body">
+                                    <div style="display:flex;gap:12px;align-items:flex-start">
+                                        <img class="dc-bot-av-img" src="assets/logo.png" alt="ShieldGuard">
+                                        <div style="flex:1;min-width:0">
+                                            <div style="margin-bottom:6px">
+                                                <strong style="color:#fff;font-size:0.9rem">ShieldGuard</strong>
+                                                <span class="discord-bot-tag">APP</span>
+                                            </div>
+                                            <div class="discord-embed" id="an-prev-embed" style="margin-top:0">
+                                                <div class="discord-embed-title" id="an-prev-title"></div>
+                                                <div class="discord-embed-desc" id="an-prev-desc" style="white-space:pre-wrap"></div>
+                                                <img class="discord-embed-banner hidden" id="an-prev-img" alt="">
+                                                <div class="discord-embed-footer">ShieldGuard • ${esc(session?.user?.globalName || 'Web Dashboard')}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="card">
-                    <div class="card-header">
-                        <h3 class="card-title">📊 ${isEn ? 'Live Discord Poll Creator' : 'Créer un Sondage en Direct sur Discord'}</h3>
-                        <span class="badge badge-success">LIVE</span>
-                    </div>
-                    <div class="two-col" style="gap:12px">
-                        <div class="form-group">
-                            <label class="form-label">📍 ${isEn ? 'Channel' : 'Salon cible'}</label>
-                            <select id="poll-chan" class="select">${channelOptions(r.textChannels, '')}</select>
+                <!-- SUB-TAB: LIVE POLL -->
+                <div data-ann-pane="poll" style="${annSub === 'poll' ? '' : 'display:none'}">
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">📊 ${isEn ? 'Live Discord Poll Creator' : 'Créer un Sondage en Direct sur Discord'}</h3>
+                                <div class="muted small">${isEn ? 'Auto-adds numbered voting reactions immediately.' : 'Ajoute automatiquement les réactions de vote numérotées.'}</div>
+                            </div>
+                            <span class="badge badge-success">LIVE</span>
                         </div>
-                        <div class="form-group">
-                            <label class="form-label">❓ ${isEn ? 'Question' : 'Question du sondage'}</label>
-                            <input type="text" id="poll-q" class="input" maxlength="250" placeholder="${isEn ? 'Which event this weekend?' : 'Quel événement ce week-end ?'}">
+                        <div class="two-col" style="gap:12px">
+                            <div class="form-group">
+                                <label class="form-label">📍 ${isEn ? 'Channel' : 'Salon cible'}</label>
+                                <select id="poll-chan" class="select">${channelOptions(r.textChannels, '')}</select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">❓ ${isEn ? 'Question' : 'Question du sondage'}</label>
+                                <input type="text" id="poll-q" class="input" maxlength="250" placeholder="${isEn ? 'Which event this weekend?' : 'Quel événement ce week-end ?'}">
+                            </div>
                         </div>
+                        <div class="two-col" style="gap:10px">
+                            <input type="text" id="poll-o1" class="input" maxlength="100" placeholder="1️⃣ ${isEn ? 'Choice 1 (required)' : 'Choix 1 (requis)'}">
+                            <input type="text" id="poll-o2" class="input" maxlength="100" placeholder="2️⃣ ${isEn ? 'Choice 2 (required)' : 'Choix 2 (requis)'}">
+                            <input type="text" id="poll-o3" class="input" maxlength="100" placeholder="3️⃣ ${isEn ? 'Choice 3 (optional)' : 'Choix 3 (optionnel)'}">
+                            <input type="text" id="poll-o4" class="input" maxlength="100" placeholder="4️⃣ ${isEn ? 'Choice 4 (optional)' : 'Choix 4 (optionnel)'}">
+                        </div>
+                        <button class="btn btn-primary btn-sm" id="btn-poll-send" style="margin-top:14px">📊 ${isEn ? 'Publish Poll to Discord' : 'Publier le Sondage sur Discord'}</button>
                     </div>
-                    <div class="two-col" style="gap:10px">
-                        <input type="text" id="poll-o1" class="input" maxlength="100" placeholder="1️⃣ ${isEn ? 'Choice 1 (required)' : 'Choix 1 (requis)'}">
-                        <input type="text" id="poll-o2" class="input" maxlength="100" placeholder="2️⃣ ${isEn ? 'Choice 2 (required)' : 'Choix 2 (requis)'}">
-                        <input type="text" id="poll-o3" class="input" maxlength="100" placeholder="3️⃣ ${isEn ? 'Choice 3 (optional)' : 'Choix 3 (optionnel)'}">
-                        <input type="text" id="poll-o4" class="input" maxlength="100" placeholder="4️⃣ ${isEn ? 'Choice 4 (optional)' : 'Choix 4 (optionnel)'}">
-                    </div>
-                    <button class="btn btn-primary btn-sm" id="btn-poll-send" style="margin-top:12px">📊 ${isEn ? 'Publish Poll to Discord' : 'Publier le Sondage sur Discord'}</button>
                 </div>
 
-                <div class="card">
-                    <div class="card-header">
-                        <h3 class="card-title">🎉 ${isEn ? 'Live Giveaway Launcher' : 'Lancer un Giveaway en Direct'}</h3>
-                        <span class="badge badge-success">LIVE</span>
+                <!-- SUB-TAB: LIVE GIVEAWAY -->
+                <div data-ann-pane="giveaway" style="${annSub === 'giveaway' ? '' : 'display:none'}">
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">🎉 ${isEn ? 'Live Giveaway Launcher' : 'Lancer un Giveaway en Direct'}</h3>
+                                <div class="muted small">${isEn ? 'Posts a styled giveaway embed with 🎉 reaction.' : 'Publie un embed giveaway stylé avec réaction 🎉 automatique.'}</div>
+                            </div>
+                            <span class="badge badge-success">LIVE</span>
+                        </div>
+                        <div class="two-col" style="gap:10px">
+                            <div class="form-group">
+                                <label class="form-label">📍 ${isEn ? 'Channel' : 'Salon cible'}</label>
+                                <select id="gw-chan" class="select">${channelOptions(r.textChannels, '')}</select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">🎁 ${isEn ? 'Prize' : 'Récompense'}</label>
+                                <input type="text" id="gw-prize" class="input" maxlength="180" placeholder="${isEn ? 'Discord Nitro 1 Month' : 'Discord Nitro 1 Mois'}">
+                            </div>
+                        </div>
+                        <div class="two-col" style="gap:10px">
+                            <div class="form-group">
+                                <label class="form-label">⏰ ${isEn ? 'Duration (minutes)' : 'Durée (minutes)'}</label>
+                                <input type="number" id="gw-mins" class="input" min="1" max="10080" value="60">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">🏆 ${isEn ? 'Winners' : 'Gagnants'}</label>
+                                <input type="number" id="gw-win" class="input" min="1" max="10" value="1">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary btn-sm" id="btn-gw-send">🎉 ${isEn ? 'Start Giveaway on Discord' : 'Lancer le Giveaway sur Discord'}</button>
                     </div>
-                    <div class="two-col" style="gap:10px">
-                        <div class="form-group">
-                            <label class="form-label">📍 ${isEn ? 'Channel' : 'Salon cible'}</label>
-                            <select id="gw-chan" class="select">${channelOptions(r.textChannels, '')}</select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">🎁 ${isEn ? 'Prize' : 'Récompense'}</label>
-                            <input type="text" id="gw-prize" class="input" maxlength="180" placeholder="${isEn ? 'Discord Nitro 1 Month' : 'Discord Nitro 1 Mois'}">
-                        </div>
-                    </div>
-                    <div class="two-col" style="gap:10px">
-                        <div class="form-group">
-                            <label class="form-label">⏰ ${isEn ? 'Duration (minutes)' : 'Durée (minutes)'}</label>
-                            <input type="number" id="gw-mins" class="input" min="1" max="10080" value="60">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">🏆 ${isEn ? 'Winners' : 'Gagnants'}</label>
-                            <input type="number" id="gw-win" class="input" min="1" max="10" value="1">
-                        </div>
-                    </div>
-                    <button class="btn btn-primary btn-sm" id="btn-gw-send">🎉 ${isEn ? 'Start Giveaway on Discord' : 'Lancer le Giveaway sur Discord'}</button>
                 </div>
             `;
+            body.querySelectorAll('[data-ann-sub]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    annSub = btn.getAttribute('data-ann-sub');
+                    window._sgAnnSub = annSub;
+                    body.querySelectorAll('[data-ann-sub]').forEach(b => b.classList.toggle('active', b === btn));
+                    body.querySelectorAll('[data-ann-pane]').forEach(p => {
+                        p.style.display = p.getAttribute('data-ann-pane') === annSub ? '' : 'none';
+                    });
+                });
+            });
+            body.querySelectorAll('[data-an-swatch]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const col = btn.getAttribute('data-an-swatch');
+                    if ($('an-color')) $('an-color').value = col;
+                    if ($('an-color-txt')) $('an-color-txt').value = col;
+                    paintAnn();
+                });
+            });
             const paintAnn = () => {
                 ann.channelId = $('an-chan').value;
                 ann.title = $('an-title').value;
+                ann.image = ($('an-img')?.value || '').trim();
+                const chFound = (r.textChannels || []).find(x => x.id === ann.channelId);
+                if ($('an-prev-ch')) $('an-prev-ch').textContent = `# ${chFound ? chFound.name : 'annonces'}`;
+                const imgEl = $('an-prev-img');
+                if (imgEl) {
+                    if (ann.image && /^https?:\/\//i.test(ann.image)) { imgEl.src = ann.image; imgEl.classList.remove('hidden'); }
+                    else { imgEl.classList.add('hidden'); }
+                }
                 ann.message = $('an-msg').value;
                 ann.color = $('an-color-txt').value || '#ED4245';
                 $('an-prev-embed').style.borderLeftColor = ann.color;
                 $('an-prev-title').textContent = ann.title || (isEn ? 'Your title' : 'Votre titre');
                 $('an-prev-desc').textContent = (ann.message || (isEn ? 'Your message appears here.' : 'Votre message apparaît ici.')).replace(/\\n/g, '\n');
             };
-            ['an-chan', 'an-title', 'an-msg', 'an-color-txt'].forEach(id => {
+            ['an-chan', 'an-title', 'an-msg', 'an-color-txt', 'an-img'].forEach(id => {
                 $(id)?.addEventListener('input', paintAnn);
                 $(id)?.addEventListener('change', paintAnn);
             });
