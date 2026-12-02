@@ -3193,152 +3193,336 @@
         // ------------------------------------------
         // TAB 4: TICKETS PRO STUDIO (LIVE PREVIEW!)
         // ------------------------------------------
+        // TAB: TICKETS PRO STUDIO V3 (INTERACTIVE)
+        // ------------------------------------------
         if (activeTab === 'tickets') {
             const t = JSON.parse(JSON.stringify(d.tickets || {}));
             if (!Array.isArray(t.categories)) t.categories = [];
+            let tkSubTab = window._sgTkSubTab || 'design';
+            let tkPreviewMode = window._sgTkPrevMode || 'panel'; // 'panel' | 'room'
+            let tkDropdownOpen = false;
+            let tkSimCat = t.categories[0] || { emoji: '🎫', label: 'Support Général', prefix: 'support' };
+
+            const supportRoleName = (() => {
+                const found = (r.roles || []).find(ro => ro.id === t.supportRoleId);
+                return found ? `@${found.name}` : '@Support';
+            })();
+            const panelChName = (() => {
+                const found = (r.textChannels || []).find(ch => ch.id === t.panelChannelId);
+                return found ? found.name : 'support';
+            })();
 
             const renderDiscordTicketPreview = () => {
                 const holder = $('ticket-live-preview');
                 if (!holder) return;
-                const desc = (t.panelDescription || 'Sélectionnez une catégorie ci-dessous.')
+                const desc = (t.panelDescription || 'Sélectionnez une catégorie ci-dessous pour contacter le staff.')
                     .replace(/\\n/g, '\n')
                     .replace(/{server}/g, d.guild.name)
-                    .replace(/{support}/g, '@Support');
+                    .replace(/{support}/g, supportRoleName);
+                const titleRendered = (t.panelTitle || '🎫 Centre de Support & Assistance')
+                    .replace(/{server}/g, d.guild.name);
                 const catsHtml = t.categories.map(cat =>
-                    `<div>${esc(cat.emoji || '🎫')} <strong>${esc(cat.label)}</strong> — <span style="color:#B5BAC1">${esc(cat.description || '')}</span></div>`
+                    `<div style="margin-bottom:3px">${esc(cat.emoji || '🎫')} <strong>${esc(cat.label)}</strong> — <span style="color:#B5BAC1">${esc(cat.description || '')}</span></div>`
                 ).join('');
 
+                if (tkPreviewMode === 'room') {
+                    const simCat = tkSimCat || t.categories[0] || { emoji: '🎫', label: 'Support', prefix: 'ticket' };
+                    const welMsg = (t.welcomeMessage || 'Bonjour {user} ! Un membre de {support} va prendre en charge votre demande ({category}).')
+                        .replace(/\\n/g, '\n')
+                        .replace(/{user}/g, '@Membre')
+                        .replace(/{category}/g, `${simCat.emoji || '🎫'} ${simCat.label}`)
+                        .replace(/{support}/g, supportRoleName)
+                        .replace(/{number}/g, '0042')
+                        .replace(/{server}/g, d.guild.name);
+
+                    holder.innerHTML = `
+                        <div class="dc-window">
+                            <div class="dc-window-bar">
+                                <span># ${esc(simCat.prefix || 'ticket')}-membre</span>
+                                <span style="font-size:0.7rem;color:#949ba4">🔒 Salon privé • Ticket #0042</span>
+                            </div>
+                            <div class="dc-window-body">
+                                <div style="display:flex;gap:12px;align-items:flex-start">
+                                    <img class="dc-bot-av-img" src="assets/logo.png" alt="ShieldGuard">
+                                    <div style="flex:1;min-width:0">
+                                        <div style="margin-bottom:6px">
+                                            <strong style="color:#fff;font-size:0.9rem">ShieldGuard</strong>
+                                            <span class="discord-bot-tag">APP</span>
+                                            <span style="color:#949ba4;font-size:0.72rem;margin-left:6px">${isEn ? 'Just now' : 'À l\'instant'}</span>
+                                        </div>
+                                        <div style="font-size:0.84rem;color:#dbdee1;margin-bottom:8px">
+                                            <span class="dc-mention">@Membre</span> <span class="dc-mention">${esc(supportRoleName)}</span>
+                                        </div>
+                                        <div class="discord-embed" style="border-left-color:${esc(t.panelColor || '#ED4245')};margin-top:0">
+                                            <div class="discord-embed-author">${esc(simCat.emoji || '🎫')} ${esc(simCat.label.toUpperCase())} • TICKET #0042</div>
+                                            <div class="discord-embed-desc" style="white-space:pre-wrap">${esc(welMsg)}</div>
+                                            <div class="discord-embed-footer">${esc(t.panelFooter || 'ShieldGuard Tickets • Billetterie Sécurisée 24/7')}</div>
+                                        </div>
+                                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                                            <button type="button" class="dc-action-btn Primary" data-tk-sim-back>✋ ${isEn ? 'Claim' : 'Prendre en charge'}</button>
+                                            <button type="button" class="dc-action-btn Secondary" data-tk-sim-back>📜 Transcript</button>
+                                            <button type="button" class="dc-action-btn Danger" data-tk-sim-back>🔒 ${isEn ? 'Close' : 'Fermer'}</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    holder.querySelectorAll('[data-tk-sim-back]').forEach(b => {
+                        b.addEventListener('click', () => {
+                            tkPreviewMode = 'panel';
+                            window._sgTkPrevMode = 'panel';
+                            paintPreviewToggle();
+                            renderDiscordTicketPreview();
+                        });
+                    });
+                    return;
+                }
+
                 const compHtml = t.panelStyle === 'buttons'
-                    ? t.categories.slice(0, 5).map(cat => `<span class="discord-btn ${esc(cat.buttonStyle || 'Primary')}">${esc(cat.emoji || '🎫')} ${esc(cat.label)}</span>`).join('')
-                    : `<div class="discord-select"><span>🎫 ${isEn ? 'Choose a ticket category to open...' : 'Choisissez une catégorie pour ouvrir un ticket...'}</span><span>▾</span></div>`;
+                    ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${t.categories.slice(0, 5).map((cat, idx) => `
+                        <button type="button" class="dc-action-btn ${esc(cat.buttonStyle || 'Primary')}" data-tk-sim-open="${idx}">
+                            ${esc(cat.emoji || '🎫')} ${esc(cat.label)}
+                        </button>`).join('')}</div>`
+                    : `
+                        <div class="dc-interactive-select" id="dc-sim-select-toggle">
+                            <span>🎫 ${isEn ? 'Choose a category to open a ticket...' : 'Choisissez une catégorie pour ouvrir un ticket...'}</span>
+                            <span>${tkDropdownOpen ? '▴' : '▾'}</span>
+                        </div>
+                        ${tkDropdownOpen ? `<div class="dc-select-dropdown">${t.categories.map((cat, idx) => `
+                            <button type="button" class="dc-select-opt" data-tk-sim-open="${idx}">
+                                <span style="font-size:1.05rem">${esc(cat.emoji || '🎫')}</span>
+                                <div style="min-width:0">
+                                    <div style="font-weight:700;font-size:0.82rem;color:#fff">${esc(cat.label)}</div>
+                                    ${cat.description ? `<div style="font-size:0.72rem;color:#949ba4">${esc(cat.description)}</div>` : ''}
+                                </div>
+                            </button>`).join('')}</div>` : ''}
+                    `;
 
                 holder.innerHTML = `
-                    <div class="discord-preview">
-                        <div class="discord-msg-head">
-                            <div class="discord-bot-avatar">SG</div>
-                            <div><strong>ShieldGuard</strong><span class="discord-bot-tag">APP</span> <span class="muted small">Aujourd'hui à 22:00</span></div>
+                    <div class="dc-window">
+                        <div class="dc-window-bar">
+                            <span># ${esc(panelChName)}</span>
+                            <span style="font-size:0.7rem;color:#7bf2ac">● ${isEn ? 'Interactive Preview' : 'Aperçu Interactif'}</span>
                         </div>
-                        <div class="discord-embed" style="border-left-color:${esc(t.panelColor || '#ED4245')}">
-                            <div class="discord-embed-author">${esc(d.guild.name.toUpperCase())} • ESPACE SUPPORT</div>
-                            <div class="discord-embed-title">${esc(t.panelTitle || '🎫 Centre de Support & Assistance')}</div>
-                            <div class="discord-embed-desc">${esc(desc)}</div>
-                            <div class="discord-embed-field">
-                                <div class="discord-embed-field-name">📂 ${isEn ? 'Available Categories' : 'Catégories Disponibles'}</div>
-                                <div class="discord-embed-field-val">${catsHtml}</div>
+                        <div class="dc-window-body">
+                            <div style="display:flex;gap:12px;align-items:flex-start">
+                                <img class="dc-bot-av-img" src="assets/logo.png" alt="ShieldGuard">
+                                <div style="flex:1;min-width:0">
+                                    <div style="margin-bottom:6px">
+                                        <strong style="color:#fff;font-size:0.9rem">ShieldGuard</strong>
+                                        <span class="discord-bot-tag">APP</span>
+                                        <span style="color:#949ba4;font-size:0.72rem;margin-left:6px">${isEn ? 'Today at 22:00' : 'Aujourd\'hui à 22:00'}</span>
+                                    </div>
+                                    <div class="discord-embed" style="border-left-color:${esc(t.panelColor || '#ED4245')};margin-top:0">
+                                        <div class="discord-embed-author">${esc(d.guild.name.toUpperCase())} • ESPACE SUPPORT</div>
+                                        <div class="discord-embed-title">${esc(titleRendered)}</div>
+                                        <div class="discord-embed-desc" style="white-space:pre-wrap">${esc(desc)}</div>
+                                        ${t.categories.length ? `<div class="discord-embed-field">
+                                            <div class="discord-embed-field-name">📂 ${isEn ? 'Available Categories' : 'Catégories Disponibles'}</div>
+                                            <div class="discord-embed-field-val">${catsHtml}</div>
+                                        </div>` : ''}
+                                        ${t.panelBanner ? `<img class="discord-embed-banner" src="${esc(t.panelBanner)}" alt="">` : ''}
+                                        <div class="discord-embed-footer">${esc(t.panelFooter || 'ShieldGuard Tickets • Billetterie Sécurisée 24/7')}</div>
+                                    </div>
+                                    <div style="margin-top:10px">${compHtml}</div>
+                                </div>
                             </div>
-                            ${t.panelBanner ? `<img class="discord-embed-banner" src="${esc(t.panelBanner)}" alt="">` : ''}
-                            <div class="discord-embed-footer">${esc(t.panelFooter || 'ShieldGuard Tickets • Billetterie Sécurisée 24/7')}</div>
                         </div>
-                        <div class="discord-components">${compHtml}</div>
                     </div>
                 `;
+
+                $('dc-sim-select-toggle')?.addEventListener('click', () => {
+                    tkDropdownOpen = !tkDropdownOpen;
+                    renderDiscordTicketPreview();
+                });
+                holder.querySelectorAll('[data-tk-sim-open]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = parseInt(btn.getAttribute('data-tk-sim-open'), 10);
+                        tkSimCat = t.categories[idx] || tkSimCat;
+                        tkDropdownOpen = false;
+                        tkPreviewMode = 'room';
+                        window._sgTkPrevMode = 'room';
+                        paintPreviewToggle();
+                        renderDiscordTicketPreview();
+                    });
+                });
+            };
+
+            const paintPreviewToggle = () => {
+                body.querySelectorAll('[data-tk-prev-mode]').forEach(b => {
+                    b.classList.toggle('active', b.getAttribute('data-tk-prev-mode') === tkPreviewMode);
+                });
+            };
+
+            const TK_THEMES = {
+                crimson:  { name: 'Crimson Pro',  sub: 'Menu • Rouge',   grad: 'linear-gradient(90deg,#ED4245,#FF7B7E)', color: '#ED4245', title: '🎫 Centre de Support • {server}', desc: 'Besoin d\'aide ? Sélectionnez une catégorie ci-dessous pour ouvrir un ticket privé avec {support}.', style: 'menu' },
+                neon:     { name: 'Discord Neon', sub: 'Boutons • Bleu', grad: 'linear-gradient(90deg,#5865F2,#8EA1FF)', color: '#5865F2', title: '⚡ Support & Assistance • {server}', desc: 'Notre équipe {support} vous répond rapidement en privé. Choisissez votre motif ci-dessous !', style: 'buttons' },
+                clean:    { name: 'Emerald Clean',sub: 'Menu • Vert',    grad: 'linear-gradient(90deg,#2ECC71,#6EE7B7)', color: '#2ECC71', title: '💬 Ouvrir un Ticket • {server}', desc: 'Cliquez ci-dessous pour contacter {support}. Merci de décrire votre demande clairement.', style: 'menu' },
+                vip:      { name: 'Gold VIP',     sub: 'Boutons • Or',   grad: 'linear-gradient(90deg,#F59E0B,#FDE047)', color: '#F59E0B', title: '👑 Support VIP & Partenariats • {server}', desc: 'Assistance prioritaire avec {support}. Sélectionnez votre catégorie pour démarrer.', style: 'buttons' },
+                cyber:    { name: 'Cyber Cyan',   sub: 'Menu • Cyan',    grad: 'linear-gradient(90deg,#06B6D4,#3B82F6)', color: '#06B6D4', title: '🛰️ Desk Support 24/7 • {server}', desc: 'Ouvrez un salon privé sécurisé avec {support}. Temps de réponse optimisé.', style: 'menu' },
+                obsidian: { name: 'Obsidian Pro', sub: 'Boutons • Noir', grad: 'linear-gradient(90deg,#64748B,#CBD5E1)', color: '#94A3B8', title: '🛡️ Assistance Privée • {server}', desc: 'Sélectionnez le service concerné pour être mis en relation avec {support}.', style: 'buttons' }
             };
 
             const paintTicketsTab = () => {
                 body.innerHTML = `
-                    <div class="two-col">
+                    <!-- TOP STUDIO STATUS TOOLBAR -->
+                    <div class="tk-toolbar">
+                        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                            <span class="badge ${t.panelChannelId ? 'badge-success' : 'badge-warning'}">
+                                ${t.panelChannelId ? `🟢 Panel Actif (#${esc(panelChName)})` : (isEn ? '⚪ Ready to Deploy' : '⚪ Prêt à synchroniser')}
+                            </span>
+                            <span class="badge badge-info">📂 ${t.categories.length}/10 ${isEn ? 'categories' : 'catégories'}</span>
+                            <span class="badge badge-info">${t.panelStyle === 'buttons' ? '🔘 Boutons' : '📋 Menu Déroulant'}</span>
+                            <span class="badge badge-info">🔢 Max ${t.maxTicketsPerUser || 1}/membre</span>
+                        </div>
+                        <button class="btn btn-success btn-sm" id="btn-sync-ticket">🚀 ${isEn ? 'Sync Live Panel on Discord' : 'Synchroniser sur Discord'}</button>
+                    </div>
+
+                    <div class="tk-studio-grid">
+                        <!-- LEFT: CLEAN 3-TAB STUDIO EDITOR -->
                         <div class="card">
-                            <div class="card-header">
-                                <h3 class="card-title">🎨 ${isEn ? 'Ticket Panel Studio' : 'Studio Panneau Tickets'}</h3>
-                                <button class="btn btn-success btn-sm" id="btn-sync-ticket">🚀 ${isEn ? 'Sync Live Panel' : 'Synchro Discord'}</button>
+                            <div class="tk-seg-tabs">
+                                <button type="button" class="tk-seg-btn ${tkSubTab === 'design' ? 'active' : ''}" data-tk-sub="design">🎨 ${isEn ? 'Design & Themes' : 'Design & Thèmes'}</button>
+                                <button type="button" class="tk-seg-btn ${tkSubTab === 'config' ? 'active' : ''}" data-tk-sub="config">⚙️ ${isEn ? 'Settings' : 'Paramètres'}</button>
+                                <button type="button" class="tk-seg-btn ${tkSubTab === 'categories' ? 'active' : ''}" data-tk-sub="categories">📂 ${isEn ? 'Categories' : 'Catégories'} (${t.categories.length})</button>
                             </div>
-                            <div class="two-col" style="gap:10px">
+
+                            <!-- SUB-TAB: DESIGN & THEMES -->
+                            <div style="${tkSubTab === 'design' ? '' : 'display:none'}">
                                 <div class="form-group">
-                                    <label class="form-label">📁 ${isEn ? 'Ticket Category' : 'Catégorie Tickets'}</label>
-                                    <select id="tk-cat" class="select">${channelOptions(r.categories, t.categoryId, '')}</select>
-                                </div>
-                                <div class="form-group">
-                                    <label class="form-label">🛡️ ${isEn ? 'Support Role' : 'Rôle Support'}</label>
-                                    <select id="tk-role" class="select">${roleOptions(r.roles, t.supportRoleId)}</select>
-                                </div>
-                            </div>
-                            <div class="two-col" style="gap:10px">
-                                <div class="form-group">
-                                    <label class="form-label">📜 ${isEn ? 'Logs Channel' : 'Salon Logs'}</label>
-                                    <select id="tk-logs" class="select">${channelOptions(r.textChannels, t.logChannelId)}</select>
-                                </div>
-                                <div class="form-group">
-                                    <label class="form-label">⚙️ ${isEn ? 'Opening Mode' : 'Mode d\'Ouverture'}</label>
-                                    <select id="tk-style" class="select">
-                                        <option value="menu" ${t.panelStyle !== 'buttons' ? 'selected' : ''}>📋 Menu Déroulant (max 10)</option>
-                                        <option value="buttons" ${t.panelStyle === 'buttons' ? 'selected' : ''}>🔘 Boutons colorés (max 5)</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">✏️ ${isEn ? 'Panel Title' : 'Titre du Panneau'}</label>
-                                <input type="text" id="tk-title" class="input" value="${esc(t.panelTitle || '')}">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">📝 ${isEn ? 'Panel Description' : 'Description'} ({server}, {support})</label>
-                                <textarea id="tk-desc" class="textarea">${esc(t.panelDescription || '')}</textarea>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">✨ ${isEn ? '1-Click Pro Design Themes' : 'Thèmes Design Pro (1 Clic)'}</label>
-                                <div style="display:flex;gap:6px;flex-wrap:wrap">
-                                    <button type="button" class="pill" data-tk-preset="crimson">🔴 Crimson Pro</button>
-                                    <button type="button" class="pill" data-tk-preset="neon">🟣 Discord Neon</button>
-                                    <button type="button" class="pill" data-tk-preset="clean">🟢 Support Clean</button>
-                                    <button type="button" class="pill" data-tk-preset="vip">🟡 Gold VIP</button>
-                                </div>
-                            </div>
-                            <div class="two-col" style="gap:10px">
-                                <div class="form-group">
-                                    <label class="form-label">🌈 ${isEn ? 'Accent Color' : 'Couleur Hex'}</label>
-                                    <div class="input-row">
-                                        <input type="color" id="tk-color-pick" value="${esc(t.panelColor || '#ED4245')}" style="width:44px;height:40px;border:none;background:none;cursor:pointer">
-                                        <input type="text" id="tk-color" class="input mono" value="${esc(t.panelColor || '#ED4245')}">
+                                    <label class="form-label">✨ ${isEn ? '6 Visual Pro Themes (1-Click)' : '6 Thèmes Visuels Pro (1 Clic)'}</label>
+                                    <div class="tk-theme-grid">
+                                        ${Object.entries(TK_THEMES).map(([k, th]) => `
+                                            <button type="button" class="tk-theme-card" data-tk-preset="${k}">
+                                                <div class="tk-theme-swatch" style="background:${th.grad}"></div>
+                                                <span class="tk-theme-name">${esc(th.name)}</span>
+                                                <span class="tk-theme-sub">${esc(th.sub)}</span>
+                                            </button>
+                                        `).join('')}
                                     </div>
                                 </div>
+
                                 <div class="form-group">
-                                    <label class="form-label">🔢 Max Tickets / Membre</label>
-                                    <input type="number" id="tk-max" class="input" min="1" max="5" value="${t.maxTicketsPerUser || 1}">
+                                    <label class="form-label">✏️ ${isEn ? 'Panel Title' : 'Titre du Panneau'}</label>
+                                    <input type="text" id="tk-title" class="input" placeholder="🎫 Centre de Support • {server}" value="${esc(t.panelTitle || '')}">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">📝 ${isEn ? 'Panel Description' : 'Description'} <span class="muted small">({server}, {support})</span></label>
+                                    <textarea id="tk-desc" class="textarea" rows="3">${esc(t.panelDescription || '')}</textarea>
+                                </div>
+                                <div class="two-col" style="gap:10px">
+                                    <div class="form-group">
+                                        <label class="form-label">🌈 ${isEn ? 'Accent Color' : 'Couleur Embed'}</label>
+                                        <div class="input-row">
+                                            <input type="color" id="tk-color-pick" value="${esc(t.panelColor || '#ED4245')}" style="width:44px;height:40px;border:none;background:none;cursor:pointer">
+                                            <input type="text" id="tk-color" class="input mono" value="${esc(t.panelColor || '#ED4245')}">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">🔖 Footer</label>
+                                        <input type="text" id="tk-footer" class="input" placeholder="ShieldGuard Tickets • 24/7" value="${esc(t.panelFooter || '')}">
+                                    </div>
+                                </div>
+                                <div class="form-group" style="margin-bottom:0">
+                                    <label class="form-label">🖼️ ${isEn ? 'Banner Image URL (optional)' : 'URL Bannière HD (optionnel)'}</label>
+                                    <input type="url" id="tk-banner" class="input" value="${esc(t.panelBanner || '')}" placeholder="https://...">
                                 </div>
                             </div>
-                            <div class="form-group">
-                                <label class="form-label">🖼️ ${isEn ? 'Banner URL (optional)' : 'URL Bannière (optionnel)'}</label>
-                                <input type="url" id="tk-banner" class="input" value="${esc(t.panelBanner || '')}" placeholder="https://...">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">🔖 Footer</label>
-                                <input type="text" id="tk-footer" class="input" value="${esc(t.panelFooter || '')}">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">👋 ${isEn ? 'Ticket Welcome Message' : 'Message d\'Accueil Ticket'} ({user}, {category}, {number})</label>
-                                <textarea id="tk-welcome" class="textarea">${esc(t.welcomeMessage || '')}</textarea>
-                            </div>
-                        </div>
 
-                        <div style="display:flex;flex-direction:column;gap:18px">
-                            <div class="card">
-                                <div class="card-header"><h3 class="card-title">👁️ ${isEn ? 'Live Discord Preview' : 'Aperçu Discord en Temps Réel'}</h3></div>
-                                <div id="ticket-live-preview"></div>
+                            <!-- SUB-TAB: SETTINGS -->
+                            <div style="${tkSubTab === 'config' ? '' : 'display:none'}">
+                                <div class="form-group">
+                                    <label class="form-label">⚙️ ${isEn ? 'Opening Interface Mode' : 'Mode d\'Ouverture sur Discord'}</label>
+                                    <div class="tk-mode-cards">
+                                        <button type="button" class="tk-mode-card ${t.panelStyle !== 'buttons' ? 'active' : ''}" data-tk-mode="menu">
+                                            <div style="font-weight:800;font-size:0.86rem">📋 Menu Déroulant</div>
+                                            <div class="muted small" style="margin-top:2px">Jusqu'à 10 catégories propres</div>
+                                        </button>
+                                        <button type="button" class="tk-mode-card ${t.panelStyle === 'buttons' ? 'active' : ''}" data-tk-mode="buttons">
+                                            <div style="font-weight:800;font-size:0.86rem">🔘 Boutons Colorés</div>
+                                            <div class="muted small" style="margin-top:2px">Accès direct en 1 clic (max 5)</div>
+                                        </button>
+                                    </div>
+                                    <input type="hidden" id="tk-style" value="${t.panelStyle === 'buttons' ? 'buttons' : 'menu'}">
+                                </div>
+
+                                <div class="two-col" style="gap:10px">
+                                    <div class="form-group">
+                                        <label class="form-label">📁 ${isEn ? 'Ticket Category' : 'Catégorie Tickets'}</label>
+                                        <select id="tk-cat" class="select">${channelOptions(r.categories, t.categoryId, '')}</select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">🛡️ ${isEn ? 'Support Role' : 'Rôle Support'}</label>
+                                        <select id="tk-role" class="select">${roleOptions(r.roles, t.supportRoleId)}</select>
+                                    </div>
+                                </div>
+                                <div class="two-col" style="gap:10px">
+                                    <div class="form-group">
+                                        <label class="form-label">📜 ${isEn ? 'Logs & Transcripts Channel' : 'Salon Logs & Transcripts'}</label>
+                                        <select id="tk-logs" class="select">${channelOptions(r.textChannels, t.logChannelId)}</select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">🔢 Max Tickets / Membre</label>
+                                        <input type="number" id="tk-max" class="input" min="1" max="5" value="${t.maxTicketsPerUser || 1}">
+                                    </div>
+                                </div>
+                                <div class="form-group" style="margin-bottom:0">
+                                    <label class="form-label">👋 ${isEn ? 'Welcome Message Inside Ticket' : 'Message d\'Accueil dans le Ticket'} <span class="muted small">({user}, {category}, {support}, {number})</span></label>
+                                    <textarea id="tk-welcome" class="textarea" rows="3">${esc(t.welcomeMessage || '')}</textarea>
+                                </div>
                             </div>
 
-                            <div class="card">
-                                <div class="card-header"><h3 class="card-title">📂 ${isEn ? 'Ticket Categories' : 'Catégories de Tickets'} (${t.categories.length}/10)</h3></div>
-                                <div class="item-list" style="margin-bottom:14px">
+                            <!-- SUB-TAB: CATEGORIES -->
+                            <div style="${tkSubTab === 'categories' ? '' : 'display:none'}">
+                                <div class="item-list" style="margin-bottom:14px;max-height:310px;overflow-y:auto;padding-right:4px">
                                     ${t.categories.map((cat, idx) => `
                                         <div class="item-row">
-                                            <div>
-                                                <strong>${esc(cat.emoji || '🎫')} ${esc(cat.label)}</strong> <span class="mono small muted">(${esc(cat.prefix)}-)</span>
-                                                <div class="muted small">${esc(cat.description || '')}</div>
+                                            <div style="min-width:0">
+                                                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                                                    <strong>${esc(cat.emoji || '🎫')} ${esc(cat.label)}</strong>
+                                                    <span class="mono small muted">(${esc(cat.prefix)}-)</span>
+                                                    <span class="badge badge-info" style="font-size:0.62rem">${esc(cat.buttonStyle || 'Primary')}</span>
+                                                </div>
+                                                <div class="muted small" style="margin-top:2px">${esc(cat.description || '')}</div>
                                             </div>
                                             ${t.categories.length > 1 ? `<button class="btn btn-danger btn-sm" data-rm-tkcat="${idx}">🗑️</button>` : ''}
                                         </div>
                                     `).join('')}
                                 </div>
-                                <div style="padding-top:12px;border-top:1px solid var(--border)">
-                                    <div class="two-col" style="gap:8px;margin-bottom:8px">
-                                        <input type="text" id="new-cat-emoji" class="input" placeholder="Emoji (ex: 💎)" value="💎">
-                                        <input type="text" id="new-cat-label" class="input" placeholder="${isEn ? 'Category name' : 'Nom (ex: Boutique)'}">
+                                <div style="padding-top:14px;border-top:1px solid rgba(255,255,255,0.07)">
+                                    <div style="font-weight:700;font-size:0.84rem;margin-bottom:8px">➕ ${isEn ? 'Add New Category' : 'Ajouter une Catégorie'}</div>
+                                    <div style="display:grid;grid-template-columns:68px 1.4fr 1fr;gap:8px;margin-bottom:8px">
+                                        <input type="text" id="new-cat-emoji" class="input" placeholder="💎" value="💎">
+                                        <input type="text" id="new-cat-label" class="input" placeholder="${isEn ? 'Name (e.g. Shop)' : 'Nom (ex: Boutique)'}">
+                                        <select id="new-cat-btnstyle" class="select">
+                                            <option value="Primary">🔵 Bleu</option>
+                                            <option value="Success">🟢 Vert</option>
+                                            <option value="Danger">🔴 Rouge</option>
+                                            <option value="Secondary">⚫ Gris</option>
+                                        </select>
                                     </div>
                                     <div class="input-row">
-                                        <input type="text" id="new-cat-desc" class="input" placeholder="${isEn ? 'Short description' : 'Courte description'}">
-                                        <button class="btn btn-primary btn-sm" id="btn-add-tkcat">➕ ${isEn ? 'Add' : 'Ajouter'}</button>
+                                        <input type="text" id="new-cat-desc" class="input" placeholder="${isEn ? 'Short description...' : 'Courte description...'}">
+                                        <button class="btn btn-primary btn-sm" id="btn-add-tkcat" style="white-space:nowrap">➕ ${isEn ? 'Add' : 'Ajouter'}</button>
                                     </div>
                                 </div>
                             </div>
+                        </div>
+
+                        <!-- RIGHT: STICKY INTERACTIVE 2-MODE DISCORD PREVIEW -->
+                        <div class="card tk-preview-sticky">
+                            <div class="card-header" style="flex-wrap:wrap;gap:10px">
+                                <div>
+                                    <h3 class="card-title">👁️ ${isEn ? 'Live Discord Simulator' : 'Simulateur Discord Temps Réel'}</h3>
+                                    <div class="muted small">${isEn ? 'Click any menu item or button to test the ticket room!' : 'Cliquez sur le menu ou un bouton pour simuler l\'ouverture !'}</div>
+                                </div>
+                                <div class="pill-group">
+                                    <button type="button" class="pill ${tkPreviewMode === 'panel' ? 'active' : ''}" data-tk-prev-mode="panel" style="padding:4px 10px;font-size:0.74rem">📋 Panneau</button>
+                                    <button type="button" class="pill ${tkPreviewMode === 'room' ? 'active' : ''}" data-tk-prev-mode="room" style="padding:4px 10px;font-size:0.74rem">💬 Ticket Ouvert</button>
+                                </div>
+                            </div>
+                            <div id="ticket-live-preview"></div>
                         </div>
                     </div>
                 `;
@@ -3346,22 +3530,49 @@
                 renderDiscordTicketPreview();
 
                 const syncDraft = () => {
-                    t.categoryId = $('tk-cat').value || null;
-                    t.supportRoleId = $('tk-role').value || null;
-                    t.logChannelId = $('tk-logs').value || null;
-                    t.panelStyle = $('tk-style').value;
-                    t.panelTitle = $('tk-title').value;
-                    t.panelDescription = $('tk-desc').value;
-                    t.panelColor = $('tk-color').value || '#ED4245';
-                    t.maxTicketsPerUser = parseInt($('tk-max').value, 10) || 1;
-                    t.panelBanner = $('tk-banner').value.trim();
-                    t.panelFooter = $('tk-footer').value;
-                    t.welcomeMessage = $('tk-welcome').value;
+                    t.categoryId = $('tk-cat')?.value || null;
+                    t.supportRoleId = $('tk-role')?.value || null;
+                    t.logChannelId = $('tk-logs')?.value || null;
+                    t.panelStyle = $('tk-style')?.value || 'menu';
+                    t.panelTitle = $('tk-title')?.value || '';
+                    t.panelDescription = $('tk-desc')?.value || '';
+                    t.panelColor = $('tk-color')?.value || '#ED4245';
+                    t.maxTicketsPerUser = parseInt($('tk-max')?.value, 10) || 1;
+                    t.panelBanner = ($('tk-banner')?.value || '').trim();
+                    t.panelFooter = $('tk-footer')?.value || '';
+                    t.welcomeMessage = $('tk-welcome')?.value || '';
                     renderDiscordTicketPreview();
                     showSaveBar('tickets', t);
                 };
 
-                ['tk-cat', 'tk-role', 'tk-logs', 'tk-style', 'tk-title', 'tk-desc', 'tk-color', 'tk-max', 'tk-banner', 'tk-footer', 'tk-welcome'].forEach(id => {
+                body.querySelectorAll('[data-tk-sub]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        tkSubTab = btn.getAttribute('data-tk-sub');
+                        window._sgTkSubTab = tkSubTab;
+                        paintTicketsTab();
+                    });
+                });
+
+                body.querySelectorAll('[data-tk-prev-mode]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        tkPreviewMode = btn.getAttribute('data-tk-prev-mode');
+                        window._sgTkPrevMode = tkPreviewMode;
+                        paintPreviewToggle();
+                        renderDiscordTicketPreview();
+                    });
+                });
+
+                body.querySelectorAll('[data-tk-mode]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const mode = btn.getAttribute('data-tk-mode');
+                        if ($('tk-style')) $('tk-style').value = mode;
+                        t.panelStyle = mode;
+                        body.querySelectorAll('[data-tk-mode]').forEach(b => b.classList.toggle('active', b === btn));
+                        syncDraft();
+                    });
+                });
+
+                ['tk-cat', 'tk-role', 'tk-logs', 'tk-title', 'tk-desc', 'tk-color', 'tk-max', 'tk-banner', 'tk-footer', 'tk-welcome'].forEach(id => {
                     $(id)?.addEventListener('input', syncDraft);
                     $(id)?.addEventListener('change', syncDraft);
                 });
@@ -3369,12 +3580,7 @@
                     $('tk-color').value = e.target.value.toUpperCase();
                     syncDraft();
                 });
-                const TK_THEMES = {
-                    crimson: { color: '#ED4245', title: '🎫 Centre de Support • {server}', desc: 'Besoin d\'aide ? Sélectionnez une catégorie ci-dessous pour ouvrir un ticket privé avec {support}.', style: 'select' },
-                    neon:    { color: '#5865F2', title: '⚡ Support & Assistance • {server}', desc: 'Notre équipe {support} vous répond rapidement en privé. Choisissez votre motif ci-dessous !', style: 'buttons' },
-                    clean:   { color: '#2ECC71', title: '💬 Ouvrir un Ticket • {server}', desc: 'Cliquez ci-dessous pour contacter {support}. Merci de décrire votre demande clairement.', style: 'select' },
-                    vip:     { color: '#F1C40F', title: '👑 Support VIP & Partenariats • {server}', desc: 'Assistance prioritaire avec {support}. Sélectionnez votre catégorie pour démarrer.', style: 'buttons' }
-                };
+
                 body.querySelectorAll('[data-tk-preset]').forEach(btn => {
                     btn.addEventListener('click', () => {
                         const p = TK_THEMES[btn.getAttribute('data-tk-preset')];
@@ -3384,7 +3590,9 @@
                         if ($('tk-title')) $('tk-title').value = p.title;
                         if ($('tk-desc')) $('tk-desc').value = p.desc;
                         if ($('tk-style')) $('tk-style').value = p.style;
+                        t.panelStyle = p.style;
                         syncDraft();
+                        toast(`✨ Thème "${p.name}" appliqué !`);
                     });
                 });
 
@@ -3393,9 +3601,10 @@
                     const label = $('new-cat-label').value.trim();
                     const desc = $('new-cat-desc').value.trim();
                     const emoji = $('new-cat-emoji').value.trim() || '🎫';
+                    const buttonStyle = $('new-cat-btnstyle')?.value || 'Primary';
                     if (!label) return toast(isEn ? 'Enter a category name.' : 'Entrez un nom de catégorie.', 'error');
                     const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 14) || 'ticket';
-                    t.categories.push({ id: `${slug}-${Date.now().toString(36).slice(-3)}`, label, description: desc, emoji, prefix: slug, color: t.panelColor || '#ED4245', buttonStyle: 'Primary', roleId: null });
+                    t.categories.push({ id: `${slug}-${Date.now().toString(36).slice(-3)}`, label, description: desc, emoji, prefix: slug, color: t.panelColor || '#ED4245', buttonStyle, roleId: null });
                     showSaveBar('tickets', t);
                     paintTicketsTab();
                 });
