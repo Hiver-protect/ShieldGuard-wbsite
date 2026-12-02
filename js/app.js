@@ -2960,7 +2960,13 @@
                 { name: 'Ville de Nuit', url: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1024&q=80' },
                 { name: 'Océan Sombre', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1024&q=80' },
                 { name: 'Abstrait 3D', url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1024&q=80' },
-                { name: 'Château Brume', url: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1024&q=80' }
+                { name: 'Château Brume', url: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1024&q=80' },
+                { name: 'Galaxie Violette', url: 'https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=1024&q=80' },
+                { name: 'Neige & Sommet', url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1024&q=80' },
+                { name: 'Néon Bleu', url: 'https://images.unsplash.com/photo-1557682250-33bd709cbe85?auto=format&fit=crop&w=1024&q=80' },
+                { name: 'Plage Nuit', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1024&q=80' },
+                { name: 'Tokyo Pluie', url: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1024&q=80' },
+                { name: 'Sport & Vitesse', url: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1024&q=80' }
             ];
 
             body.innerHTML = `
@@ -2988,8 +2994,13 @@
                                 <select id="w-chan" class="select">${channelOptions(r.textChannels, w.channelId)}</select>
                             </div>
                             <div class="form-group">
-                                <label class="form-label">💬 ${isEn ? 'Message above card' : 'Message au-dessus de la carte'} ({user}, {server}, {count})</label>
+                                <label class="form-label">💬 ${isEn ? 'Message above card' : 'Message au-dessus de la carte'} ({user}, {server}, {count}, {type})</label>
                                 <input type="text" id="w-msg" class="input" value="${esc(w.message || 'Bienvenue {user} sur **{server}** !')}">
+                                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
+                                    <button type="button" class="pill" style="padding:2px 8px;font-size:0.7rem" data-w-tpl="Bienvenue {user} sur **{server}** ! Tu es notre membre **#{count}** 🎉">✨ Classique</button>
+                                    <button type="button" class="pill" style="padding:2px 8px;font-size:0.7rem" data-w-tpl="🎮 {user} vient de rejoindre l'arène **{server}** ! (#{count})">🎮 Gaming</button>
+                                    <button type="button" class="pill" style="padding:2px 8px;font-size:0.7rem" data-w-tpl="🛡️ Bienvenue {user} ({type}) sur **{server}** — bon séjour parmi nos **{count}** membres !">🛡️ Pro</button>
+                                </div>
                             </div>
                             <div class="two-col" style="gap:10px">
                                 <div class="form-group">
@@ -3266,6 +3277,12 @@
                 $('w-panel-leave').classList.remove('hidden');
                 $('w-panel-welcome').classList.add('hidden');
                 updateWelcomePreview();
+            });
+            body.querySelectorAll('[data-w-tpl]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if ($('w-msg')) $('w-msg').value = btn.getAttribute('data-w-tpl');
+                    emitWelcome();
+                });
             });
             body.querySelectorAll('[data-bg-pick]').forEach(btn => {
                 btn.addEventListener('click', () => {
