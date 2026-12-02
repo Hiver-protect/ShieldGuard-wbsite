@@ -4152,6 +4152,9 @@
         // ------------------------------------------
         if (activeTab === 'voicelogs') {
             const adv = c.advancedLogs || {};
+            const disabledMap = { ...(c.logsDisabled || {}) };
+            const recentLogs = Array.isArray(d.recentLogs) ? d.recentLogs : [];
+            let logFeedFilter = 'all';
             const logCats = [
                 ['messages', '💬 Messages', isEn ? 'Edits & deletions' : 'Éditions & suppressions'],
                 ['members', '👥 Membres', isEn ? 'Joins, leaves & invites' : 'Arrivées, départs & invites'],
@@ -4160,17 +4163,35 @@
                 ['server', '🏰 Serveur', isEn ? 'Channels & roles' : 'Salons & rôles'],
                 ['security', '🛡️ Sécurité', isEn ? 'Anti-Raid & Anti-Nuke' : 'Anti-Raid & Anti-Nuke']
             ];
-            const configuredLogs = logCats.filter(([k]) => Boolean(adv[k])).length;
+            const configuredLogs = logCats.filter(([k]) => Boolean(adv[k]) && !disabledMap[k]).length;
+
+            const renderLogFeedRows = () => {
+                const list = logFeedFilter === 'all' ? recentLogs : recentLogs.filter(x => x.category === logFeedFilter);
+                return list.length ? list.map(entry => `
+                    <div class="item-row" style="padding:8px 12px;border-left:3px solid ${esc(entry.color || '#ED4245')}">
+                        <div style="min-width:0">
+                            <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+                                <span class="badge badge-info" style="font-size:0.62rem;text-transform:uppercase">${esc(entry.category)}</span>
+                                <strong style="font-size:0.84rem">${esc(entry.title)}</strong>
+                            </div>
+                            ${entry.detail ? `<div class="muted small" style="margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(entry.detail)}</div>` : ''}
+                        </div>
+                        <span class="mono muted" style="font-size:0.7rem;flex-shrink:0">${formatRelativeAgo(entry.at)}</span>
+                    </div>
+                `).join('') : `<p class="muted small" style="margin:0;padding:14px 0;text-align:center">${isEn ? 'No live Discord events captured yet. Events will appear here automatically!' : 'Aucun événement Discord capturé encore. Les logs apparaîtront ici en temps réel !'}</p>`;
+            };
 
             body.innerHTML = `
                 <div class="tk-toolbar">
                     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
                         <span class="badge ${c.tempVoiceHub ? 'badge-success' : 'badge-warning'}">🔊 TempVoice: ${c.tempVoiceHub ? 'ACTIF' : 'OFF'}</span>
-                        <span class="badge ${configuredLogs >= 4 ? 'badge-success' : 'badge-info'}">📜 ${configuredLogs}/6 ${isEn ? 'log streams active' : 'flux de logs actifs'}</span>
+                        <span class="badge ${configuredLogs >= 4 ? 'badge-success' : 'badge-info'}">📜 ${configuredLogs}/6 ${isEn ? 'log streams active' : 'flux actifs'}</span>
+                        <span class="badge badge-info">📡 ${recentLogs.length} live logs</span>
                     </div>
                     <div style="display:flex;gap:8px;flex-wrap:wrap">
-                        <button type="button" class="btn btn-secondary btn-sm" id="btn-vl-apply-all">⚡ ${isEn ? 'Route All 6 to Main Log' : 'Tout router vers Principal'}</button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="btn-vl-test-log">🧪 ${isEn ? 'Test Logs' : 'Tester Logs'}</button>
+                        <button type="button" class="btn btn-primary btn-sm" id="btn-vl-autosetup">🚀 ${isEn ? 'Auto-Create 6 Log Channels' : 'Auto-Setup 6 Salons Logs'}</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-vl-apply-all">⚡ ${isEn ? 'Route All 6 to Main' : 'Tout vers Principal'}</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-vl-test-log">🧪 ${isEn ? 'Test Logs' : 'Tester'}</button>
                     </div>
                 </div>
 
@@ -4192,7 +4213,10 @@
                         </div>
                         <div class="form-group">
                             <label class="form-label">🎛️ ${isEn ? 'Permanent Control Interface Channel' : 'Salon Panneau Permanent (10 boutons)'}</label>
-                            <select id="vl-panel" class="select">${channelOptions(r.textChannels, c.tempVoicePanelChannel)}</select>
+                            <div style="display:flex;gap:8px">
+                                <select id="vl-panel" class="select" style="flex:1">${channelOptions(r.textChannels, c.tempVoicePanelChannel)}</select>
+                                <button type="button" class="btn btn-primary btn-sm" id="btn-vl-deploy-panel" style="white-space:nowrap">🎛️ Publier</button>
+                            </div>
                         </div>
                         <div class="form-group" style="margin-bottom:0">
                             <label class="form-label">📜 ${isEn ? 'Main Security Log Channel (Fallback)' : 'Salon Logs Principal (Secours)'}</label>
@@ -4204,39 +4228,81 @@
                         <div class="card-header">
                             <div>
                                 <h3 class="card-title">📜 ${isEn ? '6-Stream Telemetry Logs' : 'Télémétrie & Logs 6 Flux'}</h3>
-                                <div class="muted small">${isEn ? 'Route each event category to its dedicated Discord channel.' : 'Dirigez chaque type d\'événement vers son salon dédié.'}</div>
+                                <div class="muted small">${isEn ? 'Route & toggle each event category independently.' : 'Configurez et activez/coupez chaque flux individuellement.'}</div>
                             </div>
                             <span class="badge badge-info">${configuredLogs}/6</span>
                         </div>
                         <div class="log-grid-6">
-                            ${logCats.map(([key, label, sub]) => `
-                                <div class="log-tile ${adv[key] ? 'configured' : ''}">
+                            ${logCats.map(([key, label, sub]) => {
+                                const isEnabled = !disabledMap[key];
+                                return `
+                                <div class="log-tile ${adv[key] && isEnabled ? 'configured' : ''}">
                                     <div class="log-tile-head">
                                         <span>${label}</span>
-                                        <span class="dot-live ${adv[key] ? 'on' : ''}"></span>
+                                        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:0.68rem">
+                                            <input type="checkbox" data-advlog-en="${key}" ${isEnabled ? 'checked' : ''}>
+                                            <span class="dot-live ${adv[key] && isEnabled ? 'on' : ''}"></span>
+                                        </label>
                                     </div>
                                     <div class="muted small" style="margin-bottom:7px;font-size:0.7rem">${sub}</div>
                                     <select data-advlog="${key}" class="select" style="font-size:0.78rem;padding:6px 28px 6px 9px">${channelOptions(r.textChannels, adv[key])}</select>
-                                </div>
-                            `).join('')}
+                                </div>`;
+                            }).join('')}
                         </div>
+                    </div>
+                </div>
+
+                <!-- LIVE AUDIT LOGS STREAM CONSOLE -->
+                <div class="card">
+                    <div class="card-header" style="flex-wrap:wrap;gap:10px">
+                        <div>
+                            <h3 class="card-title">📡 ${isEn ? 'Live Discord Audit Stream' : 'Flux de Logs Discord en Direct'}</h3>
+                            <div class="muted small">${isEn ? 'Real-time stream of deletions, joins, voice moves & security events.' : 'Flux temps réel des suppressions, arrivées, vocaux, modération et sécurité.'}</div>
+                        </div>
+                        <div class="pill-group">
+                            <button type="button" class="pill active" data-lf-cat="all" style="padding:3px 9px;font-size:0.72rem">Tous (${recentLogs.length})</button>
+                            ${logCats.map(([k, l]) => `<button type="button" class="pill" data-lf-cat="${k}" style="padding:3px 9px;font-size:0.72rem">${l}</button>`).join('')}
+                        </div>
+                    </div>
+                    <div class="item-list" id="vl-live-feed" style="max-height:280px;overflow-y:auto;padding-right:4px">
+                        ${renderLogFeedRows()}
                     </div>
                 </div>
             `;
 
             const emitVL = () => {
                 const advancedLogs = {};
+                const logsDisabled = {};
                 body.querySelectorAll('[data-advlog]').forEach(sel => {
                     advancedLogs[sel.getAttribute('data-advlog')] = sel.value || null;
+                });
+                body.querySelectorAll('[data-advlog-en]').forEach(cb => {
+                    logsDisabled[cb.getAttribute('data-advlog-en')] = !cb.checked;
                 });
                 showSaveBar('voice-logs', {
                     tempVoiceHub: $('vl-hub').value || null,
                     tempVoiceCategory: $('vl-cat').value || null,
                     tempVoicePanelChannel: $('vl-panel').value || null,
                     logChannel: $('vl-mainlog').value || null,
-                    advancedLogs
+                    advancedLogs,
+                    logsDisabled
                 });
             };
+            $('btn-vl-autosetup')?.addEventListener('click', async () => {
+                if (!confirm(isEn ? 'Create a private "📜 LOGS SHIELDGUARD" category with all 6 log channels on Discord?' : 'Créer automatiquement une catégorie privée "📜 LOGS SHIELDGUARD" avec les 6 salons de logs sur Discord ?')) return;
+                try {
+                    await API.saveGuildSection(activeGuildId, 'actions', { action: 'logs_auto_setup' });
+                    toast('🚀 Création automatique des 6 salons de logs en cours sur Discord !');
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            $('btn-vl-deploy-panel')?.addEventListener('click', async () => {
+                const channelId = $('vl-panel')?.value;
+                if (!channelId) return toast(isEn ? 'Pick a panel channel first!' : 'Choisissez un salon pour le panneau vocal !', 'error');
+                try {
+                    await API.saveGuildSection(activeGuildId, 'actions', { action: 'deploy_voice_panel', channelId });
+                    toast('🎛️ Panneau Vocal 10 boutons publié en direct sur Discord !');
+                } catch (err) { toast(err.message, 'error'); }
+            });
             $('btn-vl-apply-all')?.addEventListener('click', () => {
                 const mainId = $('vl-mainlog')?.value;
                 if (!mainId) return toast(isEn ? 'Pick a Main Log Channel first!' : 'Sélectionnez d\'abord un Salon Logs Principal !', 'error');
@@ -4250,7 +4316,14 @@
                     toast('🧪 Message test envoyé dans votre salon de logs !');
                 } catch (err) { toast(err.message, 'error'); }
             });
-            body.querySelectorAll('select').forEach(s => s.addEventListener('change', emitVL));
+            body.querySelectorAll('[data-lf-cat]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    logFeedFilter = btn.getAttribute('data-lf-cat');
+                    body.querySelectorAll('[data-lf-cat]').forEach(b => b.classList.toggle('active', b === btn));
+                    if ($('vl-live-feed')) $('vl-live-feed').innerHTML = renderLogFeedRows();
+                });
+            });
+            body.querySelectorAll('select, [data-advlog-en]').forEach(s => s.addEventListener('change', emitVL));
             return;
         }
 
