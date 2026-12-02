@@ -1540,6 +1540,7 @@
                                         ${m.isQuarantined
                                             ? `<button class="btn btn-success btn-sm" data-mact="release_quarantine" data-uid="${esc(m.id)}">🔓 ${isEn ? 'Release' : 'Libérer'}</button>`
                                             : `<button class="btn btn-secondary btn-sm" data-mact="member_quarantine" data-uid="${esc(m.id)}">🔒 ${isEn ? 'Quarantine' : 'Quarantaine'}</button>`}
+                                        <button class="btn btn-secondary btn-sm" data-mwarn-uid="${esc(m.id)}" title="${isEn ? 'Warn member' : 'Avertir'}">⚠️ Warn</button>
                                         <button class="btn btn-secondary btn-sm" data-mnick-uid="${esc(m.id)}" title="${isEn ? 'Change nickname' : 'Renommer'}">✏️</button>
                                         <button class="btn btn-danger btn-sm" data-mact="member_kick" data-uid="${esc(m.id)}">👢 Kick</button>
                                         <button class="btn btn-danger btn-sm" data-mact="member_ban" data-uid="${esc(m.id)}">🔨 Ban</button>
@@ -1568,6 +1569,17 @@
                             activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action, userId, minutes: 10 });
                             toast(isEn ? '✅ Action synced to Discord!' : '✅ Action synchronisée vers Discord !');
                             paintMembers();
+                        } catch (err) { toast(err.message, 'error'); }
+                    });
+                });
+                body.querySelectorAll('[data-mwarn-uid]').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const userId = btn.getAttribute('data-mwarn-uid');
+                        const reason = prompt(isEn ? 'Warning reason:' : 'Raison de l\'avertissement :', isEn ? 'Rule violation' : 'Non-respect des règles');
+                        if (reason === null) return;
+                        try {
+                            await API.saveGuildSection(activeGuildId, 'actions', { action: 'member_warn', userId, reason });
+                            toast(isEn ? '⚠️ Warning sent to member on Discord!' : '⚠️ Avertissement envoyé au membre sur Discord !');
                         } catch (err) { toast(err.message, 'error'); }
                     });
                 });
@@ -3776,7 +3788,42 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- DEEP SECURITY SCAN (/scan) + 1-CLICK HONEYPOT (/honeypot) -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">🔍 ${isEn ? 'Deep Security Scan (/scan) & Honeypot Anti-Bot' : 'Scan Sécurité Profond (/scan) & Piège Honeypot'}</h3>
+                            <div class="muted small">${isEn ? 'Live audit of dangerous @everyone perms, admin roles & 1-click anti-bot trap.' : 'Audit en direct des permissions @everyone dangereuses, rôles Admin & déploiement Honeypot 1-Clic.'}</div>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" id="btn-sec-honeypot-auto">🍯 ${isEn ? 'Deploy Honeypot 1-Click' : 'Déployer Honeypot 1-Clic'}</button>
+                    </div>
+                    ${(() => {
+                        const ds = d.deepScan || { everyoneDangerous: [], adminRolesCount: 0, botsCount: 0, hasHoneypot: Boolean(state.honeypotChannel), hasLogs: Boolean(state.logChannel) };
+                        return `
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+                                <div class="item-row" style="flex-direction:column;align-items:flex-start;gap:4px">
+                                    <span class="muted small">@everyone</span>
+                                    <strong style="color:${ds.everyoneDangerous.length ? '#F87171' : '#4ADE80'}">${ds.everyoneDangerous.length ? `⚠️ ${ds.everyoneDangerous.join(', ')}` : '✅ Sécurisé (0 danger)'}</strong>
+                                </div>
+                                <div class="item-row" style="flex-direction:column;align-items:flex-start;gap:4px">
+                                    <span class="muted small">${isEn ? 'Admin Roles' : 'Rôles Administrateur'}</span>
+                                    <strong style="color:${ds.adminRolesCount > 5 ? '#FBBF24' : '#4ADE80'}">${ds.adminRolesCount} ${isEn ? 'role(s)' : 'rôle(s)'}</strong>
+                                </div>
+                                <div class="item-row" style="flex-direction:column;align-items:flex-start;gap:4px">
+                                    <span class="muted small">🍯 Honeypot Anti-Bot</span>
+                                    <strong style="color:${ds.hasHoneypot ? '#4ADE80' : '#FBBF24'}">${ds.hasHoneypot ? '🟢 Actif' : '⚪ Non déployé'}</strong>
+                                </div>
+                                <div class="item-row" style="flex-direction:column;align-items:flex-start;gap:4px">
+                                    <span class="muted small">📜 Logs 6 Flux</span>
+                                    <strong style="color:${ds.hasLogs ? '#4ADE80' : '#F87171'}">${ds.hasLogs ? '🟢 Configurés' : '🔴 À configurer'}</strong>
+                                </div>
+                            </div>`;
+                    })()}
+                </div>
             `;
+
+            $('btn-sec-honeypot-auto')?.addEventListener('click', () => triggerAction('honeypot_auto_setup', isEn ? '🍯 Honeypot anti-bot trap deployed on Discord!' : '🍯 Salon piège Honeypot déployé sur Discord !'));
 
             const emitSecDraft = () => {
                 const nm = $('sec-night').value;
