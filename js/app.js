@@ -1938,8 +1938,8 @@
 
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title">✨ ${isEn ? '6 Auto-Playlists 24/7 (1-Click)' : '6 Playlists Automatiques 24/7 (1 Clic)'}</h3>
-                        <span class="badge badge-success">AUTO 24/7</span>
+                        <h3 class="card-title">📻 ${isEn ? '9 Auto-Playlists & Live FM Radios 24/7 (1-Click)' : '9 Playlists Auto & Radios Live 24/7 (1 Clic)'}</h3>
+                        <span class="badge badge-success">RADIO & 24/7</span>
                     </div>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
                         ${playlists.map(pl => {
