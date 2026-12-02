@@ -3884,13 +3884,16 @@
         }
 
         // ------------------------------------------
-        // TAB 6: WELCOME, LEAVE & AUTO-ROLES
+        // TAB 6: WELCOME, LEAVE & AUTO-ROLES STUDIO V3 (COMPACT)
         // ------------------------------------------
         if (activeTab === 'welcome') {
             const w = { ...(d.welcome || {}) };
             const arMem = new Set(c.autoroles?.members || []);
             const arBot = new Set(c.autoroles?.bots || []);
-            let previewMode = 'welcome'; // 'welcome' | 'leave'
+            let previewMode = window._sgWelMode || 'welcome'; // 'welcome' | 'leave'
+            let welSubTab = window._sgWelSubTab || 'design'; // 'general' | 'design' | 'roles'
+            let bgCatFilter = window._sgBgCat || 'all';
+            let simIsBot = false;
             let selTheme = w.cardTheme || 'aurora';
             let selLeaveTheme = w.leaveCardTheme || 'crimson';
             let selCardStyle = w.cardStyle || 'classic';
@@ -3905,242 +3908,296 @@
             };
 
             const BG_GALLERY = [
-                { name: 'Cyber Tokyo', url: 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1024&q=80' },
-                { name: 'Montagnes', url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1024&q=80' },
-                { name: 'Néon Space', url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1024&q=80' },
-                { name: 'Sunset', url: 'https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?auto=format&fit=crop&w=1024&q=80' },
-                { name: 'Gaming', url: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1024&q=80' },
-                { name: 'Forêt', url: 'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1024&q=80' },
-                { name: 'Aurore Boréale', url: 'https://images.unsplash.com/photo-1483347756197-71ef80e95f73?auto=format&fit=crop&w=1024&q=80' },
-                { name: 'Néon Rouge', url: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1024&q=80' },
-                { name: 'Ville de Nuit', url: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1024&q=80' },
-                { name: 'Océan Sombre', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1024&q=80' },
-                { name: 'Abstrait 3D', url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1024&q=80' },
-                { name: 'Château Brume', url: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1024&q=80' },
-                { name: 'Galaxie Violette', url: 'https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=1024&q=80' },
-                { name: 'Neige & Sommet', url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1024&q=80' },
-                { name: 'Néon Bleu', url: 'https://images.unsplash.com/photo-1557682250-33bd709cbe85?auto=format&fit=crop&w=1024&q=80' },
-                { name: 'Plage Nuit', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1024&q=80' },
-                { name: 'Tokyo Pluie', url: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1024&q=80' },
-                { name: 'Sport & Vitesse', url: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1024&q=80' }
+                { cat: 'cyber',  name: 'Cyber Tokyo',     url: 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'cyber',  name: 'Tokyo Pluie',     url: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'cyber',  name: 'Néon Rouge',      url: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'cyber',  name: 'Ville de Nuit',   url: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'cyber',  name: 'Néon Bleu',       url: 'https://images.unsplash.com/photo-1557682250-33bd709cbe85?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'cyber',  name: 'Cyber Rue',       url: 'https://images.unsplash.com/photo-1508057198894-247b23fe5ade?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'gaming', name: 'Sport Car',       url: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'gaming', name: 'Supercar Noir',   url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'gaming', name: 'Setup RGB',       url: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'gaming', name: 'Esports Arena',   url: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'gaming', name: 'JDM Drift',       url: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'gaming', name: 'Moto Nuit',       url: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'space',  name: 'Nébuleuse',       url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'space',  name: 'Aurore Boréale',  url: 'https://images.unsplash.com/photo-1483347756197-71ef80e95f73?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'space',  name: 'Galaxie Violet',  url: 'https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'space',  name: 'Voie Lactée',     url: 'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'space',  name: 'Éclipse Lunaire', url: 'https://images.unsplash.com/photo-1509773896068-7fd415d91e2e?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'nature', name: 'Montagnes',       url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'nature', name: 'Sunset Or',       url: 'https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'nature', name: 'Forêt Brume',     url: 'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'nature', name: 'Neige & Sommet',  url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'nature', name: 'Océan Sombre',    url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'nature', name: 'Château Brume',   url: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'art',    name: 'Abstrait 3D',     url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'art',    name: 'Vagues Fluides',  url: 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'art',    name: 'Cristal Sombre',  url: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=1024&q=80' }
             ];
 
+            const CARD_STYLES = [
+                { id: 'classic', ico: '🎯', lbl: 'Classique' },
+                { id: 'glass',   ico: '💎', lbl: 'Glass Split' },
+                { id: 'neon',    ico: '⚡', lbl: 'Cyber Néon' },
+                { id: 'gold',    ico: '👑', lbl: 'Gold Luxury' },
+                { id: 'minimal', ico: '🌌', lbl: 'Minimal' },
+                { id: 'esports', ico: '🔥', lbl: 'Esports' }
+            ];
+
+            const welChName = (r.textChannels || []).find(ch => ch.id === w.channelId)?.name;
+            const lveChName = (r.textChannels || []).find(ch => ch.id === w.leaveChannelId)?.name;
+            const safeRoles = (r.roles || []).filter(role => !role.dangerous);
+
+            const renderBgGallery = () => {
+                const curBg = previewMode === 'leave' ? ($('w-lcard-bg')?.value ?? w.leaveCardBackgroundUrl ?? '') : ($('w-card-bg')?.value ?? w.cardBackgroundUrl ?? '');
+                const filtered = bgCatFilter === 'all' ? BG_GALLERY : BG_GALLERY.filter(b => b.cat === bgCatFilter);
+                return filtered.map(bg => `
+                    <button type="button" class="wbg-thumb ${curBg === bg.url ? 'active' : ''}" style="background-image:url('${bg.url}')" data-bg-pick="${bg.url}" title="${bg.name}">
+                        <span>${bg.name}</span>
+                    </button>
+                `).join('');
+            };
+
             body.innerHTML = `
-                <div class="two-col">
+                <!-- COMPACT TOP STUDIO TOOLBAR -->
+                <div class="tk-toolbar">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                        <div class="pill-group">
+                            <button type="button" class="pill ${previewMode === 'welcome' ? 'active' : ''}" id="w-mode-welcome">📥 ${isEn ? 'Welcome' : 'Bienvenue'}</button>
+                            <button type="button" class="pill ${previewMode === 'leave' ? 'active' : ''}" id="w-mode-leave">🚪 ${isEn ? 'Goodbye' : 'Départ'}</button>
+                        </div>
+                        <span class="badge ${w.channelId ? 'badge-success' : 'badge-warning'}">📥 ${welChName ? '#' + esc(welChName) : 'Non défini'}</span>
+                        <span class="badge ${w.leaveChannelId ? 'badge-info' : 'badge-warning'}">🚪 ${lveChName ? '#' + esc(lveChName) : 'OFF'}</span>
+                        <span class="badge badge-info">🏷️ ${arMem.size}H / ${arBot.size}B</span>
+                    </div>
+                    <button class="btn btn-primary btn-sm" id="btn-test-welcome">🚀 ${isEn ? 'Send Live Test on Discord' : 'Tester sur Discord'}</button>
+                </div>
+
+                <div class="tk-studio-grid">
+                    <!-- LEFT: COMPACT 3-TAB STUDIO EDITOR -->
                     <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">🎨 ${isEn ? 'Welcome & Goodbye Card Studio' : 'Studio Cartes Bienvenue & Départ'}</h3>
-                            <div style="display:flex;gap:6px">
-                                <button class="pill active" id="w-mode-welcome">📥 ${isEn ? 'Welcome' : 'Bienvenue'}</button>
-                                <button class="pill" id="w-mode-leave">🚪 ${isEn ? 'Goodbye' : 'Départ'}</button>
-                            </div>
+                        <div class="tk-seg-tabs">
+                            <button type="button" class="tk-seg-btn ${welSubTab === 'design' ? 'active' : ''}" data-wel-sub="design">🎨 ${isEn ? 'Styles & Backgrounds' : 'Styles & Fonds'}</button>
+                            <button type="button" class="tk-seg-btn ${welSubTab === 'general' ? 'active' : ''}" data-wel-sub="general">⚙️ ${isEn ? 'Message & Channel' : 'Message & Salon'}</button>
+                            <button type="button" class="tk-seg-btn ${welSubTab === 'roles' ? 'active' : ''}" data-wel-sub="roles">🏷️ ${isEn ? 'Auto-Roles & Menu' : 'Auto-Rôles & Menu'}</button>
                         </div>
 
-                        <div id="w-panel-welcome">
-                            <div class="toggle-row">
-                                <div><div class="toggle-title">${isEn ? 'Enable Welcome' : 'Activer la Bienvenue'}</div></div>
-                                <label class="switch"><input type="checkbox" id="w-enabled" ${w.enabled !== false ? 'checked' : ''}><span class="slider"></span></label>
-                            </div>
-                            <div class="toggle-row">
-                                <div><div class="toggle-title">🖼️ ${isEn ? 'Graphical Banner Card (PNG)' : 'Carte Graphique Bannière (PNG)'}</div></div>
-                                <label class="switch"><input type="checkbox" id="w-card-enabled" ${w.cardEnabled !== false ? 'checked' : ''}><span class="slider"></span></label>
-                            </div>
-                            <div class="form-group" style="margin-top:12px">
-                                <label class="form-label">📥 ${isEn ? 'Welcome Channel' : 'Salon de Bienvenue'}</label>
-                                <select id="w-chan" class="select">${channelOptions(r.textChannels, w.channelId)}</select>
-                            </div>
+                        <!-- SUB-TAB: STYLES & HD BACKGROUNDS -->
+                        <div data-wel-pane="design" style="${welSubTab === 'design' ? '' : 'display:none'}">
                             <div class="form-group">
-                                <label class="form-label">💬 ${isEn ? 'Message above card' : 'Message au-dessus de la carte'} ({user}, {server}, {count}, {type})</label>
-                                <input type="text" id="w-msg" class="input" value="${esc(w.message || 'Bienvenue {user} sur **{server}** !')}">
-                                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
-                                    <button type="button" class="pill" style="padding:2px 8px;font-size:0.7rem" data-w-tpl="Bienvenue {user} sur **{server}** ! Tu es notre membre **#{count}** 🎉">✨ Classique</button>
-                                    <button type="button" class="pill" style="padding:2px 8px;font-size:0.7rem" data-w-tpl="🎮 {user} vient de rejoindre l'arène **{server}** ! (#{count})">🎮 Gaming</button>
-                                    <button type="button" class="pill" style="padding:2px 8px;font-size:0.7rem" data-w-tpl="🛡️ Bienvenue {user} ({type}) sur **{server}** — bon séjour parmi nos **{count}** membres !">🛡️ Pro</button>
-                                </div>
-                            </div>
-                            <div class="two-col" style="gap:10px">
-                                <div class="form-group">
-                                    <label class="form-label">🏷️ ${isEn ? 'Card Title' : 'Titre sur la Carte'}</label>
-                                    <input type="text" id="w-card-title" class="input" maxlength="28" value="${esc(w.cardTitle || 'BIENVENUE')}">
-                                </div>
-                                <div class="form-group">
-                                    <label class="form-label">✨ ${isEn ? 'Subtitle (optional)' : 'Sous-titre (optionnel)'}</label>
-                                    <input type="text" id="w-card-sub" class="input" maxlength="50" value="${esc(w.cardSubtitle ?? 'Membre #{count}')}">
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">🖼️ ${isEn ? 'HD Background Gallery (1-click) or Custom URL' : 'Galerie Fonds HD (1 clic) ou URL Custom'}</label>
-                                <div class="banner-presets" style="margin-bottom:8px">
-                                    ${BG_GALLERY.map(bg => `
-                                        <button class="banner-chip" style="background:url('${bg.url}') center/cover;height:38px" data-bg-pick="${bg.url}" title="${bg.name}"></button>
-                                    `).join('')}
-                                </div>
-                                <input type="url" id="w-card-bg" class="input" value="${esc(w.cardBackgroundUrl || '')}" placeholder="https://... (ou cliquez une image ci-dessus)">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">✨ ${isEn ? 'Card Style & Colors (Ring / Title)' : 'Style de Carte & Couleurs (Anneau / Titre)'}</label>
-                                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                                    <button class="pill ${selCardStyle === 'classic' ? 'active' : ''}" data-card-style="classic">Classique</button>
-                                    <button class="pill ${selCardStyle === 'glass' ? 'active' : ''}" data-card-style="glass">Glass</button>
-                                    <button class="pill ${selCardStyle === 'neon' ? 'active' : ''}" data-card-style="neon">Néon</button>
-                                    <input type="color" id="w-card-accent" value="${esc(w.cardAccent || '#FFFFFF')}" style="width:34px;height:32px;border:none;background:none;cursor:pointer" title="Couleur anneau avatar">
-                                    <input type="color" id="w-card-title-color" value="${esc(w.cardTitleColor || '#FFFFFF')}" style="width:34px;height:32px;border:none;background:none;cursor:pointer" title="Couleur du titre">
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">🎨 ${isEn ? 'Fallback Gradient Theme' : 'Dégradé de Fond (si pas d\'image)'}</label>
-                                <div class="banner-presets">
-                                    ${Object.entries(CARD_GRADIENTS).map(([k, bg]) => `
-                                        <button class="banner-chip ${selTheme === k ? 'active' : ''}" style="background:${bg};height:28px" data-w-theme="${k}" title="${k}"></button>
+                                <label class="form-label">✨ ${isEn ? '6 Card Visual Styles' : '6 Styles de Carte Visuels'}</label>
+                                <div class="wstyle-grid">
+                                    ${CARD_STYLES.map(st => `
+                                        <button type="button" class="wstyle-btn ${selCardStyle === st.id ? 'active' : ''}" data-card-style="${st.id}">
+                                            ${st.ico} ${st.lbl}
+                                        </button>
                                     `).join('')}
                                 </div>
                             </div>
-                            <div class="form-group">
-                                <label class="form-label">🌑 ${isEn ? 'Background Darkness' : 'Assombrissement du Fond'} (<span id="w-ov-val">${w.cardOverlay ?? 42}</span>%)</label>
-                                <input type="range" id="w-card-ov" min="0" max="80" value="${w.cardOverlay ?? 42}" style="width:100%">
-                            </div>
-                        </div>
 
-                        <div id="w-panel-leave" class="hidden">
-                            <div class="toggle-row">
-                                <div><div class="toggle-title">🖼️ ${isEn ? 'Goodbye Banner Card (PNG)' : 'Carte Graphique de Départ (PNG)'}</div></div>
-                                <label class="switch"><input type="checkbox" id="w-lcard-enabled" ${w.leaveCardEnabled !== false ? 'checked' : ''}><span class="slider"></span></label>
-                            </div>
-                            <div class="form-group" style="margin-top:12px">
-                                <label class="form-label">🚪 ${isEn ? 'Leave Channel' : 'Salon des Départs'}</label>
-                                <select id="w-lchan" class="select">${channelOptions(r.textChannels, w.leaveChannelId)}</select>
-                            </div>
                             <div class="form-group">
-                                <label class="form-label">👋 ${isEn ? 'Leave Message' : 'Message de Départ'}</label>
-                                <input type="text" id="w-lmsg" class="input" value="${esc(w.leaveMessage || 'Au revoir **{username}**, bonne continuation !')}">
-                                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
-                                    <button type="button" class="pill" style="padding:2px 8px;font-size:0.7rem" data-wl-tpl="Au revoir **{username}**, bonne continuation ! 👋">✨ Classique</button>
-                                    <button type="button" class="pill" style="padding:2px 8px;font-size:0.7rem" data-wl-tpl="🚪 **{username}** ({type}) a quitté **{server}**. Nous sommes maintenant **{count}** membres.">📊 Stats</button>
-                                </div>
-                            </div>
-                            <div class="two-col" style="gap:10px">
-                                <div class="form-group">
-                                    <label class="form-label">🏷️ ${isEn ? 'Card Title' : 'Titre sur la Carte'}</label>
-                                    <input type="text" id="w-lcard-title" class="input" maxlength="28" value="${esc(w.leaveCardTitle || 'AU REVOIR')}">
-                                </div>
-                                <div class="form-group">
-                                    <label class="form-label">✨ ${isEn ? 'Subtitle' : 'Sous-titre'}</label>
-                                    <input type="text" id="w-lcard-sub" class="input" maxlength="50" value="${esc(w.leaveCardSubtitle ?? '{server}')}">
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">🖼️ ${isEn ? 'Goodbye HD Gallery (1-click) or Custom URL' : 'Galerie Fonds HD Départ (1 clic) ou URL Custom'}</label>
-                                <div class="banner-presets" style="margin-bottom:8px">
-                                    ${BG_GALLERY.map(bg => `
-                                        <button class="banner-chip" style="background:url('${bg.url}') center/cover;height:38px" data-bg-pick="${bg.url}" title="${bg.name}"></button>
-                                    `).join('')}
-                                </div>
-                                <input type="url" id="w-lcard-bg" class="input" value="${esc(w.leaveCardBackgroundUrl || '')}" placeholder="https://... (ou cliquez une image ci-dessus)">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">🎨 ${isEn ? 'Theme & Ring Color' : 'Thème & Anneau Avatar'}</label>
-                                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                                    <div class="banner-presets" style="flex:1;min-width:180px">
-                                        ${Object.entries(CARD_GRADIENTS).map(([k, bg]) => `
-                                            <button class="banner-chip ${selLeaveTheme === k ? 'active' : ''}" style="background:${bg};height:32px" data-wl-theme="${k}" title="${k}"></button>
-                                        `).join('')}
+                                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px">
+                                    <label class="form-label" style="margin:0">🖼️ ${isEn ? 'HD Wallpapers (26+)' : 'Galerie Fonds HD (26+)'}</label>
+                                    <div style="display:flex;gap:4px;flex-wrap:wrap">
+                                        ${[
+                                            ['all', '🌐 Tous'],
+                                            ['cyber', '🌃 Cyber'],
+                                            ['gaming', '🏎️ Auto/Game'],
+                                            ['space', '🌌 Espace'],
+                                            ['nature', '🏔️ Nature'],
+                                            ['art', '🎨 3D']
+                                        ].map(([k, l]) => `<button type="button" class="pill ${bgCatFilter === k ? 'active' : ''}" data-bg-cat="${k}" style="padding:2px 7px;font-size:0.66rem">${l}</button>`).join('')}
                                     </div>
-                                    <input type="color" id="w-lcard-accent" value="${esc(w.leaveCardAccent || '#ED4245')}" style="width:38px;height:34px;border:none;background:none;cursor:pointer">
                                 </div>
+                                <div class="wbg-gallery-compact" id="w-bg-gallery">${renderBgGallery()}</div>
+                                <input type="url" id="w-card-bg" class="input ${previewMode === 'leave' ? 'hidden' : ''}" value="${esc(w.cardBackgroundUrl || '')}" placeholder="https://... (URL image custom Bienvenue)">
+                                <input type="url" id="w-lcard-bg" class="input ${previewMode === 'leave' ? '' : 'hidden'}" value="${esc(w.leaveCardBackgroundUrl || '')}" placeholder="https://... (URL image custom Départ)">
+                            </div>
+
+                            <div style="display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:10px;align-items:end;margin-bottom:12px">
+                                <div class="form-group" style="margin:0">
+                                    <label class="form-label">⭕ Anneau</label>
+                                    <input type="color" id="w-card-accent" class="${previewMode === 'leave' ? 'hidden' : ''}" value="${esc(w.cardAccent || '#FFFFFF')}" style="width:100%;height:36px;border:none;background:none;cursor:pointer">
+                                    <input type="color" id="w-lcard-accent" class="${previewMode === 'leave' ? '' : 'hidden'}" value="${esc(w.leaveCardAccent || '#ED4245')}" style="width:100%;height:36px;border:none;background:none;cursor:pointer">
+                                </div>
+                                <div class="form-group" style="margin:0">
+                                    <label class="form-label">🔤 Titre</label>
+                                    <input type="color" id="w-card-title-color" value="${esc(w.cardTitleColor || '#FFFFFF')}" style="width:100%;height:36px;border:none;background:none;cursor:pointer">
+                                </div>
+                                <div class="form-group" style="margin:0">
+                                    <label class="form-label">🌑 Opacité (<span id="w-ov-val">${w.cardOverlay ?? 42}</span>%)</label>
+                                    <input type="range" id="w-card-ov" min="0" max="80" value="${w.cardOverlay ?? 42}" style="width:100%">
+                                </div>
+                            </div>
+
+                            <div class="form-group" style="margin-bottom:0">
+                                <label class="form-label">🎨 ${isEn ? 'Fallback Gradient (if no image)' : 'Dégradé de secours (sans image)'}</label>
+                                <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px">
+                                    ${Object.entries(CARD_GRADIENTS).map(([k, bg]) => `
+                                        <button type="button" class="banner-chip ${(previewMode === 'leave' ? selLeaveTheme : selTheme) === k ? 'active' : ''}" style="background:${bg};height:24px;border-radius:7px" data-w-theme="${k}" title="${k}"></button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SUB-TAB: MESSAGE & CHANNEL -->
+                        <div data-wel-pane="general" style="${welSubTab === 'general' ? '' : 'display:none'}">
+                            <div id="w-panel-welcome" class="${previewMode === 'leave' ? 'hidden' : ''}">
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+                                    <label class="toggle-row" style="margin:0">
+                                        <span style="font-weight:700;font-size:0.82rem">✅ Bienvenue</span>
+                                        <input type="checkbox" id="w-enabled" ${w.enabled !== false ? 'checked' : ''}>
+                                    </label>
+                                    <label class="toggle-row" style="margin:0">
+                                        <span style="font-weight:700;font-size:0.82rem">🖼️ Carte PNG</span>
+                                        <input type="checkbox" id="w-card-enabled" ${w.cardEnabled !== false ? 'checked' : ''}>
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">📥 ${isEn ? 'Welcome Channel' : 'Salon de Bienvenue'}</label>
+                                    <select id="w-chan" class="select">${channelOptions(r.textChannels, w.channelId)}</select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">💬 ${isEn ? 'Message above card' : 'Message au-dessus'} <span class="muted small">({user}, {server}, {count}, {type})</span></label>
+                                    <input type="text" id="w-msg" class="input" value="${esc(w.message || 'Bienvenue {user} sur **{server}** !')}">
+                                    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
+                                        <button type="button" class="pill" style="padding:2px 8px;font-size:0.7rem" data-w-tpl="Bienvenue {user} sur **{server}** ! Tu es notre membre **#{count}** 🎉">✨ Classique</button>
+                                        <button type="button" class="pill" style="padding:2px 8px;font-size:0.7rem" data-w-tpl="🎮 {user} vient de rejoindre l'arène **{server}** ! (#{count})">🎮 Gaming</button>
+                                        <button type="button" class="pill" style="padding:2px 8px;font-size:0.7rem" data-w-tpl="🛡️ Bienvenue {user} ({type}) sur **{server}** — bon séjour parmi nos **{count}** membres !">🛡️ Pro</button>
+                                    </div>
+                                </div>
+                                <div class="two-col" style="gap:10px;margin-bottom:0">
+                                    <div class="form-group" style="margin:0">
+                                        <label class="form-label">🏷️ Titre Carte</label>
+                                        <input type="text" id="w-card-title" class="input" maxlength="28" value="${esc(w.cardTitle || 'BIENVENUE')}">
+                                    </div>
+                                    <div class="form-group" style="margin:0">
+                                        <label class="form-label">✨ Sous-titre</label>
+                                        <input type="text" id="w-card-sub" class="input" maxlength="50" value="${esc(w.cardSubtitle ?? 'Membre #{count}')}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="w-panel-leave" class="${previewMode === 'leave' ? '' : 'hidden'}">
+                                <label class="toggle-row" style="margin-bottom:12px">
+                                    <span style="font-weight:700;font-size:0.84rem">🖼️ ${isEn ? 'Goodbye Banner Card (PNG)' : 'Carte Graphique de Départ (PNG)'}</span>
+                                    <input type="checkbox" id="w-lcard-enabled" ${w.leaveCardEnabled !== false ? 'checked' : ''}>
+                                </label>
+                                <div class="form-group">
+                                    <label class="form-label">🚪 ${isEn ? 'Leave Channel' : 'Salon des Départs'}</label>
+                                    <select id="w-lchan" class="select">${channelOptions(r.textChannels, w.leaveChannelId)}</select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">👋 ${isEn ? 'Leave Message' : 'Message de Départ'}</label>
+                                    <input type="text" id="w-lmsg" class="input" value="${esc(w.leaveMessage || 'Au revoir **{username}**, bonne continuation !')}">
+                                    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
+                                        <button type="button" class="pill" style="padding:2px 8px;font-size:0.7rem" data-wl-tpl="Au revoir **{username}**, bonne continuation ! 👋">✨ Classique</button>
+                                        <button type="button" class="pill" style="padding:2px 8px;font-size:0.7rem" data-wl-tpl="🚪 **{username}** ({type}) a quitté **{server}**. Nous sommes maintenant **{count}** membres.">📊 Stats</button>
+                                    </div>
+                                </div>
+                                <div class="two-col" style="gap:10px;margin-bottom:0">
+                                    <div class="form-group" style="margin:0">
+                                        <label class="form-label">🏷️ Titre Carte</label>
+                                        <input type="text" id="w-lcard-title" class="input" maxlength="28" value="${esc(w.leaveCardTitle || 'AU REVOIR')}">
+                                    </div>
+                                    <div class="form-group" style="margin:0">
+                                        <label class="form-label">✨ Sous-titre</label>
+                                        <input type="text" id="w-lcard-sub" class="input" maxlength="50" value="${esc(w.leaveCardSubtitle ?? '{server}')}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SUB-TAB: AUTO-ROLES & ROLE MENU -->
+                        <div data-wel-pane="roles" style="${welSubTab === 'roles' ? '' : 'display:none'}">
+                            <div class="form-group">
+                                <label class="form-label">👤 ${isEn ? 'Auto-Roles for Humans' : 'Auto-Rôles attribués aux Humains'}</label>
+                                <div class="tag-list" style="max-height:110px;overflow-y:auto">
+                                    ${safeRoles.map(role => {
+                                        const dot = role.color && role.color !== '#000000' ? role.color : '#99AAB5';
+                                        return `<button type="button" class="pill ${arMem.has(role.id) ? 'active' : ''}" data-ar-mem="${esc(role.id)}" style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;font-size:0.74rem"><span class="vdiscord-role-dot" style="background:${esc(dot)}"></span>@${esc(role.name)}</button>`;
+                                    }).join('')}
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">🤖 ${isEn ? 'Auto-Roles for Bots' : 'Auto-Rôles attribués aux Bots'}</label>
+                                <div class="tag-list" style="max-height:90px;overflow-y:auto">
+                                    ${safeRoles.map(role => {
+                                        const dot = role.color && role.color !== '#000000' ? role.color : '#99AAB5';
+                                        return `<button type="button" class="pill ${arBot.has(role.id) ? 'active' : ''}" data-ar-bot="${esc(role.id)}" style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;font-size:0.74rem"><span class="vdiscord-role-dot" style="background:${esc(dot)}"></span>@${esc(role.name)}</button>`;
+                                    }).join('')}
+                                </div>
+                            </div>
+                            <div style="border-top:1px solid rgba(255,255,255,0.07);padding-top:12px">
+                                <div style="font-weight:800;font-size:0.84rem;margin-bottom:8px">🎭 ${isEn ? 'Role Menu Builder (Max 5 Buttons)' : 'Menu de Rôles Interactif (Max 5 Boutons)'}</div>
+                                <div class="two-col" style="gap:8px;margin-bottom:8px">
+                                    <select id="rm-chan" class="select">${channelOptions(r.textChannels, '')}</select>
+                                    <input type="text" id="rm-title" class="input" maxlength="100" value="🎭 ${isEn ? 'Choose your Roles' : 'Choisissez vos Rôles'}">
+                                </div>
+                                <div class="tag-list" style="max-height:86px;overflow-y:auto;margin-bottom:10px">
+                                    ${safeRoles.slice(0, 24).map(role => {
+                                        const dot = role.color && role.color !== '#000000' ? role.color : '#99AAB5';
+                                        return `<button type="button" class="pill" data-rm-role="${esc(role.id)}" style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;font-size:0.74rem"><span class="vdiscord-role-dot" style="background:${esc(dot)}"></span>@${esc(role.name)}</button>`;
+                                    }).join('')}
+                                </div>
+                                <button class="btn btn-primary btn-sm" id="btn-rm-deploy" style="width:100%">🚀 ${isEn ? 'Publish Role Menu to Discord' : 'Publier le Menu de Rôles sur Discord'}</button>
                             </div>
                         </div>
                     </div>
 
-                    <div style="display:flex;flex-direction:column;gap:18px;position:sticky;top:86px">
-                        <div class="card">
-                            <div class="card-header">
+                    <!-- RIGHT: STICKY REALISTIC DISCORD PREVIEW -->
+                    <div class="card tk-preview-sticky">
+                        <div class="card-header" style="flex-wrap:wrap;gap:8px">
+                            <div>
                                 <h3 class="card-title">👁️ ${isEn ? 'Live Discord Card Preview' : 'Aperçu Discord en Direct'}</h3>
-                                <div style="display:flex;gap:8px;align-items:center">
-                                    <span class="badge badge-success">PNG 16:9</span>
-                                    <button class="btn btn-primary btn-sm" id="btn-test-welcome">🚀 ${isEn ? 'Send Live Test' : 'Tester sur Discord'}</button>
-                                </div>
+                                <div class="muted small">${isEn ? 'Updates live with your selected style & wallpaper.' : 'Se met à jour en direct selon votre style et fond HD.'}</div>
                             </div>
-                            <div class="discord-preview" style="padding:16px;background:#313338;border-radius:12px">
+                            <div class="pill-group">
+                                <button type="button" class="pill active" id="w-sim-human" style="padding:3px 9px;font-size:0.72rem">👤 Humain</button>
+                                <button type="button" class="pill" id="w-sim-bot" style="padding:3px 9px;font-size:0.72rem">🤖 Bot</button>
+                            </div>
+                        </div>
+                        <div class="dc-window">
+                            <div class="dc-window-bar">
+                                <span># ${esc(welChName || 'joins-leaves')}</span>
+                                <span style="font-size:0.7rem;color:#7bf2ac">🖼️ PNG 16:9 LIVE</span>
+                            </div>
+                            <div class="dc-window-body">
                                 <div style="display:flex;gap:12px;align-items:flex-start">
-                                    <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#ED4245,#7B1E2B);display:grid;place-items:center;font-size:1.1rem;flex-shrink:0">🛡️</div>
+                                    <img class="dc-bot-av-img" src="assets/logo.png" alt="ShieldGuard">
                                     <div style="flex:1;min-width:0">
                                         <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
-                                            <span style="font-weight:700;color:#F2F3F5;font-size:0.94rem">ShieldGuard</span>
-                                            <span style="background:#5865F2;color:#fff;font-size:0.62rem;font-weight:700;padding:1px 5px;border-radius:4px">APP</span>
-                                            <span style="color:#949BA4;font-size:0.72rem">${isEn ? 'Today at' : 'Aujourd\'hui à'} ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                            <span style="font-weight:700;color:#F2F3F5;font-size:0.9rem">ShieldGuard</span>
+                                            <span class="discord-bot-tag">APP</span>
+                                            <span style="color:#949BA4;font-size:0.7rem">${isEn ? 'Today at' : 'Aujourd\'hui à'} ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                                         </div>
-                                        <div id="w-preview-msg" style="margin-bottom:8px;font-size:0.92rem;color:#DBDEE1;line-height:1.4"></div>
-                                        <div class="wcard-preview" id="w-card-preview">
+                                        <div id="w-preview-msg" style="margin-bottom:8px;font-size:0.88rem;color:#DBDEE1;line-height:1.4"></div>
+                                        <div class="wcard-preview style-${esc(selCardStyle)}" id="w-card-preview">
                                             <div class="wcard-overlay" id="w-card-ov-layer"></div>
-                                            <img class="wcard-av" id="w-card-av" src="${esc(session.user.avatar)}" alt="">
-                                            <div class="wcard-title" id="w-card-title-prev">BIENVENUE</div>
-                                            <div class="wcard-user">${esc((session.user.globalName || session.user.username).toUpperCase())}</div>
-                                            <div class="wcard-sub" id="w-card-sub-prev"></div>
+                                            <div class="wcard-inner">
+                                                <img class="wcard-av" id="w-card-av" src="${esc(session.user.avatar)}" alt="">
+                                                <div>
+                                                    <div class="wcard-title" id="w-card-title-prev">BIENVENUE</div>
+                                                    <div class="wcard-user" id="w-card-user-prev">${esc((session.user.globalName || session.user.username).toUpperCase())}</div>
+                                                    <div class="wcard-sub" id="w-card-sub-prev"></div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px" id="w-saved-strip">
-                                <span class="badge ${w.channelId ? 'badge-success' : 'badge-warning'}">📥 ${isEn ? 'Welcome' : 'Bienvenue'}: ${esc((r.textChannels || []).find(ch => ch.id === w.channelId)?.name ? '#' + (r.textChannels || []).find(ch => ch.id === w.channelId).name : (isEn ? 'Not set' : 'Non défini'))}</span>
-                                <span class="badge ${w.leaveChannelId ? 'badge-success' : 'badge-info'}">🚪 ${isEn ? 'Leave' : 'Départ'}: ${esc((r.textChannels || []).find(ch => ch.id === w.leaveChannelId)?.name ? '#' + (r.textChannels || []).find(ch => ch.id === w.leaveChannelId).name : (isEn ? 'Not set' : 'Non défini'))}</span>
-                                <span class="badge badge-info">🖼️ ${w.cardEnabled !== false ? 'PNG 16:9 ACTIF' : 'Embed'}</span>
-                            </div>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-header">
-                                <h3 class="card-title">🏷️ ${isEn ? 'Auto-Roles (Humans & Bots Auto-Detect)' : 'Auto-Rôles (Auto-Détection Humains & Bots)'}</h3>
-                                <span class="badge badge-success">🤖 AUTO</span>
-                            </div>
-                            <p class="muted small" style="margin-top:0">👤 ${isEn ? 'Roles automatically given to Humans:' : 'Rôles attribués automatiquement aux Humains :'}</p>
-                            <div class="tag-list" style="margin-bottom:14px">
-                                ${(r.roles || []).filter(role => !role.dangerous).map(role => {
-                                    const dot = role.color && role.color !== '#000000' ? role.color : '#99AAB5';
-                                    return `<button class="pill ${arMem.has(role.id) ? 'active' : ''}" data-ar-mem="${esc(role.id)}" style="display:inline-flex;align-items:center;gap:6px"><span class="vdiscord-role-dot" style="background:${esc(dot)}"></span>@${esc(role.name)}</button>`;
-                                }).join('')}
-                            </div>
-                            <p class="muted small" style="margin-top:0">🤖 ${isEn ? 'Roles automatically given to Bots:' : 'Rôles attribués automatiquement aux Bots :'}</p>
-                            <div class="tag-list">
-                                ${(r.roles || []).filter(role => !role.dangerous).map(role => {
-                                    const dot = role.color && role.color !== '#000000' ? role.color : '#99AAB5';
-                                    return `<button class="pill ${arBot.has(role.id) ? 'active' : ''}" data-ar-bot="${esc(role.id)}" style="display:inline-flex;align-items:center;gap:6px"><span class="vdiscord-role-dot" style="background:${esc(dot)}"></span>@${esc(role.name)}</button>`;
-                                }).join('')}
-                            </div>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-header">
-                                <h3 class="card-title">🎭 ${isEn ? 'Role Menu Builder (Live Buttons)' : 'Menu de Rôles Interactif (Boutons)'}</h3>
-                                <span class="badge badge-info">MAX 5</span>
-                            </div>
-                            <div class="two-col" style="gap:10px">
-                                <div class="form-group">
-                                    <label class="form-label">📍 ${isEn ? 'Target Channel' : 'Salon cible'}</label>
-                                    <select id="rm-chan" class="select">${channelOptions(r.textChannels, '')}</select>
-                                </div>
-                                <div class="form-group">
-                                    <label class="form-label">✏️ ${isEn ? 'Menu Title' : 'Titre du Menu'}</label>
-                                    <input type="text" id="rm-title" class="input" maxlength="100" value="🎭 ${isEn ? 'Choose your Roles' : 'Choisissez vos Rôles'}">
-                                </div>
-                            </div>
-                            <p class="muted small" style="margin:0 0 8px">${isEn ? 'Select up to 5 safe roles (staff/dangerous roles are automatically protected):' : 'Sélectionnez jusqu\'à 5 rôles sûrs (les rôles staff/dangereux sont automatiquement bloqués) :'}</p>
-                            <div class="tag-list" style="margin-bottom:12px">
-                                ${(r.roles || []).filter(role => !role.dangerous).slice(0, 24).map(role => {
-                                    const dot = role.color && role.color !== '#000000' ? role.color : '#99AAB5';
-                                    return `<button class="pill" data-rm-role="${esc(role.id)}" style="display:inline-flex;align-items:center;gap:6px"><span class="vdiscord-role-dot" style="background:${esc(dot)}"></span>@${esc(role.name)}</button>`;
-                                }).join('')}
-                            </div>
-                            <button class="btn btn-primary btn-sm" id="btn-rm-deploy">🚀 ${isEn ? 'Publish Role Menu to Discord' : 'Publier le Menu de Rôles sur Discord'}</button>
                         </div>
                     </div>
                 </div>
             `;
 
             const repVars = (str) => String(str || '')
-                .replace(/{user}/g, `@${session.user.globalName}`)
-                .replace(/{username}/g, session.user.username)
+                .replace(/{user}/g, simIsBot ? '@ShieldBot' : `@${session.user.globalName}`)
+                .replace(/{username}/g, simIsBot ? 'ShieldBot' : session.user.username)
                 .replace(/{server}/g, d.guild.name)
-                .replace(/{count}/g, String(d.guild.memberCount));
+                .replace(/{count}/g, String(d.guild.memberCount))
+                .replace(/{type}/g, simIsBot ? '🤖 Bot' : '👤 Membre');
 
             const formatDiscordMd = (str) => esc(str)
                 .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
@@ -4160,16 +4217,19 @@
 
                 $('w-preview-msg').innerHTML = formatDiscordMd(repVars(rawMsg || 'Bienvenue {user} sur **{server}** !'));
                 const cardEl = $('w-card-preview');
+                cardEl.className = `wcard-preview style-${selCardStyle}`;
                 cardEl.style.backgroundImage = bgUrl && /^https?:\/\//i.test(bgUrl)
                     ? `url("${bgUrl.replace(/"/g, '')}")`
                     : (CARD_GRADIENTS[theme] || CARD_GRADIENTS.aurora);
                 cardEl.style.boxShadow = selCardStyle === 'neon'
-                    ? `inset 0 0 0 3px ${accent}, 0 0 22px ${accent}55`
-                    : (selCardStyle === 'glass' ? 'inset 0 0 0 2px rgba(255,255,255,0.22), 0 14px 36px rgba(0,0,0,0.55)' : '0 14px 36px rgba(0,0,0,0.55)');
+                    ? `inset 0 0 0 3px ${accent}, 0 0 26px ${accent}66`
+                    : (selCardStyle === 'glass' ? 'inset 0 0 0 1px rgba(255,255,255,0.22), 0 14px 36px rgba(0,0,0,0.55)' : '0 14px 36px rgba(0,0,0,0.55)');
                 $('w-card-ov-layer').style.background = `linear-gradient(180deg, rgba(8,10,16,${(ov * 0.0055).toFixed(2)}), rgba(8,10,16,${Math.min(0.88, ov * 0.01 + 0.2).toFixed(2)}))`;
-                $('w-card-av').style.borderColor = accent;
-                $('w-card-title-prev').style.color = titleColor;
-                $('w-card-title-prev').textContent = repVars(title || (isLeave ? 'AU REVOIR' : 'BIENVENUE')).toUpperCase();
+                $('w-card-av').src = simIsBot ? 'assets/logo.png' : session.user.avatar;
+                $('w-card-av').style.borderColor = selCardStyle === 'gold' ? '#F5C443' : accent;
+                $('w-card-title-prev').style.color = selCardStyle === 'gold' ? '#FDE047' : titleColor;
+                $('w-card-title-prev').textContent = repVars(title || (isLeave ? 'AU REVOIR' : (simIsBot ? 'NOUVEAU BOT' : 'BIENVENUE'))).toUpperCase();
+                $('w-card-user-prev').textContent = (simIsBot ? 'SHIELDBOT' : (session.user.globalName || session.user.username)).toUpperCase();
                 $('w-card-sub-prev').textContent = repVars(sub);
             };
             updateWelcomePreview();
@@ -4204,12 +4264,76 @@
                 showSaveBar('welcome', buildWelcomePayload());
             };
 
+            const bindBgPickers = () => {
+                body.querySelectorAll('[data-bg-pick]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const url = btn.getAttribute('data-bg-pick');
+                        if (previewMode === 'leave') $('w-lcard-bg').value = url;
+                        else $('w-card-bg').value = url;
+                        body.querySelectorAll('[data-bg-pick]').forEach(b => b.classList.toggle('active', b === btn));
+                        emitWelcome();
+                    });
+                });
+            };
+            bindBgPickers();
+
+            body.querySelectorAll('[data-wel-sub]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    welSubTab = btn.getAttribute('data-wel-sub');
+                    window._sgWelSubTab = welSubTab;
+                    body.querySelectorAll('[data-wel-sub]').forEach(b => b.classList.toggle('active', b === btn));
+                    body.querySelectorAll('[data-wel-pane]').forEach(p => {
+                        p.style.display = p.getAttribute('data-wel-pane') === welSubTab ? '' : 'none';
+                    });
+                });
+            });
+
+            body.querySelectorAll('[data-bg-cat]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    bgCatFilter = btn.getAttribute('data-bg-cat');
+                    window._sgBgCat = bgCatFilter;
+                    body.querySelectorAll('[data-bg-cat]').forEach(b => b.classList.toggle('active', b === btn));
+                    const gEl = $('w-bg-gallery');
+                    if (gEl) { gEl.innerHTML = renderBgGallery(); bindBgPickers(); }
+                });
+            });
+
+            $('w-sim-human')?.addEventListener('click', () => {
+                simIsBot = false;
+                $('w-sim-human').classList.add('active');
+                $('w-sim-bot').classList.remove('active');
+                updateWelcomePreview();
+            });
+            $('w-sim-bot')?.addEventListener('click', () => {
+                simIsBot = true;
+                $('w-sim-bot').classList.add('active');
+                $('w-sim-human').classList.remove('active');
+                updateWelcomePreview();
+            });
+
+            const syncModeVisibility = () => {
+                const isLeave = previewMode === 'leave';
+                $('w-mode-welcome')?.classList.toggle('active', !isLeave);
+                $('w-mode-leave')?.classList.toggle('active', isLeave);
+                $('w-panel-welcome')?.classList.toggle('hidden', isLeave);
+                $('w-panel-leave')?.classList.toggle('hidden', !isLeave);
+                $('w-card-bg')?.classList.toggle('hidden', isLeave);
+                $('w-lcard-bg')?.classList.toggle('hidden', !isLeave);
+                $('w-card-accent')?.classList.toggle('hidden', isLeave);
+                $('w-lcard-accent')?.classList.toggle('hidden', !isLeave);
+                const gEl = $('w-bg-gallery');
+                if (gEl) { gEl.innerHTML = renderBgGallery(); bindBgPickers(); }
+                updateWelcomePreview();
+            };
+
+            $('w-mode-welcome')?.addEventListener('click', () => { previewMode = 'welcome'; window._sgWelMode = 'welcome'; syncModeVisibility(); });
+            $('w-mode-leave')?.addEventListener('click', () => { previewMode = 'leave'; window._sgWelMode = 'leave'; syncModeVisibility(); });
+
             $('btn-test-welcome')?.addEventListener('click', async () => {
                 const isLeave = previewMode === 'leave';
                 const chId = isLeave ? ($('w-lchan').value || $('w-chan').value) : $('w-chan').value;
                 if (!chId) return toast(isEn ? 'Select a target channel first!' : 'Sélectionnez d\'abord un salon cible !', 'error');
                 try {
-                    // Sauvegarde d'abord la config actuelle en temps réel, puis envoie le test
                     await API.saveGuildSection(activeGuildId, 'welcome', buildWelcomePayload());
                     hideSaveBar();
                     activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', {
@@ -4222,41 +4346,11 @@
                 } catch (err) { toast(err.message, 'error'); }
             });
 
-            $('w-mode-welcome')?.addEventListener('click', () => {
-                previewMode = 'welcome';
-                $('w-mode-welcome').classList.add('active');
-                $('w-mode-leave').classList.remove('active');
-                $('w-panel-welcome').classList.remove('hidden');
-                $('w-panel-leave').classList.add('hidden');
-                updateWelcomePreview();
-            });
-            $('w-mode-leave')?.addEventListener('click', () => {
-                previewMode = 'leave';
-                $('w-mode-leave').classList.add('active');
-                $('w-mode-welcome').classList.remove('active');
-                $('w-panel-leave').classList.remove('hidden');
-                $('w-panel-welcome').classList.add('hidden');
-                updateWelcomePreview();
-            });
             body.querySelectorAll('[data-w-tpl]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    if ($('w-msg')) $('w-msg').value = btn.getAttribute('data-w-tpl');
-                    emitWelcome();
-                });
+                btn.addEventListener('click', () => { if ($('w-msg')) $('w-msg').value = btn.getAttribute('data-w-tpl'); emitWelcome(); });
             });
             body.querySelectorAll('[data-wl-tpl]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    if ($('w-lmsg')) $('w-lmsg').value = btn.getAttribute('data-wl-tpl');
-                    emitWelcome();
-                });
-            });
-            body.querySelectorAll('[data-bg-pick]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const url = btn.getAttribute('data-bg-pick');
-                    if (previewMode === 'leave') $('w-lcard-bg').value = url;
-                    else $('w-card-bg').value = url;
-                    emitWelcome();
-                });
+                btn.addEventListener('click', () => { if ($('w-lmsg')) $('w-lmsg').value = btn.getAttribute('data-wl-tpl'); emitWelcome(); });
             });
             body.querySelectorAll('[data-card-style]').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -4267,15 +4361,10 @@
             });
             body.querySelectorAll('[data-w-theme]').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    selTheme = btn.getAttribute('data-w-theme');
+                    const k = btn.getAttribute('data-w-theme');
+                    if (previewMode === 'leave') selLeaveTheme = k;
+                    else selTheme = k;
                     body.querySelectorAll('[data-w-theme]').forEach(b => b.classList.toggle('active', b === btn));
-                    emitWelcome();
-                });
-            });
-            body.querySelectorAll('[data-wl-theme]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    selLeaveTheme = btn.getAttribute('data-wl-theme');
-                    body.querySelectorAll('[data-wl-theme]').forEach(b => b.classList.toggle('active', b === btn));
                     emitWelcome();
                 });
             });
