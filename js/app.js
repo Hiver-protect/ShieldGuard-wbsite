@@ -4675,6 +4675,37 @@
             } catch {}
         }, 2500);
 
+        // Thème visuel global V4 (Sapphire / Obsidian / Cyber)
+        const SITE_THEMES = [
+            { id: 'sapphire', ico: '🌌', lbl: 'Sapphire' },
+            { id: 'obsidian', ico: '🖤', lbl: 'Obsidian' },
+            { id: 'cyber',    ico: '⚡', lbl: 'Cyber' }
+        ];
+        const applySiteTheme = (themeId) => {
+            const th = SITE_THEMES.find(x => x.id === themeId) || SITE_THEMES[0];
+            document.documentElement.setAttribute('data-theme', th.id);
+            localStorage.setItem('sg_site_theme', th.id);
+            if ($('theme-cycle-ico')) $('theme-cycle-ico').textContent = th.ico;
+            if ($('theme-cycle-lbl')) $('theme-cycle-lbl').textContent = th.lbl;
+            return th;
+        };
+        applySiteTheme(localStorage.getItem('sg_site_theme') || 'sapphire');
+        $('btn-theme-cycle')?.addEventListener('click', () => {
+            const cur = document.documentElement.getAttribute('data-theme') || 'sapphire';
+            const idx = SITE_THEMES.findIndex(x => x.id === cur);
+            const next = applySiteTheme(SITE_THEMES[(idx + 1) % SITE_THEMES.length].id);
+            toast(`${next.ico} Thème ${next.lbl} activé !`);
+        });
+
+        // Effet Spotlight Curseur sur toutes les cartes (Apple/Linear Glass)
+        document.addEventListener('pointermove', (e) => {
+            const card = e.target?.closest?.('.card, .pillar-card, .guild-card, .cmd-card, .bento-card, .dash-bento-tile');
+            if (!card) return;
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${Math.round(e.clientX - rect.left)}px`);
+            card.style.setProperty('--my', `${Math.round(e.clientY - rect.top)}px`);
+        }, { passive: true });
+
         router();
     }
 

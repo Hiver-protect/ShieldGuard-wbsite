@@ -3006,6 +3006,242 @@ input[type="range"]::-webkit-slider-thumb {
     .log-grid-6 { grid-template-columns: 1fr; }
 }
 
+/* =====================================================================
+   SHIELDGUARD V4 — MIDNIGHT SAPPHIRE & CRIMSON GLASS (GLOBAL REDESIGN)
+   Harmonized with the ShieldGuard Mascot Logo • 3 Switchable Themes
+   ===================================================================== */
+:root,
+html[data-theme="sapphire"] {
+    --bg: #040814;
+    --bg-canvas-1: rgba(30, 64, 145, 0.28);
+    --bg-canvas-2: rgba(237, 66, 69, 0.16);
+    --bg-canvas-3: rgba(56, 189, 248, 0.11);
+    --surface-1: rgba(11, 18, 36, 0.84);
+    --surface-2: rgba(7, 12, 26, 0.92);
+    --surface-border: rgba(148, 185, 255, 0.13);
+    --surface-border-hover: rgba(148, 185, 255, 0.28);
+    --spotlight-color: rgba(96, 165, 250, 0.13);
+    --nav-bg: rgba(8, 14, 29, 0.78);
+    --accent: #ED4245;
+    --accent-rgb: 237, 66, 69;
+    --accent-2: #3B82F6;
+    --accent-2-rgb: 59, 130, 246;
+}
+
+html[data-theme="obsidian"] {
+    --bg: #05060A;
+    --bg-canvas-1: rgba(237, 66, 69, 0.16);
+    --bg-canvas-2: rgba(99, 102, 241, 0.14);
+    --bg-canvas-3: rgba(255, 255, 255, 0.04);
+    --surface-1: rgba(16, 18, 26, 0.86);
+    --surface-2: rgba(10, 11, 17, 0.94);
+    --surface-border: rgba(255, 255, 255, 0.09);
+    --surface-border-hover: rgba(255, 255, 255, 0.2);
+    --spotlight-color: rgba(237, 66, 69, 0.12);
+    --nav-bg: rgba(10, 12, 18, 0.82);
+    --accent: #ED4245;
+    --accent-rgb: 237, 66, 69;
+    --accent-2: #A855F7;
+    --accent-2-rgb: 168, 85, 247;
+}
+
+html[data-theme="cyber"] {
+    --bg: #030912;
+    --bg-canvas-1: rgba(6, 182, 212, 0.22);
+    --bg-canvas-2: rgba(168, 85, 247, 0.2);
+    --bg-canvas-3: rgba(16, 185, 129, 0.12);
+    --surface-1: rgba(10, 19, 34, 0.84);
+    --surface-2: rgba(6, 11, 22, 0.92);
+    --surface-border: rgba(56, 189, 248, 0.16);
+    --surface-border-hover: rgba(56, 189, 248, 0.36);
+    --spotlight-color: rgba(34, 211, 238, 0.14);
+    --nav-bg: rgba(6, 14, 26, 0.8);
+    --accent: #06B6D4;
+    --accent-rgb: 6, 182, 212;
+    --accent-2: #A855F7;
+    --accent-2-rgb: 168, 85, 247;
+}
+
+/* Signature Multi-Layer Aurora Mesh Backdrop */
+body {
+    background: var(--bg) !important;
+    background-image:
+        radial-gradient(ellipse 68% 48% at 14% -6%, var(--bg-canvas-1), transparent 65%),
+        radial-gradient(ellipse 56% 44% at 88% 4%, var(--bg-canvas-2), transparent 62%),
+        radial-gradient(ellipse 48% 36% at 50% 102%, var(--bg-canvas-3), transparent 68%) !important;
+    background-attachment: fixed !important;
+}
+
+.bg-artwork, .bg-orb-1, .bg-orb-2 {
+    opacity: 0.22 !important;
+    filter: blur(72px) saturate(140%) !important;
+}
+
+.bg-grid {
+    background-image:
+        linear-gradient(rgba(148, 185, 255, 0.038) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 185, 255, 0.038) 1px, transparent 1px) !important;
+    background-size: 46px 46px !important;
+    mask-image: radial-gradient(ellipse 85% 65% at 50% 15%, #000 35%, transparent 100%) !important;
+}
+
+/* Floating Pill-Glass Navigation Bar */
+.navbar {
+    position: sticky;
+    top: 12px;
+    z-index: 100;
+    max-width: 1420px;
+    width: calc(100% - 28px);
+    margin: 12px auto 0;
+    border-radius: 18px;
+    background: var(--nav-bg) !important;
+    border: 1px solid var(--surface-border) !important;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    backdrop-filter: blur(24px) saturate(165%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
+}
+.nav-hairline {
+    background: linear-gradient(90deg, transparent 5%, rgba(var(--accent-2-rgb), 0.55) 35%, rgba(var(--accent-rgb), 0.7) 65%, transparent 95%) !important;
+    height: 1.5px !important;
+    border-radius: 18px 18px 0 0;
+}
+.nav-inner {
+    padding: 10px 18px !important;
+}
+
+.nav-link {
+    border-radius: 10px !important;
+    padding: 7px 13px !important;
+    font-weight: 600 !important;
+    transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease !important;
+}
+.nav-link:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: #fff !important;
+}
+.nav-link.active {
+    background: linear-gradient(135deg, rgba(var(--accent-2-rgb), 0.2), rgba(var(--accent-rgb), 0.16)) !important;
+    border: 1px solid rgba(var(--accent-2-rgb), 0.35) !important;
+    color: #fff !important;
+    box-shadow: 0 4px 16px rgba(var(--accent-2-rgb), 0.18) !important;
+}
+
+.brand-name {
+    background: linear-gradient(90deg, #FFFFFF 0%, #BFD9FF 65%, #FF9B9D 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 900 !important;
+    letter-spacing: -0.025em !important;
+}
+.brand-badge {
+    background: linear-gradient(135deg, rgba(var(--accent-2-rgb), 0.25), rgba(var(--accent-rgb), 0.25)) !important;
+    border: 1px solid rgba(148, 185, 255, 0.28) !important;
+    color: #dbeafe !important;
+}
+
+/* Global Interactive Spotlight Cards (Linear / Apple Glass Style) */
+.card, .pillar-card, .guild-card, .cmd-card, .bento-card, .dash-bento-tile, .dash-sidebar, .dash-topbar, .tk-toolbar {
+    background: linear-gradient(180deg, var(--surface-1) 0%, var(--surface-2) 100%) !important;
+    border: 1px solid var(--surface-border) !important;
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
+}
+
+.card, .pillar-card, .guild-card, .cmd-card, .bento-card, .dash-bento-tile {
+    position: relative;
+    overflow: hidden;
+}
+.card::before, .pillar-card::before, .guild-card::before, .cmd-card::before, .bento-card::before, .dash-bento-tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, -20%), var(--spotlight-color), transparent 55%);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+    z-index: 0;
+}
+.card:hover::before, .pillar-card:hover::before, .guild-card:hover::before, .cmd-card:hover::before, .bento-card:hover::before, .dash-bento-tile:hover::before {
+    opacity: 1;
+}
+.card > *, .pillar-card > *, .guild-card > *, .cmd-card > *, .bento-card > *, .dash-bento-tile > * {
+    position: relative;
+    z-index: 1;
+}
+.card:hover, .pillar-card:hover, .guild-card:hover, .cmd-card:hover, .bento-card:hover, .dash-bento-tile:hover {
+    border-color: var(--surface-border-hover) !important;
+}
+
+/* Signature Hero Typography & Badges */
+.hero-centered h1, .hero h1 {
+    background: linear-gradient(180deg, #FFFFFF 30%, #BBD4FA 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.04em !important;
+}
+.hero-eyebrow, .hero-badge {
+    background: linear-gradient(90deg, rgba(var(--accent-2-rgb), 0.16), rgba(var(--accent-rgb), 0.14)) !important;
+    border: 1px solid rgba(148, 185, 255, 0.25) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+/* Elevated Dual-Tone Primary Buttons */
+.btn-primary {
+    background: linear-gradient(135deg, var(--accent) 0%, #c82333 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow: 0 10px 26px rgba(var(--accent-rgb), 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+}
+html[data-theme="cyber"] .btn-primary {
+    background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%) !important;
+}
+.btn-secondary {
+    background: rgba(148, 185, 255, 0.07) !important;
+    border: 1px solid var(--surface-border) !important;
+    color: #e6efff !important;
+}
+.btn-secondary:hover {
+    background: rgba(148, 185, 255, 0.14) !important;
+    border-color: var(--surface-border-hover) !important;
+}
+
+/* Theme Cycle Button in Navbar */
+.theme-cycle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--surface-border);
+    background: rgba(255, 255, 255, 0.04);
+    color: #dbeafe;
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+.theme-cycle-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--surface-border-hover);
+    transform: translateY(-1px);
+}
+
+/* Crisp Glass Footer */
+.site-footer, footer {
+    border-top: 1px solid var(--surface-border) !important;
+    background: linear-gradient(180deg, transparent 0%, rgba(4, 8, 20, 0.85) 100%) !important;
+}
+
+@media (max-width: 780px) {
+    .navbar {
+        top: 6px;
+        width: calc(100% - 14px);
+        border-radius: 14px;
+    }
+    .theme-cycle-label { display: none; }
+}
+
 /* Custom Mascot Brand Logo */
 .brand-logo-img {
     background: transparent !important;
