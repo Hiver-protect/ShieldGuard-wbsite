@@ -427,6 +427,25 @@ function applyOptimisticOverviewPatch(overview, section, body, actorName = null)
             if (m) m.timedOut = false;
         } else if ((body.action === 'member_kick' || body.action === 'member_ban') && body.userId && Array.isArray(next.members)) {
             next.members = next.members.filter(x => x.id !== body.userId);
+        } else if (body.action === 'music_volume' && next.music) {
+            next.music.volume = Math.min(150, Math.max(0, Number(body.volume) || 80));
+        } else if (body.action === 'music_pause' && next.music) {
+            next.music.paused = true;
+        } else if (body.action === 'music_resume' && next.music) {
+            next.music.paused = false;
+        } else if (body.action === 'music_stop' && next.music) {
+            next.music.current = null;
+            next.music.queue = [];
+            next.music.paused = false;
+        } else if (body.action === 'music_toggle_247' && next.music) {
+            next.music.mode247 = !next.music.mode247;
+        } else if (body.action === 'music_playlist' && next.music && body.playlistId) {
+            const pl = (next.music.playlists || []).find(p => p.id === body.playlistId);
+            if (pl) {
+                next.music.current = { title: pl.name, source: 'Radio 24/7', requestedBy: actorName || 'Dashboard' };
+                next.music.paused = false;
+                next.music.connected = true;
+            }
         }
     }
 
