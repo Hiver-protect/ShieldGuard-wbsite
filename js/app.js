@@ -3510,22 +3510,26 @@
 
         window.addEventListener('hashchange', router);
 
-        // Synchro bidirectionnelle : toute modif faite sur Discord (ou par un autre admin) se reflète en direct
+        // Synchro bidirectionnelle : toute modif faite sur Discord se reflète sans recharger ni faire sauter le scroll
         API.onGuildUpdated(async (evt) => {
             if (!activeGuildId || evt.guildId !== activeGuildId) return;
             if (!window.location.hash.startsWith('#dashboard/')) return;
-            if (draftSection) return; // ne jamais écraser des modifications non enregistrées
+            if (draftSection || evt.source === 'web') return;
+            const activeEl = document.activeElement;
+            if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT')) return;
             try {
                 const fresh = await API.getGuildOverview(activeGuildId);
                 activeGuildData = fresh;
-                renderDashboardFrame();
+                const sy = window.scrollY;
+                renderDashTabBody();
+                window.scrollTo(0, sy);
                 if (evt.source === 'discord') {
                     toast(lang === 'en' ? '🔄 Updated live from Discord' : '🔄 Mis à jour en direct depuis Discord');
                 }
             } catch {}
         });
 
-        // Après une modif web, repasse le badge en "Synchronisé" une fois confirmé par le bot (≤ 3s)
+        // Après une modif web, repasse le badge en "En direct" sans jamais reconstruire toute la page
         setInterval(async () => {
             if (!activeGuildId || !window.location.hash.startsWith('#dashboard/')) return;
             const chip = $('guild-sync-chip');
@@ -3534,7 +3538,9 @@
                 const fresh = await API.getGuildOverview(activeGuildId);
                 if (fresh.syncStatus !== 'syncing') {
                     activeGuildData = fresh;
-                    renderDashboardFrame();
+                    chip.classList.remove('syncing');
+                    const txt = $('guild-sync-text');
+                    if (txt) txt.textContent = lang === 'en' ? 'Live (just now)' : 'En direct (à l\'instant)';
                 }
             } catch {}
         }, 2500);
