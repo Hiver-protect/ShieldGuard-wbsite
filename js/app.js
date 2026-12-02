@@ -5310,6 +5310,205 @@
     }
 
     // ==========================================
+    // 👑 PAGE PREMIUM & VIP (BIENTÔT DISPONIBLE)
+    // ==========================================
+    function renderPremium() {
+        const isEn = lang === 'en';
+        let billing = window._sgPremBilling || 'monthly';
+        const isWaitlisted = localStorage.getItem('sg_vip_waitlist') === '1';
+
+        const EXCLUSIVE_FEATURES = [
+            { ico: '🧠', tag: 'IA', tier: 'PREMIUM', title: isEn ? 'AI Auto-Moderation (GPT/Gemini)' : 'Auto-Modération IA Temps Réel', desc: isEn ? 'Detects toxicity, hidden scams, phishing & hate speech contextually in FR/EN before members even see it.' : 'Détecte la toxicité, arnaques cachées, phishing et harcèlement par contexte en FR/EN avant tout dégât.' },
+            { ico: '🤖', tag: 'BRANDING', tier: 'VIP ELITE', title: isEn ? 'Custom Bot Branding (White-Label)' : 'Bot 100% Personnalisé (Nom & Avatar)', desc: isEn ? 'Customize ShieldGuard\'s username, avatar, banner, bio and Discord presence exclusively for your server.' : 'Changez le nom, l\'avatar, la bannière, la bio et le statut Discord du bot exclusivement sur votre serveur.' },
+            { ico: '🎧', tag: 'AUDIO DSP', tier: 'PREMIUM', title: isEn ? 'Hi-Fi 320kbps + Live Audio Filters' : 'Audio Hi-Fi 320 kbps & Filtres DSP', desc: isEn ? 'BassBoost, 10-band Equalizer, 8D Spatial, Nightcore, Auto-DJ & unlimited custom playlists (100+ tracks).' : 'BassBoost, Égaliseur 10 bandes, Audio 8D, Nightcore, Auto-DJ IA & playlists custom illimitées.' },
+            { ico: '⚡', tag: 'SHARD', tier: 'VIP ELITE', title: isEn ? 'Dedicated Private Shard (<15ms)' : 'Shard Privé Dédié Ultra-Rapide (<15ms)', desc: isEn ? 'Zero shared queue, instant command execution, dedicated CPU & 99.99% uptime SLA.' : 'Zéro file partagée, exécution instantanée, CPU dédié et SLA 99.99% garanti 24/7.' },
+            { ico: '🛡️', tag: 'IA DEFENSE', tier: 'VIP ELITE', title: isEn ? 'Predictive Anti-Raid & Global Banlist' : 'Anti-Raid IA Prédictif & Global Banlist', desc: isEn ? 'Blocks known raid networks, self-bots & alt farms across the ShieldGuard network before they join.' : 'Bloque automatiquement les réseaux de raiders et comptes alt connus avant même leur arrivée.' },
+            { ico: '💾', tag: 'CLOUD', tier: 'PREMIUM', title: isEn ? 'Scheduled Cloud Backups (Every 6h)' : 'Backups Cloud Auto Planifiées (6h)', desc: isEn ? 'Unlimited encrypted server snapshots with 1-click selective restore (roles, channels or permissions).' : 'Snapshots chiffrés illimités avec restauration sélective (rôles, salons ou permissions en 1 clic).' },
+            { ico: '📄', tag: 'TICKETS', tier: 'PREMIUM', title: isEn ? 'Unlimited HTML/PDF Ticket Transcripts' : 'Transcripts Tickets HTML/PDF Illimités', desc: isEn ? 'Permanent cloud web archive of every closed ticket + live staff response-time analytics.' : 'Archive web permanente de chaque ticket fermé + statistiques de temps de réponse du staff.' },
+            { ico: '🎨', tag: 'CARDS GIF', tier: 'PREMIUM', title: isEn ? 'Animated GIF Welcome & Rank Cards' : 'Cartes Bienvenue & Rang Animées (GIF)', desc: isEn ? 'Upload custom animated GIFs, custom fonts and multi-layer badges for Welcome & /level rank.' : 'Importez des fonds GIF animés, polices personnalisées et badges VIP pour Bienvenue & /level rank.' },
+            { ico: '🔗', tag: 'API', tier: 'VIP ELITE', title: isEn ? 'Private REST API & Custom Webhooks' : 'API Privée & Webhooks (FiveM / Roblox)', desc: isEn ? 'Connect your Tebex store, FiveM server, Roblox game or website directly to ShieldGuard Economy & Roles.' : 'Connectez votre boutique Tebex, serveur FiveM, jeu Roblox ou site web directement à l\'Économie & Rôles.' },
+            { ico: '🎙️', tag: 'VOICE AI', tier: 'VIP ELITE', title: isEn ? 'Voice Meeting AI Summary & Priority 24/7' : 'Résumé IA Vocal & Support VIP 24/7', desc: isEn ? 'Automatic staff meeting recaps + direct priority channel with the ShieldGuard dev team.' : 'Résumés automatiques de réunions staff + accès direct prioritaire à l\'équipe ShieldGuard 24/7.' }
+        ];
+
+        const draw = () => {
+            const pPrice = billing === 'yearly' ? '3.75$' : '4.99$';
+            const vPrice = billing === 'yearly' ? '7.49$' : '9.99$';
+            const perLbl = isEn ? '/ month' : '/ mois';
+
+            root.innerHTML = `
+                <div class="container">
+                    <section class="prem-hero">
+                        <div class="prem-soon-pill">⏳ ${isEn ? 'COMING SOON — EARLY ACCESS OPENING SOON' : 'BIENTÔT DISPONIBLE — ACCÈS ANTICIPÉ VIP'}</div>
+                        <h1 class="prem-title">${isEn ? 'Unlock ShieldGuard Premium & VIP Elite' : 'Passez au Niveau Supérieur : Premium & VIP'}</h1>
+                        <p class="prem-sub">${isEn
+                            ? 'Exclusive next-generation AI defense, custom bot branding, Hi-Fi DSP audio, private shards and cloud automation — built for ambitious Discord communities.'
+                            : 'Des fonctionnalités exclusives nouvelle génération que la version gratuite n\'a pas : Modération IA, Bot 100% Personnalisé, Audio Hi-Fi DSP, Shards privés et API FiveM/Roblox.'}</p>
+                        <div class="prem-billing-toggle">
+                            <button type="button" class="prem-bill-btn ${billing === 'monthly' ? 'active' : ''}" data-bill="monthly">${isEn ? 'Monthly' : 'Mensuel'}</button>
+                            <button type="button" class="prem-bill-btn ${billing === 'yearly' ? 'active' : ''}" data-bill="yearly">${isEn ? 'Yearly' : 'Annuel'} <span style="color:#4ADE80;margin-left:4px">-25%</span></button>
+                        </div>
+                    </section>
+
+                    <!-- 3 ARCHITECTURAL PRICING CARDS -->
+                    <section class="prem-grid">
+                        <!-- FREE -->
+                        <div class="prem-card">
+                            <div class="prem-tier-head">
+                                <strong style="font-size:1.08rem">🛡️ Starter</strong>
+                                <span class="badge badge-success">${isEn ? 'ACTIVE NOW' : 'ACTIF'}</span>
+                            </div>
+                            <div class="muted small">${isEn ? 'Everything included today, 100% free.' : 'Déjà inclus aujourd\'hui, 100% gratuit.'}</div>
+                            <div class="prem-price-row">
+                                <span class="prem-price">0$</span>
+                                <span class="muted small">${isEn ? 'forever' : 'pour toujours'}</span>
+                            </div>
+                            <ul class="prem-perks">
+                                <li><span>✅</span><span>56 Commandes FR/EN & Setup 1-Clic</span></li>
+                                <li><span>✅</span><span>Anti-Raid, Anti-Nuke, ServerGuard & Quarantaine</span></li>
+                                <li><span>✅</span><span>12 Playlists Master + 10 Radios + Playlists Custom</span></li>
+                                <li><span>✅</span><span>Tickets Pro Studio V3, Économie, Shop & XP Vocal</span></li>
+                                <li><span>✅</span><span>Cartes PNG HD (Bienvenue & /level rank)</span></li>
+                                <li><span>✅</span><span>Logs 6 Flux + Vocaux Privés + Dashboard Live</span></li>
+                            </ul>
+                            <a href="#profile" class="btn btn-secondary btn-full">${isEn ? 'Open Free Dashboard' : 'Ouvrir le Dashboard Gratuit'}</a>
+                        </div>
+
+                        <!-- PREMIUM -->
+                        <div class="prem-card is-premium">
+                            <div class="prem-tier-head">
+                                <strong style="font-size:1.08rem">⚡ Premium</strong>
+                                <span class="badge badge-warning">⏳ ${isEn ? 'SOON' : 'BIENTÔT'}</span>
+                            </div>
+                            <div class="muted small">${isEn ? 'AI moderation, Hi-Fi DSP audio & cloud automation.' : 'Modération IA, Audio Hi-Fi DSP & automatisation Cloud.'}</div>
+                            <div class="prem-price-row">
+                                <span class="prem-price">${pPrice}</span>
+                                <span class="muted small">${perLbl}</span>
+                            </div>
+                            <ul class="prem-perks">
+                                <li><span>⚡</span><span><strong>Tout Starter + jusqu'à 3 serveurs</strong></span></li>
+                                <li><span>🧠</span><span>Auto-Modération IA (Anti-Toxicité & Anti-Scam)</span></li>
+                                <li><span>🎧</span><span>Audio Hi-Fi 320 kbps + BassBoost / 8D / Égaliseur</span></li>
+                                <li><span>💾</span><span>Backups Cloud Automatiques (toutes les 6h, illimitées)</span></li>
+                                <li><span>📄</span><span>Transcripts Tickets HTML/PDF Cloud Illimités</span></li>
+                                <li><span>🎨</span><span>Cartes Bienvenue & Rang Animées (GIF Custom)</span></li>
+                            </ul>
+                            <button type="button" class="btn btn-primary btn-full" data-join-waitlist="premium" disabled style="opacity:0.92;cursor:not-allowed">🔒 ${isEn ? 'Coming Soon — Not Available Yet' : 'Bientôt Disponible'}</button>
+                        </div>
+
+                        <!-- VIP ELITE -->
+                        <div class="prem-card is-vip">
+                            <div class="prem-tier-head">
+                                <strong style="font-size:1.08rem;color:#FDE047">👑 VIP Elite</strong>
+                                <span class="badge" style="background:rgba(245,196,67,0.18);color:#FDE047;border:1px solid rgba(245,196,67,0.45)">⏳ ${isEn ? 'SOON' : 'BIENTÔT'}</span>
+                            </div>
+                            <div class="muted small">${isEn ? 'Custom bot branding, private shard & API access.' : 'Bot 100% à votre image, shard dédié & API privée.'}</div>
+                            <div class="prem-price-row">
+                                <span class="prem-price" style="color:#FDE047">${vPrice}</span>
+                                <span class="muted small">${perLbl}</span>
+                            </div>
+                            <ul class="prem-perks">
+                                <li><span>👑</span><span><strong>Tout Premium + jusqu'à 10 serveurs</strong></span></li>
+                                <li><span>🤖</span><span><strong>Bot Personnalisé</strong> (Nom, Avatar, Bannière & Statut)</span></li>
+                                <li><span>⚡</span><span>Shard Privé Dédié (&lt;15ms, 99.99% SLA)</span></li>
+                                <li><span>🛡️</span><span>Anti-Raid IA Prédictif + Global Banlist Inter-Serveurs</span></li>
+                                <li><span>🔗</span><span>API REST Privée & Webhooks (Tebex, FiveM, Roblox)</span></li>
+                                <li><span>🎙️</span><span>Résumé IA Vocal & Support VIP Prioritaire 24/7</span></li>
+                            </ul>
+                            <button type="button" class="btn btn-secondary btn-full" style="border-color:rgba(245,196,67,0.45);color:#FDE047;opacity:0.92;cursor:not-allowed" disabled>👑 ${isEn ? 'VIP Coming Soon' : 'VIP Bientôt Disponible'}</button>
+                        </div>
+                    </section>
+
+                    <!-- 10 EXCLUSIVE UPCOMING FEATURES -->
+                    <div class="section-head" style="margin-bottom:18px">
+                        <div>
+                            <h2 style="margin:0 0 4px">🚀 ${isEn ? '10 Exclusive Features Coming to Premium & VIP' : '10 Fonctions Exclusives Premium & VIP (Inédites sur le Bot)'}</h2>
+                            <div class="muted small">${isEn ? 'Next-generation capabilities currently in development — not included in the free tier.' : 'Des technologies avancées en cours de finalisation, réservées aux offres Premium & VIP.'}</div>
+                        </div>
+                    </div>
+                    <section class="prem-feat-grid">
+                        ${EXCLUSIVE_FEATURES.map(f => `
+                            <div class="prem-feat-card">
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                                    <span style="font-size:1.35rem">${f.ico}</span>
+                                    <div style="display:flex;gap:5px">
+                                        <span class="badge badge-info" style="font-size:0.64rem">${f.tag}</span>
+                                        <span class="badge" style="font-size:0.64rem;${f.tier === 'VIP ELITE' ? 'background:rgba(245,196,67,0.16);color:#FDE047;border:1px solid rgba(245,196,67,0.35)' : 'background:rgba(244,63,94,0.14);color:#FDA4AF;border:1px solid rgba(244,63,94,0.3)'}">${f.tier}</span>
+                                    </div>
+                                </div>
+                                <div style="font-weight:700;font-size:0.94rem;color:#fff;margin-bottom:6px">${esc(f.title)}</div>
+                                <div class="muted small" style="line-height:1.5">${esc(f.desc)}</div>
+                            </div>
+                        `).join('')}
+                    </section>
+
+                    <!-- COMPARISON MATRIX -->
+                    <div class="prem-table-wrap">
+                        <table class="prem-table">
+                            <thead>
+                                <tr>
+                                    <th>${isEn ? 'Feature' : 'Fonctionnalité'}</th>
+                                    <th>🛡️ Starter</th>
+                                    <th>⚡ Premium</th>
+                                    <th style="color:#FDE047">👑 VIP Elite</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${[
+                                    [isEn ? 'Servers Included' : 'Serveurs inclus', '1', '3', '10'],
+                                    [isEn ? 'AI Auto-Moderation (Toxicity & Scam)' : 'Auto-Modération IA (Toxicité & Arnaques)', '—', '✅', '✅'],
+                                    [isEn ? 'Audio Quality & Live DSP Filters' : 'Qualité Audio & Filtres DSP (BassBoost/8D)', 'Standard', '320 kbps + DSP', '320 kbps + Prioritaire'],
+                                    [isEn ? 'Custom Playlists Limit' : 'Playlists Custom par serveur', '15', 'Illimitées', 'Illimitées'],
+                                    [isEn ? 'Cloud Auto-Backups' : 'Backups Cloud Automatiques', 'Manuel (15)', 'Auto 6h (Illimité)', 'Auto 1h + Sélectif'],
+                                    [isEn ? 'Animated GIF Welcome & Rank Cards' : 'Cartes Bienvenue & Rang GIF Animées', 'PNG HD', '✅ GIF HD', '✅ GIF 4K + Polices'],
+                                    [isEn ? 'Custom Bot Branding (Name & Avatar)' : 'Bot Personnalisé (Nom, Avatar, Statut)', '—', '—', '✅ Complet'],
+                                    [isEn ? 'Dedicated Private Shard (<15ms)' : 'Shard Privé Dédié (<15ms)', '—', '—', '✅ 99.99% SLA'],
+                                    [isEn ? 'Private API & FiveM / Roblox Webhooks' : 'API Privée & Webhooks FiveM / Roblox', '—', '—', '✅ Illimité'],
+                                    [isEn ? 'Priority Support 24/7' : 'Support Prioritaire 24/7', 'Standard', 'Prioritaire', '👑 VIP Direct']
+                                ].map(([name, a, b, c]) => `
+                                    <tr>
+                                        <td style="font-weight:600;color:#f4f4f5">${name}</td>
+                                        <td class="muted">${a}</td>
+                                        <td>${b}</td>
+                                        <td style="color:#FDE047;font-weight:600">${c}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- EARLY VIP WAITLIST BANNER -->
+                    <section class="prem-waitlist-banner">
+                        <div style="max-width:580px">
+                            <div style="font-weight:800;font-size:1.15rem;color:#fff;margin-bottom:4px">🔔 ${isEn ? 'Get -30% Early VIP Access at Launch!' : 'Recevez -30% Early VIP dès l\'ouverture !'}</div>
+                            <div class="muted small">${isEn ? 'Reserve your spot on the VIP waitlist and join our official Discord Support server to be notified first.' : 'Réservez votre place sur la liste d\'attente VIP et rejoignez le serveur Support pour obtenir le badge Early VIP dès le lancement.'}</div>
+                        </div>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap">
+                            <button type="button" class="btn btn-primary" id="btn-vip-waitlist">${isWaitlisted ? '✅ Inscrit sur la liste VIP !' : (isEn ? '🔔 Join VIP Waitlist' : '🔔 S\'inscrire à la Liste VIP')}</button>
+                            <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="btn btn-secondary">💬 ${isEn ? 'Support Server' : 'Serveur Support'}</a>
+                        </div>
+                    </section>
+                </div>
+            `;
+
+            root.querySelectorAll('[data-bill]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    billing = btn.getAttribute('data-bill');
+                    window._sgPremBilling = billing;
+                    draw();
+                });
+            });
+            $('btn-vip-waitlist')?.addEventListener('click', () => {
+                localStorage.setItem('sg_vip_waitlist', '1');
+                const btn = $('btn-vip-waitlist');
+                if (btn) btn.textContent = '✅ Inscrit sur la liste VIP !';
+                toast('👑 Vous êtes inscrit sur la liste d\'attente VIP (-30% au lancement) !');
+            });
+        };
+
+        draw();
+    }
+
+    // ==========================================
     // 🚦 SPA ROUTER & INIT
     // ==========================================
     async function router() {
@@ -5326,6 +5525,7 @@
         window.scrollTo({ top: 0, behavior: 'instant' });
         if (route === 'commands') return await renderCommands();
         if (route === 'status') return renderStatus();
+        if (route === 'premium') return renderPremium();
         if (route === 'profile') return await renderProfile();
         if (route === 'dashboard' && param) return await renderDashboard(param);
         return renderHome();
