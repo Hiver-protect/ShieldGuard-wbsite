@@ -339,19 +339,23 @@ window.ShieldGuardAPI = (() => {
                     ? `https://discord.com/oauth2/authorize?client_id=${clientId}&permissions=8&scope=bot%20applications.commands`
                     : window.SHIELDGUARD_CONFIG.SUPPORT_URL;
 
+                const activeMap = new Map((currentStats.activeGuilds || []).map(ag => [ag.id, ag]));
                 const guilds = (Array.isArray(guildsRaw) ? guildsRaw : [])
                     .filter(g => g.owner || hasManagePerm(g.permissions))
-                    .map(g => ({
-                        id: g.id,
-                        name: g.name,
-                        icon: g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=128` : null,
-                        owner: Boolean(g.owner),
-                        botPresent: false,
-                        memberCount: null,
-                        securityScore: null,
-                        inviteUrl: clientId ? `${inviteBase}&guild_id=${g.id}` : inviteBase
-                    }))
-                    .sort((a, b) => a.name.localeCompare(b.name));
+                    .map(g => {
+                        const live = activeMap.get(g.id);
+                        return {
+                            id: g.id,
+                            name: g.name,
+                            icon: g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=128` : null,
+                            owner: Boolean(g.owner),
+                            botPresent: Boolean(live),
+                            memberCount: live?.memberCount ?? null,
+                            securityScore: live?.securityScore ?? null,
+                            inviteUrl: clientId ? `${inviteBase}&guild_id=${g.id}` : inviteBase
+                        };
+                    })
+                    .sort((a, b) => Number(b.botPresent) - Number(a.botPresent) || a.name.localeCompare(b.name));
 
                 return {
                     user: {

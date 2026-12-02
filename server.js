@@ -300,6 +300,11 @@ function buildPublicStatsPayload() {
         return {
             ...liveBotStats,
             botSynced: true,
+            activeGuilds: [...liveBotGuilds.values()].map(g => ({
+                id: g.id,
+                memberCount: g.memberCount ?? null,
+                securityScore: g.securityScore ?? 0
+            })),
             uptimeMs: liveBotStats.startedAt ? Math.max(0, now - liveBotStats.startedAt) : (liveBotStats.uptimeMs || 0),
             supportGuild: liveSupportGuild,
             discordApiPing: liveDiscordApiPing,
