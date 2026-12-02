@@ -272,16 +272,19 @@
 
         const features = [
             { tag: 'SECURITY', icon: '🛡️', title: isEn ? 'Anti-Raid, Anti-Nuke & Quarantine' : 'Anti-Raid, Anti-Nuke & Quarantaine', desc: isEn ? '24/7 real-time defense, automatic role-saving quarantine, ServerGuard channel/role rollback and Honeypot trap.' : 'Défense 24/7 en direct, quarantaine avec sauvegarde des rôles, rollback ServerGuard salons/rôles et piège Honeypot.' },
-            { tag: 'TICKETS PRO', icon: '🎫', title: isEn ? 'Tickets Pro Studio & Auto-Setup' : 'Tickets Pro Studio & Auto-Setup', desc: isEn ? '1-click setup, live visual studio, up to 10 custom categories, Dropdown or Buttons mode, Claim/Lock/Rename & transcripts.' : 'Setup en 1 clic, studio visuel en direct, jusqu\'à 10 catégories custom, mode Menu ou Boutons, Claim/Lock/Rename et archives.' },
-            { tag: 'BACKUPS', icon: '💾', title: isEn ? 'Full Backups & Instant Restore' : 'Backups Complets & Restauration', desc: isEn ? 'Full snapshots of roles, categories, channels and permissions with native autocomplete and DM reports.' : 'Sauvegardes complètes des rôles, catégories, salons et permissions avec autocomplétion et rapport MP.' },
+            { tag: 'TICKETS PRO', icon: '🎫', title: isEn ? 'Tickets Pro Studio V3 & Simulator' : 'Tickets Pro Studio V3 & Simulateur', desc: isEn ? '6 visual themes, live interactive Discord simulator, up to 10 custom categories, Dropdown or Colored Buttons & transcripts.' : '6 thèmes visuels pro, simulateur Discord interactif, 10 catégories custom, Menu ou Boutons colorés et archives.' },
+            { tag: 'ECONOMY & XP', icon: '💰', title: isEn ? 'Custom Economy, Role Shop & Voice XP' : 'Économie, Boutique de Rôles & XP Vocal', desc: isEn ? 'Custom currency, Daily streaks, Work, Bank, Role Shop, Voice XP per minute and AFK Voice Channel exclusion.' : 'Devise custom, Daily avec série, Banque, Boutique de Rôles, XP Vocal par minute et exclusion du Salon Vocal AFK.' },
+            { tag: 'MUSIC 24/7', icon: '🎵', title: isEn ? '195+ Live Radios & DJ Audio Studio' : '195+ Radios Live 24/7 & Studio Audio', desc: isEn ? 'Quebec, French, Country, Rap & Electro 24/7 streams, Spotify/YouTube search, spinning vinyl deck & live volume mixer.' : 'Radios QC, FR, Country, Rap & Électro 24/7, Spotify/YouTube, platine vinyle animée et mixeur volume live.' },
             { tag: 'VOICE & LOGS', icon: '🔊', title: isEn ? 'Private TempVoice & 6-Flow Logs' : 'Vocaux Privés & Logs 6 Flux', desc: isEn ? 'Join-to-Create private voice rooms with 10 interactive controls + 6 dedicated audit log streams and Invite Tracker.' : 'Salons vocaux privés auto avec panneau 10 boutons + 6 flux de logs dédiés et suivi d\'invitations anti-alts.' },
-            { tag: 'COMMUNITY', icon: '🏆', title: isEn ? 'Levels, Starboard & Auto-Responder' : 'Niveaux XP, Starboard & Auto-Réponses', desc: isEn ? 'Styled XP rank cards, role rewards, Hall of Fame, giveaways, live polls, birthdays, suggestions and custom triggers.' : 'Cartes de rang XP, rôles récompenses, Starboard, giveaways, sondages, anniversaires, suggestions et auto-réponses.' },
-            { tag: 'WEB PANEL', icon: '⚡', title: isEn ? 'Personal Profiles & Real-Time Web Panel' : 'Profils Utilisateurs & Panel Web Live', desc: isEn ? 'Each Discord admin gets their own profile to manage all their servers in real time with instant Discord synchronization.' : 'Chaque utilisateur possède son propre profil pour gérer tous ses serveurs en temps réel avec synchro Discord instantanée.' }
+            { tag: 'BACKUPS & WEB', icon: '⚡', title: isEn ? 'Virtual Discord Client & Full Backups' : 'Client Discord Virtuel & Backups', desc: isEn ? 'View real Discord messages live, send messages, manage members & roles, create full snapshots and restore in 1 click.' : 'Voyez les vrais messages Discord en direct, gérez membres/rôles, créez des backups complètes et restaurez en 1 clic.' }
         ];
 
         $('app-root').innerHTML = `
             <div class="container">
                 <section class="hero-centered fade-up">
+                    <div class="hero-mascot-wrap">
+                        <img src="assets/logo.png" alt="ShieldGuard Mascot">
+                    </div>
                     <div class="hero-eyebrow">
                         <span class="pulse-dot"></span>
                         <span>ShieldGuard v6.0 • ${isEn ? 'Next-Gen Discord Security & Live Dashboard' : 'Sécurité Discord 24/7 & Dashboard Temps Réel'}</span>
@@ -289,8 +292,8 @@
                     <h1>${isEn ? 'Protect & Manage your Discord Server ' : 'Protégez & Gérez votre Serveur Discord '}<span class="gradient-text">${isEn ? 'in Real Time.' : 'en Temps Réel.'}</span></h1>
                     <p class="hero-desc">
                         ${isEn
-                            ? 'Anti-Raid, Tickets Pro Studio, Private TempVoice, 6-Flow Logs and Live Member Moderation — controlled from one clean Web Dashboard.'
-                            : 'Anti-Raid, Studio Tickets Pro, Vocaux Privés Auto, Logs 6 Flux et Modération Membres — tout piloté depuis un seul Dashboard Web.'}
+                            ? 'Anti-Raid, Tickets Pro Studio, Custom Economy & Role Shop, 195+ Live Radios 24/7, Voice XP & AFK Channel — controlled from one next-gen Web Dashboard.'
+                            : 'Anti-Raid, Tickets Pro Studio, Économie & Boutique de Rôles, 195+ Radios Live 24/7, XP Vocal & Salon AFK — tout piloté depuis un seul Dashboard Web.'}
                     </p>
                     <div class="hero-cta">
                         <button class="btn btn-discord btn-lg" id="hero-open-dash">
@@ -300,12 +303,13 @@
                             ➕ ${isEn ? 'Add ShieldGuard' : 'Inviter ShieldGuard'}
                         </a>
                         <a href="#commands" class="btn btn-secondary btn-lg">
-                            📦 ${isEn ? '53 Commands' : '53 Commandes'}
+                            📦 ${isEn ? '55+ Commands' : '55+ Commandes'}
                         </a>
                     </div>
                     <div class="hero-trust">
                         <span>✅ ${isEn ? '100% Free & 24/7' : '100 % Gratuit & 24/7'}</span>
                         <span>⚡ ${isEn ? 'Real-Time Sync' : 'Synchro Temps Réel'}</span>
+                        <span>🌌 ${isEn ? '3 Live Themes' : '3 Thèmes Visuels'}</span>
                         <span>🌍 ${isEn ? 'Bilingual FR / EN' : 'Bilingue FR / EN'}</span>
                     </div>
                 </section>
@@ -2891,23 +2895,23 @@
             const gaugeColor = score >= 80 ? '#2ECC71' : (score >= 50 ? '#F1C40F' : '#ED4245');
 
             body.innerHTML = `
-                <div class="kpi-row">
-                    <div class="card">
-                        <div class="metric-label">👥 ${isEn ? 'Members' : 'Membres'}</div>
-                        <div class="metric-value">${(d.guild.memberCount || 0).toLocaleString()}</div>
-                    </div>
-                    <div class="card">
-                        <div class="metric-label">💎 Boosts</div>
-                        <div class="metric-value">${d.guild.boostCount || 0} <span class="muted small">Lv.${d.guild.boostTier || 0}</span></div>
-                    </div>
-                    <div class="card">
-                        <div class="metric-label">🎫 ${isEn ? 'Tickets Created' : 'Tickets Créés'}</div>
-                        <div class="metric-value">${d.tickets?.ticketCounter || 0}</div>
-                    </div>
-                    <div class="card">
-                        <div class="metric-label">🔒 Lockdown</div>
-                        <div class="metric-value" style="color:${d.lockdownActive ? 'var(--danger)' : 'var(--success)'}">${d.lockdownActive ? 'ON' : 'OFF'}</div>
-                    </div>
+                <div class="quick-launch-grid">
+                    ${[
+                        ['virtual',  '🖥️', isEn ? 'Virtual Discord Client' : 'Client Discord Virtuel', isEn ? 'Live messages, roles & channels' : 'Messages réels, rôles & salons'],
+                        ['tickets',  '🎫', 'Tickets Pro Studio V3', isEn ? '6 themes & live simulator' : '6 thèmes & simulateur live'],
+                        ['economy',  '💰', isEn ? 'Economy, Shop & AFK' : 'Économie, Shop & AFK', isEn ? 'Currency, roles & Voice XP' : 'Devise, boutique & XP Vocal'],
+                        ['music',    '🎵', isEn ? '195+ Radios Studio' : 'Studio 195+ Radios 24/7', isEn ? 'Vinyl deck & live mixer' : 'Platine vinyle & mixeur live'],
+                        ['welcome',  '👋', isEn ? 'Welcome HD Cards' : 'Cartes Bienvenue HD', isEn ? '18 wallpapers & auto-roles' : '18 fonds HD & auto-rôles'],
+                        ['announce', '📢', isEn ? 'Embeds & Giveaways' : 'Annonces & Giveaways', isEn ? 'Rich embeds & live polls' : 'Embeds, sondages & giveaways']
+                    ].map(([tabId, ico, title, sub]) => `
+                        <button type="button" class="quick-launch-btn" data-ov-jump="${tabId}">
+                            <div class="dash-bento-ico accent">${ico}</div>
+                            <div style="min-width:0">
+                                <div style="font-weight:800;font-size:0.88rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(title)}</div>
+                                <div class="muted small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sub)}</div>
+                            </div>
+                        </button>
+                    `).join('')}
                 </div>
 
                 <div class="card">
@@ -3031,6 +3035,9 @@
                     });
                     toast(isEn ? '🖼️ Test Welcome Card sent to Discord!' : '🖼️ Carte Bienvenue de test envoyée sur Discord !');
                 } catch (err) { toast(err.message, 'error'); }
+            });
+            body.querySelectorAll('[data-ov-jump]').forEach(btn => {
+                btn.addEventListener('click', () => switchDashTab(btn.getAttribute('data-ov-jump')));
             });
             $('act-panic-mode')?.addEventListener('click', () => {
                 if (!confirm(isEn ? 'Activate PANIC MODE (locks all text channels + 100% shields)?' : 'Activer le MODE PANIQUE (verrouille tous les salons + Shield 100%) ?')) return;
