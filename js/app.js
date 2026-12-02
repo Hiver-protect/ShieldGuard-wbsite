@@ -2846,6 +2846,24 @@
                     $('tk-color').value = e.target.value.toUpperCase();
                     syncDraft();
                 });
+                const TK_THEMES = {
+                    crimson: { color: '#ED4245', title: '🎫 Centre de Support • {server}', desc: 'Besoin d\'aide ? Sélectionnez une catégorie ci-dessous pour ouvrir un ticket privé avec {support}.', style: 'select' },
+                    neon:    { color: '#5865F2', title: '⚡ Support & Assistance • {server}', desc: 'Notre équipe {support} vous répond rapidement en privé. Choisissez votre motif ci-dessous !', style: 'buttons' },
+                    clean:   { color: '#2ECC71', title: '💬 Ouvrir un Ticket • {server}', desc: 'Cliquez ci-dessous pour contacter {support}. Merci de décrire votre demande clairement.', style: 'select' },
+                    vip:     { color: '#F1C40F', title: '👑 Support VIP & Partenariats • {server}', desc: 'Assistance prioritaire avec {support}. Sélectionnez votre catégorie pour démarrer.', style: 'buttons' }
+                };
+                body.querySelectorAll('[data-tk-preset]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const p = TK_THEMES[btn.getAttribute('data-tk-preset')];
+                        if (!p) return;
+                        if ($('tk-color')) $('tk-color').value = p.color;
+                        if ($('tk-color-pick')) $('tk-color-pick').value = p.color;
+                        if ($('tk-title')) $('tk-title').value = p.title;
+                        if ($('tk-desc')) $('tk-desc').value = p.desc;
+                        if ($('tk-style')) $('tk-style').value = p.style;
+                        syncDraft();
+                    });
+                });
 
                 $('btn-add-tkcat')?.addEventListener('click', () => {
                     if (t.categories.length >= 10) return toast('Max 10 catégories.', 'error');
