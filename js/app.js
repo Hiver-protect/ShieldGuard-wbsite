@@ -594,29 +594,34 @@
         const isEn = lang === 'en';
         const s = API.getStats();
         const subsystems = [
-            ['🛡️ Anti-Raid & Anti-Nuke Core', isEn ? 'Real-time audit & join protection' : 'Protection raids & destructions 24/7'],
+            ['🛡️ Anti-Raid & Anti-Nuke Core', isEn ? 'Real-time audit, /panic & join protection' : 'Protection raids, /panic & destructions 24/7'],
             ['🏰 ServerGuard Rollback Engine', isEn ? 'Channels, categories & roles guard' : 'Auto-restauration salons & rôles'],
-            ['🎫 Tickets Pro & Live Studio', isEn ? 'Multi-category panels & transcripts' : 'Panels custom, catégories & archives'],
+            ['🎫 Tickets Pro Studio V3', isEn ? '6 themes, live simulator & transcripts' : '6 thèmes pro, simulateur & archives'],
+            ['💰 Economy, Role Shop & Voice XP', isEn ? 'Custom currency, shop, AFK voice & HD Rank PNG' : 'Devise custom, boutique, vocal AFK & Carte Rang PNG'],
+            ['🎵 Music & 195+ Live Radios 24/7', isEn ? 'QC/FR/Country/Rap streams & DAVE E2EE voice' : '195+ radios live 24/7, Spotify & YouTube'],
+            ['🎨 HD 16:9 Welcome & Rank Cards', isEn ? '6 AAA PNG styles rendered via @napi-rs/canvas' : '6 styles PNG AAA générés via @napi-rs/canvas'],
             ['🔊 TempVoice Join-to-Create', isEn ? 'Private rooms & 10-button hub' : 'Salons privés auto & 10 boutons'],
             ['📜 6-Category Advanced Logger', isEn ? 'Messages, Members, Voice, Mod, Server, Security' : '6 flux dédiés temps réel'],
             ['📨 Live Invite Tracker & Anti-Alt', isEn ? 'Regular, Left & Fake tracking' : 'Suivi invitations & anti-alts'],
-            ['🏆 Levels, Starboard & Auto-Responder', isEn ? 'XP cards, rewards & custom triggers' : 'Cartes XP, récompenses & triggers'],
-            ['🌐 Web Dashboard SSE & OAuth2', isEn ? 'Live 3s telemetry & server management' : 'Télémétrie 3s & panel multi-serveurs']
+            ['🌐 Web Dashboard SSE & Virtual Sync', isEn ? '1.5s bidirectional telemetry & live messages' : 'Synchro bidirectionnelle 1.5s & messages réels']
         ];
 
         $('app-root').innerHTML = `
             <div class="container fade-up">
                 <div class="status-hero-banner">
                     <div style="display:flex;align-items:center;gap:14px">
-                        <span class="pulse-dot" style="width:12px;height:12px"></span>
+                        <img src="assets/logo.png" alt="ShieldGuard" style="width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.4))">
                         <div>
-                            <h1 style="margin:0 0 4px;font-size:1.65rem">${s.connected
+                            <h1 style="margin:0 0 4px;font-size:1.55rem">${s.connected
                                 ? (isEn ? 'All ShieldGuard Systems Operational' : 'Tous les Systèmes ShieldGuard sont Opérationnels')
                                 : (isEn ? 'Synchronizing Live Telemetry...' : 'Synchronisation de la Télémétrie Live...')}</h1>
                             <div class="muted small mono" id="stat-sync-age">${s.connected ? formatRelativeAgo(s.lastSyncAt) : (isEn ? 'Waiting for bot heartbeat...' : 'En attente du signal bot...')}</div>
                         </div>
                     </div>
-                    <span class="badge ${s.connected ? 'badge-success' : 'badge-warning'}" id="stat-live-badge">${s.connected ? '🟢 LIVE' : '⏳ SYNCHRO'}</span>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                        <span class="badge badge-info">⚡ 99.98% SLA</span>
+                        <span class="badge ${s.connected ? 'badge-success' : 'badge-warning'}" id="stat-live-badge">${s.connected ? '🟢 LIVE' : '⏳ SYNCHRO'}</span>
+                    </div>
                 </div>
 
                 <div class="kpi-row" style="margin-bottom:20px">
@@ -663,8 +668,8 @@
 
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title">🧩 ${isEn ? 'Core Subsystems Health' : 'État des Sous-Systèmes ShieldGuard'}</h3>
-                        <span class="mono small muted"><strong id="stat-commands">${s.commands || 33}</strong> cmd • <strong id="stat-events">${s.events || 25}</strong> events</span>
+                        <h3 class="card-title">🧩 ${isEn ? 'Core Subsystems Health (10 Engines)' : 'État des 10 Moteurs ShieldGuard'}</h3>
+                        <span class="mono small muted"><strong id="stat-commands">${s.commands || 56}</strong> cmd • <strong id="stat-events">${s.events || 25}</strong> events</span>
                     </div>
                     <div class="status-matrix">
                         ${subsystems.map(([name, desc]) => `
@@ -697,33 +702,49 @@
     }
 
     // ==========================================
-    // 📦 VIEW: COMMANDS EXPLORER
+    // 📦 VIEW: COMMANDS EXPLORER (ZERO-FLICKER LIVE FILTER)
     // ==========================================
     async function renderCommands() {
         const isEn = lang === 'en';
         const commands = await API.getCommands();
+        const totalSubs = commands.reduce((acc, c) => acc + (c.subs?.length || 0), 0);
         const countCat = (id) => commands.filter(c => c.cat === id).length;
         const cats = [
             { id: 'all', label: isEn ? `All (${commands.length})` : `Tout (${commands.length})` },
             { id: 'security', label: `${isEn ? '🛡️ Security' : '🛡️ Sécurité'} (${countCat('security')})` },
             { id: 'tickets', label: `🎫 Tickets (${countCat('tickets')})` },
-            { id: 'voice', label: `${isEn ? '🔊 Voice & Logs' : '🔊 Vocaux & Logs'} (${countCat('voice')})` },
-            { id: 'community', label: `${isEn ? '🏆 Community' : '🏆 Communauté'} (${countCat('community')})` },
+            { id: 'voice', label: `${isEn ? '🔊 Voice & Music' : '🔊 Vocaux & Musique'} (${countCat('voice')})` },
+            { id: 'community', label: `${isEn ? '🏆 Community & Eco' : '🏆 Communauté & Éco'} (${countCat('community')})` },
             { id: 'mod', label: `${isEn ? '⚖️ Mod' : '⚖️ Mod'} (${countCat('mod')})` },
             { id: 'config', label: `⚙️ Config (${countCat('config')})` }
         ];
 
-        const filtered = commands.filter(c => {
-            if (cmdFilter !== 'all' && c.cat !== cmdFilter) return false;
-            if (cmdQuery) {
-                const q = cmdQuery.toLowerCase();
-                return c.name.includes(q)
-                    || (c.fr || '').toLowerCase().includes(q)
-                    || (c.en || '').toLowerCase().includes(q)
-                    || (c.subs || []).some(s => s.includes(q));
-            }
-            return true;
-        });
+        const renderCardsHtml = () => {
+            const filtered = commands.filter(c => {
+                if (cmdFilter !== 'all' && c.cat !== cmdFilter) return false;
+                if (cmdQuery) {
+                    const q = cmdQuery.toLowerCase();
+                    return c.name.includes(q)
+                        || (c.fr || '').toLowerCase().includes(q)
+                        || (c.en || '').toLowerCase().includes(q)
+                        || (c.subs || []).some(s => s.includes(q));
+                }
+                return true;
+            });
+            return filtered.length ? filtered.map(c => `
+                <div class="cmd-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                        <span class="cmd-name">/${esc(c.name)}</span>
+                        <div style="display:flex;gap:6px;align-items:center">
+                            ${c.subs?.length ? `<span class="badge badge-info">${c.subs.length} sub</span>` : ''}
+                            <button class="copy-btn" data-copy-cmd="/${esc(c.name)}" title="${isEn ? 'Copy command' : 'Copier'}">📋</button>
+                        </div>
+                    </div>
+                    <p class="muted small" style="margin:8px 0 0;line-height:1.5">${esc(isEn ? c.en : c.fr)}</p>
+                    ${c.subs?.length ? `<div class="sub-tags">${c.subs.map(s => `<button type="button" class="sub-tag" data-copy-cmd="/${esc(c.name)} ${esc(s)}" style="cursor:pointer;border:1px solid var(--border);font-family:var(--font-mono)">${esc(s)}</button>`).join('')}</div>` : ''}
+                </div>
+            `).join('') : `<div class="card" style="grid-column:1/-1;text-align:center;padding:32px"><p class="muted" style="margin:0">${isEn ? 'No matching command found.' : 'Aucune commande trouvée pour cette recherche.'}</p></div>`;
+        };
 
         $('app-root').innerHTML = `
             <div class="container">
@@ -732,8 +753,9 @@
                         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
                             <h1 style="margin:0;font-size:2rem">📦 ${isEn ? 'Slash Commands Explorer' : 'Explorateur des Commandes Slash'}</h1>
                             <span class="badge badge-success">🟢 ${isEn ? 'LIVE BOT SYNC' : 'SYNCHRO BOT EN DIRECT'}</span>
+                            <span class="badge badge-info">${commands.length} cmd • ${totalSubs} sub</span>
                         </div>
-                        <p class="muted" style="margin:0">${isEn ? `All ${commands.length} live bilingual ShieldGuard v6.0 commands synced directly from Discord.` : `Les ${commands.length} commandes bilingues ShieldGuard v6.0 synchronisées en direct depuis votre bot Discord.`}</p>
+                        <p class="muted" style="margin:0">${isEn ? `All ${commands.length} live bilingual ShieldGuard v6.0 commands synced directly from Discord. Click any command or subcommand to copy.` : `Les ${commands.length} commandes bilingues ShieldGuard v6.0 synchronisées en direct depuis votre bot. Cliquez pour copier en 1 clic.`}</p>
                     </div>
                     <button class="btn btn-secondary btn-sm" id="btn-cmd-refresh">🔄 ${isEn ? 'Refresh Live' : 'Actualiser en direct'}</button>
                 </div>
@@ -742,51 +764,46 @@
                     <div class="pill-group">
                         ${cats.map(c => `<button class="pill ${cmdFilter === c.id ? 'active' : ''}" data-cmd-cat="${c.id}">${c.label}</button>`).join('')}
                     </div>
-                    <input type="search" id="cmd-search" class="input" style="max-width:290px" value="${esc(cmdQuery)}" placeholder="${isEn ? 'Search a command...' : 'Rechercher une commande...'}">
+                    <input type="search" id="cmd-search" class="input" style="max-width:290px" value="${esc(cmdQuery)}" placeholder="🔎 ${isEn ? 'Search a command...' : 'Rechercher une commande...'}">
                 </div>
 
-                <div class="cmd-grid fade-up">
-                    ${filtered.map(c => `
-                        <div class="cmd-card">
-                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-                                <span class="cmd-name">/${esc(c.name)}</span>
-                                <div style="display:flex;gap:6px;align-items:center">
-                                    ${c.subs?.length ? `<span class="badge badge-info">${c.subs.length} sub</span>` : ''}
-                                    <button class="copy-btn" data-copy-cmd="/${esc(c.name)}">📋</button>
-                                </div>
-                            </div>
-                            <p class="muted small" style="margin:8px 0 0;line-height:1.5">${esc(isEn ? c.en : c.fr)}</p>
-                            ${c.subs?.length ? `<div class="sub-tags">${c.subs.map(s => `<button type="button" class="sub-tag" data-copy-cmd="/${esc(c.name)} ${esc(s)}" style="cursor:pointer;border:1px solid var(--border);font-family:var(--font-mono)">${esc(s)}</button>`).join('')}</div>` : ''}
-                        </div>
-                    `).join('')}
+                <div class="cmd-grid fade-up" id="cmd-grid-live">
+                    ${renderCardsHtml()}
                 </div>
             </div>
         `;
+
+        const bindCopyButtons = () => {
+            document.querySelectorAll('#cmd-grid-live [data-copy-cmd]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const text = btn.getAttribute('data-copy-cmd');
+                    navigator.clipboard?.writeText(text).catch(() => {});
+                    toast(isEn ? `📋 Copied ${text}` : `📋 Copié : ${text}`);
+                });
+            });
+        };
+        const repaintCmdGrid = () => {
+            const g = $('cmd-grid-live');
+            if (!g) return;
+            g.innerHTML = renderCardsHtml();
+            bindCopyButtons();
+        };
+        bindCopyButtons();
 
         $('btn-cmd-refresh')?.addEventListener('click', () => {
             toast(isEn ? '🔄 Syncing live commands from bot...' : '🔄 Actualisation des commandes en direct depuis le bot...');
             renderCommands();
         });
-
-        document.querySelectorAll('[data-copy-cmd]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const text = btn.getAttribute('data-copy-cmd');
-                navigator.clipboard?.writeText(text).catch(() => {});
-                toast(isEn ? `📋 Copied ${text}` : `📋 Copié : ${text}`);
-            });
-        });
-
         document.querySelectorAll('[data-cmd-cat]').forEach(btn => {
             btn.addEventListener('click', () => {
                 cmdFilter = btn.getAttribute('data-cmd-cat');
-                renderCommands();
+                document.querySelectorAll('[data-cmd-cat]').forEach(b => b.classList.toggle('active', b === btn));
+                repaintCmdGrid();
             });
         });
         $('cmd-search')?.addEventListener('input', (e) => {
             cmdQuery = e.target.value;
-            renderCommands();
-            const inp = $('cmd-search');
-            if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+            repaintCmdGrid();
         });
     }
 
