@@ -1260,6 +1260,7 @@
                 title: isEn ? 'GENERAL' : 'GÉNÉRAL',
                 items: [
                     { id: 'overview', icon: '📊', label: isEn ? 'Overview' : 'Vue d\'Ensemble', desc: isEn ? 'Server audit, quick shields & backups' : 'Audit global, boucliers rapides et sauvegardes', badge: `${d.audit?.score ?? 0}/100` },
+                    { id: 'analytics', icon: '📈', label: isEn ? 'Analytics & Health' : 'Analytique & Santé', desc: isEn ? 'Server ratios, 10-module matrix & top activity' : 'Ratios serveur, matrice 10 modules et activité live', badge: 'NEW' },
                     { id: 'virtual', icon: '🖥️', label: isEn ? 'Virtual Discord' : 'Aperçu Virtuel', desc: isEn ? 'Live interactive Discord client & messages' : 'Client Discord interactif et messages en direct', badge: 'LIVE' }
                 ]
             },
@@ -1276,7 +1277,7 @@
                 items: [
                     { id: 'tickets', icon: '🎫', label: 'Tickets Pro', desc: isEn ? 'Custom ticket panels, themes & categories' : 'Panels tickets custom, thèmes pro et catégories', badge: `${d.tickets?.categories?.length || 0}` },
                     { id: 'economy', icon: '💰', label: isEn ? 'Economy & XP' : 'Économie & XP', desc: isEn ? 'Currency, custom role shop, voice XP & AFK channel' : 'Devise, boutique de rôles, XP vocal et salon AFK', badge: `${d.economy?.shop?.length || 0}` },
-                    { id: 'music', icon: '🎵', label: isEn ? 'Music & 24/7' : 'Musique & 24/7', desc: isEn ? '105+ live radios, YouTube/Spotify & 24/7 voice' : '105+ radios live, YouTube/Spotify et mode 24/7', badge: d.music?.connected ? 'LIVE' : '' },
+                    { id: 'music', icon: '🎵', label: isEn ? 'Music Studio HD' : 'Studio Musique HD', desc: isEn ? '12 Master playlists, custom, radios & DSP filters' : '12 playlists, custom, radios 24/7 et filtres DSP', badge: d.music?.connected ? 'LIVE' : '' },
                     { id: 'voicelogs', icon: '🔊', label: isEn ? 'Voice & Logs' : 'Vocaux & Logs', desc: isEn ? 'TempVoice hub & 6-stream audit logging' : 'Salons vocaux temporaires et logs 6 flux' },
                     { id: 'welcome', icon: '👋', label: isEn ? 'Welcome & Roles' : 'Bienvenue & Rôles', desc: isEn ? 'HD welcome/leave cards & auto-roles' : 'Cartes HD bienvenue/départ et auto-rôles' },
                     { id: 'community', icon: '🏆', label: isEn ? 'Community' : 'Communauté', desc: isEn ? 'Starboard, birthdays, suggestions & auto-responder' : 'Starboard, anniversaires, suggestions et auto-réponses' }
@@ -3535,6 +3536,135 @@
         }
 
         // ------------------------------------------
+        // TAB: ANALYTIQUE & SANTÉ SERVEUR (NEW V6.2)
+        // ------------------------------------------
+        if (activeTab === 'analytics') {
+            const members = d.members || [];
+            const botCount = members.filter(m => m.bot).length;
+            const humanCount = Math.max(0, (d.guild.memberCount || members.length) - botCount);
+            const totalM = Math.max(1, humanCount + botCount);
+            const humanPct = Math.round((humanCount / totalM) * 100);
+            const txtCh = (r.textChannels || []).length;
+            const vocCh = (r.voiceChannels || []).length;
+            const catCh = (r.categories || []).length;
+            const totalCh = Math.max(1, txtCh + vocCh + catCh);
+            const staffRoles = (r.roles || []).filter(ro => ro.dangerous).length;
+            const safeRolesCnt = (r.roles || []).filter(ro => !ro.dangerous).length;
+            const totalRoles = Math.max(1, staffRoles + safeRolesCnt);
+
+            const modulesMatrix = [
+                ['🛡️ Anti-Raid 24/7', Boolean(c.antiRaid), 'security'],
+                ['💣 Anti-Nuke & Guard', Boolean(c.antiNuke || c.protectServer), 'security'],
+                ['👻 Anti-GhostPing', Boolean(c.antiGhostPing), 'security'],
+                ['🍯 Honeypot Anti-Bot', Boolean(c.honeypotChannel), 'security'],
+                ['📜 Logs 6 Flux', Boolean(c.logChannel || (c.advancedLogs && Object.values(c.advancedLogs).some(Boolean))), 'voicelogs'],
+                ['🎫 Tickets Pro Studio', Boolean(d.tickets?.categoryId), 'tickets'],
+                ['💰 Économie & Shop', Boolean(d.economy?.enabled), 'economy'],
+                ['🎙️ XP Vocal & Niveaux', Boolean(c.levelsEnabled !== false && c.voiceXpEnabled !== false), 'economy'],
+                ['👋 Bienvenue HD', Boolean(d.welcome?.channelId), 'welcome'],
+                ['🔊 Vocaux Privés', Boolean(c.tempVoiceHub), 'voicelogs']
+            ];
+            const enabledModules = modulesMatrix.filter(x => x[1]).length;
+            const topLvl = d.topLevels || [];
+            const topEco = d.topEconomy || [];
+            const sym = d.economy?.currencySymbol || '🪙';
+
+            body.innerHTML = `
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+                    <div class="kpi-card" style="padding:18px">
+                        <div class="muted small">👥 ${isEn ? 'Humans vs Bots' : 'Humains vs Bots'}</div>
+                        <div class="mono" style="font-size:1.45rem;font-weight:800;color:#fff;margin:6px 0">${humanCount.toLocaleString()} <span class="muted small" style="font-size:0.8rem">/ ${botCount} bots</span></div>
+                        <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden"><div style="width:${humanPct}%;height:100%;background:linear-gradient(90deg,#10B981,#3B82F6)"></div></div>
+                    </div>
+                    <div class="kpi-card" style="padding:18px">
+                        <div class="muted small">💎 ${isEn ? 'Server Boosts' : 'Boosts Nitro'}</div>
+                        <div class="mono" style="font-size:1.45rem;font-weight:800;color:#C084FC;margin:6px 0">${d.guild.boostCount || 0} <span class="muted small" style="font-size:0.8rem">Tier ${d.guild.boostTier || 0}</span></div>
+                        <div class="muted small">${isEn ? 'Active community perks' : 'Niveau actuel du serveur'}</div>
+                    </div>
+                    <div class="kpi-card" style="padding:18px">
+                        <div class="muted small">🧩 ${isEn ? 'Active ShieldGuard Modules' : 'Modules ShieldGuard Actifs'}</div>
+                        <div class="mono" style="font-size:1.45rem;font-weight:800;color:#4ADE80;margin:6px 0">${enabledModules} <span class="muted small" style="font-size:0.8rem">/ ${modulesMatrix.length}</span></div>
+                        <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden"><div style="width:${Math.round((enabledModules / modulesMatrix.length) * 100)}%;height:100%;background:var(--accent)"></div></div>
+                    </div>
+                    <div class="kpi-card" style="padding:18px">
+                        <div class="muted small">🏗️ ${isEn ? 'Structure' : 'Structure Serveur'}</div>
+                        <div class="mono" style="font-size:1.45rem;font-weight:800;color:#fff;margin:6px 0">${txtCh + vocCh} <span class="muted small" style="font-size:0.8rem">salons • ${staffRoles + safeRolesCnt} rôles</span></div>
+                        <div class="muted small">${catCh} ${isEn ? 'categories' : 'catégories'} • ${(d.backups || []).length} backups</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">🧩 ${isEn ? '10-System Server Readiness Matrix' : 'Matrice d\'Activation des 10 Systèmes'}</h3>
+                            <div class="muted small">${isEn ? 'Click any system to jump directly to its configuration studio.' : 'Cliquez sur n\'importe quel module pour le configurer instantanément.'}</div>
+                        </div>
+                        <span class="badge ${enabledModules >= 7 ? 'badge-success' : 'badge-warning'}">${Math.round((enabledModules / modulesMatrix.length) * 100)}% ${isEn ? 'Ready' : 'Configuré'}</span>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px">
+                        ${modulesMatrix.map(([lbl, ok, tab]) => `
+                            <button type="button" class="item-row" data-an-jump="${tab}" style="cursor:pointer;width:100%;text-align:left;padding:11px 13px">
+                                <span style="font-weight:600;font-size:0.82rem">${lbl}</span>
+                                <span class="badge ${ok ? 'badge-success' : 'badge-info'}" style="font-size:0.65rem">${ok ? 'ON' : 'OFF'}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">🏗️ ${isEn ? 'Channels & Roles Breakdown' : 'Répartition Salons & Rôles'}</h3></div>
+                        <div style="display:flex;flex-direction:column;gap:12px">
+                            ${[
+                                ['💬 Salons Texte', txtCh, Math.round((txtCh / totalCh) * 100), '#3B82F6'],
+                                ['🔊 Salons Vocaux', vocCh, Math.round((vocCh / totalCh) * 100), '#10B981'],
+                                ['📁 Catégories', catCh, Math.round((catCh / totalCh) * 100), '#A855F7'],
+                                ['🛡️ Rôles Staff / Admin', staffRoles, Math.round((staffRoles / totalRoles) * 100), '#F43F5E'],
+                                ['🏷️ Rôles Membres', safeRolesCnt, Math.round((safeRolesCnt / totalRoles) * 100), '#F59E0B']
+                            ].map(([label, val, pct, col]) => `
+                                <div>
+                                    <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:5px">
+                                        <span>${label}</span>
+                                        <strong class="mono">${val} (${pct}%)</strong>
+                                    </div>
+                                    <div style="height:7px;border-radius:999px;background:rgba(255,255,255,0.07);overflow:hidden">
+                                        <div style="width:${pct}%;height:100%;background:${col};border-radius:999px"></div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">🏆 ${isEn ? 'Top Active Community Members' : 'Podium Activité Communauté'}</h3></div>
+                        ${topLvl.length ? `<div class="item-list">${topLvl.slice(0, 5).map((u, i) => `
+                            <div class="item-row">
+                                <span><strong>#${i + 1}</strong> ${esc(u.username || u.userId)}</span>
+                                <span class="mono small"><strong>Niv.${u.level || 0}</strong> • 🎙️ ${u.voiceMinutes || 0}m • ${(u.totalXp || 0).toLocaleString()} XP</span>
+                            </div>
+                        `).join('')}</div>` : `<p class="muted small">${isEn ? 'Activity leaderboard populates live as members chat & talk in voice.' : 'Le podium se remplit automatiquement dès que les membres discutent en texte ou vocal.'}</p>`}
+                        ${topEco.length ? `
+                            <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+                                <div class="muted small" style="margin-bottom:8px;font-weight:700">${esc(sym)} Top Richesse</div>
+                                <div class="item-list">${topEco.slice(0, 3).map((e, i) => `
+                                    <div class="item-row" style="padding:7px 10px">
+                                        <span><strong>#${i + 1}</strong> ${esc(e.username || e.userId)}</span>
+                                        <span class="mono small"><strong>${Number(e.netWorth || 0).toLocaleString()}</strong> ${esc(sym)}</span>
+                                    </div>
+                                `).join('')}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+
+            body.querySelectorAll('[data-an-jump]').forEach(btn => {
+                btn.addEventListener('click', () => switchDashTab(btn.getAttribute('data-an-jump')));
+            });
+            return;
+        }
+
+        // ------------------------------------------
         // TAB 1: OVERVIEW & SECURITY AUDIT
         // ------------------------------------------
         if (activeTab === 'overview') {
@@ -3823,7 +3953,8 @@
                 ['antiBot', '🤖 Anti-Bot Rogue', isEn ? 'Blocks unauthorized bot additions' : 'Bloque l\'ajout de bots non autorisés'],
                 ['antiLink', '🔗 Anti-Pub & Liens', isEn ? 'Removes Discord invites & phishing URLs' : 'Supprime les invitations Discord et liens malveillants'],
                 ['antiSpam', '📢 Anti-Spam & Flood', isEn ? 'Auto-mutes spammers in real time' : 'Neutralise automatiquement le flood et spam'],
-                ['antiMention', '📣 Anti-Mass Mention', isEn ? 'Blocks messages abusing mass pings' : 'Bloque les messages abusant des mentions massives']
+                ['antiMention', '📣 Anti-Mass Mention', isEn ? 'Blocks messages abusing mass pings' : 'Bloque les messages abusant des mentions massives'],
+                ['antiGhostPing', '👻 Anti-GhostPing', isEn ? 'Reveals members who ping and immediately delete their message' : 'Démasque instantanément ceux qui mentionnent puis suppriment leur message']
             ];
 
             const activeCount = toggles.filter(([k]) => Boolean(state[k])).length;
@@ -3994,6 +4125,7 @@
                     antiLink: document.querySelector('[data-sec-bool="antiLink"]').checked,
                     antiSpam: document.querySelector('[data-sec-bool="antiSpam"]').checked,
                     antiMention: document.querySelector('[data-sec-bool="antiMention"]').checked,
+                    antiGhostPing: document.querySelector('[data-sec-bool="antiGhostPing"]').checked,
                     raidThreshold: parseInt($('sec-raid-th').value, 10),
                     honeypotChannel: $('sec-honeypot').value || null,
                     nightMode: nm === 'auto' ? 'auto' : (nm === 'true'),
