@@ -753,7 +753,21 @@
                 }
                 return true;
             });
-            return filtered.length ? filtered.map(c => `
+            const CMD_DASH_TAB = {
+                security: 'security', antiraid: 'security', protect: 'security', honeypot: 'security', scan: 'security', quarantine: 'security',
+                automod: 'automod', ticket: 'tickets',
+                economy: 'economy', shop: 'economy', level: 'economy',
+                music: 'music', join: 'music',
+                voice: 'voicelogs', logs: 'voicelogs',
+                autoroles: 'welcome', setting: 'welcome',
+                autoresponder: 'community', starboard: 'community', birthday: 'community', suggest: 'community', rolepanel: 'community',
+                announce: 'announce', embed: 'announce', say: 'announce', poll: 'announce', giveaway: 'announce',
+                moderation: 'members', nick: 'members', addrole: 'members', removerole: 'members',
+                setup: 'overview', backup: 'overview', stats: 'overview', panic: 'overview', lock: 'overview', unlock: 'overview', clear: 'overview', slowmode: 'overview', invites: 'overview'
+            };
+            return filtered.length ? filtered.map(c => {
+                const dashTarget = CMD_DASH_TAB[c.name] || null;
+                return `
                 <div class="cmd-card">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
                         <span class="cmd-name">/${esc(c.name)}</span>
@@ -764,8 +778,9 @@
                     </div>
                     <p class="muted small" style="margin:8px 0 0;line-height:1.5">${esc(isEn ? c.en : c.fr)}</p>
                     ${c.subs?.length ? `<div class="sub-tags">${c.subs.map(s => `<button type="button" class="sub-tag" data-copy-cmd="/${esc(c.name)} ${esc(s)}" style="cursor:pointer;border:1px solid var(--border);font-family:var(--font-mono)">${esc(s)}</button>`).join('')}</div>` : ''}
-                </div>
-            `).join('') : `<div class="card" style="grid-column:1/-1;text-align:center;padding:32px"><p class="muted" style="margin:0">${isEn ? 'No matching command found.' : 'Aucune commande trouvée pour cette recherche.'}</p></div>`;
+                    ${dashTarget ? `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.05);display:flex;justify-content:flex-end"><a href="#profile" class="muted small" style="text-decoration:none;color:#60a5fa;font-weight:600;font-size:0.74rem" data-cmd-open-tab="${dashTarget}">⚡ ${isEn ? 'Configure in Dashboard →' : 'Gérer dans le Panel →'}</a></div>` : ''}
+                </div>`;
+            }).join('') : `<div class="card" style="grid-column:1/-1;text-align:center;padding:32px"><p class="muted" style="margin:0">${isEn ? 'No matching command found.' : 'Aucune commande trouvée pour cette recherche.'}</p></div>`;
         };
 
         $('app-root').innerHTML = `
@@ -1511,7 +1526,8 @@
                                 <button class="pill ${memFilter === 'quarantine' ? 'active' : ''}" data-mfilter="quarantine">🔒 ${isEn ? 'Quarantine' : 'Quarantaine'}</button>
                                 <button class="pill ${memFilter === 'muted' ? 'active' : ''}" data-mfilter="muted">🔇 Mute</button>
                             </div>
-                            <input type="search" id="mem-search" class="input" style="max-width:250px;padding:8px 12px" value="${esc(memQuery)}" placeholder="${isEn ? 'Search member or ID...' : 'Rechercher un membre ou ID...'}">
+                            <input type="search" id="mem-search" class="input" style="max-width:220px;padding:8px 12px" value="${esc(memQuery)}" placeholder="${isEn ? 'Search member or ID...' : 'Rechercher un membre ou ID...'}">
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-mem-unban">🔓 ${isEn ? 'Unban ID' : 'Débannir ID'}</button>
                         </div>
 
                         <div class="item-list">
@@ -1573,6 +1589,14 @@
                             paintMembers();
                         } catch (err) { toast(err.message, 'error'); }
                     });
+                });
+                $('btn-mem-unban')?.addEventListener('click', async () => {
+                    const userId = prompt(isEn ? 'Discord User ID to unban:' : 'ID Discord de l\'utilisateur à débannir :');
+                    if (!userId || !userId.trim()) return;
+                    try {
+                        await API.saveGuildSection(activeGuildId, 'actions', { action: 'member_unban', userId: userId.trim() });
+                        toast(`🔓 Débannissement envoyé pour ${userId.trim()} !`);
+                    } catch (err) { toast(err.message, 'error'); }
                 });
                 body.querySelectorAll('[data-mwarn-uid]').forEach(btn => {
                     btn.addEventListener('click', async () => {
@@ -3607,6 +3631,7 @@
                         <div style="display:flex;gap:6px;flex-wrap:wrap">
                             <button class="btn btn-secondary btn-sm" data-ov-purge="10">🧹 Purge 10</button>
                             <button class="btn btn-secondary btn-sm" data-ov-purge="50">🧹 Purge 50</button>
+                            <button class="btn btn-secondary btn-sm" id="act-ch-renew">♻️ Renew</button>
                             <button class="btn btn-danger btn-sm" id="act-ch-lock">🔒 Lock</button>
                             <button class="btn btn-primary btn-sm" id="act-ch-unlock">🔓 Unlock</button>
                         </div>
@@ -3625,6 +3650,7 @@
                         <button class="btn btn-secondary btn-sm" id="act-test-sec">🛡️ ${isEn ? 'Test Security Alert' : 'Tester Alerte Sécurité'}</button>
                         <button class="btn btn-secondary btn-sm" id="act-test-log">📜 ${isEn ? 'Test Server Logs' : 'Tester Logs Serveur'}</button>
                         <button class="btn btn-secondary btn-sm" id="act-test-wel">🖼️ ${isEn ? 'Test Welcome Card' : 'Tester Carte Bienvenue'}</button>
+                        <button class="btn btn-secondary btn-sm" id="act-pub-changelog">📢 ${isEn ? 'Publish Changelog' : 'Publier Changelog'}</button>
                         <button class="btn btn-danger btn-sm" id="act-panic-mode">🚨 ${isEn ? 'PANIC MODE (Lock All + Shield 100%)' : 'MODE PANIQUE (Lock + Shield 100%)'}</button>
                     </div>
                 </div>
@@ -3658,6 +3684,16 @@
                     } catch (err) { toast(err.message, 'error'); }
                 });
             });
+            $('act-ch-renew')?.addEventListener('click', async () => {
+                const channelId = $('ov-mod-ch')?.value;
+                if (!channelId) return toast(isEn ? 'Select a channel.' : 'Sélectionnez un salon.', 'error');
+                if (!confirm(isEn ? 'Clone & wipe this text channel cleanly (/renew)?' : 'Cloner et réinitialiser entièrement ce salon (/renew) ?')) return;
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'channel_renew', channelId });
+                    toast('♻️ Salon réinitialisé proprement sur Discord !');
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            $('act-pub-changelog')?.addEventListener('click', () => triggerAction('publish_changelog', '📢 Changelog texte propre publié sur Discord !'));
             $('act-ch-lock')?.addEventListener('click', async () => {
                 const channelId = $('ov-mod-ch')?.value;
                 if (!channelId) return toast(isEn ? 'Select a channel.' : 'Sélectionnez un salon.', 'error');
