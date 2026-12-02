@@ -1035,6 +1035,15 @@ body.compact .dash-content { gap: 14px; }
     transition: 0.16s ease;
 }
 .pill:hover { color: #fff; border-color: var(--border-strong); }
+.sub-tag {
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.sub-tag:hover {
+    background: rgba(var(--accent-rgb), 0.18);
+    border-color: rgba(var(--accent-rgb), 0.55) !important;
+    color: #fff;
+}
+
 .pill.active { background: rgba(var(--accent-rgb), 0.2); border-color: var(--accent); color: #fff; }
 .cmd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
 .cmd-card {
@@ -1832,6 +1841,15 @@ h1, h2, h3 {
     background: rgba(255, 255, 255, 0.055);
     border-color: rgba(255, 255, 255, 0.14);
 }
+.sub-tag {
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.sub-tag:hover {
+    background: rgba(var(--accent-rgb), 0.18);
+    border-color: rgba(var(--accent-rgb), 0.55) !important;
+    color: #fff;
+}
+
 .pill.active {
     box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.28);
 }

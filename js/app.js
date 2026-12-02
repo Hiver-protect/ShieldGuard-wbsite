@@ -752,7 +752,7 @@
                                 </div>
                             </div>
                             <p class="muted small" style="margin:8px 0 0;line-height:1.5">${esc(isEn ? c.en : c.fr)}</p>
-                            ${c.subs?.length ? `<div class="sub-tags">${c.subs.map(s => `<span class="sub-tag">${esc(s)}</span>`).join('')}</div>` : ''}
+                            ${c.subs?.length ? `<div class="sub-tags">${c.subs.map(s => `<button type="button" class="sub-tag" data-copy-cmd="/${esc(c.name)} ${esc(s)}" style="cursor:pointer;border:1px solid var(--border);font-family:var(--font-mono)">${esc(s)}</button>`).join('')}</div>` : ''}
                         </div>
                     `).join('')}
                 </div>
