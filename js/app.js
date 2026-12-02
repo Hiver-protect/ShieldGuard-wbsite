@@ -3580,7 +3580,10 @@
                         }
                     </div>
                     <div class="card">
-                        <div class="card-header"><h3 class="card-title">📨 ${isEn ? 'Top Inviters' : 'Top Invitations'}</h3></div>
+                        <div class="card-header">
+                            <h3 class="card-title">📨 ${isEn ? 'Top Inviters' : 'Top Invitations'}</h3>
+                            ${d.topInvites?.length ? `<button type="button" class="btn btn-ghost btn-sm" id="act-reset-invites" style="font-size:0.72rem">🔄 ${isEn ? 'Reset' : 'Réinitialiser'}</button>` : ''}
+                        </div>
                         ${d.topInvites?.length
                             ? `<div class="item-list">${d.topInvites.slice(0, 5).map((u, i) => {
                                 const foundM = (d.members || []).find(m => m.id === u.userId);
@@ -3720,6 +3723,10 @@
             });
 
             $('act-full-shield')?.addEventListener('click', () => triggerAction('full_shield', isEn ? '⚡ Full Shield 100% activated!' : '⚡ Bouclier Full Shield 100% activé !'));
+            $('act-reset-invites')?.addEventListener('click', () => {
+                if (!confirm(isEn ? 'Reset all invite counts for this server?' : 'Réinitialiser le classement des invitations de ce serveur ?')) return;
+                triggerAction('invites_reset', isEn ? '🔄 Invite leaderboard reset!' : '🔄 Classement invitations réinitialisé !');
+            });
             $('act-create-backup')?.addEventListener('click', () => triggerAction('create_backup', isEn ? '💾 Server backup created!' : '💾 Sauvegarde du serveur créée !'));
             body.querySelectorAll('[data-del-backup]').forEach(btn => {
                 btn.addEventListener('click', async () => {
@@ -3897,10 +3904,36 @@
                                 </div>
                             </div>`;
                     })()}
+                    ${(d.quarantine || []).length ? `
+                        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+                            <div style="font-weight:700;font-size:0.84rem;margin-bottom:8px">🔒 ${isEn ? 'Active Quarantine' : 'Membres en Quarantaine'} (${d.quarantine.length})</div>
+                            <div class="item-list">
+                                ${d.quarantine.map(q => `
+                                    <div class="item-row">
+                                        <div>
+                                            <strong class="mono">${esc(q.tag || q.userId)}</strong>
+                                            <div class="muted small">${esc(q.reason || 'Quarantaine active')}</div>
+                                        </div>
+                                        <button type="button" class="btn btn-success btn-sm" data-sec-unq="${esc(q.userId)}">🔓 ${isEn ? 'Release' : 'Libérer'}</button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
                 </div>
             `;
 
             $('btn-sec-honeypot-auto')?.addEventListener('click', () => triggerAction('honeypot_auto_setup', isEn ? '🍯 Honeypot anti-bot trap deployed on Discord!' : '🍯 Salon piège Honeypot déployé sur Discord !'));
+            body.querySelectorAll('[data-sec-unq]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const userId = btn.getAttribute('data-sec-unq');
+                    try {
+                        activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'release_quarantine', userId });
+                        toast('🔓 Membre libéré de la quarantaine !');
+                        renderDashTabBody();
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+            });
 
             const emitSecDraft = () => {
                 const nm = $('sec-night').value;
@@ -5287,7 +5320,11 @@
                             </div>
                             <div class="log-tile ${c.starboardChannel ? 'configured' : ''}">
                                 <div class="log-tile-head"><span>⭐ Starboard</span><span class="dot-live ${c.starboardChannel ? 'on' : ''}"></span></div>
-                                <select id="cm-star-ch" class="select" style="font-size:0.78rem;padding:6px 28px 6px 9px">${channelOptions(r.textChannels, c.starboardChannel)}</select>
+                                <select id="cm-star-ch" class="select" style="font-size:0.78rem;padding:6px 28px 6px 9px;margin-bottom:6px">${channelOptions(r.textChannels, c.starboardChannel)}</select>
+                                <div style="display:flex;align-items:center;gap:6px">
+                                    <span class="muted small" style="font-size:0.7rem">Seuil ⭐</span>
+                                    <input type="number" id="cm-star-th" class="input" min="1" max="50" value="${c.starboardThreshold || 3}" style="width:64px;padding:3px 7px;font-size:0.76rem">
+                                </div>
                             </div>
                             <div class="log-tile ${c.birthdayChannel ? 'configured' : ''}">
                                 <div class="log-tile-head"><span>🎂 Anniversaires</span><span class="dot-live ${c.birthdayChannel ? 'on' : ''}"></span></div>
@@ -5395,10 +5432,11 @@
                 levelsEnabled: $('cm-lvl').checked,
                 levelChannel: $('cm-lvl-ch').value || null,
                 starboardChannel: $('cm-star-ch').value || null,
+                starboardThreshold: Math.max(1, Math.min(50, parseInt($('cm-star-th')?.value, 10) || 3)),
                 birthdayChannel: $('cm-bday-ch').value || null,
                 suggestChannel: $('cm-sug-ch').value || null
             });
-            ['cm-lvl', 'cm-lvl-ch', 'cm-star-ch', 'cm-bday-ch', 'cm-sug-ch'].forEach(id => {
+            ['cm-lvl', 'cm-lvl-ch', 'cm-star-ch', 'cm-star-th', 'cm-bday-ch', 'cm-sug-ch'].forEach(id => {
                 $(id)?.addEventListener('change', emitComm);
             });
 
