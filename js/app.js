@@ -1236,9 +1236,15 @@
             (list || []).map(c => `<option value="${esc(c.id)}" ${c.id === selectedId ? 'selected' : ''}>${prefix}${esc(c.name)}</option>`).join('');
     }
 
-    function roleOptions(list, selectedId) {
-        const noneLabel = lang === 'en' ? '— None —' : '— Aucun —';
-        return `<option value="">${noneLabel}</option>` +
+    function chOptions(list, selectedId, customNone = null) {
+        const noneLabel = customNone || (lang === 'en' ? '— Not configured —' : '— Non configuré —');
+        return `<option value="">${esc(noneLabel)}</option>` +
+            (list || []).map(c => `<option value="${esc(c.id)}" ${c.id === selectedId ? 'selected' : ''}>#${esc(c.name)}</option>`).join('');
+    }
+
+    function roleOptions(list, selectedId, customNone = null) {
+        const noneLabel = customNone || (lang === 'en' ? '— None —' : '— Aucun —');
+        return `<option value="">${esc(noneLabel)}</option>` +
             (list || []).map(r => `<option value="${esc(r.id)}" ${r.id === selectedId ? 'selected' : ''}>@${esc(r.name)}</option>`).join('');
     }
 
