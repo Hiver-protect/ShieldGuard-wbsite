@@ -6077,11 +6077,12 @@
             } catch {}
         }, 2500);
 
-        // Thème visuel global V5 (Carbon Pro / Emerald Noir / Sapphire / Cyber)
+        // Thème visuel global V6.5 (Carbon / Aurora / Frost / Emerald / Cyber)
         const SITE_THEMES = [
             { id: 'carbon',   ico: '◆',  lbl: 'Carbon' },
+            { id: 'aurora',   ico: '🌅', lbl: 'Aurora' },
+            { id: 'frost',    ico: '❄️', lbl: 'Frost' },
             { id: 'emerald',  ico: '🌿', lbl: 'Emerald' },
-            { id: 'sapphire', ico: '🌌', lbl: 'Sapphire' },
             { id: 'cyber',    ico: '⚡', lbl: 'Cyber' }
         ];
         const applySiteTheme = (themeId) => {
@@ -6100,9 +6101,9 @@
             toast(`${next.ico} Thème ${next.lbl} activé !`);
         });
 
-        // Effet Spotlight Curseur sur toutes les cartes (Apple/Linear Glass)
+        // Effet Spotlight Curseur réaliste sur toutes les cartes (Apple / visionOS Glass)
         document.addEventListener('pointermove', (e) => {
-            const card = e.target?.closest?.('.card, .pillar-card, .guild-card, .cmd-card, .bento-card, .dash-bento-tile');
+            const card = e.target?.closest?.('.card, .pillar-card, .guild-card, .cmd-card, .bento-card, .dash-bento-tile, .kpi-card, .prem-card, .prem-feat-card');
             if (!card) return;
             const rect = card.getBoundingClientRect();
             card.style.setProperty('--mx', `${Math.round(e.clientX - rect.left)}px`);
