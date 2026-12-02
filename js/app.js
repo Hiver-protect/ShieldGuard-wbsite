@@ -1525,6 +1525,7 @@
                                                 ${m.bot ? '<span class="badge badge-info">BOT</span>' : ''}
                                                 ${m.isQuarantined ? '<span class="badge badge-danger">🔒 QUARANTAINE</span>' : ''}
                                                 ${m.timedOutUntil ? '<span class="badge badge-warning">🔇 MUTE</span>' : ''}
+                                                ${m.warnsCount > 0 ? `<span class="badge badge-warning">⚠️ ${m.warnsCount} warn(s)</span>` : ''}
                                             </div>
                                             <div class="muted small mono">@${esc(m.username)} • Lv.${m.level || 0} • 🎙️ ${m.voiceMinutes || 0}m • ${esc(d.economy?.currencySymbol || '🪙')} ${Number(m.balance || 0).toLocaleString()} • 📨 ${m.invites || 0}</div>
                                         </div>
@@ -1541,6 +1542,7 @@
                                             ? `<button class="btn btn-success btn-sm" data-mact="release_quarantine" data-uid="${esc(m.id)}">🔓 ${isEn ? 'Release' : 'Libérer'}</button>`
                                             : `<button class="btn btn-secondary btn-sm" data-mact="member_quarantine" data-uid="${esc(m.id)}">🔒 ${isEn ? 'Quarantine' : 'Quarantaine'}</button>`}
                                         <button class="btn btn-secondary btn-sm" data-mwarn-uid="${esc(m.id)}" title="${isEn ? 'Warn member' : 'Avertir'}">⚠️ Warn</button>
+                                        ${m.warnsCount > 0 ? `<button class="btn btn-ghost btn-sm" data-mact="member_clear_warns" data-uid="${esc(m.id)}" title="${isEn ? 'Clear warnings' : 'Effacer les warns'}">🧹</button>` : ''}
                                         <button class="btn btn-secondary btn-sm" data-mnick-uid="${esc(m.id)}" title="${isEn ? 'Change nickname' : 'Renommer'}">✏️</button>
                                         <button class="btn btn-danger btn-sm" data-mact="member_kick" data-uid="${esc(m.id)}">👢 Kick</button>
                                         <button class="btn btn-danger btn-sm" data-mact="member_ban" data-uid="${esc(m.id)}">🔨 Ban</button>
@@ -3262,6 +3264,27 @@
                             </div>
                         </div>
                         <button class="btn btn-primary btn-sm" id="btn-gw-send">🎉 ${isEn ? 'Start Giveaway on Discord' : 'Lancer le Giveaway sur Discord'}</button>
+                        ${(d.giveaways || []).length ? `
+                            <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border)">
+                                <div style="font-weight:700;font-size:0.86rem;margin-bottom:10px">🎁 ${isEn ? 'Active & Recent Giveaways' : 'Giveaways Actifs & Récents'} (${d.giveaways.length})</div>
+                                <div class="item-list">
+                                    ${d.giveaways.map(gw => `
+                                        <div class="item-row">
+                                            <div>
+                                                <strong>🎁 ${esc(gw.prize)}</strong>
+                                                <span class="badge ${gw.ended ? 'badge-info' : 'badge-success'}" style="margin-left:6px;font-size:0.64rem">${gw.ended ? (isEn ? 'ENDED' : 'TERMINÉ') : (isEn ? 'LIVE' : 'EN COURS')}</span>
+                                                <div class="muted small mono">${esc(gw.id)} • 👥 ${(gw.participants || []).length} ${isEn ? 'entries' : 'participants'} • 🏆 ${gw.winnerCount || 1}</div>
+                                            </div>
+                                            <div style="display:flex;gap:6px">
+                                                ${!gw.ended
+                                                    ? `<button type="button" class="btn btn-danger btn-sm" data-gw-end="${esc(gw.id)}">⏹️ ${isEn ? 'End' : 'Terminer'}</button>`
+                                                    : `<button type="button" class="btn btn-secondary btn-sm" data-gw-reroll="${esc(gw.id)}">🎲 Reroll</button>`}
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
                     </div>
                 </div>
             `;
@@ -3341,6 +3364,26 @@
                     toast(isEn ? `🎉 Giveaway "${prize}" launched on Discord!` : `🎉 Giveaway "${prize}" lancé en direct sur Discord !`);
                     $('gw-prize').value = '';
                 } catch (err) { toast(err.message, 'error'); }
+            });
+            body.querySelectorAll('[data-gw-end]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const giveawayId = btn.getAttribute('data-gw-end');
+                    try {
+                        activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'giveaway_end', giveawayId });
+                        toast(`⏹️ Giveaway ${giveawayId} terminé sur Discord !`);
+                        renderDashTabBody();
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+            });
+            body.querySelectorAll('[data-gw-reroll]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const giveawayId = btn.getAttribute('data-gw-reroll');
+                    try {
+                        activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'giveaway_reroll', giveawayId });
+                        toast(`🎲 Nouveau gagnant tiré pour ${giveawayId} !`);
+                        renderDashTabBody();
+                    } catch (err) { toast(err.message, 'error'); }
+                });
             });
             return;
         }
@@ -5149,6 +5192,26 @@
                     await API.saveGuildSection(activeGuildId, 'actions', { action: 'deploy_role_menu', channelId, title, roleIds: Array.from(rmSelected) });
                     toast(isEn ? '🎭 Role Menu published to Discord!' : '🎭 Menu de Rôles publié en direct sur Discord !');
                 } catch (err) { toast(err.message, 'error'); }
+            });
+            body.querySelectorAll('[data-gw-end]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const giveawayId = btn.getAttribute('data-gw-end');
+                    try {
+                        activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'giveaway_end', giveawayId });
+                        toast(`⏹️ Giveaway ${giveawayId} terminé sur Discord !`);
+                        renderDashTabBody();
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+            });
+            body.querySelectorAll('[data-gw-reroll]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const giveawayId = btn.getAttribute('data-gw-reroll');
+                    try {
+                        activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'giveaway_reroll', giveawayId });
+                        toast(`🎲 Nouveau gagnant tiré pour ${giveawayId} !`);
+                        renderDashTabBody();
+                    } catch (err) { toast(err.message, 'error'); }
+                });
             });
             return;
         }
