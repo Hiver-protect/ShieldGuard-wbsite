@@ -300,7 +300,7 @@
                             ➕ ${isEn ? 'Add ShieldGuard' : 'Inviter ShieldGuard'}
                         </a>
                         <a href="#commands" class="btn btn-secondary btn-lg">
-                            📦 ${isEn ? '43 Commands' : '43 Commandes'}
+                            📦 ${isEn ? '53 Commands' : '53 Commandes'}
                         </a>
                     </div>
                     <div class="hero-trust">
@@ -380,7 +380,7 @@
                             <span class="badge badge-danger">LIVE</span>
                         </div>
                         <div class="pillar-val">${isEn ? 'Live Dashboard' : 'Dashboard Live'}</div>
-                        <div class="pillar-label">${isEn ? 'Virtual Discord view, 105+ radios & 43 commands' : 'Vue Discord virtuelle, 105+ radios & 43 commandes'}</div>
+                        <div class="pillar-label">${isEn ? 'Virtual Discord view, 105+ radios & 53 commands' : 'Vue Discord virtuelle, 105+ radios & 53 commandes'}</div>
                     </div>
                 </section>
 
@@ -409,7 +409,7 @@
                     <div class="footer-col">
                         <h4>${isEn ? 'Navigation' : 'Navigation'}</h4>
                         <a href="#home">${isEn ? 'Home' : 'Accueil'}</a>
-                        <a href="#commands">${isEn ? '43 Commands' : '43 Commandes'}</a>
+                        <a href="#commands">${isEn ? '53 Commands' : '53 Commandes'}</a>
                         <a href="#status">${isEn ? 'Live Status' : 'Statut Temps Réel'}</a>
                         <a href="#profile">Dashboard</a>
                     </div>
@@ -428,7 +428,7 @@
                 </div>
                 <div class="footer-bottom">
                     <span>© ${new Date().getFullYear()} ShieldGuard Core Security. ${isEn ? 'All rights reserved.' : 'Tous droits réservés.'}</span>
-                    <span class="mono">ShieldGuard v6.0 • 43 Commands • 24/7</span>
+                    <span class="mono">ShieldGuard v6.0 • 53 Commands • 24/7</span>
                 </div>
             </footer>
         `;
@@ -525,7 +525,7 @@
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
                     <span class="muted small">⚡ ${isEn ? '100% real-time synced with your Discord server' : '100 % synchronisé en temps réel avec votre serveur Discord'}</span>
-                    <a href="#commands" class="btn btn-secondary btn-sm">${isEn ? 'Explore all 43 Commands →' : 'Voir les 43 Commandes →'}</a>
+                    <a href="#commands" class="btn btn-secondary btn-sm">${isEn ? 'Explore all 53 Commands →' : 'Voir les 53 Commandes →'}</a>
                 </div>
             `;
             stage.querySelectorAll('[data-demo-btn]').forEach(b => {
