@@ -1195,39 +1195,48 @@
             {
                 title: isEn ? 'GENERAL' : 'GÉNÉRAL',
                 items: [
-                    { id: 'overview', icon: '📊', label: isEn ? 'Overview & Audit' : 'Vue d\'Ensemble', badge: `${d.audit?.score ?? 0}/100` },
-                    { id: 'virtual', icon: '🖥️', label: isEn ? 'Virtual Discord View' : 'Aperçu Virtuel Discord', badge: 'LIVE' }
+                    { id: 'overview', icon: '📊', label: isEn ? 'Overview' : 'Vue d\'Ensemble', desc: isEn ? 'Server audit, quick shields & backups' : 'Audit global, boucliers rapides et sauvegardes', badge: `${d.audit?.score ?? 0}/100` },
+                    { id: 'virtual', icon: '🖥️', label: isEn ? 'Virtual Discord' : 'Aperçu Virtuel', desc: isEn ? 'Live interactive Discord client & messages' : 'Client Discord interactif et messages en direct', badge: 'LIVE' }
                 ]
             },
             {
                 title: isEn ? 'PROTECTION' : 'PROTECTION',
                 items: [
-                    { id: 'security', icon: '🛡️', label: isEn ? 'Security & Guard' : 'Sécurité & Guard' },
-                    { id: 'members', icon: '👥', label: isEn ? 'Members & Mod' : 'Membres & Mod', badge: `${(d.members || []).length}` },
-                    { id: 'automod', icon: '🤖', label: isEn ? 'Auto-Moderation' : 'Auto-Modération', badge: d.config?.badWords?.length ? `${d.config.badWords.length}` : '' }
+                    { id: 'security', icon: '🛡️', label: isEn ? 'Security & Guard' : 'Sécurité & Guard', desc: isEn ? 'Anti-Raid, Anti-Nuke, Honeypot & Night Mode' : 'Anti-Raid, Anti-Nuke, Honeypot et Mode Nuit' },
+                    { id: 'members', icon: '👥', label: isEn ? 'Members & Mod' : 'Membres & Mod', desc: isEn ? 'Roles, nicknames, mute, quarantine & sanctions' : 'Rôles, pseudos, mute, quarantaine et sanctions', badge: `${(d.members || []).length}` },
+                    { id: 'automod', icon: '🤖', label: isEn ? 'Auto-Mod' : 'Auto-Modération', desc: isEn ? 'Bad words filter, anti-spam & bypass rules' : 'Filtre mots interdits, anti-spam et exceptions', badge: d.config?.badWords?.length ? `${d.config.badWords.length}` : '' }
                 ]
             },
             {
                 title: isEn ? 'MODULES' : 'MODULES',
                 items: [
-                    { id: 'tickets', icon: '🎫', label: 'Tickets Pro Studio', badge: `${d.tickets?.categories?.length || 0}` },
-                    { id: 'economy', icon: '💰', label: isEn ? 'Economy, Shop & XP' : 'Économie, Shop & XP', badge: `${d.economy?.shop?.length || 0}` },
-                    { id: 'music', icon: '🎵', label: isEn ? 'Music & 24/7' : 'Musique & 24/7', badge: d.music?.connected ? 'LIVE' : '' },
-                    { id: 'voicelogs', icon: '🔊', label: isEn ? 'TempVoice & Logs' : 'Vocaux & 6 Logs' },
-                    { id: 'welcome', icon: '👋', label: isEn ? 'Welcome & Roles' : 'Bienvenue & Rôles' },
-                    { id: 'community', icon: '🏆', label: isEn ? 'Community & Tools' : 'Communauté & Outils' }
+                    { id: 'tickets', icon: '🎫', label: 'Tickets Pro', desc: isEn ? 'Custom ticket panels, themes & categories' : 'Panels tickets custom, thèmes pro et catégories', badge: `${d.tickets?.categories?.length || 0}` },
+                    { id: 'economy', icon: '💰', label: isEn ? 'Economy & XP' : 'Économie & XP', desc: isEn ? 'Currency, custom role shop, voice XP & AFK channel' : 'Devise, boutique de rôles, XP vocal et salon AFK', badge: `${d.economy?.shop?.length || 0}` },
+                    { id: 'music', icon: '🎵', label: isEn ? 'Music & 24/7' : 'Musique & 24/7', desc: isEn ? '105+ live radios, YouTube/Spotify & 24/7 voice' : '105+ radios live, YouTube/Spotify et mode 24/7', badge: d.music?.connected ? 'LIVE' : '' },
+                    { id: 'voicelogs', icon: '🔊', label: isEn ? 'Voice & Logs' : 'Vocaux & Logs', desc: isEn ? 'TempVoice hub & 6-stream audit logging' : 'Salons vocaux temporaires et logs 6 flux' },
+                    { id: 'welcome', icon: '👋', label: isEn ? 'Welcome & Roles' : 'Bienvenue & Rôles', desc: isEn ? 'HD welcome/leave cards & auto-roles' : 'Cartes HD bienvenue/départ et auto-rôles' },
+                    { id: 'community', icon: '🏆', label: isEn ? 'Community' : 'Communauté', desc: isEn ? 'Starboard, birthdays, suggestions & auto-responder' : 'Starboard, anniversaires, suggestions et auto-réponses' }
                 ]
             },
             {
                 title: isEn ? 'TOOLS' : 'OUTILS',
                 items: [
-                    { id: 'announce', icon: '📢', label: isEn ? 'Announcements' : 'Annonces' },
-                    { id: 'activity', icon: '🧾', label: isEn ? 'Activity & Export' : 'Journal & Export' }
+                    { id: 'announce', icon: '📢', label: isEn ? 'Announcements' : 'Annonces', desc: isEn ? 'Rich embeds, live polls & giveaways' : 'Embeds stylés, sondages live et giveaways' },
+                    { id: 'activity', icon: '🧾', label: isEn ? 'Journal & Export' : 'Journal & Export', desc: isEn ? 'Web audit log & JSON config export/import' : 'Historique web et export/import JSON' }
                 ]
             }
         ];
 
-        const syncTimeText = d.lastBotSyncAt ? formatRelativeAgo(d.lastBotSyncAt) : (isEn ? 'live' : 'en direct');
+        const allTabsFlat = tabGroups.flatMap(grp => grp.items.map(it => ({ ...it, group: grp.title })));
+        const getActiveTabMeta = () => allTabsFlat.find(x => x.id === activeTab) || allTabsFlat[0];
+        const activeMeta = getActiveTabMeta();
+        const auditScore = d.audit?.score ?? 0;
+        const scoreColor = auditScore >= 80 ? '#2ECC71' : (auditScore >= 50 ? '#F59E0B' : '#ED4245');
+        const activeShieldsCount = ['antiRaid','antiNuke','protectServer','antiBot','antiLink','antiSpam','antiMention'].filter(k => d.config?.[k]).length;
+        const totalChannelsCount = (d.resources?.textChannels?.length || 0) + (d.resources?.voiceChannels?.length || 0);
+        const ecoSym = d.economy?.currencySymbol || '🪙';
+        const shopCount = d.economy?.shop?.length || 0;
+        const musicLive = Boolean(d.music?.connected);
 
         $('app-root').innerHTML = `
             <div class="dash-layout fade-up">
@@ -1236,60 +1245,97 @@
                         <div class="guild-icon">
                             ${g.icon ? `<img src="${esc(g.icon)}" alt="">` : esc(initials)}
                         </div>
-                        <div style="min-width:0">
-                            <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.name)}</div>
-                            <div class="muted small">🛡️ ${d.audit?.score ?? 0}/100 • 👥 ${(g.memberCount || 0).toLocaleString()}</div>
+                        <div style="min-width:0;flex:1">
+                            <div style="font-weight:800;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff">${esc(g.name)}</div>
+                            <div class="muted small" style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px">
+                                <span>🛡️ ${auditScore}/100</span>
+                                <span>👥 ${(g.memberCount || 0).toLocaleString()}</span>
+                            </div>
+                            <div class="sidebar-score-bar"><div class="sidebar-score-fill" style="width:${auditScore}%;background:${scoreColor}"></div></div>
                         </div>
                     </div>
-                    <div class="sync-chip ${d.syncStatus === 'syncing' ? 'syncing' : ''}" id="guild-sync-chip" style="justify-content:space-between">
-                        <span style="display:flex;align-items:center;gap:8px;min-width:0">
+                    <div class="sync-chip ${d.syncStatus === 'syncing' ? 'syncing' : ''}" id="guild-sync-chip">
+                        <span style="display:flex;align-items:center;gap:7px;min-width:0">
                             <span class="pulse-dot"></span>
                             <span id="guild-sync-text" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.syncStatus === 'syncing'
-                                ? (isEn ? 'Syncing with Discord...' : 'Synchro vers Discord...')
-                                : (isEn ? `Live (${syncTimeText})` : `En direct (${syncTimeText})`)}</span>
+                                ? (isEn ? 'Syncing...' : 'Synchro...')
+                                : (isEn ? 'Live Sync' : 'Synchro Direct')}</span>
                         </span>
-                        <button class="btn-icon" id="btn-guild-refresh" title="${isEn ? 'Refresh now' : 'Actualiser maintenant'}" style="width:24px;height:24px;font-size:0.78rem;border:none;background:transparent">🔄</button>
+                        <button class="btn-icon" id="btn-guild-refresh" title="${isEn ? 'Refresh now' : 'Actualiser maintenant'}" style="width:22px;height:22px;font-size:0.74rem;border:none;background:transparent">🔄</button>
                     </div>
-                    ${tabGroups.map(grp => `
-                        <div class="sidebar-section-label">${esc(grp.title)}</div>
-                        ${grp.items.map(t => `
-                            <button class="sidebar-btn ${activeTab === t.id ? 'active' : ''}" data-dash-tab="${t.id}" style="justify-content:space-between">
-                                <span style="display:flex;align-items:center;gap:10px"><span>${t.icon}</span><span>${esc(t.label)}</span></span>
-                                ${t.badge ? `<span class="badge ${t.badge === 'LIVE' ? 'badge-success' : 'badge-info'}" style="font-size:0.65rem;padding:2px 7px">${esc(t.badge)}</span>` : ''}
-                            </button>
+                    <div id="sidebar-nav-list">
+                        ${tabGroups.map(grp => `
+                            <div class="sidebar-section-label">${esc(grp.title)}</div>
+                            ${grp.items.map(t => `
+                                <button class="sidebar-btn ${activeTab === t.id ? 'active' : ''}" data-dash-tab="${t.id}" data-search-text="${esc((t.label + ' ' + t.desc + ' ' + grp.title).toLowerCase())}">
+                                    <span><span>${t.icon}</span><span style="overflow:hidden;text-overflow:ellipsis">${esc(t.label)}</span></span>
+                                    ${t.badge ? `<span class="badge ${t.badge === 'LIVE' ? 'badge-success' : 'badge-info'}" style="font-size:0.64rem;padding:2px 6px;flex-shrink:0">${esc(t.badge)}</span>` : ''}
+                                </button>
+                            `).join('')}
                         `).join('')}
-                    `).join('')}
-                    <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px">
-                        <a href="#profile" class="sidebar-btn" style="text-decoration:none">↩️ ${isEn ? 'Switch Server' : 'Changer de Serveur'}</a>
+                    </div>
+                    <div style="border-top:1px solid rgba(255,255,255,0.07);margin-top:10px;padding-top:10px">
+                        <a href="#profile" class="sidebar-btn" style="text-decoration:none"><span><span>↩️</span><span>${isEn ? 'Switch Server' : 'Changer de Serveur'}</span></span></a>
                     </div>
                 </aside>
 
                 <section class="dash-content">
                     <div class="dash-topbar">
-                        <div class="dash-topbar-left">
-                            <div class="guild-icon" style="width:46px;height:46px">
-                                ${g.icon ? `<img src="${esc(g.icon)}" alt="">` : esc(initials)}
+                        <div style="min-width:0;position:relative;z-index:1">
+                            <div class="dash-breadcrumb">
+                                <span>${esc(g.name)}</span>
+                                <span>›</span>
+                                <span id="dash-bc-group">${esc(activeMeta.group)}</span>
                             </div>
-                            <div style="min-width:0">
-                                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                                    <h2 style="margin:0;font-size:1.25rem;font-weight:800">${esc(g.name)}</h2>
-                                    <span class="badge ${(d.audit?.score ?? 0) >= 80 ? 'badge-success' : ((d.audit?.score ?? 0) >= 50 ? 'badge-warning' : 'badge-danger')}">🛡️ ${d.audit?.score ?? 0}/100</span>
-                                </div>
-                                <div class="dash-topbar-meta">
-                                    <span>👥 ${(g.memberCount || 0).toLocaleString()} ${isEn ? 'members' : 'membres'}</span>
-                                    <span>•</span>
-                                    <span>💬 ${(d.resources?.textChannels?.length || 0) + (d.resources?.voiceChannels?.length || 0)} ${isEn ? 'channels' : 'salons'}</span>
-                                    <span>•</span>
-                                    <span>🏷️ ${d.resources?.roles?.length || 0} ${isEn ? 'roles' : 'rôles'}</span>
-                                    <span>•</span>
-                                    <span>💎 ${g.boostCount || 0} boosts</span>
-                                </div>
+                            <h2 class="dash-topbar-title" id="dash-active-title">
+                                <span>${activeMeta.icon}</span>
+                                <span>${esc(activeMeta.label)}</span>
+                            </h2>
+                            <div class="muted small" id="dash-active-desc" style="margin-top:2px">${esc(activeMeta.desc)}</div>
+                        </div>
+                        <div class="dash-topbar-actions" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:relative;z-index:1">
+                            <div class="dash-quick-search">
+                                <span class="q-ico">🔎</span>
+                                <input type="text" id="dash-module-filter" placeholder="${isEn ? 'Jump to module...' : 'Filtrer un module...'}" autocomplete="off">
                             </div>
+                            <button class="btn btn-secondary btn-sm" id="btn-dash-virtual-jump">🖥️ ${isEn ? 'Virtual' : 'Virtuel'}</button>
+                            <button class="btn btn-secondary btn-sm" id="btn-dash-refresh">🔄 ${isEn ? 'Sync' : 'Sync'}</button>
                         </div>
-                        <div class="dash-topbar-actions">
-                            <button class="btn btn-secondary btn-sm" id="btn-dash-virtual-jump">🖥️ ${isEn ? 'Virtual View' : 'Vue Virtuelle'}</button>
-                            <button class="btn btn-secondary btn-sm" id="btn-dash-refresh">🔄 ${isEn ? 'Refresh from Discord' : 'Actualiser Discord'}</button>
-                        </div>
+                    </div>
+
+                    <div class="dash-bento-strip">
+                        <button class="dash-bento-tile" data-bento-jump="security">
+                            <div class="dash-bento-ico accent">🛡️</div>
+                            <div style="min-width:0;flex:1">
+                                <div class="dash-bento-label">${isEn ? 'Security Score' : 'Bouclier Actif'}</div>
+                                <div class="dash-bento-val">${auditScore}/100 <span style="font-size:0.74rem;font-weight:600;color:${scoreColor}">• ${activeShieldsCount}/7</span></div>
+                                <div class="dash-bento-sub">${d.lockdownActive ? '🔒 Lockdown ON' : (isEn ? '24/7 Watchdog OK' : 'Veille 24/7 active')}</div>
+                            </div>
+                        </button>
+                        <button class="dash-bento-tile" data-bento-jump="members">
+                            <div class="dash-bento-ico blue">👥</div>
+                            <div style="min-width:0;flex:1">
+                                <div class="dash-bento-label">${isEn ? 'Server Scope' : 'Serveur Live'}</div>
+                                <div class="dash-bento-val">${(g.memberCount || 0).toLocaleString()} ${isEn ? 'members' : 'membres'}</div>
+                                <div class="dash-bento-sub">${totalChannelsCount} salons • ${d.resources?.roles?.length || 0} rôles • 💎 ${g.boostCount || 0}</div>
+                            </div>
+                        </button>
+                        <button class="dash-bento-tile" data-bento-jump="economy">
+                            <div class="dash-bento-ico gold">${esc(ecoSym)}</div>
+                            <div style="min-width:0;flex:1">
+                                <div class="dash-bento-label">${isEn ? 'Economy & XP' : 'Économie & XP'}</div>
+                                <div class="dash-bento-val">${shopCount} ${isEn ? 'shop items' : 'articles shop'}</div>
+                                <div class="dash-bento-sub">${d.config?.voiceXpEnabled !== false ? '🎙️ XP Vocal ON' : '🔇 XP Vocal OFF'} • ${d.config?.afkVoiceChannelId ? '💤 AFK configuré' : 'AFK libre'}</div>
+                            </div>
+                        </button>
+                        <button class="dash-bento-tile" data-bento-jump="music">
+                            <div class="dash-bento-ico green">🎵</div>
+                            <div style="min-width:0;flex:1">
+                                <div class="dash-bento-label">${isEn ? 'Audio & Tickets' : 'Audio & Tickets'}</div>
+                                <div class="dash-bento-val">${musicLive ? '🟢 Radio LIVE' : (isEn ? '105+ Radios Ready' : '105+ Radios Prêtes')}</div>
+                                <div class="dash-bento-sub">🎫 ${d.tickets?.categories?.length || 0} cat. tickets • 🤖 ${(d.autoResponder || []).length} auto</div>
+                            </div>
+                        </button>
                     </div>
 
                     <div id="dash-tab-body" style="display:flex;flex-direction:column;gap:20px"></div>
@@ -1304,11 +1350,46 @@
             document.querySelectorAll('.dash-sidebar [data-dash-tab]').forEach(b => {
                 b.classList.toggle('active', b.getAttribute('data-dash-tab') === activeTab);
             });
+            const meta = getActiveTabMeta();
+            const bc = $('dash-bc-group');
+            const titleEl = $('dash-active-title');
+            const descEl = $('dash-active-desc');
+            if (bc) bc.textContent = meta.group;
+            if (titleEl) titleEl.innerHTML = `<span>${meta.icon}</span><span>${esc(meta.label)}</span>`;
+            if (descEl) descEl.textContent = meta.desc;
             renderDashTabBody();
+            const tabBody = $('dash-tab-body');
+            if (tabBody) {
+                tabBody.classList.remove('dash-tab-anim');
+                void tabBody.offsetWidth;
+                tabBody.classList.add('dash-tab-anim');
+            }
         };
 
         document.querySelectorAll('[data-dash-tab]').forEach(btn => {
             btn.addEventListener('click', () => switchDashTab(btn.getAttribute('data-dash-tab')));
+        });
+        document.querySelectorAll('[data-bento-jump]').forEach(btn => {
+            btn.addEventListener('click', () => switchDashTab(btn.getAttribute('data-bento-jump')));
+        });
+
+        const filterInput = $('dash-module-filter');
+        filterInput?.addEventListener('input', () => {
+            const q = filterInput.value.trim().toLowerCase();
+            document.querySelectorAll('#sidebar-nav-list [data-dash-tab]').forEach(btn => {
+                const hay = btn.getAttribute('data-search-text') || '';
+                btn.style.display = !q || hay.includes(q) ? '' : 'none';
+            });
+        });
+        filterInput?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const firstVisible = [...document.querySelectorAll('#sidebar-nav-list [data-dash-tab]')].find(b => b.style.display !== 'none');
+                if (firstVisible) {
+                    switchDashTab(firstVisible.getAttribute('data-dash-tab'));
+                    filterInput.value = '';
+                    document.querySelectorAll('#sidebar-nav-list [data-dash-tab]').forEach(b => { b.style.display = ''; });
+                }
+            }
         });
 
         $('btn-dash-virtual-jump')?.addEventListener('click', () => switchDashTab('virtual'));
