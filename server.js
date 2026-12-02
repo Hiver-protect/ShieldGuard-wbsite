@@ -378,11 +378,13 @@ function applyOptimisticOverviewPatch(overview, section, body, actorName = null)
     next.autoResponder = Array.isArray(next.autoResponder) ? next.autoResponder : [];
     next.quarantine = Array.isArray(next.quarantine) ? next.quarantine : [];
 
-    if (section === 'security' || section === 'automod' || section === 'voice-logs') {
+    if (section === 'security' || section === 'automod' || section === 'voice-logs' || section === 'levels') {
         Object.assign(next.config, body);
         if (body.advancedLogs) {
             next.config.advancedLogs = { ...(next.config.advancedLogs || {}), ...body.advancedLogs };
         }
+    } else if (section === 'economy') {
+        next.economy = { ...(next.economy || {}), ...body };
     } else if (section === 'tickets') {
         Object.assign(next.tickets, body);
     } else if (section === 'welcome') {
@@ -402,7 +404,27 @@ function applyOptimisticOverviewPatch(overview, section, body, actorName = null)
             next.autoResponder = next.autoResponder.filter(t => t.trigger !== clean);
         }
     } else if (section === 'actions') {
-        if (body.action === 'full_shield') {
+        if (body.action === 'shop_add_item') {
+            next.economy = next.economy || { shop: [] };
+            next.economy.shop = Array.isArray(next.economy.shop) ? next.economy.shop : [];
+            next.economy.shop.push({
+                id: `tmp_${Date.now().toString(36)}`,
+                name: String(body.name || 'Article').slice(0, 48),
+                emoji: String(body.emoji || '🎁').slice(0, 8),
+                description: String(body.description || '').slice(0, 140),
+                price: Math.max(1, Number(body.price) || 100),
+                roleId: body.roleId || null,
+                stock: body.stock === '' || body.stock === undefined || body.stock === null ? -1 : Number(body.stock)
+            });
+        } else if (body.action === 'shop_remove_item' && body.itemId) {
+            if (next.economy && Array.isArray(next.economy.shop)) {
+                next.economy.shop = next.economy.shop.filter(i => i.id !== body.itemId);
+            }
+        } else if (body.action === 'level_reward_add' && body.level && body.roleId) {
+            next.config.levelRewards = { ...(next.config.levelRewards || {}), [String(body.level)]: body.roleId };
+        } else if (body.action === 'level_reward_remove' && body.level) {
+            if (next.config.levelRewards) delete next.config.levelRewards[String(body.level)];
+        } else if (body.action === 'full_shield') {
             Object.assign(next.config, {
                 antiRaid: true, raidThreshold: 4, antiNuke: true, antiBot: true,
                 antiLink: true, antiSpam: true, antiMention: true, protectServer: true,

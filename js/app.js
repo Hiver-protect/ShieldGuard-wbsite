@@ -1211,6 +1211,7 @@
                 title: isEn ? 'MODULES' : 'MODULES',
                 items: [
                     { id: 'tickets', icon: '🎫', label: 'Tickets Pro Studio', badge: `${d.tickets?.categories?.length || 0}` },
+                    { id: 'economy', icon: '💰', label: isEn ? 'Economy, Shop & XP' : 'Économie, Shop & XP', badge: `${d.economy?.shop?.length || 0}` },
                     { id: 'music', icon: '🎵', label: isEn ? 'Music & 24/7' : 'Musique & 24/7', badge: d.music?.connected ? 'LIVE' : '' },
                     { id: 'voicelogs', icon: '🔊', label: isEn ? 'TempVoice & Logs' : 'Vocaux & 6 Logs' },
                     { id: 'welcome', icon: '👋', label: isEn ? 'Welcome & Roles' : 'Bienvenue & Rôles' },
@@ -1497,6 +1498,7 @@
                 if (c.honeypotChannel === chId) tags.push({ label: '🍯 Honeypot', tab: 'security', kind: 'honeypot' });
                 if (c.tempVoiceHub === chId) tags.push({ label: '➕ Hub Vocal', tab: 'voicelogs', kind: 'voicehub' });
                 if (c.tempVoicePanelChannel === chId) tags.push({ label: '🎛️ Panel Vocal', tab: 'voicelogs', kind: 'voicepanel' });
+                if (c.afkVoiceChannelId === chId) tags.push({ label: '💤 Vocal AFK', tab: 'economy', kind: 'afk' });
                 if (c.logChannel === chId) tags.push({ label: '🛡️ Logs Principal', tab: 'voicelogs', kind: 'logs' });
                 for (const [k, v] of Object.entries(adv)) {
                     if (v === chId) tags.push({ label: `📜 Log ${k}`, tab: 'voicelogs', kind: 'logs' });
@@ -1669,6 +1671,7 @@
                 { icon: '👋', title: isEn ? 'Welcome' : 'Bienvenue', val: w.channelId ? `#${chNameById(w.channelId)}` : (isEn ? 'Disabled' : 'Désactivé'), tab: 'welcome' },
                 { icon: '🔊', title: 'TempVoice Hub', val: c.tempVoiceHub ? `🔊 ${chNameById(c.tempVoiceHub)}` : (isEn ? 'Not set' : 'Non défini'), tab: 'voicelogs' },
                 { icon: '📜', title: isEn ? '6-Flow Logs' : 'Logs 6 Flux', val: `${Object.values(adv).filter(Boolean).length}/6 ${isEn ? 'channels' : 'salons'}`, tab: 'voicelogs' },
+                { icon: '💰', title: isEn ? 'Economy & AFK' : 'Économie & AFK', val: `${d.economy?.currencySymbol || '🪙'} ${(d.economy?.shop || []).length} items • ${c.afkVoiceChannelId ? `💤 ${chNameById(c.afkVoiceChannelId)}` : 'AFK libre'}`, tab: 'economy' },
                 { icon: '🤖', title: 'Auto-Responder', val: `${(d.autoResponder || []).length} trigger(s)`, tab: 'community' }
             ];
 
@@ -1908,6 +1911,25 @@
                     $('vrole-new-name').value = '';
                 } catch (err) { toast(err.message, 'error'); }
             });
+            const realMsgsNow = (selectedCh && !selectedCh.isVoice && d.channelMessages?.[selectedCh.id]) || [];
+            if (selectedCh && !selectedCh.isVoice && !realMsgsNow.length) {
+                if (!window._sgAutoFetchedChs) window._sgAutoFetchedChs = new Set();
+                const fetchKey = `${activeGuildId}:${selectedCh.id}`;
+                if (!window._sgAutoFetchedChs.has(fetchKey)) {
+                    window._sgAutoFetchedChs.add(fetchKey);
+                    const chIdToFetch = selectedCh.id;
+                    API.saveGuildSection(activeGuildId, 'actions', { action: 'fetch_channel_messages', channelId: chIdToFetch }).catch(() => {});
+                    setTimeout(async () => {
+                        try {
+                            activeGuildData = await API.getGuildOverview(activeGuildId);
+                            if (activeTab === 'virtual' && virtualSelectedChannelId === chIdToFetch) {
+                                renderDashTabBody();
+                            }
+                        } catch {}
+                    }, 2600);
+                }
+            }
+
             body.querySelectorAll('[data-vch]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     virtualSelectedChannelId = btn.getAttribute('data-vch');
@@ -1916,11 +1938,360 @@
             });
             body.querySelectorAll('[data-jump-tab]').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    hideSaveBar();
-                    activeTab = btn.getAttribute('data-jump-tab');
-                    renderDashboardFrame();
+                    switchDashTab(btn.getAttribute('data-jump-tab'));
                 });
             });
+            return;
+        }
+
+        // ------------------------------------------
+        // TAB: ÉCONOMIE, BOUTIQUE DE RÔLES & XP VOCAL / AFK
+        // ------------------------------------------
+        if (activeTab === 'economy') {
+            const eco = d.economy || {
+                enabled: true, currencyName: 'ShieldCoins', currencySymbol: '🪙',
+                dailyAmount: 250, dailyStreakBonus: 50, workMin: 60, workMax: 180,
+                workCooldownMin: 30, msgCoinsMin: 3, msgCoinsMax: 10, voiceCoinsPerMin: 5, shop: []
+            };
+            const sym = eco.currencySymbol || '🪙';
+            const shop = Array.isArray(eco.shop) ? eco.shop : [];
+            const levelRewards = c.levelRewards && typeof c.levelRewards === 'object' ? c.levelRewards : {};
+            const rewardEntries = Object.entries(levelRewards).sort((a, b) => Number(a[0]) - Number(b[0]));
+            const safeRoles = (r.roles || []).filter(ro => !ro.dangerous);
+            const roleName = (id) => {
+                const found = (r.roles || []).find(x => x.id === id);
+                return found ? `@${found.name}` : id;
+            };
+            const topEco = d.topEconomy || [];
+            const topLvl = d.topLevels || [];
+
+            body.innerHTML = `
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">💰 ${isEn ? 'Economy & Currency' : 'Économie & Devise Custom'}</h3>
+                                <div class="muted small">${isEn ? 'Customize currency, daily, work, message & voice coins.' : 'Personnalisez la monnaie, le daily, le travail et les gains vocaux.'}</div>
+                            </div>
+                            <span class="badge ${eco.enabled ? 'badge-success' : 'badge-danger'}">${eco.enabled ? 'ON' : 'OFF'}</span>
+                        </div>
+                        <label class="toggle-row" style="margin-bottom:14px">
+                            <span><strong>${isEn ? 'Enable Economy System' : 'Activer le système d\'Économie'}</strong></span>
+                            <input type="checkbox" id="eco-enabled" ${eco.enabled ? 'checked' : ''}>
+                        </label>
+                        <div class="form-grid" style="grid-template-columns:2fr 1fr;gap:10px;margin-bottom:10px">
+                            <div class="form-group">
+                                <label>${isEn ? 'Currency Name' : 'Nom de la monnaie'}</label>
+                                <input class="input" id="eco-cur-name" maxlength="24" value="${esc(eco.currencyName || 'ShieldCoins')}">
+                            </div>
+                            <div class="form-group">
+                                <label>${isEn ? 'Symbol / Emoji' : 'Symbole'}</label>
+                                <input class="input" id="eco-cur-sym" maxlength="6" value="${esc(sym)}">
+                            </div>
+                        </div>
+                        <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+                            <div class="form-group">
+                                <label>🎁 Daily (${isEn ? 'Base' : 'Base'})</label>
+                                <input type="number" class="input" id="eco-daily" min="10" max="100000" value="${eco.dailyAmount || 250}">
+                            </div>
+                            <div class="form-group">
+                                <label>🔥 ${isEn ? 'Daily Streak Bonus' : 'Bonus Série / jour'}</label>
+                                <input type="number" class="input" id="eco-streak" min="0" max="25000" value="${eco.dailyStreakBonus ?? 50}">
+                            </div>
+                            <div class="form-group">
+                                <label>💼 Work Min</label>
+                                <input type="number" class="input" id="eco-work-min" min="1" max="50000" value="${eco.workMin || 60}">
+                            </div>
+                            <div class="form-group">
+                                <label>💼 Work Max</label>
+                                <input type="number" class="input" id="eco-work-max" min="1" max="100000" value="${eco.workMax || 180}">
+                            </div>
+                            <div class="form-group">
+                                <label>⏱️ ${isEn ? 'Work Cooldown (min)' : 'Cooldown Work (min)'}</label>
+                                <input type="number" class="input" id="eco-work-cd" min="1" max="1440" value="${eco.workCooldownMin || 30}">
+                            </div>
+                            <div class="form-group">
+                                <label>🎙️ ${isEn ? 'Voice Coins / min' : 'Coins Vocal / min'}</label>
+                                <input type="number" class="input" id="eco-voice-coins" min="0" max="500" value="${eco.voiceCoinsPerMin ?? 5}">
+                            </div>
+                            <div class="form-group">
+                                <label>💬 Coins / Msg Min</label>
+                                <input type="number" class="input" id="eco-msg-min" min="0" max="500" value="${eco.msgCoinsMin ?? 3}">
+                            </div>
+                            <div class="form-group">
+                                <label>💬 Coins / Msg Max</label>
+                                <input type="number" class="input" id="eco-msg-max" min="0" max="1000" value="${eco.msgCoinsMax ?? 10}">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" id="btn-save-eco" style="width:100%">💾 ${isEn ? 'Save Economy Settings' : 'Enregistrer l\'Économie'}</button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">🏆 ${isEn ? 'Levels, Voice XP & AFK Channel' : 'Niveaux, XP Vocal & Salon Vocal AFK'}</h3>
+                                <div class="muted small">${isEn ? 'Exclude an AFK voice channel from XP & Coins and sync Discord AFK.' : 'Excluez un salon vocal AFK de l\'XP/Coins et synchronisez le salon AFK Discord.'}</div>
+                            </div>
+                            <span class="badge ${c.levelsEnabled !== false ? 'badge-success' : 'badge-danger'}">${c.levelsEnabled !== false ? 'ON' : 'OFF'}</span>
+                        </div>
+                        <label class="toggle-row" style="margin-bottom:8px">
+                            <span><strong>${isEn ? 'Enable XP & Levels' : 'Activer le système d\'XP & Niveaux'}</strong></span>
+                            <input type="checkbox" id="lvl-enabled" ${c.levelsEnabled !== false ? 'checked' : ''}>
+                        </label>
+                        <label class="toggle-row" style="margin-bottom:12px">
+                            <span><strong>🎙️ ${isEn ? 'Enable Voice XP (every 1 min)' : 'Activer l\'XP Vocal (chaque minute)'}</strong></span>
+                            <input type="checkbox" id="lvl-voice-enabled" ${c.voiceXpEnabled !== false ? 'checked' : ''}>
+                        </label>
+                        <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+                            <div class="form-group">
+                                <label>🎙️ XP / min Vocal</label>
+                                <input type="number" class="input" id="lvl-voice-rate" min="1" max="200" value="${c.voiceXpPerMin || 12}">
+                            </div>
+                            <div class="form-group">
+                                <label>💬 XP Msg Min</label>
+                                <input type="number" class="input" id="lvl-msg-min" min="1" max="200" value="${c.msgXpMin || 15}">
+                            </div>
+                            <div class="form-group">
+                                <label>💬 XP Msg Max</label>
+                                <input type="number" class="input" id="lvl-msg-max" min="1" max="500" value="${c.msgXpMax || 25}">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom:10px">
+                            <label>💤 ${isEn ? 'AFK Voice Channel (Excluded from Voice XP & Coins)' : 'Salon Vocal AFK (Exclu de l\'XP & Coins Vocaux)'}</label>
+                            <select class="select" id="lvl-afk-ch">${chOptions(r.voiceChannels, c.afkVoiceChannelId, isEn ? '— No AFK channel —' : '— Aucun salon AFK —')}</select>
+                        </div>
+                        <div class="form-grid" style="grid-template-columns:1.5fr 1fr;gap:10px;margin-bottom:10px;align-items:center">
+                            <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;cursor:pointer">
+                                <input type="checkbox" id="lvl-sync-discord-afk" checked>
+                                <span>${isEn ? 'Also set as Discord official AFK' : 'Appliquer comme salon AFK Discord'}</span>
+                            </label>
+                            <select class="select" id="lvl-afk-timeout">
+                                <option value="60" ${c.discordAfkTimeout === 60 ? 'selected' : ''}>⏱️ 1 min</option>
+                                <option value="300" ${!c.discordAfkTimeout || c.discordAfkTimeout === 300 ? 'selected' : ''}>⏱️ 5 min</option>
+                                <option value="900" ${c.discordAfkTimeout === 900 ? 'selected' : ''}>⏱️ 15 min</option>
+                                <option value="1800" ${c.discordAfkTimeout === 1800 ? 'selected' : ''}>⏱️ 30 min</option>
+                                <option value="3600" ${c.discordAfkTimeout === 3600 ? 'selected' : ''}>⏱️ 1 heure</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:10px">
+                            <label>📢 ${isEn ? 'Level-Up Announcement Channel' : 'Salon d\'annonces de Niveau'}</label>
+                            <select class="select" id="lvl-ch">${chOptions(r.textChannels, c.levelChannel, isEn ? '— Active chat channel —' : '— Salon actif actuel —')}</select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:12px">
+                            <label>✨ ${isEn ? 'Custom Level-Up Message' : 'Message personnalisé de Level-Up'} <span class="muted small">({user}, {level}, {xp}, {server})</span></label>
+                            <input class="input" id="lvl-msg" maxlength="250" placeholder="Bravo {user} ! Tu passes Niveau {level} 🏆" value="${esc(c.levelUpMessage || '')}">
+                        </div>
+                        <button class="btn btn-primary" id="btn-save-levels" style="width:100%">💾 ${isEn ? 'Save Levels & AFK Voice' : 'Enregistrer Niveaux & Vocal AFK'}</button>
+                    </div>
+                </div>
+
+                <div class="two-col" style="margin-top:16px">
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">🛒 ${isEn ? 'Custom Role & Item Shop' : 'Boutique Custom de Rôles & Articles'}</h3>
+                                <div class="muted small">${isEn ? 'Members buy items via /shop buy. Dangerous roles are auto-blocked.' : 'Les membres achètent via /shop buy. Les rôles dangereux sont bloqués.'}</div>
+                            </div>
+                            <span class="badge badge-info">${shop.length} / 25</span>
+                        </div>
+                        <div class="form-grid" style="grid-template-columns:70px 1.6fr 1fr;gap:8px;margin-bottom:8px">
+                            <input class="input" id="shop-emoji" maxlength="6" placeholder="👑" value="👑">
+                            <input class="input" id="shop-name" maxlength="48" placeholder="${isEn ? 'Item name (e.g. VIP Role)' : 'Nom (ex: Rôle VIP)'}">
+                            <input type="number" class="input" id="shop-price" min="1" placeholder="${isEn ? 'Price' : 'Prix'}" value="500">
+                        </div>
+                        <div class="form-grid" style="grid-template-columns:1.6fr 1fr;gap:8px;margin-bottom:8px">
+                            <select class="select" id="shop-role">${roleOptions(safeRoles, null, isEn ? '— Optional Role Reward —' : '— Rôle attribué (optionnel) —')}</select>
+                            <input type="number" class="input" id="shop-stock" min="-1" placeholder="Stock (-1 = ∞)">
+                        </div>
+                        <div style="display:flex;gap:8px;margin-bottom:14px">
+                            <input class="input" id="shop-desc" maxlength="140" placeholder="${isEn ? 'Short description...' : 'Description courte...'}">
+                            <button class="btn btn-primary btn-sm" id="btn-shop-add" style="white-space:nowrap">➕ ${isEn ? 'Add' : 'Ajouter'}</button>
+                        </div>
+                        ${shop.length ? `<div class="item-list">${shop.map(it => `
+                            <div class="item-row">
+                                <div>
+                                    <strong>${esc(it.emoji || '🎁')} ${esc(it.name)}</strong>
+                                    <span class="badge badge-warning" style="margin-left:6px">${Number(it.price || 0).toLocaleString()} ${esc(sym)}</span>
+                                    ${it.roleId ? `<span class="badge badge-info" style="margin-left:4px">🎭 ${esc(roleName(it.roleId))}</span>` : ''}
+                                    ${it.stock >= 0 ? `<span class="muted small" style="margin-left:6px">📦 ${it.stock}</span>` : ''}
+                                    ${it.description ? `<div class="muted small">${esc(it.description)}</div>` : ''}
+                                </div>
+                                <button class="btn btn-danger btn-sm" data-shop-del="${esc(it.id)}">🗑️</button>
+                            </div>
+                        `).join('')}</div>` : `<p class="muted small">${isEn ? 'No items in the shop yet. Add your first custom role above!' : 'Aucun article dans la boutique. Ajoutez votre premier rôle ci-dessus !'}</p>`}
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">🎁 ${isEn ? 'Level Role Rewards & Quick Admin' : 'Rôles par Niveau & Gestion Rapide'}</h3>
+                                <div class="muted small">${isEn ? 'Auto-grant roles at target levels + edit any member.' : 'Attribution auto de rôles par palier + gestion directe des membres.'}</div>
+                            </div>
+                            <span class="badge badge-success">${rewardEntries.length}</span>
+                        </div>
+                        <div style="display:flex;gap:8px;margin-bottom:12px">
+                            <input type="number" class="input" id="lvl-rew-num" min="1" max="200" style="width:92px" placeholder="Niv." value="5">
+                            <select class="select" id="lvl-rew-role">${roleOptions(safeRoles, null, isEn ? 'Choose a safe role...' : 'Choisir un rôle...')}</select>
+                            <button class="btn btn-primary btn-sm" id="btn-lvl-rew-add" style="white-space:nowrap">➕</button>
+                        </div>
+                        ${rewardEntries.length ? `<div class="item-list" style="margin-bottom:16px">${rewardEntries.map(([lvl, rId]) => `
+                            <div class="item-row">
+                                <span>🏆 <strong>${isEn ? 'Level' : 'Niveau'} ${esc(lvl)}</strong> → <span class="badge badge-info">${esc(roleName(rId))}</span></span>
+                                <button class="btn btn-danger btn-sm" data-lvl-rew-del="${esc(lvl)}">🗑️</button>
+                            </div>
+                        `).join('')}</div>` : `<p class="muted small" style="margin-bottom:16px">${isEn ? 'No level role rewards configured yet.' : 'Aucun rôle de niveau configuré.'}</p>`}
+
+                        <div style="border-top:1px solid var(--border);padding-top:14px">
+                            <strong style="font-size:0.86rem">⚡ ${isEn ? 'Quick Member Adjustment' : 'Ajuster un Membre en Direct'}</strong>
+                            <div class="form-grid" style="grid-template-columns:1.5fr 1fr;gap:8px;margin:10px 0 8px">
+                                <select class="select" id="eco-adm-member">
+                                    <option value="">${isEn ? '— Select Member —' : '— Choisir un membre —'}</option>
+                                    ${(d.members || []).filter(m => !m.bot).map(m => `<option value="${esc(m.id)}">${esc(m.globalName)} (Niv.${m.level || 0} • ${(m.balance || 0).toLocaleString()} ${esc(sym)})</option>`).join('')}
+                                </select>
+                                <input type="number" class="input" id="eco-adm-val" placeholder="Montant / Niv." value="500">
+                            </div>
+                            <div style="display:flex;gap:6px;flex-wrap:wrap">
+                                <button class="btn btn-secondary btn-sm" id="btn-eco-give">➕ ${esc(sym)} Give</button>
+                                <button class="btn btn-secondary btn-sm" id="btn-eco-set">🎯 Set ${esc(sym)}</button>
+                                <button class="btn btn-secondary btn-sm" id="btn-lvl-set">🏆 Set Niveau</button>
+                                <button class="btn btn-danger btn-sm" id="btn-lvl-reset">🧹 Reset XP</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="two-col" style="margin-top:16px">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">${esc(sym)} ${isEn ? 'Top Richest Members' : 'Classement Richesse Live'}</h3></div>
+                        ${topEco.length ? `<div class="item-list">${topEco.map((e, i) => `
+                            <div class="item-row">
+                                <span><strong>#${i + 1}</strong> ${esc(e.username || e.userId)}</span>
+                                <span class="mono"><strong>${Number(e.netWorth || 0).toLocaleString()}</strong> ${esc(sym)}</span>
+                            </div>
+                        `).join('')}</div>` : `<p class="muted small">${isEn ? 'No balances yet. Use /economy daily or /economy work!' : 'Aucun solde encore. Utilisez /economy daily ou /economy work !'}</p>`}
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">🏆 ${isEn ? 'Top XP & Voice Levels' : 'Classement Niveaux & Temps Vocal'}</h3></div>
+                        ${topLvl.length ? `<div class="item-list">${topLvl.map((e, i) => `
+                            <div class="item-row">
+                                <span><strong>#${i + 1}</strong> ${esc(e.username || e.userId)}</span>
+                                <span class="mono"><strong>Niv. ${e.level || 0}</strong> • ${(e.totalXp || 0).toLocaleString()} XP • 🎙️ ${e.voiceMinutes || 0}m</span>
+                            </div>
+                        `).join('')}</div>` : `<p class="muted small">${isEn ? 'No XP activity yet.' : 'Aucune activité XP encore.'}</p>`}
+                    </div>
+                </div>
+            `;
+
+            $('btn-save-eco')?.addEventListener('click', async () => {
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'economy', {
+                        enabled: $('eco-enabled').checked,
+                        currencyName: $('eco-cur-name').value.trim() || 'ShieldCoins',
+                        currencySymbol: $('eco-cur-sym').value.trim() || '🪙',
+                        dailyAmount: Number($('eco-daily').value) || 250,
+                        dailyStreakBonus: Number($('eco-streak').value) || 0,
+                        workMin: Number($('eco-work-min').value) || 60,
+                        workMax: Number($('eco-work-max').value) || 180,
+                        workCooldownMin: Number($('eco-work-cd').value) || 30,
+                        voiceCoinsPerMin: Number($('eco-voice-coins').value) || 0,
+                        msgCoinsMin: Number($('eco-msg-min').value) || 0,
+                        msgCoinsMax: Number($('eco-msg-max').value) || 0
+                    });
+                    toast(isEn ? '✅ Economy settings saved in real time!' : '✅ Économie enregistrée en temps réel !');
+                    renderDashTabBody();
+                } catch (err) { toast(err.message, 'error'); }
+            });
+
+            $('btn-save-levels')?.addEventListener('click', async () => {
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'levels', {
+                        levelsEnabled: $('lvl-enabled').checked,
+                        voiceXpEnabled: $('lvl-voice-enabled').checked,
+                        voiceXpPerMin: Number($('lvl-voice-rate').value) || 12,
+                        msgXpMin: Number($('lvl-msg-min').value) || 15,
+                        msgXpMax: Number($('lvl-msg-max').value) || 25,
+                        afkVoiceChannelId: $('lvl-afk-ch').value || null,
+                        syncDiscordAfk: $('lvl-sync-discord-afk').checked,
+                        discordAfkTimeout: Number($('lvl-afk-timeout').value) || 300,
+                        levelChannel: $('lvl-ch').value || null,
+                        levelUpMessage: $('lvl-msg').value.trim()
+                    });
+                    toast(isEn ? '✅ Levels, Voice XP & AFK channel saved!' : '✅ Niveaux, XP Vocal & Salon AFK enregistrés !');
+                    renderDashTabBody();
+                } catch (err) { toast(err.message, 'error'); }
+            });
+
+            $('btn-shop-add')?.addEventListener('click', async () => {
+                const name = $('shop-name').value.trim();
+                const price = Number($('shop-price').value);
+                if (!name || !price || price < 1) return toast(isEn ? 'Enter item name & valid price.' : 'Entrez un nom et un prix valide.', 'error');
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', {
+                        action: 'shop_add_item',
+                        emoji: $('shop-emoji').value.trim() || '🎁',
+                        name,
+                        price,
+                        roleId: $('shop-role').value || null,
+                        stock: $('shop-stock').value === '' ? -1 : Number($('shop-stock').value),
+                        description: $('shop-desc').value.trim()
+                    });
+                    toast(isEn ? `✅ Added "${name}" to the shop!` : `✅ "${name}" ajouté à la boutique !`);
+                    renderDashTabBody();
+                } catch (err) { toast(err.message, 'error'); }
+            });
+
+            body.querySelectorAll('[data-shop-del]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    try {
+                        activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', {
+                            action: 'shop_remove_item',
+                            itemId: btn.getAttribute('data-shop-del')
+                        });
+                        toast(isEn ? '🗑️ Item removed from shop.' : '🗑️ Article supprimé de la boutique.');
+                        renderDashTabBody();
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+            });
+
+            $('btn-lvl-rew-add')?.addEventListener('click', async () => {
+                const level = Number($('lvl-rew-num').value);
+                const roleId = $('lvl-rew-role').value;
+                if (!level || level < 1 || !roleId) return toast(isEn ? 'Select a level and role.' : 'Choisissez un niveau et un rôle.', 'error');
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'level_reward_add', level, roleId });
+                    toast(isEn ? `✅ Level ${level} role reward saved!` : `✅ Rôle récompense Niveau ${level} enregistré !`);
+                    renderDashTabBody();
+                } catch (err) { toast(err.message, 'error'); }
+            });
+
+            body.querySelectorAll('[data-lvl-rew-del]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    try {
+                        activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', {
+                            action: 'level_reward_remove',
+                            level: btn.getAttribute('data-lvl-rew-del')
+                        });
+                        toast(isEn ? '🗑️ Level reward removed.' : '🗑️ Récompense supprimée.');
+                        renderDashTabBody();
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+            });
+
+            const runMemberEcoAction = async (action, payloadKey) => {
+                const userId = $('eco-adm-member').value;
+                const val = Number($('eco-adm-val').value);
+                if (!userId) return toast(isEn ? 'Select a member first.' : 'Choisissez un membre.', 'error');
+                try {
+                    const bodyObj = { action, userId };
+                    if (payloadKey) bodyObj[payloadKey] = val;
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', bodyObj);
+                    toast(isEn ? '✅ Member updated on Discord!' : '✅ Membre mis à jour en temps réel !');
+                } catch (err) { toast(err.message, 'error'); }
+            };
+            $('btn-eco-give')?.addEventListener('click', () => runMemberEcoAction('eco_give_user', 'amount'));
+            $('btn-eco-set')?.addEventListener('click', () => runMemberEcoAction('eco_set_user', 'amount'));
+            $('btn-lvl-set')?.addEventListener('click', () => runMemberEcoAction('level_set_user', 'level'));
+            $('btn-lvl-reset')?.addEventListener('click', () => runMemberEcoAction('level_reset_user', null));
             return;
         }
 
