@@ -551,7 +551,7 @@
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
                     <span class="muted small">⚡ ${isEn ? '100% real-time synced with your Discord server' : '100 % synchronisé en temps réel avec votre serveur Discord'}</span>
-                    <a href="#commands" class="btn btn-secondary btn-sm">${isEn ? 'Explore all 56 Commands →' : 'Voir les 56 Commandes →'}</a>
+                    <a href="#commands" class="btn btn-secondary btn-sm">${isEn ? 'Explore all Commands →' : 'Voir toutes les Commandes →'}</a>
                 </div>
             `;
             stage.querySelectorAll('[data-demo-btn]').forEach(b => {
@@ -3650,7 +3650,6 @@
                         <button class="btn btn-secondary btn-sm" id="act-test-sec">🛡️ ${isEn ? 'Test Security Alert' : 'Tester Alerte Sécurité'}</button>
                         <button class="btn btn-secondary btn-sm" id="act-test-log">📜 ${isEn ? 'Test Server Logs' : 'Tester Logs Serveur'}</button>
                         <button class="btn btn-secondary btn-sm" id="act-test-wel">🖼️ ${isEn ? 'Test Welcome Card' : 'Tester Carte Bienvenue'}</button>
-                        <button class="btn btn-secondary btn-sm" id="act-pub-changelog">📢 ${isEn ? 'Publish Changelog' : 'Publier Changelog'}</button>
                         <button class="btn btn-danger btn-sm" id="act-panic-mode">🚨 ${isEn ? 'PANIC MODE (Lock All + Shield 100%)' : 'MODE PANIQUE (Lock + Shield 100%)'}</button>
                     </div>
                 </div>
@@ -3693,7 +3692,6 @@
                     toast('♻️ Salon réinitialisé proprement sur Discord !');
                 } catch (err) { toast(err.message, 'error'); }
             });
-            $('act-pub-changelog')?.addEventListener('click', () => triggerAction('publish_changelog', '📢 Changelog texte propre publié sur Discord !'));
             $('act-ch-lock')?.addEventListener('click', async () => {
                 const channelId = $('ov-mod-ch')?.value;
                 if (!channelId) return toast(isEn ? 'Select a channel.' : 'Sélectionnez un salon.', 'error');
