@@ -398,7 +398,7 @@
                 <div class="footer-inner">
                     <div>
                         <div class="brand" style="margin-bottom:10px">
-                            <div class="brand-logo" style="width:32px;height:32px">🛡️</div>
+                            <div class="brand-logo brand-logo-img" style="width:34px;height:34px"><img src="assets/logo.png" alt="ShieldGuard"></div>
                             <span class="brand-name">ShieldGuard</span>
                             <span class="brand-badge">v6.0</span>
                         </div>
