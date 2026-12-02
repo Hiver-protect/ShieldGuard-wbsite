@@ -3545,3 +3545,330 @@ html[data-theme="cyber"] .btn-primary {
     .hero-pillars, .bento-grid, .steps-grid, .footer-inner, .dash-bento-strip { grid-template-columns: 1fr; }
     .dash-quick-search input { width: 100%; }
 }
+
+
+/* ============================================================================
+   SHIELDGUARD V5 — CARBON PRO & EMERALD NOIR ARCHITECTURAL DESIGN SYSTEM
+   (Linear × Vercel × Stripe Noir — Crisp Hairlines, Zero Clutter, Ultra Clean)
+   ============================================================================ */
+
+html[data-theme="carbon"],
+html[data-theme="emerald"] {
+    --bg: #09090B;
+    --bg-elevated: #111114;
+    --bg-card: #111115;
+    --bg-card-strong: #141419;
+    --bg-card-solid: #111115;
+    --bg-hover: rgba(255, 255, 255, 0.05);
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.15);
+    --surface-border: rgba(255, 255, 255, 0.085);
+    --text: #FAFAFA;
+    --text-muted: #A1A1AA;
+    --text-dim: #71717A;
+    --accent: #F43F5E;
+    --accent-rgb: 244, 63, 94;
+    --radius: 14px;
+    --radius-sm: 9px;
+    --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+}
+
+html[data-theme="emerald"] {
+    --bg: #060B0A;
+    --bg-elevated: #0B1210;
+    --bg-card: #0C1412;
+    --bg-card-strong: #101A17;
+    --bg-card-solid: #0C1412;
+    --border: rgba(16, 185, 129, 0.14);
+    --border-strong: rgba(16, 185, 129, 0.28);
+    --surface-border: rgba(16, 185, 129, 0.15);
+    --accent: #10B981;
+    --accent-rgb: 16, 185, 129;
+}
+
+/* Crisp Architectural Backdrop (No busy wallpaper noise) */
+html[data-theme="carbon"] .bg-artwork,
+html[data-theme="emerald"] .bg-artwork {
+    opacity: 0.05;
+    filter: grayscale(100%) contrast(1.1);
+}
+html[data-theme="carbon"] .bg-vignette {
+    background:
+        radial-gradient(ellipse 75% 45% at 50% -10%, rgba(244, 63, 94, 0.11), transparent 65%),
+        radial-gradient(ellipse 60% 40% at 85% 15%, rgba(99, 102, 241, 0.07), transparent 60%),
+        linear-gradient(180deg, #09090B 0%, #09090B 100%);
+}
+html[data-theme="emerald"] .bg-vignette {
+    background:
+        radial-gradient(ellipse 75% 45% at 50% -10%, rgba(16, 185, 129, 0.14), transparent 65%),
+        radial-gradient(ellipse 60% 40% at 85% 15%, rgba(6, 182, 212, 0.08), transparent 60%),
+        linear-gradient(180deg, #060B0A 0%, #060B0A 100%);
+}
+html[data-theme="carbon"] .bg-orb,
+html[data-theme="emerald"] .bg-orb {
+    opacity: 0.18;
+    filter: blur(110px);
+}
+html[data-theme="carbon"] .bg-grid,
+html[data-theme="emerald"] .bg-grid {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+    background-size: 26px 26px;
+    mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 20%, transparent 100%);
+    opacity: 0.45;
+}
+
+/* Display Typography */
+html[data-theme="carbon"] h1,
+html[data-theme="carbon"] h2,
+html[data-theme="carbon"] h3,
+html[data-theme="carbon"] .brand-name,
+html[data-theme="carbon"] .card-title,
+html[data-theme="emerald"] h1,
+html[data-theme="emerald"] h2,
+html[data-theme="emerald"] h3,
+html[data-theme="emerald"] .brand-name,
+html[data-theme="emerald"] .card-title {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+}
+
+/* Full-Width Docked Architectural Navbar */
+html[data-theme="carbon"] .navbar,
+html[data-theme="emerald"] .navbar {
+    top: 0;
+    margin: 0;
+    max-width: 100%;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+    border-bottom: 1px solid var(--border);
+    background: rgba(9, 9, 11, 0.82);
+    backdrop-filter: blur(20px) saturate(160%);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+html[data-theme="emerald"] .navbar {
+    background: rgba(6, 11, 10, 0.84);
+}
+html[data-theme="carbon"] .nav-hairline,
+html[data-theme="emerald"] .nav-hairline {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.5), transparent);
+}
+html[data-theme="carbon"] .nav-inner,
+html[data-theme="emerald"] .nav-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 10px 24px;
+}
+html[data-theme="carbon"] .nav-link,
+html[data-theme="emerald"] .nav-link {
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    padding: 7px 12px;
+    border-radius: 8px;
+}
+html[data-theme="carbon"] .nav-link:hover,
+html[data-theme="emerald"] .nav-link:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+}
+html[data-theme="carbon"] .nav-link.active,
+html[data-theme="emerald"] .nav-link.active {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Razor-Clean Architectural Cards */
+html[data-theme="carbon"] .card,
+html[data-theme="carbon"] .bento-card,
+html[data-theme="carbon"] .pillar-card,
+html[data-theme="carbon"] .guild-card,
+html[data-theme="carbon"] .cmd-card,
+html[data-theme="carbon"] .kpi-card,
+html[data-theme="carbon"] .dash-bento-tile,
+html[data-theme="emerald"] .card,
+html[data-theme="emerald"] .bento-card,
+html[data-theme="emerald"] .pillar-card,
+html[data-theme="emerald"] .guild-card,
+html[data-theme="emerald"] .cmd-card,
+html[data-theme="emerald"] .kpi-card,
+html[data-theme="emerald"] .dash-bento-tile {
+    background: linear-gradient(180deg, rgba(24, 24, 28, 0.78) 0%, rgba(15, 15, 19, 0.92) 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 8px 28px rgba(0, 0, 0, 0.34);
+    backdrop-filter: blur(12px);
+}
+html[data-theme="emerald"] .card,
+html[data-theme="emerald"] .bento-card,
+html[data-theme="emerald"] .pillar-card,
+html[data-theme="emerald"] .guild-card,
+html[data-theme="emerald"] .cmd-card,
+html[data-theme="emerald"] .kpi-card,
+html[data-theme="emerald"] .dash-bento-tile {
+    background: linear-gradient(180deg, rgba(16, 26, 23, 0.82) 0%, rgba(10, 17, 15, 0.94) 100%);
+}
+
+html[data-theme="carbon"] .card:hover,
+html[data-theme="carbon"] .guild-card:hover,
+html[data-theme="carbon"] .cmd-card:hover,
+html[data-theme="carbon"] .bento-card:hover,
+html[data-theme="emerald"] .card:hover,
+html[data-theme="emerald"] .guild-card:hover,
+html[data-theme="emerald"] .cmd-card:hover,
+html[data-theme="emerald"] .bento-card:hover {
+    border-color: var(--border-strong);
+}
+
+/* Linear-Style Dashboard Sidebar */
+html[data-theme="carbon"] .dash-sidebar,
+html[data-theme="emerald"] .dash-sidebar {
+    background: rgba(12, 12, 15, 0.94);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+html[data-theme="emerald"] .dash-sidebar {
+    background: rgba(9, 16, 14, 0.94);
+}
+html[data-theme="carbon"] .sidebar-btn,
+html[data-theme="emerald"] .sidebar-btn {
+    border-radius: 9px;
+    font-size: 0.83rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    padding: 9px 11px;
+}
+html[data-theme="carbon"] .sidebar-btn:hover,
+html[data-theme="emerald"] .sidebar-btn:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+}
+html[data-theme="carbon"] .sidebar-btn.active,
+html[data-theme="emerald"] .sidebar-btn.active {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+html[data-theme="carbon"] .sidebar-btn.active::before,
+html[data-theme="emerald"] .sidebar-btn.active::before {
+    width: 2.5px;
+    box-shadow: none;
+}
+
+/* High-Contrast Modern Buttons */
+html[data-theme="carbon"] .btn-primary,
+html[data-theme="emerald"] .btn-primary {
+    background: linear-gradient(180deg, rgba(var(--accent-rgb), 1) 0%, rgba(var(--accent-rgb), 0.86) 100%);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 14px rgba(var(--accent-rgb), 0.26);
+    border-radius: 9px;
+    font-weight: 600;
+}
+html[data-theme="carbon"] .btn-primary:hover,
+html[data-theme="emerald"] .btn-primary:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 20px rgba(var(--accent-rgb), 0.34);
+}
+html[data-theme="carbon"] .btn-secondary,
+html[data-theme="emerald"] .btn-secondary {
+    background: rgba(255, 255, 255, 0.045);
+    color: #F4F4F5;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 9px;
+    font-weight: 500;
+}
+html[data-theme="carbon"] .btn-secondary:hover,
+html[data-theme="emerald"] .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Crisp Inputs, Selects & Item Rows */
+html[data-theme="carbon"] .input,
+html[data-theme="carbon"] .select,
+html[data-theme="carbon"] .textarea,
+html[data-theme="emerald"] .input,
+html[data-theme="emerald"] .select,
+html[data-theme="emerald"] .textarea {
+    background: rgba(9, 9, 11, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 9px;
+    color: #FAFAFA;
+    font-size: 0.84rem;
+}
+html[data-theme="carbon"] .item-row,
+html[data-theme="carbon"] .toggle-row,
+html[data-theme="emerald"] .item-row,
+html[data-theme="emerald"] .toggle-row {
+    background: rgba(255, 255, 255, 0.024);
+    border: 1px solid rgba(255, 255, 255, 0.065);
+    border-radius: 10px;
+}
+html[data-theme="carbon"] .quick-launch-btn,
+html[data-theme="emerald"] .quick-launch-btn {
+    background: rgba(24, 24, 28, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: border-color 0.16s ease, transform 0.16s ease, background 0.16s ease;
+}
+html[data-theme="carbon"] .quick-launch-btn:hover,
+html[data-theme="emerald"] .quick-launch-btn:hover {
+    background: rgba(32, 32, 38, 0.9);
+    border-color: rgba(var(--accent-rgb), 0.45);
+    transform: translateY(-2px);
+}
+html[data-theme="carbon"] .station-card,
+html[data-theme="emerald"] .station-card {
+    background: rgba(20, 20, 24, 0.82);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+html[data-theme="carbon"] .station-card.is-playing,
+html[data-theme="emerald"] .station-card.is-playing {
+    border-color: rgba(var(--accent-rgb), 0.65);
+    background: rgba(var(--accent-rgb), 0.08);
+}
+html[data-theme="carbon"] .music-stage,
+html[data-theme="emerald"] .music-stage {
+    background: linear-gradient(135deg, rgba(24, 24, 29, 0.94) 0%, rgba(14, 14, 18, 0.98) 100%);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+}
+html[data-theme="carbon"] .tk-seg-tabs,
+html[data-theme="emerald"] .tk-seg-tabs {
+    background: rgba(9, 9, 11, 0.78);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+}
+html[data-theme="carbon"] .tk-seg-btn.active,
+html[data-theme="emerald"] .tk-seg-btn.active {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border-radius: 7px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+html[data-theme="carbon"] .hero-title,
+html[data-theme="emerald"] .hero-title {
+    font-family: var(--font-display);
+    letter-spacing: -0.04em;
+    background: linear-gradient(180deg, #FFFFFF 20%, #A1A1AA 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+html[data-theme="carbon"] .theme-cycle-btn,
+html[data-theme="emerald"] .theme-cycle-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    font-size: 0.76rem;
+    padding: 6px 10px;
+}

@@ -5456,23 +5456,24 @@
             } catch {}
         }, 2500);
 
-        // Thème visuel global V4 (Sapphire / Obsidian / Cyber)
+        // Thème visuel global V5 (Carbon Pro / Emerald Noir / Sapphire / Cyber)
         const SITE_THEMES = [
+            { id: 'carbon',   ico: '◆',  lbl: 'Carbon' },
+            { id: 'emerald',  ico: '🌿', lbl: 'Emerald' },
             { id: 'sapphire', ico: '🌌', lbl: 'Sapphire' },
-            { id: 'obsidian', ico: '🖤', lbl: 'Obsidian' },
             { id: 'cyber',    ico: '⚡', lbl: 'Cyber' }
         ];
         const applySiteTheme = (themeId) => {
             const th = SITE_THEMES.find(x => x.id === themeId) || SITE_THEMES[0];
             document.documentElement.setAttribute('data-theme', th.id);
-            localStorage.setItem('sg_site_theme', th.id);
+            localStorage.setItem('sg_site_theme_v5', th.id);
             if ($('theme-cycle-ico')) $('theme-cycle-ico').textContent = th.ico;
             if ($('theme-cycle-lbl')) $('theme-cycle-lbl').textContent = th.lbl;
             return th;
         };
-        applySiteTheme(localStorage.getItem('sg_site_theme') || 'sapphire');
+        applySiteTheme(localStorage.getItem('sg_site_theme_v5') || 'carbon');
         $('btn-theme-cycle')?.addEventListener('click', () => {
-            const cur = document.documentElement.getAttribute('data-theme') || 'sapphire';
+            const cur = document.documentElement.getAttribute('data-theme') || 'carbon';
             const idx = SITE_THEMES.findIndex(x => x.id === cur);
             const next = applySiteTheme(SITE_THEMES[(idx + 1) % SITE_THEMES.length].id);
             toast(`${next.ico} Thème ${next.lbl} activé !`);
