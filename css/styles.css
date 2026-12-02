@@ -1761,12 +1761,24 @@ body.compact .dash-content { gap: 14px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(var(--accent-rgb), 0.55); }
 
 /* Final Ultra-Clean Dashboard & Glass Polish */
+.two-col { align-items: stretch; }
+.two-col > .card { height: 100%; }
 .card {
     border-color: rgba(255, 255, 255, 0.085);
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .card:hover {
-    border-color: rgba(255, 255, 255, 0.13);
+    border-color: rgba(255, 255, 255, 0.14);
+}
+.item-row {
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+.item-row:hover {
+    background: rgba(255, 255, 255, 0.055);
+    border-color: rgba(255, 255, 255, 0.14);
+}
+.pill.active {
+    box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.28);
 }
 .toast {
     backdrop-filter: blur(18px);
