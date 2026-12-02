@@ -1296,19 +1296,21 @@
             </div>
         `;
 
-        document.querySelectorAll('[data-dash-tab]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                hideSaveBar();
-                activeTab = btn.getAttribute('data-dash-tab');
-                renderDashboardFrame();
+        const switchDashTab = (tabId) => {
+            if (!tabId) return;
+            hideSaveBar();
+            activeTab = tabId;
+            document.querySelectorAll('.dash-sidebar [data-dash-tab]').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-dash-tab') === activeTab);
             });
+            renderDashTabBody();
+        };
+
+        document.querySelectorAll('[data-dash-tab]').forEach(btn => {
+            btn.addEventListener('click', () => switchDashTab(btn.getAttribute('data-dash-tab')));
         });
 
-        $('btn-dash-virtual-jump')?.addEventListener('click', () => {
-            hideSaveBar();
-            activeTab = 'virtual';
-            renderDashboardFrame();
-        });
+        $('btn-dash-virtual-jump')?.addEventListener('click', () => switchDashTab('virtual'));
 
         const doManualRefresh = async () => {
             try {
