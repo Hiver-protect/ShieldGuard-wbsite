@@ -2599,7 +2599,7 @@
                 <div class="music-stage">
                     <div class="vinyl-wrap">
                         <div class="vinyl-disc ${isActivelyPlaying ? 'playing' : ''}">
-                            <div class="vinyl-center">${isActivelyPlaying ? '🎵' : '💿'}</div>
+                            <div class="vinyl-center" style="${m.current?.artwork ? `background-image:url('${esc(m.current.artwork)}');background-size:cover;background-position:center;` : ''}">${m.current?.artwork ? '' : (isActivelyPlaying ? '🎵' : '💿')}</div>
                         </div>
                     </div>
 
@@ -2912,7 +2912,9 @@
                         const playlistId = btn.getAttribute('data-mu-pl');
                         const channelId = $('mu-vchan')?.value || m.channelId;
                         if (!channelId) return toast(isEn ? 'Select a voice channel first!' : 'Sélectionnez d\'abord un salon vocal !', 'error');
-                        sendMusic({ action: 'music_playlist', playlistId, channelId }, `📻 Station 24/7 lancée sur Discord !`);
+                        const plObj = allPlaylists.find(p => p.id === playlistId);
+                        const label = plObj ? plObj.name : 'Playlist';
+                        sendMusic({ action: 'music_playlist', playlistId, channelId }, `🎵 ${label} lancée sur Discord !`);
                     });
                 });
             };
