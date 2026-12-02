@@ -2580,13 +2580,40 @@
             const renderStationCard = (pl) => {
                 const isPlaying = Boolean((m.activePlaylistId && m.activePlaylistId === pl.id) || (m.current && m.current.title === pl.name));
                 const cat = pl.cat || 'pop';
-                const subExtra = pl.trackCount ? ` • ${pl.trackCount} titres` : '';
+                const tracks = Array.isArray(pl.tracks) ? pl.tracks : [];
+                if (pl.kind === 'music' && tracks.length > 0) {
+                    const isOpen = window._sgOpenPl === pl.id;
+                    return `
+                        <div class="station-card ${isPlaying ? 'is-playing' : ''}" style="flex-direction:column;align-items:stretch;gap:10px;padding:13px 14px;cursor:default">
+                            <div style="display:flex;align-items:center;gap:11px;width:100%">
+                                <div class="station-art ${esc(cat)}">${catEmoji(cat)}</div>
+                                <div class="station-meta" style="min-width:0;flex:1">
+                                    <div class="station-name">${esc(pl.name)}</div>
+                                    <div class="station-genre">${esc(pl.genre)} • ${tracks.length} vrais titres</div>
+                                </div>
+                                <div style="display:flex;gap:6px;flex-shrink:0">
+                                    <button type="button" class="btn btn-secondary btn-sm" data-mu-pl-toggle="${esc(pl.id)}" style="padding:5px 9px;font-size:0.74rem">${isOpen ? '▲' : '📜'} ${isOpen ? (isEn ? 'Hide' : 'Fermer') : (isEn ? 'Songs' : 'Titres')}</button>
+                                    <button type="button" class="station-play-btn" data-mu-pl="${esc(pl.id)}" title="${isPlaying ? 'En lecture' : 'Lancer la playlist'}" style="border:none;cursor:pointer">
+                                        ${isPlaying ? '<span class="eq-bars" style="margin:0"><span></span><span></span><span></span></span>' : SVG_PLAY}
+                                    </button>
+                                </div>
+                            </div>
+                            <div data-mu-pl-list="${esc(pl.id)}" style="${isOpen ? '' : 'display:none'};border-top:1px solid rgba(148,185,255,0.12);padding-top:8px;max-height:190px;overflow-y:auto;display:${isOpen ? 'flex' : 'none'};flex-direction:column;gap:4px">
+                                ${tracks.map((tr, idx) => `
+                                    <button type="button" data-mu-track="${esc(tr)}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:7px;border:none;background:rgba(255,255,255,0.03);color:#e2e8f0;font-size:0.75rem;text-align:left;cursor:pointer;width:100%">
+                                        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="color:#7e90b2;margin-right:5px">${idx + 1}.</span>${esc(tr)}</span>
+                                        <span style="color:#60a5fa;font-size:0.72rem;flex-shrink:0">▶</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>`;
+                }
                 return `
                     <button class="station-card ${isPlaying ? 'is-playing' : ''}" data-mu-pl="${esc(pl.id)}">
                         <div class="station-art ${esc(cat)}">${catEmoji(cat)}</div>
                         <div class="station-meta">
                             <div class="station-name">${esc(pl.name)}</div>
-                            <div class="station-genre">${esc(pl.genre)}${subExtra}</div>
+                            <div class="station-genre">${esc(pl.genre)}</div>
                         </div>
                         <div class="station-play-btn" title="${isPlaying ? 'En lecture' : 'Lancer'}">
                             ${isPlaying ? '<span class="eq-bars" style="margin:0"><span></span><span></span><span></span></span>' : SVG_PLAY}
@@ -2680,10 +2707,10 @@
                         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
                             <span class="muted small" style="margin-right:2px">⚡ ${isEn ? 'Quick:' : 'Rapide :'}</span>
                             ${[
-                                { q: 'Top Hits 2026 Mix', lbl: '🔥 Top Hits' },
-                                { q: 'Rap Québécois Hits', lbl: '🍁 Rap QC' },
-                                { q: 'Country Roads Classics', lbl: '🤠 Country' },
-                                { q: 'Lofi Hip Hop Beats', lbl: '🎧 Lo-Fi' }
+                                { q: 'Les Cowboys Fringants - Les étoiles filantes', lbl: '🍁 Cowboys Fringants' },
+                                { q: 'Morgan Wallen - Last Night', lbl: '🤠 Morgan Wallen' },
+                                { q: 'Ninho - Jefe', lbl: '🔥 Ninho - Jefe' },
+                                { q: 'The Weeknd - Blinding Lights', lbl: '🎉 Blinding Lights' }
                             ].map(ch => `<button class="pill" data-mu-quick="${esc(ch.q)}" style="padding:3px 9px;font-size:0.72rem">${ch.lbl}</button>`).join('')}
                         </div>
                     </div>
@@ -2915,6 +2942,19 @@
                         const plObj = allPlaylists.find(p => p.id === playlistId);
                         const label = plObj ? plObj.name : 'Playlist';
                         sendMusic({ action: 'music_playlist', playlistId, channelId }, `🎵 ${label} lancée sur Discord !`);
+                    });
+                });
+                body.querySelectorAll('[data-mu-pl-toggle]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const pid = btn.getAttribute('data-mu-pl-toggle');
+                        window._sgOpenPl = window._sgOpenPl === pid ? null : pid;
+                        repaintPlGrid();
+                    });
+                });
+                body.querySelectorAll('[data-mu-track]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const q = btn.getAttribute('data-mu-track');
+                        triggerSearchPlay(q);
                     });
                 });
             };
