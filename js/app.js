@@ -1142,7 +1142,9 @@
                     || prev.audit?.score !== fresh.audit?.score
                     || prev.lockdownActive !== fresh.lockdownActive;
                 if (liveTabs.has(activeTab) && !isTyping && changed) {
+                    const sy = window.scrollY;
                     renderDashTabBody();
+                    window.scrollTo(0, sy);
                 }
             } catch { /* silent background sync */ }
         }, 6000);
@@ -1967,16 +1969,24 @@
                 </div>
             `;
 
+            let musicRefreshTimer = null;
             const sendMusic = async (payload, msg) => {
                 try {
                     activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', payload);
                     toast(msg);
-                    setTimeout(async () => {
+                    if (musicRefreshTimer) clearTimeout(musicRefreshTimer);
+                    musicRefreshTimer = setTimeout(async () => {
                         try {
+                            const activeEl = document.activeElement;
+                            if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'SELECT')) return;
                             activeGuildData = await API.getGuildOverview(activeGuildId);
-                            if (activeTab === 'music') renderDashTabBody();
+                            if (activeTab === 'music') {
+                                const sy = window.scrollY;
+                                renderDashTabBody();
+                                window.scrollTo(0, sy);
+                            }
                         } catch {}
-                    }, 3500);
+                    }, 3800);
                 } catch (err) { toast(err.message, 'error'); }
             };
 
