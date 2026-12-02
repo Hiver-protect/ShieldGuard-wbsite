@@ -4176,7 +4176,10 @@
                                         <div class="wcard-preview style-${esc(selCardStyle)}" id="w-card-preview">
                                             <div class="wcard-overlay" id="w-card-ov-layer"></div>
                                             <div class="wcard-inner">
-                                                <img class="wcard-av" id="w-card-av" src="${esc(session.user.avatar)}" alt="">
+                                                <div class="wcard-av-wrap">
+                                                    <img class="wcard-av" id="w-card-av" src="${esc(session.user.avatar)}" alt="">
+                                                    <span class="wcard-online-dot"></span>
+                                                </div>
                                                 <div>
                                                     <div class="wcard-title" id="w-card-title-prev">BIENVENUE</div>
                                                     <div class="wcard-user" id="w-card-user-prev">${esc((session.user.globalName || session.user.username).toUpperCase())}</div>
