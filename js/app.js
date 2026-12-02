@@ -5335,6 +5335,8 @@
     // 👑 PAGE PREMIUM & VIP (BIENTÔT DISPONIBLE)
     // ==========================================
     function renderPremium() {
+        const root = $('app-root');
+        if (!root) return;
         const isEn = lang === 'en';
         let billing = window._sgPremBilling || 'monthly';
         const isWaitlisted = localStorage.getItem('sg_vip_waitlist') === '1';
