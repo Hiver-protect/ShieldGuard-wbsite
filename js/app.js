@@ -1675,6 +1675,12 @@
                             <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.guild.name)}</span>
                             <span style="opacity:0.6;font-size:0.75rem">${allChannels.length}</span>
                         </div>
+                        ${d.music?.connected ? `
+                            <div style="margin:8px;padding:8px 10px;border-radius:8px;background:rgba(46,204,113,0.1);border:1px solid rgba(46,204,113,0.32);font-size:0.74rem;cursor:pointer" data-jump-tab="music">
+                                <div style="display:flex;align-items:center;gap:6px;color:#7CF5AC;font-weight:700"><span class="eq-bars"><span></span><span></span><span></span></span><span>🔊 ${esc(d.music.channelName || 'Vocal')}</span></div>
+                                ${d.music.current ? `<div style="color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">${esc(d.music.current.nowPlaying || d.music.current.title)}</div>` : ''}
+                            </div>
+                        ` : ''}
                         ${treeHtml || `<div class="muted small" style="padding:14px">${isEn ? 'No channels' : 'Aucun salon'}</div>`}
                     </div>
 
@@ -1937,6 +1943,7 @@
                                 ${m.current && !m.paused ? '<span class="eq-bars"><span></span><span></span><span></span></span>' : ''}
                                 <div>
                                     <div style="font-weight:700">${m.current ? esc(m.current.title) : (isEn ? 'Nothing playing' : 'Aucune lecture en cours')}</div>
+                                    ${m.current?.nowPlaying ? `<div style="font-size:0.82rem;color:#7CF5AC;font-weight:600;margin-top:2px">🎶 ${esc(m.current.nowPlaying)}</div>` : ''}
                                     <div class="muted small">${m.current ? `${esc(m.current.source)} • ${esc(m.current.requestedBy || 'Dashboard')}` : (isEn ? 'Pick an Auto-Playlist below!' : 'Cliquez une Playlist Auto ci-dessous !')}</div>
                                 </div>
                             </div>
