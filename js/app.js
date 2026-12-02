@@ -1901,17 +1901,13 @@
         // ------------------------------------------
         if (activeTab === 'music') {
             const m = d.music || { connected: false, mode247: true, paused: false, current: null, queue: [], playlists: [] };
-            const playlists = [...(m.playlists?.length ? m.playlists : [
-                { id: 'lofi', name: '🎧 Lo-Fi Chill 24/7', genre: 'Chill / Study' },
-                { id: 'rap', name: '🔥 Rap & Hip-Hop 24/7', genre: 'Rap / Urban' },
-                { id: 'gaming', name: '🎮 Gaming & Bass 24/7', genre: 'Gaming / Phonk' },
-                { id: 'synthwave', name: '⚡ Electro & Dance 24/7', genre: 'Electro / Club' },
-                { id: 'pop', name: '🌟 Top Hits & Pop 24/7', genre: 'Pop / Hits' },
-                { id: 'night', name: '🌙 Night & Relax 24/7', genre: 'Ambient / Night' }
-            ])].sort((a, b) => {
-                const aMatch = isEn ? /EN|UK|US|Country|Rock/i.test(a.genre + a.name) : /FR|NRJ|Skyrock|Fun|Chérie/i.test(a.genre + a.name);
-                const bMatch = isEn ? /EN|UK|US|Country|Rock/i.test(b.genre + b.name) : /FR|NRJ|Skyrock|Fun|Chérie/i.test(b.genre + b.name);
-                return Number(bMatch) - Number(aMatch);
+            const allPlaylists = m.playlists?.length ? m.playlists : [
+                { id: 'lofi', name: '🎧 Lo-Fi Chill 24/7', genre: 'Chill / Study', lang: 'en' }
+            ];
+            let plLangFilter = isEn ? 'en' : 'fr';
+            const playlists = allPlaylists.filter(pl => {
+                const pLang = pl.lang || (/FR|NRJ|Skyrock|Fun|Chérie|RFM|RTL2/i.test(pl.genre + pl.name) ? 'fr' : 'en');
+                return pLang === plLangFilter;
             });
 
             body.innerHTML = `
@@ -1981,8 +1977,8 @@
 
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title">📻 ${isEn ? '15 Auto-Playlists & Live FR/EN Radios 24/7' : '15 Playlists Auto & Radios Live FR / EN 24/7'}</h3>
-                        <span class="badge badge-success">🇫🇷 FR • 🇬🇧 EN</span>
+                        <h3 class="card-title">📻 ${isEn ? `English Playlists & Live Radios (${playlists.length})` : `Playlists & Radios Françaises 24/7 (${playlists.length})`}</h3>
+                        <span class="badge badge-success">${isEn ? '🇬🇧 ENGLISH' : '🇫🇷 FRANÇAIS'}</span>
                     </div>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
                         ${playlists.map(pl => {
