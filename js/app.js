@@ -2719,15 +2719,6 @@
                                 <h3 class="card-title">🎨 ${isEn ? 'Ticket Panel Studio' : 'Studio Panneau Tickets'}</h3>
                                 <button class="btn btn-success btn-sm" id="btn-sync-ticket">🚀 ${isEn ? 'Sync Live Panel' : 'Synchro Discord'}</button>
                             </div>
-                            <div class="form-group">
-                                <label class="form-label">✨ ${isEn ? '1-Click Pro Design Themes' : 'Thèmes Design Pro (1 Clic)'}</label>
-                                <div style="display:flex;gap:6px;flex-wrap:wrap">
-                                    <button type="button" class="pill" data-tk-preset="crimson">🔴 Crimson Pro</button>
-                                    <button type="button" class="pill" data-tk-preset="neon">🟣 Discord Neon</button>
-                                    <button type="button" class="pill" data-tk-preset="clean">🟢 Support Clean</button>
-                                    <button type="button" class="pill" data-tk-preset="vip">🟡 Gold VIP</button>
-                                </div>
-                            </div>
                             <div class="two-col" style="gap:10px">
                                 <div class="form-group">
                                     <label class="form-label">📁 ${isEn ? 'Ticket Category' : 'Catégorie Tickets'}</label>
@@ -2736,15 +2727,6 @@
                                 <div class="form-group">
                                     <label class="form-label">🛡️ ${isEn ? 'Support Role' : 'Rôle Support'}</label>
                                     <select id="tk-role" class="select">${roleOptions(r.roles, t.supportRoleId)}</select>
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">✨ ${isEn ? '1-Click Pro Design Themes' : 'Thèmes Design Pro (1 Clic)'}</label>
-                                <div style="display:flex;gap:6px;flex-wrap:wrap">
-                                    <button type="button" class="pill" data-tk-preset="crimson">🔴 Crimson Pro</button>
-                                    <button type="button" class="pill" data-tk-preset="neon">🟣 Discord Neon</button>
-                                    <button type="button" class="pill" data-tk-preset="clean">🟢 Support Clean</button>
-                                    <button type="button" class="pill" data-tk-preset="vip">🟡 Gold VIP</button>
                                 </div>
                             </div>
                             <div class="two-col" style="gap:10px">
@@ -3041,15 +3023,6 @@
                                     <button type="button" class="pill" style="padding:2px 8px;font-size:0.7rem" data-w-tpl="🛡️ Bienvenue {user} ({type}) sur **{server}** — bon séjour parmi nos **{count}** membres !">🛡️ Pro</button>
                                 </div>
                             </div>
-                            <div class="form-group">
-                                <label class="form-label">✨ ${isEn ? '1-Click Pro Design Themes' : 'Thèmes Design Pro (1 Clic)'}</label>
-                                <div style="display:flex;gap:6px;flex-wrap:wrap">
-                                    <button type="button" class="pill" data-tk-preset="crimson">🔴 Crimson Pro</button>
-                                    <button type="button" class="pill" data-tk-preset="neon">🟣 Discord Neon</button>
-                                    <button type="button" class="pill" data-tk-preset="clean">🟢 Support Clean</button>
-                                    <button type="button" class="pill" data-tk-preset="vip">🟡 Gold VIP</button>
-                                </div>
-                            </div>
                             <div class="two-col" style="gap:10px">
                                 <div class="form-group">
                                     <label class="form-label">🏷️ ${isEn ? 'Card Title' : 'Titre sur la Carte'}</label>
@@ -3108,15 +3081,6 @@
                                 <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
                                     <button type="button" class="pill" style="padding:2px 8px;font-size:0.7rem" data-wl-tpl="Au revoir **{username}**, bonne continuation ! 👋">✨ Classique</button>
                                     <button type="button" class="pill" style="padding:2px 8px;font-size:0.7rem" data-wl-tpl="🚪 **{username}** ({type}) a quitté **{server}**. Nous sommes maintenant **{count}** membres.">📊 Stats</button>
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">✨ ${isEn ? '1-Click Pro Design Themes' : 'Thèmes Design Pro (1 Clic)'}</label>
-                                <div style="display:flex;gap:6px;flex-wrap:wrap">
-                                    <button type="button" class="pill" data-tk-preset="crimson">🔴 Crimson Pro</button>
-                                    <button type="button" class="pill" data-tk-preset="neon">🟣 Discord Neon</button>
-                                    <button type="button" class="pill" data-tk-preset="clean">🟢 Support Clean</button>
-                                    <button type="button" class="pill" data-tk-preset="vip">🟡 Gold VIP</button>
                                 </div>
                             </div>
                             <div class="two-col" style="gap:10px">
@@ -3213,15 +3177,6 @@
                             <div class="card-header">
                                 <h3 class="card-title">🎭 ${isEn ? 'Role Menu Builder (Live Buttons)' : 'Menu de Rôles Interactif (Boutons)'}</h3>
                                 <span class="badge badge-info">MAX 5</span>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">✨ ${isEn ? '1-Click Pro Design Themes' : 'Thèmes Design Pro (1 Clic)'}</label>
-                                <div style="display:flex;gap:6px;flex-wrap:wrap">
-                                    <button type="button" class="pill" data-tk-preset="crimson">🔴 Crimson Pro</button>
-                                    <button type="button" class="pill" data-tk-preset="neon">🟣 Discord Neon</button>
-                                    <button type="button" class="pill" data-tk-preset="clean">🟢 Support Clean</button>
-                                    <button type="button" class="pill" data-tk-preset="vip">🟡 Gold VIP</button>
-                                </div>
                             </div>
                             <div class="two-col" style="gap:10px">
                                 <div class="form-group">
