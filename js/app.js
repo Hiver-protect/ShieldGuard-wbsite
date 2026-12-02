@@ -2837,7 +2837,11 @@
                             <div id="mu-cookies-box" class="hidden" style="margin-top:10px">
                                 <div class="muted small" style="margin-bottom:6px">${isEn ? 'Paste Netscape youtube_cookies.txt content to unlock 100% full official YouTube audio on datacenter VPS IPs.' : 'Collez le contenu d\'un fichier cookies.txt YouTube (compte secondaire recommandé) pour débloquer 100% des musiques officielles YouTube sur VPS.'}</div>
                                 <textarea id="mu-yt-cookies" class="textarea" rows="3" placeholder="# Netscape HTTP Cookie File&#10;.youtube.com	TRUE	/	TRUE	..."></textarea>
-                                <div style="display:flex;gap:8px;margin-top:8px">
+                                <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center">
+                                    <label class="btn btn-secondary btn-sm" style="cursor:pointer;margin:0">
+                                        📂 ${isEn ? 'Import cookies.txt' : 'Importer cookies.txt'}
+                                        <input type="file" id="mu-yt-cookies-file" accept=".txt,text/plain" style="display:none">
+                                    </label>
                                     <button type="button" class="btn btn-primary btn-sm" id="btn-mu-save-cookies">💾 ${isEn ? 'Save to Bot' : 'Enregistrer sur le Bot'}</button>
                                     ${m.youtubeCookiesConfigured ? `<button type="button" class="btn btn-danger btn-sm" id="btn-mu-clear-cookies">🗑️ ${isEn ? 'Clear' : 'Effacer'}</button>` : ''}
                                 </div>
@@ -3063,6 +3067,19 @@
             });
             $('btn-mu-toggle-cookies')?.addEventListener('click', () => {
                 $('mu-cookies-box')?.classList.toggle('hidden');
+            });
+            $('mu-yt-cookies-file')?.addEventListener('change', (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const txt = String(reader.result || '').trim();
+                    if (txt.length < 40) return toast(isEn ? 'Invalid cookies.txt file.' : 'Fichier cookies.txt invalide.', 'error');
+                    if ($('mu-yt-cookies')) $('mu-yt-cookies').value = txt;
+                    sendMusic({ action: 'music_set_yt_cookies', cookies: txt }, '🔑 Fichier cookies.txt importé et enregistré sur le bot !');
+                    $('mu-cookies-box')?.classList.add('hidden');
+                };
+                reader.readAsText(file);
             });
             $('btn-mu-save-cookies')?.addEventListener('click', () => {
                 const cookies = $('mu-yt-cookies')?.value.trim();
