@@ -1311,6 +1311,19 @@
         });
 
         $('btn-dash-virtual-jump')?.addEventListener('click', () => switchDashTab('virtual'));
+        $('btn-dash-lang')?.addEventListener('click', async () => {
+            const nextLang = (activeGuildData?.config?.language || lang) === 'en' ? 'fr' : 'en';
+            lang = nextLang;
+            localStorage.setItem('sg_lang', nextLang);
+            const btnNav = $('btn-lang-toggle');
+            if (btnNav) btnNav.textContent = nextLang.toUpperCase();
+            try {
+                await API.saveGuildSection(activeGuildId, 'actions', { action: 'set_language', language: nextLang });
+                if (activeGuildData?.config) activeGuildData.config.language = nextLang;
+                toast(nextLang === 'en' ? '🇬🇧 Bot & Website switched to English!' : '🇫🇷 Bot & Site passés en Français !');
+                renderDashboardFrame();
+            } catch (err) { toast(err.message, 'error'); }
+        });
 
         const doManualRefresh = async () => {
             try {
@@ -1888,14 +1901,18 @@
         // ------------------------------------------
         if (activeTab === 'music') {
             const m = d.music || { connected: false, mode247: true, paused: false, current: null, queue: [], playlists: [] };
-            const playlists = m.playlists?.length ? m.playlists : [
+            const playlists = [...(m.playlists?.length ? m.playlists : [
                 { id: 'lofi', name: '🎧 Lo-Fi Chill 24/7', genre: 'Chill / Study' },
                 { id: 'rap', name: '🔥 Rap & Hip-Hop 24/7', genre: 'Rap / Urban' },
                 { id: 'gaming', name: '🎮 Gaming & Bass 24/7', genre: 'Gaming / Phonk' },
                 { id: 'synthwave', name: '⚡ Electro & Dance 24/7', genre: 'Electro / Club' },
                 { id: 'pop', name: '🌟 Top Hits & Pop 24/7', genre: 'Pop / Hits' },
                 { id: 'night', name: '🌙 Night & Relax 24/7', genre: 'Ambient / Night' }
-            ];
+            ])].sort((a, b) => {
+                const aMatch = isEn ? /EN|UK|US|Country|Rock/i.test(a.genre + a.name) : /FR|NRJ|Skyrock|Fun|Chérie/i.test(a.genre + a.name);
+                const bMatch = isEn ? /EN|UK|US|Country|Rock/i.test(b.genre + b.name) : /FR|NRJ|Skyrock|Fun|Chérie/i.test(b.genre + b.name);
+                return Number(bMatch) - Number(aMatch);
+            });
 
             body.innerHTML = `
                 <div class="two-col">
