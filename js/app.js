@@ -2403,11 +2403,15 @@
         if (activeTab === 'music') {
             const m = d.music || { connected: false, mode247: true, paused: false, current: null, queue: [], playlists: [] };
             const allPlaylists = m.playlists?.length ? m.playlists : [
-                { id: 'lofi', name: '🎧 Lo-Fi Chill 24/7', genre: 'Chill / Study', cat: 'pop', lang: 'en' }
+                { id: 'lofi', name: '🎧 Lo-Fi Chill 24/7', genre: 'Chill / Study', cat: 'chill', lang: 'en', kind: 'radio' }
             ];
+            const musicPlaylists = allPlaylists.filter(p => p.kind === 'music');
+            const radioPlaylists = allPlaylists.filter(p => p.kind !== 'music');
+            const customPlaylists = Array.isArray(m.customPlaylists) ? m.customPlaylists : [];
+            let muLibTab = window._sgMuLibTab || (musicPlaylists.length ? 'music' : 'radio'); // 'music' | 'custom' | 'radio'
             let plCatFilter = window._sgPlCat || 'all';
             let plSearch = '';
-            const filterPlaylists = () => allPlaylists.filter(pl => {
+            const filterPlaylists = (sourceList) => sourceList.filter(pl => {
                 if (plCatFilter !== 'all' && (pl.cat || 'pop') !== plCatFilter) return false;
                 if (plSearch) {
                     const q = plSearch.toLowerCase();
@@ -2415,7 +2419,7 @@
                 }
                 return true;
             });
-            const playlists = filterPlaylists();
+            const playlists = filterPlaylists(muLibTab === 'radio' ? radioPlaylists : musicPlaylists);
             const isActivelyPlaying = Boolean(m.current && !m.paused);
             const curVol = m.volume ?? 80;
 
@@ -2424,16 +2428,17 @@
             const SVG_SKIP = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5l9 7-9 7V5zm11 0h3v14h-3V5z"/></svg>`;
             const SVG_STOP = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>`;
 
-            const catEmoji = (cat) => ({ qc: '🍁', fr: '🇫🇷', country: '🤠', rap: '🔥', electro: '⚡', pop: '🎸' }[cat] || '📻');
+            const catEmoji = (cat) => ({ qc: '🍁', fr: '🇫🇷', country: '🤠', rap: '🔥', electro: '⚡', rock: '🎸', pop: '🎉', chill: '🎧', latino: '💃', retro: '📼' }[cat] || '🎵');
             const renderStationCard = (pl) => {
                 const isPlaying = m.current && m.current.title === pl.name;
                 const cat = pl.cat || 'pop';
+                const subExtra = pl.trackCount ? ` • ${pl.trackCount} titres` : '';
                 return `
                     <button class="station-card ${isPlaying ? 'is-playing' : ''}" data-mu-pl="${esc(pl.id)}">
                         <div class="station-art ${esc(cat)}">${catEmoji(cat)}</div>
                         <div class="station-meta">
                             <div class="station-name">${esc(pl.name)}</div>
-                            <div class="station-genre">${esc(pl.genre)}</div>
+                            <div class="station-genre">${esc(pl.genre)}${subExtra}</div>
                         </div>
                         <div class="station-play-btn" title="${isPlaying ? 'En lecture' : 'Lancer'}">
                             ${isPlaying ? '<span class="eq-bars" style="margin:0"><span></span><span></span><span></span></span>' : SVG_PLAY}
@@ -2557,29 +2562,86 @@
                     </div>
                 </div>
 
-                <!-- 195+ LIVE RADIOS & PLAYLISTS CATALOG -->
+                <!-- 3-TAB MUSIC LIBRARY STUDIO: YOUTUBE/SPOTIFY PLAYLISTS + CUSTOM PLAYLISTS + TOP 20 RADIOS -->
                 <div class="card">
                     <div class="card-header" style="flex-wrap:wrap;gap:12px">
-                        <div>
-                            <h3 class="card-title">📻 ${isEn ? `Live Radios & 24/7 Stations Catalog` : `Catalogue Radios Live & Playlists 24/7`}</h3>
-                            <div class="muted small">${isEn ? 'Click any station to stream instantly in your Discord voice channel.' : 'Cliquez sur n\'importe quelle station pour la diffuser en direct sur Discord.'}</div>
+                        <div class="tk-seg-tabs" style="margin:0;min-width:380px">
+                            <button type="button" class="tk-seg-btn ${muLibTab === 'music' ? 'active' : ''}" data-mu-lib="music">🎵 ${isEn ? 'YT & Spotify Playlists' : 'Playlists YT & Spotify'} (${musicPlaylists.length})</button>
+                            <button type="button" class="tk-seg-btn ${muLibTab === 'custom' ? 'active' : ''}" data-mu-lib="custom">⭐ ${isEn ? 'Custom Playlists' : 'Mes Playlists'} (${customPlaylists.length})</button>
+                            <button type="button" class="tk-seg-btn ${muLibTab === 'radio' ? 'active' : ''}" data-mu-lib="radio">📻 ${isEn ? 'Top Radios' : 'Top Radios'} (${radioPlaylists.length})</button>
                         </div>
-                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                            <input type="search" id="mu-pl-search" class="input" style="width:230px;padding:7px 12px;font-size:0.82rem" placeholder="🔎 ${isEn ? 'Search 195+ stations...' : 'Chercher parmi 195+ radios...'}">
-                            <span class="badge badge-success">${allPlaylists.length} FLUX LIVE</span>
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;${muLibTab === 'custom' ? 'display:none' : ''}" id="mu-search-wrap">
+                            <input type="search" id="mu-pl-search" class="input" style="width:230px;padding:7px 12px;font-size:0.82rem" placeholder="🔎 ${isEn ? 'Search genre or playlist...' : 'Chercher un style ou playlist...'}">
                         </div>
                     </div>
-                    <div class="pill-group" style="margin-bottom:14px">
-                        <button class="pill ${plCatFilter === 'all' ? 'active' : ''}" data-pl-cat="all">🌍 ${isEn ? 'All' : 'Tout'} (${allPlaylists.length})</button>
-                        <button class="pill ${plCatFilter === 'qc' ? 'active' : ''}" data-pl-cat="qc">🍁 Québécois</button>
-                        <button class="pill ${plCatFilter === 'fr' ? 'active' : ''}" data-pl-cat="fr">🇫🇷 Français</button>
-                        <button class="pill ${plCatFilter === 'country' ? 'active' : ''}" data-pl-cat="country">🤠 Country</button>
-                        <button class="pill ${plCatFilter === 'rap' ? 'active' : ''}" data-pl-cat="rap">🔥 Rap / Trap</button>
-                        <button class="pill ${plCatFilter === 'electro' ? 'active' : ''}" data-pl-cat="electro">⚡ Electro / Gaming</button>
-                        <button class="pill ${plCatFilter === 'pop' ? 'active' : ''}" data-pl-cat="pop">🎸 Pop / Rock / Chill</button>
+
+                    <!-- LIBRARY PANE: CURATED YOUTUBE & SPOTIFY PLAYLISTS OR TOP 20 RADIOS -->
+                    <div id="mu-pane-catalog" style="${muLibTab === 'custom' ? 'display:none' : ''}">
+                        <div class="pill-group" style="margin-bottom:14px">
+                            <button class="pill ${plCatFilter === 'all' ? 'active' : ''}" data-pl-cat="all">🌍 ${isEn ? 'All' : 'Tout'}</button>
+                            <button class="pill ${plCatFilter === 'qc' ? 'active' : ''}" data-pl-cat="qc">🍁 Québec</button>
+                            <button class="pill ${plCatFilter === 'rap' ? 'active' : ''}" data-pl-cat="rap">🔥 Rap / Trap</button>
+                            <button class="pill ${plCatFilter === 'country' ? 'active' : ''}" data-pl-cat="country">🤠 Country</button>
+                            <button class="pill ${plCatFilter === 'electro' ? 'active' : ''}" data-pl-cat="electro">⚡ Électro / Phonk</button>
+                            <button class="pill ${plCatFilter === 'rock' ? 'active' : ''}" data-pl-cat="rock">🎸 Rock / Métal</button>
+                            <button class="pill ${plCatFilter === 'pop' ? 'active' : ''}" data-pl-cat="pop">🎉 Pop / Hits</button>
+                            <button class="pill ${plCatFilter === 'fr' ? 'active' : ''}" data-pl-cat="fr">🇫🇷 Français</button>
+                            <button class="pill ${plCatFilter === 'chill' ? 'active' : ''}" data-pl-cat="chill">🎧 Chill / Lo-Fi</button>
+                            <button class="pill ${plCatFilter === 'latino' ? 'active' : ''}" data-pl-cat="latino">💃 Latino / Afro</button>
+                            <button class="pill ${plCatFilter === 'retro' ? 'active' : ''}" data-pl-cat="retro">📼 Rétro</button>
+                        </div>
+                        <div id="mu-pl-grid" class="station-grid">
+                            ${playlists.map(renderStationCard).join('')}
+                        </div>
                     </div>
-                    <div id="mu-pl-grid" class="station-grid">
-                        ${playlists.map(renderStationCard).join('')}
+
+                    <!-- LIBRARY PANE: CUSTOM SERVER PLAYLISTS BUILDER -->
+                    <div id="mu-pane-custom" style="${muLibTab === 'custom' ? '' : 'display:none'}">
+                        <div class="two-col" style="gap:16px">
+                            <div style="padding:16px;border-radius:14px;background:rgba(8,12,24,0.7);border:1px solid var(--surface-border)">
+                                <div style="font-weight:800;font-size:0.94rem;margin-bottom:4px">✨ ${isEn ? 'Create a Custom Playlist' : 'Créer une Playlist Custom'}</div>
+                                <div class="muted small" style="margin-bottom:12px">${isEn ? 'Paste YouTube links, Spotify links or song names (1 per line, max 30).' : 'Collez des liens YouTube, Spotify ou noms de musiques (1 par ligne, max 30).'}</div>
+                                <div style="display:grid;grid-template-columns:64px 1.4fr 1fr;gap:8px;margin-bottom:8px">
+                                    <input type="text" id="cpl-emoji" class="input" maxlength="6" value="🔥" placeholder="🔥">
+                                    <input type="text" id="cpl-name" class="input" maxlength="48" placeholder="${isEn ? 'Playlist Name (e.g. Soirée Gaming)' : 'Nom (ex: Ma Soirée Gaming)'}">
+                                    <input type="text" id="cpl-genre" class="input" maxlength="32" placeholder="${isEn ? 'Genre (e.g. Rap)' : 'Style (ex: Rap/Pop)'}">
+                                </div>
+                                <textarea id="cpl-tracks" class="textarea" rows="5" placeholder="Travis Scott FE!N&#10;https://open.spotify.com/track/...&#10;https://youtube.com/watch?v=...&#10;Les Cowboys Fringants Les étoiles filantes"></textarea>
+                                <button class="btn btn-primary btn-full" id="btn-cpl-create" style="margin-top:10px">➕ ${isEn ? 'Save Custom Playlist' : 'Créer la Playlist Custom'}</button>
+                            </div>
+
+                            <div style="display:flex;flex-direction:column;gap:10px;max-height:380px;overflow-y:auto;padding-right:4px">
+                                ${customPlaylists.length ? customPlaylists.map(cpl => `
+                                    <div style="padding:13px 14px;border-radius:14px;background:rgba(12,18,34,0.78);border:1px solid var(--surface-border)">
+                                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+                                            <div style="min-width:0">
+                                                <strong style="font-size:0.92rem">${esc(cpl.emoji || '🎵')} ${esc(cpl.name)}</strong>
+                                                <div class="muted small">${esc(cpl.genre || 'Custom')} • ${(cpl.tracks || []).length} titre(s)</div>
+                                            </div>
+                                            <div style="display:flex;gap:6px;flex-shrink:0">
+                                                <button class="btn btn-primary btn-sm" data-cpl-play="${esc(cpl.id)}">▶ Lancer</button>
+                                                <button class="btn btn-danger btn-sm" data-cpl-del="${esc(cpl.id)}">🗑️</button>
+                                            </div>
+                                        </div>
+                                        <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px;max-height:110px;overflow-y:auto">
+                                            ${(cpl.tracks || []).map((tr, idx) => `
+                                                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.76rem;padding:4px 8px;border-radius:7px;background:rgba(255,255,255,0.03)">
+                                                    <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${idx + 1}. ${esc(tr)}</span>
+                                                    <button type="button" data-cpl-rm="${esc(cpl.id)}" data-cpl-idx="${idx}" style="border:none;background:none;color:#f87171;cursor:pointer;font-size:0.78rem">&times;</button>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                        <div style="display:flex;gap:6px">
+                                            <input type="text" class="input" data-cpl-add-inp="${esc(cpl.id)}" style="padding:5px 9px;font-size:0.78rem" placeholder="${isEn ? 'Add a song or YT/Spotify link...' : 'Ajouter un titre ou lien YT/Spotify...'}">
+                                            <button class="btn btn-secondary btn-sm" data-cpl-add-btn="${esc(cpl.id)}">➕</button>
+                                        </div>
+                                    </div>
+                                `).join('') : `<div style="text-align:center;padding:44px 16px;color:#8793ae;border:1px dashed var(--surface-border);border-radius:14px">
+                                    <div style="font-size:1.9rem;margin-bottom:8px">⭐</div>
+                                    <div class="small">${isEn ? 'No custom playlist yet. Create your first YouTube/Spotify playlist on the left!' : 'Aucune playlist custom encore. Créez votre première playlist YouTube/Spotify à gauche !'}</div>
+                                </div>`}
+                            </div>
+                        </div>
                     </div>
                 </div>
             `;
@@ -2657,9 +2719,75 @@
             const repaintPlGrid = () => {
                 const grid = $('mu-pl-grid');
                 if (!grid) return;
-                grid.innerHTML = filterPlaylists().map(renderStationCard).join('') || `<p class="muted small">${isEn ? 'No station found.' : 'Aucune station trouvée.'}</p>`;
+                const src = muLibTab === 'radio' ? radioPlaylists : musicPlaylists;
+                grid.innerHTML = filterPlaylists(src).map(renderStationCard).join('') || `<p class="muted small">${isEn ? 'No playlist found.' : 'Aucune playlist trouvée.'}</p>`;
                 bindPlButtons();
             };
+            body.querySelectorAll('[data-mu-lib]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    muLibTab = btn.getAttribute('data-mu-lib');
+                    window._sgMuLibTab = muLibTab;
+                    body.querySelectorAll('[data-mu-lib]').forEach(b => b.classList.toggle('active', b === btn));
+                    if ($('mu-pane-catalog')) $('mu-pane-catalog').style.display = muLibTab === 'custom' ? 'none' : '';
+                    if ($('mu-pane-custom')) $('mu-pane-custom').style.display = muLibTab === 'custom' ? '' : 'none';
+                    if ($('mu-search-wrap')) $('mu-search-wrap').style.display = muLibTab === 'custom' ? 'none' : 'flex';
+                    if (muLibTab !== 'custom') repaintPlGrid();
+                });
+            });
+            $('btn-cpl-create')?.addEventListener('click', async () => {
+                const name = $('cpl-name')?.value.trim();
+                const emoji = $('cpl-emoji')?.value.trim() || '🎵';
+                const genre = $('cpl-genre')?.value.trim() || 'Custom';
+                const tracks = ($('cpl-tracks')?.value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+                if (!name) return toast(isEn ? 'Enter a playlist name.' : 'Entrez un nom de playlist.', 'error');
+                if (!tracks.length) return toast(isEn ? 'Add at least 1 song or link.' : 'Ajoutez au moins 1 titre ou lien YouTube/Spotify.', 'error');
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'music_custom_create', name, emoji, genre, tracks });
+                    toast(`⭐ Playlist "${name}" créée (${tracks.length} titres) !`);
+                    renderDashTabBody();
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            body.querySelectorAll('[data-cpl-play]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const playlistId = btn.getAttribute('data-cpl-play');
+                    const channelId = $('mu-vchan')?.value || m.channelId;
+                    if (!channelId) return toast(isEn ? 'Select a voice channel first!' : 'Sélectionnez d\'abord un salon vocal !', 'error');
+                    sendMusic({ action: 'music_custom_play', playlistId, channelId }, '⭐ Playlist Custom lancée sur Discord !');
+                });
+            });
+            body.querySelectorAll('[data-cpl-del]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const playlistId = btn.getAttribute('data-cpl-del');
+                    try {
+                        activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'music_custom_delete', playlistId });
+                        toast('🗑️ Playlist supprimée.');
+                        renderDashTabBody();
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+            });
+            body.querySelectorAll('[data-cpl-add-btn]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const playlistId = btn.getAttribute('data-cpl-add-btn');
+                    const inp = body.querySelector(`[data-cpl-add-inp="${playlistId}"]`);
+                    const track = inp?.value.trim();
+                    if (!track) return;
+                    try {
+                        activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'music_custom_add_track', playlistId, track });
+                        toast(`➕ "${track}" ajouté à la playlist !`);
+                        renderDashTabBody();
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+            });
+            body.querySelectorAll('[data-cpl-rm]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const playlistId = btn.getAttribute('data-cpl-rm');
+                    const index = Number(btn.getAttribute('data-cpl-idx'));
+                    try {
+                        activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'music_custom_remove_track', playlistId, index });
+                        renderDashTabBody();
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+            });
             body.querySelectorAll('[data-pl-cat]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     plCatFilter = btn.getAttribute('data-pl-cat');

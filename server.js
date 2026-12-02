@@ -416,6 +416,28 @@ function applyOptimisticOverviewPatch(overview, section, body, actorName = null)
                 roleId: body.roleId || null,
                 stock: body.stock === '' || body.stock === undefined || body.stock === null ? -1 : Number(body.stock)
             });
+        } else if (body.action === 'music_custom_create') {
+            next.music = next.music || {};
+            next.music.customPlaylists = Array.isArray(next.music.customPlaylists) ? next.music.customPlaylists : [];
+            next.music.customPlaylists.push({
+                id: `tmp_cpl_${Date.now().toString(36)}`,
+                name: String(body.name || 'Ma Playlist').slice(0, 48),
+                emoji: String(body.emoji || '🎵').slice(0, 6),
+                genre: String(body.genre || 'Custom').slice(0, 32),
+                tracks: Array.isArray(body.tracks) ? body.tracks.slice(0, 30) : [],
+                createdBy: actorName || 'Dashboard',
+                createdAt: Date.now()
+            });
+        } else if (body.action === 'music_custom_add_track' && body.playlistId && body.track) {
+            const pl = (next.music?.customPlaylists || []).find(p => p.id === body.playlistId);
+            if (pl) { pl.tracks = Array.isArray(pl.tracks) ? pl.tracks : []; pl.tracks.push(String(body.track).slice(0, 220)); }
+        } else if (body.action === 'music_custom_remove_track' && body.playlistId) {
+            const pl = (next.music?.customPlaylists || []).find(p => p.id === body.playlistId);
+            if (pl && Array.isArray(pl.tracks)) pl.tracks.splice(Number(body.index), 1);
+        } else if (body.action === 'music_custom_delete' && body.playlistId) {
+            if (next.music && Array.isArray(next.music.customPlaylists)) {
+                next.music.customPlaylists = next.music.customPlaylists.filter(p => p.id !== body.playlistId);
+            }
         } else if (body.action === 'shop_remove_item' && body.itemId) {
             if (next.economy && Array.isArray(next.economy.shop)) {
                 next.economy.shop = next.economy.shop.filter(i => i.id !== body.itemId);
