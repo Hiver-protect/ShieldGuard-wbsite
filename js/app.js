@@ -551,7 +551,7 @@
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
                     <span class="muted small">⚡ ${isEn ? '100% real-time synced with your Discord server' : '100 % synchronisé en temps réel avec votre serveur Discord'}</span>
-                    <a href="#commands" class="btn btn-secondary btn-sm">${isEn ? 'Explore all 53 Commands →' : 'Voir les 53 Commandes →'}</a>
+                    <a href="#commands" class="btn btn-secondary btn-sm">${isEn ? 'Explore all 56 Commands →' : 'Voir les 56 Commandes →'}</a>
                 </div>
             `;
             stage.querySelectorAll('[data-demo-btn]').forEach(b => {
@@ -620,7 +620,7 @@
             ['🏰 ServerGuard Rollback Engine', isEn ? 'Channels, categories & roles guard' : 'Auto-restauration salons & rôles'],
             ['🎫 Tickets Pro Studio V3', isEn ? '6 themes, live simulator & transcripts' : '6 thèmes pro, simulateur & archives'],
             ['💰 Economy, Role Shop & Voice XP', isEn ? 'Custom currency, shop, AFK voice & HD Rank PNG' : 'Devise custom, boutique, vocal AFK & Carte Rang PNG'],
-            ['🎵 Music & 195+ Live Radios 24/7', isEn ? 'QC/FR/Country/Rap streams & DAVE E2EE voice' : '195+ radios live 24/7, Spotify & YouTube'],
+            ['🎵 Music HD, 12 Playlists & Radios', isEn ? 'YouTube HD (yt-dlp), custom playlists & 10 live radios' : 'YouTube HD, 12 playlists vérifiées, custom & 10 radios'],
             ['🎨 HD 16:9 Welcome & Rank Cards', isEn ? '6 AAA PNG styles rendered via @napi-rs/canvas' : '6 styles PNG AAA générés via @napi-rs/canvas'],
             ['🔊 TempVoice Join-to-Create', isEn ? 'Private rooms & 10-button hub' : 'Salons privés auto & 10 boutons'],
             ['📜 6-Category Advanced Logger', isEn ? 'Messages, Members, Voice, Mod, Server, Security' : '6 flux dédiés temps réel'],

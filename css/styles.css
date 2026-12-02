@@ -4071,3 +4071,81 @@ html[data-theme="emerald"] .theme-cycle-btn {
 @media (max-width: 980px) {
     .prem-grid { grid-template-columns: 1fr; }
 }
+
+
+/* ============================================================================
+   CARBON PRO V5 — GLOBAL PAGE FINISH (Status, Commands, Profile, Modals, Footer)
+   ============================================================================ */
+html[data-theme="carbon"] .status-hero-banner,
+html[data-theme="carbon"] .cta-banner,
+html[data-theme="carbon"] .showcase-shell,
+html[data-theme="emerald"] .status-hero-banner,
+html[data-theme="emerald"] .cta-banner,
+html[data-theme="emerald"] .showcase-shell {
+    background: linear-gradient(180deg, rgba(22, 22, 27, 0.88) 0%, rgba(13, 13, 17, 0.96) 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 14px 36px rgba(0, 0, 0, 0.38);
+}
+html[data-theme="carbon"] .modal-card,
+html[data-theme="carbon"] .cmdk-card,
+html[data-theme="emerald"] .modal-card,
+html[data-theme="emerald"] .cmdk-card {
+    background: #111115;
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+html[data-theme="carbon"] .pill,
+html[data-theme="emerald"] .pill {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 9px;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+html[data-theme="carbon"] .pill:hover,
+html[data-theme="emerald"] .pill:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+html[data-theme="carbon"] .pill.active,
+html[data-theme="emerald"] .pill.active {
+    background: rgba(var(--accent-rgb), 0.16);
+    border-color: rgba(var(--accent-rgb), 0.55);
+    color: #fff;
+}
+html[data-theme="carbon"] .site-footer,
+html[data-theme="emerald"] .site-footer {
+    background: rgba(9, 9, 11, 0.96);
+    border-top: 1px solid var(--border);
+}
+html[data-theme="carbon"] .cmd-name,
+html[data-theme="emerald"] .cmd-name {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: #fff;
+}
+html[data-theme="carbon"] .sub-tag,
+html[data-theme="emerald"] .sub-tag {
+    background: rgba(255, 255, 255, 0.04);
+    color: #d4d4d8;
+    border-radius: 7px;
+}
+html[data-theme="carbon"] .sub-tag:hover,
+html[data-theme="emerald"] .sub-tag:hover {
+    background: rgba(var(--accent-rgb), 0.16);
+    border-color: rgba(var(--accent-rgb), 0.45) !important;
+    color: #fff;
+}
+html[data-theme="carbon"] .profile-kpi-chip,
+html[data-theme="emerald"] .profile-kpi-chip {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+@media (max-width: 680px) {
+    .hero-centered [style*="grid-template-columns:repeat(4"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
