@@ -3054,45 +3054,93 @@
                 ['antiMention', '📣 Anti-Mass Mention', isEn ? 'Blocks messages abusing mass pings' : 'Bloque les messages abusant des mentions massives']
             ];
 
+            const activeCount = toggles.filter(([k]) => Boolean(state[k])).length;
+            const secTier = activeCount >= 6 ? { cls: 'badge-success', txt: isEn ? '🛡️ Fortress MAX' : '🛡️ Forteresse MAX' }
+                : (activeCount >= 3 ? { cls: 'badge-warning', txt: isEn ? '⚡ Balanced Guard' : '⚡ Protection Standard' }
+                : { cls: 'badge-danger', txt: isEn ? '⚠️ Low Protection' : '⚠️ Protection Faible' });
+
             body.innerHTML = `
+                <div class="tk-toolbar">
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                        <span class="badge ${secTier.cls}">${secTier.txt}</span>
+                        <span class="badge badge-info">🛡️ ${activeCount}/7 ${isEn ? 'active shields' : 'boucliers actifs'}</span>
+                        <span class="badge badge-info">🚨 Seuil: ${state.raidThreshold || 5}/10s</span>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                        <button type="button" class="pill" data-sec-preset="chill">🟢 Chill</button>
+                        <button type="button" class="pill" data-sec-preset="pro">🟡 Standard Pro</button>
+                        <button type="button" class="pill active" data-sec-preset="max">🛡️ Forteresse MAX</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-sec-test-alert">🧪 ${isEn ? 'Test Alert' : 'Tester Alerte'}</button>
+                    </div>
+                </div>
+
                 <div class="two-col">
                     <div class="card">
-                        <div class="card-header"><h3 class="card-title">🛡️ ${isEn ? 'Active Defense Shields' : 'Boucliers de Défense Actifs'}</h3></div>
-                        ${toggles.map(([k, title, desc]) => `
-                            <div class="toggle-row">
-                                <div><div class="toggle-title">${title}</div><div class="toggle-desc">${desc}</div></div>
-                                <label class="switch"><input type="checkbox" data-sec-bool="${k}" ${state[k] ? 'checked' : ''}><span class="slider"></span></label>
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">🛡️ ${isEn ? 'Active Defense Shields' : 'Boucliers de Défense Actifs'}</h3>
+                                <div class="muted small">${isEn ? 'Toggle real-time protection modules instantly.' : 'Activez ou désactivez chaque module de défense en temps réel.'}</div>
                             </div>
-                        `).join('')}
+                            <span class="badge badge-info">${activeCount}/7</span>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:8px">
+                            ${toggles.map(([k, title, desc]) => `
+                                <label class="toggle-row" style="margin:0">
+                                    <div style="min-width:0">
+                                        <div class="toggle-title" style="display:flex;align-items:center;gap:7px">
+                                            <span class="dot-live ${state[k] ? 'on' : ''}"></span>
+                                            <span>${title}</span>
+                                        </div>
+                                        <div class="toggle-desc">${desc}</div>
+                                    </div>
+                                    <input type="checkbox" data-sec-bool="${k}" ${state[k] ? 'checked' : ''}>
+                                </label>
+                            `).join('')}
+                        </div>
                     </div>
 
                     <div class="card">
-                        <div class="card-header"><h3 class="card-title">⚙️ ${isEn ? 'Security Parameters' : 'Paramètres Avancés'}</h3></div>
-                        <div class="form-group">
-                            <label class="form-label">🚨 ${isEn ? 'Anti-Raid Threshold (joins / 10s)' : 'Seuil Anti-Raid (arrivées / 10s)'}: <strong id="raid-val">${state.raidThreshold}</strong></label>
-                            <input type="range" id="sec-raid-th" min="2" max="15" value="${state.raidThreshold}" style="width:100%">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">⚙️ ${isEn ? 'Thresholds & Escalation' : 'Seuils & Escalade Avancée'}</h3>
+                                <div class="muted small">${isEn ? 'Fine-tune raid sensitivity, honeypot trap & night mode.' : 'Réglez la sensibilité anti-raid, le piège honeypot et le mode nuit.'}</div>
+                            </div>
                         </div>
+
                         <div class="form-group">
-                            <label class="form-label">🍯 ${isEn ? 'Honeypot Trap Channel' : 'Salon Piège Honeypot'}</label>
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                                <label class="form-label" style="margin:0">🚨 ${isEn ? 'Anti-Raid Threshold (joins / 10s)' : 'Seuil Anti-Raid (arrivées / 10s)'}</label>
+                                <span class="badge badge-danger"><strong id="raid-val">${state.raidThreshold || 5}</strong> / 10s</span>
+                            </div>
+                            <input type="range" id="sec-raid-th" min="2" max="15" value="${state.raidThreshold || 5}" style="width:100%">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">🍯 ${isEn ? 'Honeypot Anti-Bot Trap Channel' : 'Salon Piège Honeypot (Ban Auto Bots)'}</label>
                             <select id="sec-honeypot" class="select">${channelOptions(r.textChannels, state.honeypotChannel)}</select>
                         </div>
+
                         <div class="form-group">
-                            <label class="form-label">🌙 ${isEn ? 'Night Mode' : 'Mode Nuit'}</label>
-                            <select id="sec-night" class="select">
-                                <option value="false" ${state.nightMode === false ? 'selected' : ''}>🔴 ${isEn ? 'Disabled' : 'Désactivé'}</option>
-                                <option value="auto" ${state.nightMode === 'auto' ? 'selected' : ''}>🌙 ${isEn ? 'Automatic (11 PM - 7 AM)' : 'Automatique (23h - 07h)'}</option>
-                                <option value="true" ${state.nightMode === true ? 'selected' : ''}>🛡️ ${isEn ? 'Always Active (24/7)' : 'Toujours actif (24/7)'}</option>
-                            </select>
+                            <label class="form-label">🌙 ${isEn ? 'Night Mode Schedule' : 'Mode Nuit Automatique'}</label>
+                            <div class="seg-3">
+                                <button type="button" class="seg-3-btn ${state.nightMode === false ? 'active' : ''}" data-sec-night="false">🔴 OFF</button>
+                                <button type="button" class="seg-3-btn ${state.nightMode === 'auto' ? 'active' : ''}" data-sec-night="auto">🌙 Auto (23h-7h)</button>
+                                <button type="button" class="seg-3-btn ${state.nightMode === true ? 'active' : ''}" data-sec-night="true">🛡️ 24/7 ON</button>
+                            </div>
+                            <input type="hidden" id="sec-night" value="${state.nightMode === 'auto' ? 'auto' : (state.nightMode === true ? 'true' : 'false')}">
                         </div>
+
                         <div class="form-group">
-                            <label class="form-label">⚠️ ${isEn ? 'Warn Escalation Mode' : 'Paliers d\'Avertissements'}</label>
-                            <select id="sec-warns" class="select">
-                                <option value="soft" ${state.warnTiers === 'soft' ? 'selected' : ''}>🟢 Soft</option>
-                                <option value="normal" ${state.warnTiers === 'normal' ? 'selected' : ''}>🟡 Normal</option>
-                                <option value="strict" ${state.warnTiers === 'strict' ? 'selected' : ''}>🔴 Strict</option>
-                            </select>
+                            <label class="form-label">⚠️ ${isEn ? 'Warn Escalation Policy' : 'Paliers d\'Avertissements'}</label>
+                            <div class="seg-3">
+                                <button type="button" class="seg-3-btn ${state.warnTiers === 'soft' ? 'active' : ''}" data-sec-warn="soft">🟢 Soft</button>
+                                <button type="button" class="seg-3-btn ${!state.warnTiers || state.warnTiers === 'normal' ? 'active' : ''}" data-sec-warn="normal">🟡 Normal</button>
+                                <button type="button" class="seg-3-btn ${state.warnTiers === 'strict' ? 'active' : ''}" data-sec-warn="strict">🔴 Strict</button>
+                            </div>
+                            <input type="hidden" id="sec-warns" value="${state.warnTiers || 'normal'}">
                         </div>
-                        <div class="form-group">
+
+                        <div class="form-group" style="margin-bottom:0">
                             <label class="form-label">🌐 ${isEn ? 'Server Bot Language' : 'Langue du Bot sur ce Serveur'}</label>
                             <select id="sec-lang" class="select">
                                 <option value="fr" ${state.lang === 'fr' ? 'selected' : ''}>🇫🇷 Français</option>
@@ -3120,10 +3168,53 @@
                     lang: $('sec-lang').value
                 });
             };
+
+            body.querySelectorAll('[data-sec-night]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    $('sec-night').value = btn.getAttribute('data-sec-night');
+                    body.querySelectorAll('[data-sec-night]').forEach(b => b.classList.toggle('active', b === btn));
+                    emitSecDraft();
+                });
+            });
+            body.querySelectorAll('[data-sec-warn]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    $('sec-warns').value = btn.getAttribute('data-sec-warn');
+                    body.querySelectorAll('[data-sec-warn]').forEach(b => b.classList.toggle('active', b === btn));
+                    emitSecDraft();
+                });
+            });
+            body.querySelectorAll('[data-sec-preset]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const p = btn.getAttribute('data-sec-preset');
+                    const cfg = p === 'max'
+                        ? { antiRaid: true, antiNuke: true, protectServer: true, antiBot: true, antiLink: true, antiSpam: true, antiMention: true, raidThreshold: 3, nightMode: 'auto', warnTiers: 'strict' }
+                        : (p === 'pro'
+                            ? { antiRaid: true, antiNuke: true, protectServer: true, antiBot: true, antiLink: true, antiSpam: true, antiMention: false, raidThreshold: 5, nightMode: 'auto', warnTiers: 'normal' }
+                            : { antiRaid: false, antiNuke: false, protectServer: false, antiBot: true, antiLink: true, antiSpam: true, antiMention: false, raidThreshold: 8, nightMode: 'false', warnTiers: 'soft' });
+                    toggles.forEach(([k]) => {
+                        const cb = document.querySelector(`[data-sec-bool="${k}"]`);
+                        if (cb) cb.checked = Boolean(cfg[k]);
+                    });
+                    $('sec-raid-th').value = String(cfg.raidThreshold);
+                    $('raid-val').textContent = String(cfg.raidThreshold);
+                    $('sec-night').value = String(cfg.nightMode);
+                    $('sec-warns').value = cfg.warnTiers;
+                    body.querySelectorAll('[data-sec-night]').forEach(b => b.classList.toggle('active', b.getAttribute('data-sec-night') === String(cfg.nightMode)));
+                    body.querySelectorAll('[data-sec-warn]').forEach(b => b.classList.toggle('active', b.getAttribute('data-sec-warn') === cfg.warnTiers));
+                    emitSecDraft();
+                    toast(`🛡️ Preset "${p.toUpperCase()}" chargé ! Cliquez Enregistrer.`);
+                });
+            });
+            $('btn-sec-test-alert')?.addEventListener('click', async () => {
+                try {
+                    await API.saveGuildSection(activeGuildId, 'actions', { action: 'test_security_alert' });
+                    toast('🧪 Alerte sécurité test envoyée sur Discord !');
+                } catch (err) { toast(err.message, 'error'); }
+            });
             body.querySelectorAll('input, select').forEach(el => {
                 el.addEventListener('change', emitSecDraft);
                 el.addEventListener('input', () => {
-                    $('raid-val').textContent = $('sec-raid-th').value;
+                    if ($('raid-val') && $('sec-raid-th')) $('raid-val').textContent = $('sec-raid-th').value;
                     emitSecDraft();
                 });
             });
@@ -3131,7 +3222,7 @@
         }
 
         // ------------------------------------------
-        // TAB 3: AUTO-MODERATION
+        // TAB 3: AUTO-MODERATION PRO STUDIO
         // ------------------------------------------
         if (activeTab === 'automod') {
             let words = [...(c.badWords || [])];
@@ -3139,38 +3230,77 @@
 
             const paintAutoMod = () => {
                 body.innerHTML = `
+                    <div class="tk-toolbar">
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                            <span class="badge ${words.length ? 'badge-success' : 'badge-info'}">🤬 ${words.length}/100 ${isEn ? 'blocked words' : 'mots bloqués'}</span>
+                            <span class="badge ${minAge > 0 ? 'badge-warning' : 'badge-info'}">📅 Anti-Alt: ${minAge > 0 ? `${minAge}j min` : 'OFF'}</span>
+                        </div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap">
+                            <button type="button" class="pill" id="am-pack-scam">🚫 + Pack Scams & Crypto</button>
+                            <button type="button" class="pill" id="am-pack-toxic">🛡️ + Pack Toxicité</button>
+                            ${words.length ? `<button type="button" class="btn btn-danger btn-sm" id="am-clear-all">🗑️ Vider</button>` : ''}
+                        </div>
+                    </div>
+
                     <div class="two-col">
                         <div class="card">
-                            <div class="card-header"><h3 class="card-title">🤬 ${isEn ? 'Blocked Words Filter' : 'Filtre Mots Interdits'} (${words.length})</h3></div>
-                            <div class="input-row">
+                            <div class="card-header">
+                                <div>
+                                    <h3 class="card-title">🤬 ${isEn ? 'Blocked Words Filter' : 'Filtre Mots Interdits'}</h3>
+                                    <div class="muted small">${isEn ? 'Press Enter to add words immediately.' : 'Appuyez sur Entrée pour ajouter un mot instantanément.'}</div>
+                                </div>
+                                <span class="badge badge-info">${words.length}/100</span>
+                            </div>
+                            <div class="input-row" style="margin-bottom:14px">
                                 <input type="text" id="am-word-input" class="input" placeholder="${isEn ? 'Add a blocked word...' : 'Ajouter un mot interdit...'}">
-                                <button class="btn btn-primary btn-sm" id="am-word-add">➕</button>
+                                <button class="btn btn-primary btn-sm" id="am-word-add">➕ ${isEn ? 'Add' : 'Ajouter'}</button>
                             </div>
                             <div class="tag-list">
                                 ${words.length
                                     ? words.map(w => `<span class="tag-chip">${esc(w)} <button data-rm-word="${esc(w)}">&times;</button></span>`).join('')
-                                    : `<span class="muted small">${isEn ? 'No blocked words configured.' : 'Aucun mot interdit configuré.'}</span>`}
+                                    : `<span class="muted small">${isEn ? 'No blocked words configured. Try a 1-click starter pack above!' : 'Aucun mot interdit. Essayez un pack rapide ci-dessus !'}</span>`}
                             </div>
                         </div>
 
                         <div class="card">
-                            <div class="card-header"><h3 class="card-title">📅 ${isEn ? 'Minimum Account Age (Anti-Alt)' : 'Âge Minimum de Compte (Anti-Alts)'}</h3></div>
+                            <div class="card-header">
+                                <div>
+                                    <h3 class="card-title">📅 ${isEn ? 'Minimum Account Age (Anti-Alt)' : 'Âge Minimum de Compte (Anti-Alts)'}</h3>
+                                    <div class="muted small">${isEn ? 'Block freshly created raid/alt accounts automatically.' : 'Bloque automatiquement les comptes fraîchement créés (double comptes/raids).'}</div>
+                                </div>
+                                <span class="badge ${minAge > 0 ? 'badge-success' : 'badge-info'}" id="am-age-val">${minAge} ${isEn ? 'day(s)' : 'jour(s)'}</span>
+                            </div>
                             <div class="form-group">
-                                <label class="form-label">${isEn ? 'Minimum days since account creation' : 'Jours minimum requis'} : <strong id="am-age-val">${minAge} ${isEn ? 'day(s)' : 'jour(s)'}</strong></label>
                                 <input type="range" id="am-age-slider" min="0" max="90" value="${minAge}" style="width:100%">
-                                <p class="muted small" style="margin:4px 0 0">${isEn ? 'Set to 0 to disable. Accounts younger than this threshold are rejected.' : '0 = désactivé. Les comptes plus récents que ce seuil sont automatiquement bloqués.'}</p>
+                                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
+                                    ${[0, 3, 7, 14, 30, 60].map(dVal => `<button type="button" class="pill ${minAge === dVal ? 'active' : ''}" data-am-age="${dVal}">${dVal === 0 ? 'OFF' : `${dVal}j`}</button>`).join('')}
+                                </div>
+                                <p class="muted small" style="margin:12px 0 0">${isEn ? 'Set to 0 to disable. Accounts younger than this threshold are automatically rejected on join.' : '0 = désactivé. Tout compte Discord créé depuis moins de ce nombre de jours sera bloqué à l\'entrée.'}</p>
                             </div>
                         </div>
                     </div>
                 `;
 
                 const pushDraft = () => showSaveBar('automod', { badWords: words, minAccountAgeDays: minAge });
-                $('am-word-add')?.addEventListener('click', () => {
+                const addWord = () => {
                     const val = $('am-word-input').value.trim().toLowerCase();
-                    if (!val || words.includes(val)) return;
+                    if (!val || words.includes(val) || words.length >= 100) return;
                     words.push(val);
                     pushDraft();
                     paintAutoMod();
+                };
+                $('am-word-add')?.addEventListener('click', addWord);
+                $('am-word-input')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') addWord(); });
+                $('am-pack-scam')?.addEventListener('click', () => {
+                    ['free nitro', 'steam gift', 'airdrop crypto', 'claim nitro', 'discord-nitro'].forEach(w => { if (!words.includes(w) && words.length < 100) words.push(w); });
+                    pushDraft(); paintAutoMod(); toast('🚫 Pack Scams & Crypto ajouté !');
+                });
+                $('am-pack-toxic')?.addEventListener('click', () => {
+                    ['fdp', 'ntm', 'tg', 'connard', 'salope'].forEach(w => { if (!words.includes(w) && words.length < 100) words.push(w); });
+                    pushDraft(); paintAutoMod(); toast('🛡️ Pack Toxicité ajouté !');
+                });
+                $('am-clear-all')?.addEventListener('click', () => {
+                    words = []; pushDraft(); paintAutoMod(); toast('🗑️ Liste vidée.');
                 });
                 body.querySelectorAll('[data-rm-word]').forEach(btn => {
                     btn.addEventListener('click', () => {
@@ -3184,6 +3314,12 @@
                     minAge = parseInt(e.target.value, 10);
                     $('am-age-val').textContent = `${minAge} ${isEn ? 'day(s)' : 'jour(s)'}`;
                     pushDraft();
+                });
+                body.querySelectorAll('[data-am-age]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        minAge = parseInt(btn.getAttribute('data-am-age'), 10);
+                        pushDraft(); paintAutoMod();
+                    });
                 });
             };
             paintAutoMod();
@@ -3639,18 +3775,35 @@
         if (activeTab === 'voicelogs') {
             const adv = c.advancedLogs || {};
             const logCats = [
-                ['messages', '💬 Logs Messages'],
-                ['members', '👥 Logs Membres & Invitations'],
-                ['voice', '🔊 Logs Vocaux'],
-                ['moderation', '⚖️ Logs Modération'],
-                ['server', '🏰 Logs Serveur'],
-                ['security', '🛡️ Logs Sécurité']
+                ['messages', '💬 Messages', isEn ? 'Edits & deletions' : 'Éditions & suppressions'],
+                ['members', '👥 Membres', isEn ? 'Joins, leaves & invites' : 'Arrivées, départs & invites'],
+                ['voice', '🔊 Vocaux', isEn ? 'Voice joins & moves' : 'Connexions & déplacements'],
+                ['moderation', '⚖️ Modération', isEn ? 'Bans, kicks & mutes' : 'Bans, kicks & mutes'],
+                ['server', '🏰 Serveur', isEn ? 'Channels & roles' : 'Salons & rôles'],
+                ['security', '🛡️ Sécurité', isEn ? 'Anti-Raid & Anti-Nuke' : 'Anti-Raid & Anti-Nuke']
             ];
+            const configuredLogs = logCats.filter(([k]) => Boolean(adv[k])).length;
 
             body.innerHTML = `
+                <div class="tk-toolbar">
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                        <span class="badge ${c.tempVoiceHub ? 'badge-success' : 'badge-warning'}">🔊 TempVoice: ${c.tempVoiceHub ? 'ACTIF' : 'OFF'}</span>
+                        <span class="badge ${configuredLogs >= 4 ? 'badge-success' : 'badge-info'}">📜 ${configuredLogs}/6 ${isEn ? 'log streams active' : 'flux de logs actifs'}</span>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-vl-apply-all">⚡ ${isEn ? 'Route All 6 to Main Log' : 'Tout router vers Principal'}</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-vl-test-log">🧪 ${isEn ? 'Test Logs' : 'Tester Logs'}</button>
+                    </div>
+                </div>
+
                 <div class="two-col">
                     <div class="card">
-                        <div class="card-header"><h3 class="card-title">🔊 ${isEn ? 'Private TempVoice (Join-to-Create)' : 'Vocaux Privés Automatiques'}</h3></div>
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">🔊 ${isEn ? 'Private TempVoice (Join-to-Create)' : 'Vocaux Privés Automatiques'}</h3>
+                                <div class="muted small">${isEn ? 'Members join the Hub to spawn their own private voice room.' : 'Les membres rejoignent le Hub pour créer leur salon vocal privé.'}</div>
+                            </div>
+                        </div>
                         <div class="form-group">
                             <label class="form-label">➕ ${isEn ? 'Hub Voice Channel' : 'Salon Vocal Hub ("Créer un Vocal")'}</label>
                             <select id="vl-hub" class="select">${channelOptions(r.voiceChannels, c.tempVoiceHub, '🔊 ')}</select>
@@ -3663,20 +3816,32 @@
                             <label class="form-label">🎛️ ${isEn ? 'Permanent Control Interface Channel' : 'Salon Panneau Permanent (10 boutons)'}</label>
                             <select id="vl-panel" class="select">${channelOptions(r.textChannels, c.tempVoicePanelChannel)}</select>
                         </div>
-                        <div class="form-group">
-                            <label class="form-label">📜 ${isEn ? 'Main Security Log Channel' : 'Salon Logs Principal (Fallback)'}</label>
+                        <div class="form-group" style="margin-bottom:0">
+                            <label class="form-label">📜 ${isEn ? 'Main Security Log Channel (Fallback)' : 'Salon Logs Principal (Secours)'}</label>
                             <select id="vl-mainlog" class="select">${channelOptions(r.textChannels, c.logChannel)}</select>
                         </div>
                     </div>
 
                     <div class="card">
-                        <div class="card-header"><h3 class="card-title">📜 ${isEn ? '6-Category Advanced Logs' : 'Logs Avancés (6 Catégories)'}</h3></div>
-                        ${logCats.map(([key, label]) => `
-                            <div class="form-group">
-                                <label class="form-label">${label}</label>
-                                <select data-advlog="${key}" class="select">${channelOptions(r.textChannels, adv[key])}</select>
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">📜 ${isEn ? '6-Stream Telemetry Logs' : 'Télémétrie & Logs 6 Flux'}</h3>
+                                <div class="muted small">${isEn ? 'Route each event category to its dedicated Discord channel.' : 'Dirigez chaque type d\'événement vers son salon dédié.'}</div>
                             </div>
-                        `).join('')}
+                            <span class="badge badge-info">${configuredLogs}/6</span>
+                        </div>
+                        <div class="log-grid-6">
+                            ${logCats.map(([key, label, sub]) => `
+                                <div class="log-tile ${adv[key] ? 'configured' : ''}">
+                                    <div class="log-tile-head">
+                                        <span>${label}</span>
+                                        <span class="dot-live ${adv[key] ? 'on' : ''}"></span>
+                                    </div>
+                                    <div class="muted small" style="margin-bottom:7px;font-size:0.7rem">${sub}</div>
+                                    <select data-advlog="${key}" class="select" style="font-size:0.78rem;padding:6px 28px 6px 9px">${channelOptions(r.textChannels, adv[key])}</select>
+                                </div>
+                            `).join('')}
+                        </div>
                     </div>
                 </div>
             `;
@@ -3694,6 +3859,19 @@
                     advancedLogs
                 });
             };
+            $('btn-vl-apply-all')?.addEventListener('click', () => {
+                const mainId = $('vl-mainlog')?.value;
+                if (!mainId) return toast(isEn ? 'Pick a Main Log Channel first!' : 'Sélectionnez d\'abord un Salon Logs Principal !', 'error');
+                body.querySelectorAll('[data-advlog]').forEach(sel => { sel.value = mainId; });
+                emitVL();
+                toast('⚡ Les 6 flux ont été routés vers le salon principal ! Cliquez Enregistrer.');
+            });
+            $('btn-vl-test-log')?.addEventListener('click', async () => {
+                try {
+                    await API.saveGuildSection(activeGuildId, 'actions', { action: 'test_log' });
+                    toast('🧪 Message test envoyé dans votre salon de logs !');
+                } catch (err) { toast(err.message, 'error'); }
+            });
             body.querySelectorAll('select').forEach(s => s.addEventListener('change', emitVL));
             return;
         }
@@ -4140,50 +4318,82 @@
         // TAB 7: COMMUNITY, AUTO-RESPONDER & QUARANTINE
         // ------------------------------------------
         if (activeTab === 'community') {
+            const activeMods = [c.levelChannel, c.starboardChannel, c.birthdayChannel, c.suggestChannel].filter(Boolean).length;
             body.innerHTML = `
+                <div class="tk-toolbar">
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                        <span class="badge ${c.levelsEnabled ? 'badge-success' : 'badge-danger'}">🏆 XP: ${c.levelsEnabled ? 'ON' : 'OFF'}</span>
+                        <span class="badge badge-info">📡 ${activeMods}/4 ${isEn ? 'channels linked' : 'salons liés'}</span>
+                        <span class="badge badge-info">🤖 ${(d.autoResponder || []).length}/50 Auto-Responder</span>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-cm-jump-eco">💰 ${isEn ? 'Open Economy, Shop & AFK Voice' : 'Ouvrir Studio Économie & XP Vocal'}</button>
+                </div>
+
                 <div class="two-col">
                     <div class="card">
-                        <div class="card-header"><h3 class="card-title">🏆 ${isEn ? 'Levels, Starboard, Birthdays & Suggestions' : 'Niveaux XP, Starboard, Anniversaires & Suggestions'}</h3></div>
-                        <div class="toggle-row">
-                            <div><div class="toggle-title">🏆 ${isEn ? 'XP & Levels System' : 'Système de Niveaux XP'}</div></div>
-                            <label class="switch"><input type="checkbox" id="cm-lvl" ${c.levelsEnabled ? 'checked' : ''}><span class="slider"></span></label>
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">🏆 ${isEn ? 'Community Channels & Engagement' : 'Modules Communautaires'}</h3>
+                                <div class="muted small">${isEn ? 'Assign channels for Level-Ups, Starboard, Birthdays & Suggestions.' : 'Assignez les salons pour Niveaux, Starboard, Anniversaires et Suggestions.'}</div>
+                            </div>
                         </div>
-                        <div class="form-group" style="margin-top:12px">
-                            <label class="form-label">📈 ${isEn ? 'Level-Up Channel' : 'Salon Annonces Niveaux'}</label>
-                            <select id="cm-lvl-ch" class="select">${channelOptions(r.textChannels, c.levelChannel)}</select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">⭐ ${isEn ? 'Starboard Channel' : 'Salon Starboard'}</label>
-                            <select id="cm-star-ch" class="select">${channelOptions(r.textChannels, c.starboardChannel)}</select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">🎂 ${isEn ? 'Birthday Channel' : 'Salon Anniversaires'}</label>
-                            <select id="cm-bday-ch" class="select">${channelOptions(r.textChannels, c.birthdayChannel)}</select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">💡 ${isEn ? 'Suggestions Channel' : 'Salon Suggestions'}</label>
-                            <select id="cm-sug-ch" class="select">${channelOptions(r.textChannels, c.suggestChannel)}</select>
+                        <label class="toggle-row" style="margin-bottom:14px">
+                            <div>
+                                <div class="toggle-title">🏆 ${isEn ? 'XP & Levels System' : 'Système de Niveaux XP'}</div>
+                                <div class="toggle-desc">${isEn ? 'Text & Voice XP progression across the server' : 'Progression XP texte et vocal sur tout le serveur'}</div>
+                            </div>
+                            <input type="checkbox" id="cm-lvl" ${c.levelsEnabled ? 'checked' : ''}>
+                        </label>
+                        <div class="log-grid-6">
+                            <div class="log-tile ${c.levelChannel ? 'configured' : ''}">
+                                <div class="log-tile-head"><span>📈 Annonces Niveaux</span><span class="dot-live ${c.levelChannel ? 'on' : ''}"></span></div>
+                                <select id="cm-lvl-ch" class="select" style="font-size:0.78rem;padding:6px 28px 6px 9px">${channelOptions(r.textChannels, c.levelChannel)}</select>
+                            </div>
+                            <div class="log-tile ${c.starboardChannel ? 'configured' : ''}">
+                                <div class="log-tile-head"><span>⭐ Starboard</span><span class="dot-live ${c.starboardChannel ? 'on' : ''}"></span></div>
+                                <select id="cm-star-ch" class="select" style="font-size:0.78rem;padding:6px 28px 6px 9px">${channelOptions(r.textChannels, c.starboardChannel)}</select>
+                            </div>
+                            <div class="log-tile ${c.birthdayChannel ? 'configured' : ''}">
+                                <div class="log-tile-head"><span>🎂 Anniversaires</span><span class="dot-live ${c.birthdayChannel ? 'on' : ''}"></span></div>
+                                <select id="cm-bday-ch" class="select" style="font-size:0.78rem;padding:6px 28px 6px 9px">${channelOptions(r.textChannels, c.birthdayChannel)}</select>
+                            </div>
+                            <div class="log-tile ${c.suggestChannel ? 'configured' : ''}">
+                                <div class="log-tile-head"><span>💡 Suggestions</span><span class="dot-live ${c.suggestChannel ? 'on' : ''}"></span></div>
+                                <select id="cm-sug-ch" class="select" style="font-size:0.78rem;padding:6px 28px 6px 9px">${channelOptions(r.textChannels, c.suggestChannel)}</select>
+                            </div>
                         </div>
                     </div>
 
                     <div class="card">
-                        <div class="card-header"><h3 class="card-title">🤖 Auto-Responder (${(d.autoResponder || []).length}/50)</h3></div>
-                        <div class="item-list" style="margin-bottom:14px">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">🤖 Auto-Responder Studio</h3>
+                                <div class="muted small">${isEn ? 'Reply automatically when members type specific keywords.' : 'Répond automatiquement dès qu\'un membre écrit un mot-clé.'}</div>
+                            </div>
+                            <span class="badge badge-info">${(d.autoResponder || []).length}/50</span>
+                        </div>
+                        <div class="item-list" style="margin-bottom:14px;max-height:220px;overflow-y:auto;padding-right:4px">
                             ${(d.autoResponder || []).length
                                 ? d.autoResponder.map(tr => `
                                     <div class="item-row">
                                         <div>
-                                            <span class="mono" style="color:var(--accent)">${esc(tr.trigger)}</span>
-                                            <span class="badge badge-info">${esc(tr.mode)}</span>
+                                            <span class="mono" style="color:var(--accent);font-weight:700">${esc(tr.trigger)}</span>
+                                            <span class="badge badge-info" style="margin-left:6px;font-size:0.64rem">${esc(tr.mode)}</span>
                                             <div class="muted small" style="margin-top:3px">${esc(tr.response)}</div>
                                         </div>
                                         <button class="btn btn-danger btn-sm" data-rm-trig="${esc(tr.trigger)}">🗑️</button>
                                     </div>`).join('')
                                 : `<p class="muted small">${isEn ? 'No auto-responder triggers yet.' : 'Aucun déclencheur configuré.'}</p>`}
                         </div>
-                        <div style="padding-top:12px;border-top:1px solid var(--border)">
+                        <div style="padding-top:12px;border-top:1px solid rgba(255,255,255,0.07)">
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+                                <span class="muted small">⚡ Exemples :</span>
+                                <button type="button" class="pill" data-ar-tpl="!support|Besoin d'aide {user} ? Ouvre un ticket dans #support !" style="padding:2px 8px;font-size:0.7rem">!support</button>
+                                <button type="button" class="pill" data-ar-tpl="!site|🌐 Panel Web de {server} : https://shieldguard-wbsite.onrender.com" style="padding:2px 8px;font-size:0.7rem">!site</button>
+                                <button type="button" class="pill" data-ar-tpl="!regles|📜 Merci de respecter les règles de {server}, {user} !" style="padding:2px 8px;font-size:0.7rem">!regles</button>
+                            </div>
                             <div class="two-col" style="gap:8px;margin-bottom:8px">
-                                <input type="text" id="ar-trig" class="input" placeholder="${isEn ? 'Keyword (e.g. ip)' : 'Mot-clé (ex: ip)'}">
+                                <input type="text" id="ar-trig" class="input" placeholder="${isEn ? 'Keyword (e.g. !ip)' : 'Mot-clé (ex: !ip)'}">
                                 <select id="ar-mode" class="select">
                                     <option value="exact">Exact</option>
                                     <option value="contains">${isEn ? 'Contains' : 'Contient'}</option>
@@ -4198,6 +4408,8 @@
                 </div>
             `;
 
+            $('btn-cm-jump-eco')?.addEventListener('click', () => switchDashTab('economy'));
+
             const emitComm = () => showSaveBar('community', {
                 levelsEnabled: $('cm-lvl').checked,
                 levelChannel: $('cm-lvl-ch').value || null,
@@ -4209,7 +4421,15 @@
                 $(id)?.addEventListener('change', emitComm);
             });
 
-            $('btn-add-trig')?.addEventListener('click', async () => {
+            body.querySelectorAll('[data-ar-tpl]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const [k, resp] = btn.getAttribute('data-ar-tpl').split('|');
+                    if ($('ar-trig')) $('ar-trig').value = k;
+                    if ($('ar-resp')) $('ar-resp').value = resp;
+                });
+            });
+
+            const addTrig = async () => {
                 const trigger = $('ar-trig').value.trim();
                 const response = $('ar-resp').value.trim();
                 const mode = $('ar-mode').value;
@@ -4219,7 +4439,9 @@
                     toast('✅ Auto-Responder ajouté !');
                     renderDashTabBody();
                 } catch (err) { toast(err.message, 'error'); }
-            });
+            };
+            $('btn-add-trig')?.addEventListener('click', addTrig);
+            $('ar-resp')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') addTrig(); });
 
             body.querySelectorAll('[data-rm-trig]').forEach(btn => {
                 btn.addEventListener('click', async () => {
