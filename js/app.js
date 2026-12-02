@@ -2735,6 +2735,27 @@
                                 { q: 'The Weeknd - Blinding Lights', lbl: '🎉 Blinding Lights' }
                             ].map(ch => `<button class="pill" data-mu-quick="${esc(ch.q)}" style="padding:3px 9px;font-size:0.72rem">${ch.lbl}</button>`).join('')}
                         </div>
+
+                        <!-- MOTEUR YOUTUBE HD (COOKIES OPTIONNEL) -->
+                        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                                <div style="display:flex;align-items:center;gap:8px">
+                                    <span style="font-size:0.78rem;font-weight:700">⚙️ ${isEn ? 'YouTube HD Engine' : 'Moteur YouTube HD Officiel'}</span>
+                                    <span class="badge ${m.youtubeCookiesConfigured ? 'badge-success' : 'badge-warning'}" style="font-size:0.65rem">
+                                        ${m.youtubeCookiesConfigured ? '🟢 Cookies Actifs' : '⚠️ IP VPS (Cookies optionnels)'}
+                                    </span>
+                                </div>
+                                <button type="button" class="btn btn-secondary btn-sm" id="btn-mu-toggle-cookies" style="padding:4px 9px;font-size:0.72rem">🔑 ${isEn ? 'Configure Cookies' : 'Configurer Cookies YT'}</button>
+                            </div>
+                            <div id="mu-cookies-box" class="hidden" style="margin-top:10px">
+                                <div class="muted small" style="margin-bottom:6px">${isEn ? 'Paste Netscape youtube_cookies.txt content to unlock 100% full official YouTube audio on datacenter VPS IPs.' : 'Collez le contenu d\'un fichier cookies.txt YouTube (compte secondaire recommandé) pour débloquer 100% des musiques officielles YouTube sur VPS.'}</div>
+                                <textarea id="mu-yt-cookies" class="textarea" rows="3" placeholder="# Netscape HTTP Cookie File&#10;.youtube.com	TRUE	/	TRUE	..."></textarea>
+                                <div style="display:flex;gap:8px;margin-top:8px">
+                                    <button type="button" class="btn btn-primary btn-sm" id="btn-mu-save-cookies">💾 ${isEn ? 'Save to Bot' : 'Enregistrer sur le Bot'}</button>
+                                    ${m.youtubeCookiesConfigured ? `<button type="button" class="btn btn-danger btn-sm" id="btn-mu-clear-cookies">🗑️ ${isEn ? 'Clear' : 'Effacer'}</button>` : ''}
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="card">
@@ -2938,6 +2959,19 @@
             $('btn-mu-247')?.addEventListener('click', () => sendMusic({ action: 'music_toggle_247' }, '♾️ Mode 24/7 basculé !'));
             body.querySelectorAll('[data-mu-q-rm]').forEach(btn => {
                 btn.addEventListener('click', () => sendMusic({ action: 'music_remove_queue', index: Number(btn.getAttribute('data-mu-q-rm')) }, '🗑️ Titre retiré de la file.'));
+            });
+            $('btn-mu-toggle-cookies')?.addEventListener('click', () => {
+                $('mu-cookies-box')?.classList.toggle('hidden');
+            });
+            $('btn-mu-save-cookies')?.addEventListener('click', () => {
+                const cookies = $('mu-yt-cookies')?.value.trim();
+                if (!cookies || cookies.length < 40) return toast(isEn ? 'Paste valid Netscape cookies.txt content.' : 'Collez un contenu cookies.txt valide.', 'error');
+                sendMusic({ action: 'music_set_yt_cookies', cookies }, '🔑 Cookies YouTube enregistrés sur le bot !');
+                if ($('mu-yt-cookies')) $('mu-yt-cookies').value = '';
+                $('mu-cookies-box')?.classList.add('hidden');
+            });
+            $('btn-mu-clear-cookies')?.addEventListener('click', () => {
+                sendMusic({ action: 'music_clear_yt_cookies' }, '🗑️ Cookies YouTube effacés du bot.');
             });
             $('btn-mu-mute')?.addEventListener('click', () => {
                 const nextV = Number($('mu-vol')?.value || 0) > 0 ? 0 : 75;
