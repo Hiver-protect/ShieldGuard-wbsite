@@ -3057,6 +3057,10 @@
                             <div class="form-group">
                                 <label class="form-label">👋 ${isEn ? 'Leave Message' : 'Message de Départ'}</label>
                                 <input type="text" id="w-lmsg" class="input" value="${esc(w.leaveMessage || 'Au revoir **{username}**, bonne continuation !')}">
+                                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
+                                    <button type="button" class="pill" style="padding:2px 8px;font-size:0.7rem" data-wl-tpl="Au revoir **{username}**, bonne continuation ! 👋">✨ Classique</button>
+                                    <button type="button" class="pill" style="padding:2px 8px;font-size:0.7rem" data-wl-tpl="🚪 **{username}** ({type}) a quitté **{server}**. Nous sommes maintenant **{count}** membres.">📊 Stats</button>
+                                </div>
                             </div>
                             <div class="two-col" style="gap:10px">
                                 <div class="form-group">
@@ -3281,6 +3285,12 @@
             body.querySelectorAll('[data-w-tpl]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     if ($('w-msg')) $('w-msg').value = btn.getAttribute('data-w-tpl');
+                    emitWelcome();
+                });
+            });
+            body.querySelectorAll('[data-wl-tpl]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if ($('w-lmsg')) $('w-lmsg').value = btn.getAttribute('data-wl-tpl');
                     emitWelcome();
                 });
             });
