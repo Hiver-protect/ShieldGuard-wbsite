@@ -1122,6 +1122,7 @@
             }
             if (draftSection) return; // ne pas écraser une édition en cours
             try {
+                const prev = activeGuildData;
                 const fresh = await API.getGuildOverview(guildId);
                 if (!fresh || activeGuildId !== guildId) return;
                 activeGuildData = fresh;
@@ -1135,7 +1136,12 @@
                 const liveTabs = new Set(['overview', 'virtual', 'members', 'activity', 'music']);
                 const activeEl = document.activeElement;
                 const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
-                if (liveTabs.has(activeTab) && !isTyping) {
+                const changed = !prev
+                    || JSON.stringify(prev.music) !== JSON.stringify(fresh.music)
+                    || JSON.stringify(prev.activity?.slice(0, 3)) !== JSON.stringify(fresh.activity?.slice(0, 3))
+                    || prev.audit?.score !== fresh.audit?.score
+                    || prev.lockdownActive !== fresh.lockdownActive;
+                if (liveTabs.has(activeTab) && !isTyping && changed) {
                     renderDashTabBody();
                 }
             } catch { /* silent background sync */ }
@@ -1905,11 +1911,15 @@
                             </div>
                         </div>
 
-                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
                             <button class="btn btn-secondary btn-sm" id="btn-mu-pause">${m.paused ? '▶️ Reprendre' : '⏸️ Pause'}</button>
                             <button class="btn btn-secondary btn-sm" id="btn-mu-skip">⏭️ Skip</button>
                             <button class="btn btn-secondary btn-sm" id="btn-mu-stop">⏹️ Stop</button>
                             <button class="btn ${m.mode247 ? 'btn-success' : 'btn-secondary'} btn-sm" id="btn-mu-247">♾️ 24/7 : ${m.mode247 ? 'ON' : 'OFF'}</button>
+                        </div>
+                        <div class="form-group" style="margin-top:12px;margin-bottom:0">
+                            <label class="form-label">🔊 Volume (<span id="mu-vol-val">${m.volume ?? 80}</span>%)</label>
+                            <input type="range" id="mu-vol" min="0" max="150" value="${m.volume ?? 80}" style="width:100%">
                         </div>
                     </div>
 
@@ -1987,6 +1997,8 @@
             $('btn-mu-skip')?.addEventListener('click', () => sendMusic({ action: 'music_skip' }, '⏭️ Titre suivant !'));
             $('btn-mu-stop')?.addEventListener('click', () => sendMusic({ action: 'music_stop' }, '⏹️ Lecture arrêtée !'));
             $('btn-mu-247')?.addEventListener('click', () => sendMusic({ action: 'music_toggle_247' }, '♾️ Mode 24/7 basculé !'));
+            $('mu-vol')?.addEventListener('input', (e) => { if ($('mu-vol-val')) $('mu-vol-val').textContent = e.target.value; });
+            $('mu-vol')?.addEventListener('change', (e) => sendMusic({ action: 'music_volume', volume: Number(e.target.value) }, `🔊 Volume réglé à ${e.target.value}% !`));
             body.querySelectorAll('[data-mu-pl]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const playlistId = btn.getAttribute('data-mu-pl');
