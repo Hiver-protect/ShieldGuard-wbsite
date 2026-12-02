@@ -1760,6 +1760,61 @@ body.compact .dash-content { gap: 14px; }
 ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(var(--accent-rgb), 0.55); }
 
+/* ==========================================
+   V2 OBSIDIAN LINEAR THEME — ULTRA-CLEAN
+   ========================================== */
+:root {
+    --bg-base: #06080E;
+    --bg-card: rgba(13, 16, 25, 0.76);
+    --bg-card-strong: rgba(11, 14, 22, 0.9);
+    --border: rgba(255, 255, 255, 0.075);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --radius: 14px;
+}
+
+body {
+    background-color: #06080E;
+    background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(var(--accent-rgb), 0.16), transparent 65%),
+        radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.045) 1px, transparent 0);
+    background-size: 100% 100%, 28px 28px;
+}
+
+.navbar {
+    background: rgba(8, 10, 17, 0.78);
+    backdrop-filter: blur(22px) saturate(160%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.065);
+}
+
+h1, h2, h3 {
+    letter-spacing: -0.03em;
+}
+
+.hero-centered h1 {
+    font-size: clamp(2.3rem, 5vw, 3.85rem);
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+}
+
+.card, .pillar-card, .guild-card, .cmd-card {
+    background: linear-gradient(180deg, rgba(18, 22, 34, 0.78) 0%, rgba(11, 14, 22, 0.84) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.card:hover, .pillar-card:hover, .guild-card:hover, .cmd-card:hover {
+    border-color: rgba(var(--accent-rgb), 0.38);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48), 0 0 28px rgba(var(--accent-rgb), 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.11);
+}
+
+.btn-primary {
+    box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.btn-primary:hover {
+    box-shadow: 0 12px 30px rgba(var(--accent-rgb), 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
 /* Final Ultra-Clean Dashboard & Glass Polish */
 .two-col { align-items: stretch; }
 .two-col > .card { height: 100%; }
