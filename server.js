@@ -483,10 +483,32 @@ function applyOptimisticOverviewPatch(overview, section, body, actorName = null)
             next.music.paused = false;
         } else if (body.action === 'music_toggle_247' && next.music) {
             next.music.mode247 = !next.music.mode247;
+        } else if (body.action === 'music_skip' && next.music && Array.isArray(next.music.queue) && next.music.queue.length > 0) {
+            const nxt = next.music.queue.shift();
+            if (next.music.queueLoop && next.music.current) next.music.queue.push({ ...next.music.current });
+            next.music.current = nxt;
+            next.music.paused = false;
+        } else if (body.action === 'music_remove_queue' && next.music && Array.isArray(next.music.queue)) {
+            const idx = Number(body.index);
+            if (!isNaN(idx) && idx >= 0 && idx < next.music.queue.length) next.music.queue.splice(idx, 1);
+        } else if (body.action === 'music_shuffle' && next.music && Array.isArray(next.music.queue) && next.music.queue.length > 1) {
+            for (let i = next.music.queue.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [next.music.queue[i], next.music.queue[j]] = [next.music.queue[j], next.music.queue[i]];
+            }
         } else if (body.action === 'music_playlist' && next.music && body.playlistId) {
             const pl = (next.music.playlists || []).find(p => p.id === body.playlistId);
             if (pl) {
-                next.music.current = { title: pl.name, source: 'Radio 24/7', requestedBy: actorName || 'Dashboard' };
+                next.music.activePlaylistId = pl.id;
+                next.music.current = { title: pl.name, source: pl.kind === 'music' ? 'YouTube / Spotify' : 'Radio Live', requestedBy: actorName || 'Dashboard' };
+                next.music.paused = false;
+                next.music.connected = true;
+            }
+        } else if (body.action === 'music_custom_play' && next.music && body.playlistId) {
+            const cpl = (next.music.customPlaylists || []).find(p => p.id === body.playlistId);
+            if (cpl) {
+                next.music.activePlaylistId = cpl.id;
+                next.music.current = { title: cpl.tracks?.[0] || cpl.name, source: 'Playlist Custom', requestedBy: actorName || 'Dashboard' };
                 next.music.paused = false;
                 next.music.connected = true;
             }
@@ -628,7 +650,18 @@ async function handleRequest(req, res) {
                                 w: g.overview?.welcome,
                                 t: g.overview?.tickets,
                                 e: g.overview?.economy,
-                                m: g.overview?.music?.current?.title || null,
+                                m: {
+                                    t: g.overview?.music?.current?.title || null,
+                                    np: g.overview?.music?.current?.nowPlaying || null,
+                                    ap: g.overview?.music?.activePlaylistId || null,
+                                    p: Boolean(g.overview?.music?.paused),
+                                    v: g.overview?.music?.volume ?? 80,
+                                    c: Boolean(g.overview?.music?.connected),
+                                    ch: g.overview?.music?.channelId || null,
+                                    m247: Boolean(g.overview?.music?.mode247),
+                                    q: (g.overview?.music?.queue || []).map(x => x.title).slice(0, 6),
+                                    cp: (g.overview?.music?.customPlaylists || []).length
+                                },
                                 a: g.overview?.autoResponder,
                                 q: g.overview?.quarantine,
                                 l: g.overview?.lockdownActive

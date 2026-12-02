@@ -2578,7 +2578,7 @@
 
             const catEmoji = (cat) => ({ qc: '🍁', fr: '🇫🇷', country: '🤠', rap: '🔥', electro: '⚡', rock: '🎸', pop: '🎉', chill: '🎧', latino: '💃', retro: '📼' }[cat] || '🎵');
             const renderStationCard = (pl) => {
-                const isPlaying = m.current && m.current.title === pl.name;
+                const isPlaying = Boolean((m.activePlaylistId && m.activePlaylistId === pl.id) || (m.current && m.current.title === pl.name));
                 const cat = pl.cat || 'pop';
                 const subExtra = pl.trackCount ? ` • ${pl.trackCount} titres` : '';
                 return `
@@ -2616,7 +2616,7 @@
                         <h3 class="music-stage-title">${m.current ? esc(m.current.title) : (isEn ? 'Ready to Stream 24/7' : 'Prêt à Diffuser en 24/7')}</h3>
                         ${m.current?.nowPlaying ? `<div class="music-stage-icy">🎶 ${esc(m.current.nowPlaying)}</div>` : ''}
                         <div class="music-stage-sub">
-                            <span>${m.current ? `${isEn ? 'Requested by' : 'Lancé par'} <strong>${esc(m.current.requestedBy || 'Dashboard')}</strong>` : (isEn ? 'Select a voice channel and pick from 195+ live stations below.' : 'Choisissez un salon vocal et lancez une des 195+ radios live ci-dessous.')}</span>
+                            <span>${m.current ? `${isEn ? 'Requested by' : 'Lancé par'} <strong>${esc(m.current.requestedBy || 'Dashboard')}</strong>` : (isEn ? 'Select a voice channel and pick a YouTube/Spotify playlist or live radio below.' : 'Choisissez un salon vocal et lancez une playlist YouTube/Spotify ou une radio live ci-dessous.')}</span>
                         </div>
                         <div class="audio-spectrum ${isActivelyPlaying ? 'active' : ''}" aria-hidden="true">
                             <span></span><span></span><span></span><span></span><span></span><span></span>
@@ -2631,6 +2631,7 @@
                                 ${m.paused || !m.current ? SVG_PLAY : SVG_PAUSE}
                             </button>
                             <button class="transport-btn" id="btn-mu-skip" title="Skip">${SVG_SKIP}</button>
+                            <button class="transport-btn" id="btn-mu-shuffle" title="${isEn ? 'Shuffle queue' : 'Mélanger la file'}">🔀</button>
                             <button class="transport-247 ${m.mode247 ? 'active' : ''}" id="btn-mu-247" title="Mode 24/7">
                                 ♾️ 24/7 ${m.mode247 ? 'ON' : 'OFF'}
                             </button>
@@ -2696,16 +2697,19 @@
                             <span class="badge badge-info">${m.queue?.length || 0} ${isEn ? 'tracks' : 'titres'}</span>
                         </div>
                         ${(m.queue || []).length ? `<div class="item-list" style="max-height:220px;overflow-y:auto;padding-right:4px">${m.queue.map((t, i) => `
-                            <div class="item-row" style="padding:9px 12px">
+                            <div class="item-row" style="padding:8px 10px">
                                 <div style="display:flex;align-items:center;gap:10px;min-width:0">
                                     <span class="badge badge-info" style="font-size:0.68rem;min-width:28px;justify-content:center">#${i + 1}</span>
                                     <span style="font-weight:600;font-size:0.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.title)}</span>
                                 </div>
-                                <span class="badge badge-info" style="font-size:0.66rem;flex-shrink:0">${esc(t.source)}</span>
+                                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+                                    <span class="badge badge-info" style="font-size:0.66rem">${esc(t.source)}</span>
+                                    <button type="button" data-mu-q-rm="${i}" title="${isEn ? 'Remove' : 'Retirer'}" style="border:none;background:rgba(239,68,68,0.14);color:#fca5a5;border-radius:6px;width:22px;height:22px;cursor:pointer;font-size:0.78rem;line-height:1">&times;</button>
+                                </div>
                             </div>`).join('')}</div>`
                         : `<div style="text-align:center;padding:30px 12px;color:#8793ae">
                             <div style="font-size:1.6rem;margin-bottom:6px">🎧</div>
-                            <div class="small">${isEn ? 'Queue is empty. Click any live station below or search a song!' : 'La file est vide. Lancez une radio ci-dessous ou recherchez un titre !'}</div>
+                            <div class="small">${isEn ? 'Queue is empty. Launch a playlist below or search a song!' : 'La file est vide. Lancez une playlist ci-dessous ou recherchez un titre !'}</div>
                         </div>`}
                     </div>
                 </div>
@@ -2794,24 +2798,68 @@
                 </div>
             `;
 
+            const musicSig = (mu) => JSON.stringify({
+                t: mu?.current?.title || null,
+                np: mu?.current?.nowPlaying || null,
+                ap: mu?.activePlaylistId || null,
+                p: Boolean(mu?.paused),
+                v: mu?.volume ?? 80,
+                c: Boolean(mu?.connected),
+                ch: mu?.channelId || null,
+                m247: Boolean(mu?.mode247),
+                q: (mu?.queue || []).map(x => x.title).slice(0, 8),
+                cp: (mu?.customPlaylists || []).length
+            });
+            window._sgLastMusicSig = musicSig(m);
+
+            if (window._sgMusicPollTimer) clearInterval(window._sgMusicPollTimer);
+            window._sgMusicPollTimer = setInterval(async () => {
+                if (activeTab !== 'music' || !activeGuildId) {
+                    clearInterval(window._sgMusicPollTimer);
+                    window._sgMusicPollTimer = null;
+                    return;
+                }
+                const activeEl = document.activeElement;
+                if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT')) return;
+                try {
+                    const fresh = await API.getGuildOverview(activeGuildId);
+                    const nextSig = musicSig(fresh?.music);
+                    if (nextSig !== window._sgLastMusicSig) {
+                        activeGuildData = fresh;
+                        window._sgLastMusicSig = nextSig;
+                        const sy = window.scrollY;
+                        renderDashTabBody();
+                        window.scrollTo(0, sy);
+                    }
+                } catch {}
+            }, 4000);
+
             let musicRefreshTimer = null;
             const sendMusic = async (payload, msg) => {
                 try {
+                    const sy0 = window.scrollY;
                     activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', payload);
+                    window._sgLastMusicSig = musicSig(activeGuildData?.music);
                     toast(msg);
+                    if (activeTab === 'music') {
+                        renderDashTabBody();
+                        window.scrollTo(0, sy0);
+                    }
                     if (musicRefreshTimer) clearTimeout(musicRefreshTimer);
                     musicRefreshTimer = setTimeout(async () => {
                         try {
                             const activeEl = document.activeElement;
-                            if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'SELECT')) return;
-                            activeGuildData = await API.getGuildOverview(activeGuildId);
+                            if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT')) return;
+                            const fresh = await API.getGuildOverview(activeGuildId);
+                            activeGuildData = fresh;
+                            window._sgLastMusicSig = musicSig(fresh?.music);
                             if (activeTab === 'music') {
                                 const sy = window.scrollY;
                                 renderDashTabBody();
                                 window.scrollTo(0, sy);
                             }
                         } catch {}
-                    }, 3400);
+                    }, 2500);
                 } catch (err) { toast(err.message, 'error'); }
             };
 
@@ -2836,8 +2884,12 @@
             });
             $('btn-mu-pause')?.addEventListener('click', () => sendMusic({ action: m.paused ? 'music_resume' : 'music_pause' }, m.paused ? '▶️ Reprise !' : '⏸️ Pause !'));
             $('btn-mu-skip')?.addEventListener('click', () => sendMusic({ action: 'music_skip' }, '⏭️ Titre suivant !'));
+            $('btn-mu-shuffle')?.addEventListener('click', () => sendMusic({ action: 'music_shuffle' }, '🔀 File mélangée !'));
             $('btn-mu-stop')?.addEventListener('click', () => sendMusic({ action: 'music_stop' }, '⏹️ Lecture arrêtée !'));
             $('btn-mu-247')?.addEventListener('click', () => sendMusic({ action: 'music_toggle_247' }, '♾️ Mode 24/7 basculé !'));
+            body.querySelectorAll('[data-mu-q-rm]').forEach(btn => {
+                btn.addEventListener('click', () => sendMusic({ action: 'music_remove_queue', index: Number(btn.getAttribute('data-mu-q-rm')) }, '🗑️ Titre retiré de la file.'));
+            });
             $('btn-mu-mute')?.addEventListener('click', () => {
                 const nextV = Number($('mu-vol')?.value || 0) > 0 ? 0 : 75;
                 if ($('mu-vol')) $('mu-vol').value = String(nextV);
