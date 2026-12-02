@@ -3365,8 +3365,8 @@
                         ['virtual',  '🖥️', isEn ? 'Virtual Discord Client' : 'Client Discord Virtuel', isEn ? 'Live messages, roles & channels' : 'Messages réels, rôles & salons'],
                         ['tickets',  '🎫', 'Tickets Pro Studio V3', isEn ? '6 themes & live simulator' : '6 thèmes & simulateur live'],
                         ['economy',  '💰', isEn ? 'Economy, Shop & AFK' : 'Économie, Shop & AFK', isEn ? 'Currency, roles & Voice XP' : 'Devise, boutique & XP Vocal'],
-                        ['music',    '🎵', isEn ? '195+ Radios Studio' : 'Studio 195+ Radios 24/7', isEn ? 'Vinyl deck & live mixer' : 'Platine vinyle & mixeur live'],
-                        ['welcome',  '👋', isEn ? 'Welcome HD Cards' : 'Cartes Bienvenue HD', isEn ? '18 wallpapers & auto-roles' : '18 fonds HD & auto-rôles'],
+                        ['music',    '🎵', isEn ? 'Music & Playlists Studio' : 'Studio Musique & Playlists', isEn ? '12 playlists, custom & radios' : '12 playlists, custom & radios'],
+                        ['welcome',  '👋', isEn ? 'Welcome HD Cards' : 'Cartes Bienvenue HD', isEn ? '26 wallpapers, 6 styles & roles' : '26 fonds HD, 6 styles & rôles'],
                         ['announce', '📢', isEn ? 'Embeds & Giveaways' : 'Annonces & Giveaways', isEn ? 'Rich embeds & live polls' : 'Embeds, sondages & giveaways']
                     ].map(([tabId, ico, title, sub]) => `
                         <button type="button" class="quick-launch-btn" data-ov-jump="${tabId}">
@@ -3383,7 +3383,8 @@
                     <div class="card-header">
                         <h3 class="card-title">🛡️ ${isEn ? '8-Pillar Security Audit Score' : 'Score d\'Audit de Sécurité (8 Piliers)'}</h3>
                         <div style="display:flex;gap:8px;flex-wrap:wrap">
-                            <button class="btn btn-primary btn-sm" id="act-full-shield">⚡ ${isEn ? 'Activate Full Shield 100%' : 'Activer Full Shield 100%'}</button>
+                            <button class="btn btn-primary btn-sm" id="act-wizard-all">🚀 ${isEn ? '1-Click Full Setup' : 'Setup Complet 1-Clic'}</button>
+                            <button class="btn btn-secondary btn-sm" id="act-full-shield">⚡ ${isEn ? 'Full Shield 100%' : 'Full Shield 100%'}</button>
                             <button class="btn btn-secondary btn-sm" id="act-create-backup">💾 ${isEn ? 'Create Backup' : 'Créer une Backup'}</button>
                             <button class="btn btn-danger btn-sm" id="act-toggle-lockdown">🔒 ${d.lockdownActive ? 'Unlock Server' : 'Lockdown'}</button>
                         </div>
@@ -3435,6 +3436,7 @@
                                     <div><strong>${esc(b.name || b.id)}</strong><div class="muted small mono">${esc(b.id)}</div></div>
                                     <div style="display:flex;align-items:center;gap:6px">
                                         <span class="badge badge-info">${chCount} ${isEn ? 'ch' : 'salons'} • ${rCount} ${isEn ? 'roles' : 'rôles'}</span>
+                                        <button class="btn btn-secondary btn-sm" data-restore-backup="${esc(b.id)}" style="padding:3px 7px;font-size:0.74rem" title="${isEn ? 'Restore backup' : 'Restaurer'}">♻️</button>
                                         <button class="btn btn-ghost btn-sm" data-del-backup="${esc(b.id)}" style="padding:3px 7px;font-size:0.74rem" title="${isEn ? 'Delete backup' : 'Supprimer'}">🗑️</button>
                                     </div>
                                 </div>`;
@@ -3458,6 +3460,48 @@
                         }
                     </div>
                 </div>
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">📊 ${isEn ? 'Live Server Stats Counters (/stats)' : 'Compteurs Statistiques Live (/stats)'}</h3>
+                                <div class="muted small">${isEn ? 'Auto-updating locked voice channels: Members, Humans & Boosts.' : 'Salons vocaux compteurs auto-actualisés : Membres, Humains & Boosts.'}</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap">
+                            <button class="btn btn-primary btn-sm" id="act-stats-setup">📊 ${isEn ? 'Deploy 3 Live Counters' : 'Déployer les 3 Compteurs'}</button>
+                            <button class="btn btn-secondary btn-sm" id="act-stats-refresh">🔄 ${isEn ? 'Refresh Now' : 'Actualiser'}</button>
+                            <button class="btn btn-danger btn-sm" id="act-stats-disable">🗑️ ${isEn ? 'Remove' : 'Supprimer'}</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">🧹 ${isEn ? 'Quick Channel Moderation (/clear, /slowmode, /lock)' : 'Modération Rapide Salon (/clear, /slowmode, /lock)'}</h3>
+                                <div class="muted small">${isEn ? 'Purge messages, set slowmode or lock any text channel directly.' : 'Nettoyez un salon, réglez le slowmode ou verrouillez-le en 1 clic.'}</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                            <select id="ov-mod-ch" class="select" style="flex:1;min-width:160px;font-size:0.8rem">${channelOptions(r.textChannels, null, '#')}</select>
+                            <select id="ov-slow-sec" class="select" style="width:110px;font-size:0.8rem">
+                                <option value="0">Slow: OFF</option>
+                                <option value="5">5s</option>
+                                <option value="15">15s</option>
+                                <option value="30">30s</option>
+                                <option value="60">1 min</option>
+                            </select>
+                            <button class="btn btn-secondary btn-sm" id="act-ch-slow">⏱️ Slowmode</button>
+                        </div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap">
+                            <button class="btn btn-secondary btn-sm" data-ov-purge="10">🧹 Purge 10</button>
+                            <button class="btn btn-secondary btn-sm" data-ov-purge="50">🧹 Purge 50</button>
+                            <button class="btn btn-danger btn-sm" id="act-ch-lock">🔒 Lock</button>
+                            <button class="btn btn-primary btn-sm" id="act-ch-unlock">🔓 Unlock</button>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="card">
                     <div class="card-header">
                         <div>
@@ -3474,6 +3518,61 @@
                     </div>
                 </div>
             `;
+
+            $('act-wizard-all')?.addEventListener('click', () => {
+                if (!confirm(isEn ? 'Run 1-Click Full Setup (Full Shield 100% + 6 Log Channels + Economy/XP + Backup)?' : 'Lancer le Setup Complet 1-Clic (Full Shield 100% + 6 Salons Logs + Économie/XP + Backup) ?')) return;
+                triggerAction('wizard_setup_all', isEn ? '🚀 Full Server Setup deployed on Discord!' : '🚀 Setup Complet 1-Clic déployé sur Discord !');
+            });
+            $('act-stats-setup')?.addEventListener('click', () => triggerAction('stats_setup', isEn ? '📊 3 Live Server Stats counters deployed!' : '📊 3 Compteurs Statistiques Live déployés !'));
+            $('act-stats-refresh')?.addEventListener('click', () => triggerAction('stats_refresh', isEn ? '🔄 Stats counters refreshed!' : '🔄 Compteurs actualisés !'));
+            $('act-stats-disable')?.addEventListener('click', () => triggerAction('stats_disable', isEn ? '🗑️ Stats counters removed.' : '🗑️ Compteurs supprimés.'));
+            $('act-ch-slow')?.addEventListener('click', async () => {
+                const channelId = $('ov-mod-ch')?.value;
+                const seconds = Number($('ov-slow-sec')?.value || 0);
+                if (!channelId) return toast(isEn ? 'Select a channel.' : 'Sélectionnez un salon.', 'error');
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'channel_slowmode', channelId, seconds });
+                    toast(seconds ? `⏱️ Slowmode réglé à ${seconds}s !` : '⏱️ Slowmode désactivé !');
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            body.querySelectorAll('[data-ov-purge]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const channelId = $('ov-mod-ch')?.value;
+                    const amount = Number(btn.getAttribute('data-ov-purge'));
+                    if (!channelId) return toast(isEn ? 'Select a channel.' : 'Sélectionnez un salon.', 'error');
+                    if (!confirm(isEn ? `Delete ${amount} recent messages in this channel?` : `Supprimer les ${amount} derniers messages de ce salon ?`)) return;
+                    try {
+                        activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'channel_purge', channelId, amount });
+                        toast(`🧹 ${amount} messages supprimés sur Discord !`);
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+            });
+            $('act-ch-lock')?.addEventListener('click', async () => {
+                const channelId = $('ov-mod-ch')?.value;
+                if (!channelId) return toast(isEn ? 'Select a channel.' : 'Sélectionnez un salon.', 'error');
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'channel_lock', channelId, locked: true });
+                    toast('🔒 Salon verrouillé !');
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            $('act-ch-unlock')?.addEventListener('click', async () => {
+                const channelId = $('ov-mod-ch')?.value;
+                if (!channelId) return toast(isEn ? 'Select a channel.' : 'Sélectionnez un salon.', 'error');
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'channel_lock', channelId, locked: false });
+                    toast('🔓 Salon déverrouillé !');
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            body.querySelectorAll('[data-restore-backup]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const backupId = btn.getAttribute('data-restore-backup');
+                    if (!confirm(isEn ? `Restore backup ${backupId} on Discord?` : `Restaurer la sauvegarde ${backupId} sur votre serveur Discord ?`)) return;
+                    try {
+                        activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'restore_backup', backupId });
+                        toast(`♻️ Restauration de ${backupId} lancée sur Discord !`);
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+            });
 
             $('act-full-shield')?.addEventListener('click', () => triggerAction('full_shield', isEn ? '⚡ Full Shield 100% activated!' : '⚡ Bouclier Full Shield 100% activé !'));
             $('act-create-backup')?.addEventListener('click', () => triggerAction('create_backup', isEn ? '💾 Server backup created!' : '💾 Sauvegarde du serveur créée !'));
@@ -5043,9 +5142,54 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- ROLE PANEL BUILDER (/rolepanel) -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">🎭 ${isEn ? 'Interactive Self-Role Panel Studio (/rolepanel)' : 'Studio Panneau de Rôles Interactif (/rolepanel)'}</h3>
+                            <div class="muted small">${isEn ? 'Deploy a button panel where members pick up to 5 roles in 1 click. Staff/Admin roles are auto-blocked.' : 'Déployez un panneau à boutons où les membres choisissent jusqu\'à 5 rôles en 1 clic (rôles staff bloqués auto).'}</div>
+                        </div>
+                        <span class="badge badge-info">MAX 5 RÔLES</span>
+                    </div>
+                    <div class="form-grid" style="grid-template-columns:1.3fr 1.2fr 90px;gap:10px;margin-bottom:10px">
+                        <div class="form-group" style="margin:0"><label class="form-label">📢 Salon cible</label><select id="rp-ch" class="select">${channelOptions(r.textChannels, null, '#')}</select></div>
+                        <div class="form-group" style="margin:0"><label class="form-label">🏷️ Titre du panneau</label><input type="text" id="rp-title" class="input" maxlength="100" value="Choisissez vos Rôles"></div>
+                        <div class="form-group" style="margin:0"><label class="form-label">🎨 Couleur</label><input type="color" id="rp-color" value="#ED4245" style="width:100%;height:38px;border:none;background:none;cursor:pointer"></div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:10px">
+                        <label class="form-label">📝 Description</label>
+                        <input type="text" id="rp-desc" class="input" maxlength="400" value="Cliquez sur un bouton ci-dessous pour obtenir ou retirer le rôle instantanément !">
+                    </div>
+                    <div class="form-group" style="margin-bottom:12px">
+                        <label class="form-label">🎭 ${isEn ? 'Select up to 5 safe roles' : 'Sélectionnez jusqu\'à 5 rôles sûrs'}</label>
+                        <div style="display:flex;flex-wrap:wrap;gap:6px;max-height:130px;overflow-y:auto;padding:8px;border-radius:10px;background:rgba(8,12,24,0.6);border:1px solid var(--surface-border)">
+                            ${(r.roles || []).filter(ro => !ro.dangerous).map(ro => `
+                                <label style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.04);border:1px solid rgba(148,185,255,0.14);font-size:0.76rem;cursor:pointer">
+                                    <input type="checkbox" class="rp-role-cb" value="${esc(ro.id)}">
+                                    <span style="color:${esc(ro.color || '#e2e8f0')};font-weight:700">@${esc(ro.name)}</span>
+                                </label>
+                            `).join('') || `<span class="muted small">${isEn ? 'No non-admin roles available.' : 'Aucun rôle non-staff disponible.'}</span>`}
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-full" id="btn-rp-deploy">🚀 ${isEn ? 'Deploy Interactive Role Panel on Discord' : 'Déployer le Panneau de Rôles sur Discord'}</button>
+                </div>
             `;
 
             $('btn-cm-jump-eco')?.addEventListener('click', () => switchDashTab('economy'));
+            $('btn-rp-deploy')?.addEventListener('click', async () => {
+                const channelId = $('rp-ch')?.value;
+                const title = $('rp-title')?.value.trim() || 'Choisissez vos Rôles';
+                const description = $('rp-desc')?.value.trim();
+                const color = $('rp-color')?.value || '#ED4245';
+                const roleIds = [...body.querySelectorAll('.rp-role-cb:checked')].map(el => el.value).slice(0, 5);
+                if (!channelId) return toast(isEn ? 'Select a target channel.' : 'Sélectionnez un salon cible.', 'error');
+                if (!roleIds.length) return toast(isEn ? 'Check at least 1 role.' : 'Cochez au moins 1 rôle.', 'error');
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'deploy_role_panel', channelId, title, description, color, roleIds });
+                    toast(`🎭 Panneau de rôles (${roleIds.length} boutons) déployé sur Discord !`);
+                } catch (err) { toast(err.message, 'error'); }
+            });
 
             const emitComm = () => showSaveBar('community', {
                 levelsEnabled: $('cm-lvl').checked,
