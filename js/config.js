@@ -5,7 +5,7 @@
 
 window.SHIELDGUARD_CONFIG = {
     BOT_NAME: 'ShieldGuard',
-    VERSION: '6.0.0',
+    VERSION: '7.0.0',
     SUPPORT_URL: 'https://discord.gg/xzFhXQU9WR',
     DEFAULT_INVITE_URL: 'https://discord.gg/xzFhXQU9WR',
     PAYPAL_EMAIL: 'jdp8532@gmail.com',
