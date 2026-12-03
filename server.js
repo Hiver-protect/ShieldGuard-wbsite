@@ -934,6 +934,91 @@ async function handleRequest(req, res) {
         }
     }
 
+    // 8C. STUDIO FONDATEUR UNIQUEMENT (ID 741434579570655332 — Personne d'autre n'y a accès)
+    const FOUNDER_ID = '741434579570655332';
+    const isFounderSession = (s) => Boolean(s?.user?.id && String(s.user.id) === FOUNDER_ID);
+    const OWNER_KEYS_PATH = path.join(DATA_DIR, 'owner_keys.json');
+    const loadOwnerKeys = () => {
+        try { return fs.existsSync(OWNER_KEYS_PATH) ? JSON.parse(fs.readFileSync(OWNER_KEYS_PATH, 'utf8') || '[]') : []; } catch { return []; }
+    };
+    const saveOwnerKeys = (arr) => {
+        try {
+            if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+            fs.writeFileSync(OWNER_KEYS_PATH, JSON.stringify(arr.slice(0, 100), null, 2), 'utf8');
+        } catch {}
+    };
+
+    if (req.method === 'GET' && pathname === '/api/owner/keys') {
+        const sess = await resolveSession(req);
+        if (!isFounderSession(sess)) return sendJson(req, res, 403, { error: 'FOUNDER_ONLY' });
+        return sendJson(req, res, 200, { ok: true, keys: loadOwnerKeys().slice(0, 30) });
+    }
+
+    if (req.method === 'POST' && pathname === '/api/owner/generate-key') {
+        const sess = await resolveSession(req);
+        if (!isFounderSession(sess)) return sendJson(req, res, 403, { error: 'FOUNDER_ONLY' });
+        try {
+            const body = await readJson(req);
+            const tier = body.tier === 'vip' ? 'vip' : 'premium';
+            const days = Math.max(0, Math.min(3650, Math.round(Number(body.days ?? 30))));
+            const note = String(body.note || '').trim().slice(0, 60);
+            const prefix = tier === 'vip' ? 'SG-VIP' : 'SG-PREM';
+            const keyStr = `${prefix}-${crypto.randomBytes(2).toString('hex').toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+            const rec = {
+                key: keyStr,
+                tier,
+                durationDays: days,
+                note,
+                createdBy: sess.user.global_name || sess.user.username || 'Founder',
+                createdAt: Date.now()
+            };
+            const list = loadOwnerKeys();
+            list.unshift(rec);
+            saveOwnerKeys(list);
+
+            // Synchronise immédiatement la clé vers le bot Discord (valide sur /premium activate ET sur le site en <= 3s)
+            const targetGuildId = body.guildId || Array.from(liveBotGuilds.keys())[0] || '000000000000000000';
+            pendingCommands.push({
+                id: `okey_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
+                guildId: targetGuildId,
+                section: 'actions',
+                payload: { action: 'register_license_key', key: keyStr, tier, days },
+                actorId: sess.user.id,
+                actorName: rec.createdBy,
+                createdAt: Date.now()
+            });
+            return sendJson(req, res, 200, { ok: true, key: rec, keys: list.slice(0, 30) });
+        } catch (err) {
+            return sendJson(req, res, 400, { error: err.message });
+        }
+    }
+
+    if (req.method === 'POST' && pathname === '/api/owner/grant-guild') {
+        const sess = await resolveSession(req);
+        if (!isFounderSession(sess)) return sendJson(req, res, 403, { error: 'FOUNDER_ONLY' });
+        try {
+            const body = await readJson(req);
+            const guildId = String(body.guildId || '').trim();
+            const tier = ['starter', 'premium', 'vip'].includes(body.tier) ? body.tier : 'vip';
+            const days = Math.max(0, Math.min(3650, Math.round(Number(body.days ?? 30))));
+            if (!/^\d{17,20}$/.test(guildId)) return sendJson(req, res, 400, { error: 'INVALID_GUILD_ID' });
+
+            pendingCommands.push({
+                id: `ogrant_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
+                guildId,
+                section: 'actions',
+                payload: { action: 'owner_grant_plan', tier, days },
+                actorId: sess.user.id,
+                actorName: sess.user.global_name || sess.user.username || 'Founder',
+                createdAt: Date.now()
+            });
+            broadcast('guild_updated', { guildId, section: 'premium', source: 'founder' });
+            return sendJson(req, res, 200, { ok: true, guildId, tier, days });
+        } catch (err) {
+            return sendJson(req, res, 400, { error: err.message });
+        }
+    }
+
     // 9. LOGOUT
     if (req.method === 'POST' && pathname === '/api/auth/logout') {
         const sess = getSession(req);
@@ -1011,6 +1096,11 @@ async function handleRequest(req, res) {
 
         broadcastEvent('guild_updated', { guildId, source: 'web', timestamp: Date.now() });
         return sendJson(req, res, 200, { ok: true, commandId: cmd.id, data: updatedOverview });
+    }
+
+    // Toute route /api/* inconnue doit toujours retourner du JSON (jamais index.html)
+    if (pathname.startsWith('/api/')) {
+        return sendJson(req, res, 404, { error: 'API_NOT_FOUND', path: pathname });
     }
 
     // 12. FICHIERS STATIQUES FRONTEND

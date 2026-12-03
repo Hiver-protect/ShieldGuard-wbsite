@@ -3743,28 +3743,63 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     <button type="button" class="btn btn-success" id="btn-save-prem-cfg" ${!isPrem ? 'disabled' : ''}>💾 ${isEn ? 'Save Premium & VIP Settings' : 'Enregistrer la Configuration Premium & VIP'}</button>
                 </div>
 
-                ${(session?.user?.isOwner || session?.user?.id === '741434579570655332') ? `
-                    <div class="card" style="border-color:rgba(245,196,67,0.45);background:linear-gradient(135deg,rgba(245,196,67,0.08),rgba(237,66,69,0.05))">
-                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+                ${String(session?.user?.id || '') === '741434579570655332' ? `
+                    <div class="card" style="border-color:rgba(245,196,67,0.5);background:linear-gradient(135deg,rgba(245,196,67,0.09),rgba(237,66,69,0.05))">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
                             <div>
-                                <h3 style="margin:0;font-size:1.05rem;color:#FDE047">👑 Owner Studio — Générateur de Clés de Licence</h3>
-                                <p class="muted small" style="margin:4px 0 0">Visible uniquement par le propriétaire du bot (ID 741434579570655332).</p>
+                                <div style="display:flex;align-items:center;gap:8px">
+                                    <h3 style="margin:0;font-size:1.08rem;color:#FDE047">👑 Studio Fondateur — Clés & Attribution Directe</h3>
+                                    <span class="badge" style="background:rgba(245,196,67,0.2);color:#FDE047;border:1px solid rgba(245,196,67,0.45)">🔒 PRIVÉ FONDATEUR</span>
+                                </div>
+                                <p class="muted small" style="margin:4px 0 0">Invisible pour tous les autres utilisateurs. Générez des clés synchronisées ou attribuez un plan en 1 clic.</p>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-owner-refresh-keys">🔄 Actualiser</button>
+                        </div>
+
+                        <div class="grid-2" style="gap:12px;margin-bottom:14px">
+                            <div style="padding:12px;border-radius:12px;background:rgba(0,0,0,0.28);border:1px solid rgba(255,255,255,0.08)">
+                                <div class="label" style="margin-bottom:8px">🔑 Générer une Clé de Licence</div>
+                                <div style="display:grid;gap:8px">
+                                    <div style="display:flex;gap:8px">
+                                        <select id="owner-key-tier" class="select">
+                                            <option value="premium">⚡ Premium</option>
+                                            <option value="vip" selected>👑 VIP Elite</option>
+                                        </select>
+                                        <select id="owner-key-days" class="select">
+                                            <option value="30">30 jours</option>
+                                            <option value="90">90 jours</option>
+                                            <option value="365">1 an (365j)</option>
+                                            <option value="0">♾️ À vie</option>
+                                        </select>
+                                    </div>
+                                    <input type="text" id="owner-key-note" class="input" maxlength="60" placeholder="Note optionnelle (ex: Client Discord / Giveaway)">
+                                    <button type="button" class="btn btn-primary btn-sm" id="btn-owner-gen-key">🔑 Générer & Synchroniser la Clé</button>
+                                </div>
+                            </div>
+
+                            <div style="padding:12px;border-radius:12px;background:rgba(0,0,0,0.28);border:1px solid rgba(255,255,255,0.08)">
+                                <div class="label" style="margin-bottom:8px">⚡ Attribution Directe sur ce Serveur</div>
+                                <div style="display:grid;gap:8px">
+                                    <div style="display:flex;gap:8px">
+                                        <select id="owner-grant-tier" class="select">
+                                            <option value="vip">👑 VIP Elite</option>
+                                            <option value="premium">⚡ Premium</option>
+                                            <option value="starter">🛡️ Starter (Retirer)</option>
+                                        </select>
+                                        <select id="owner-grant-days" class="select">
+                                            <option value="0">♾️ À vie</option>
+                                            <option value="365">1 an</option>
+                                            <option value="30">30 jours</option>
+                                        </select>
+                                    </div>
+                                    <div class="muted small">Serveur cible : <strong style="color:#fff">${esc(d.guild?.name || activeGuildId)}</strong></div>
+                                    <button type="button" class="btn btn-success btn-sm" id="btn-owner-grant-guild">⚡ Appliquer sur ce Serveur (1-Clic)</button>
+                                </div>
                             </div>
                         </div>
-                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-                            <select id="owner-key-tier" class="select" style="max-width:190px">
-                                <option value="premium">⚡ Premium (4.99$/mois)</option>
-                                <option value="vip">👑 VIP Elite (9.99$/mois)</option>
-                            </select>
-                            <select id="owner-key-days" class="select" style="max-width:170px">
-                                <option value="30">30 jours (1 mois)</option>
-                                <option value="90">90 jours (3 mois)</option>
-                                <option value="365">365 jours (1 an)</option>
-                                <option value="0">♾️ À vie (Lifetime)</option>
-                            </select>
-                            <button type="button" class="btn btn-primary btn-sm" id="btn-owner-gen-key">🔑 Générer une Clé</button>
-                        </div>
-                        <div id="owner-key-output" class="mono small" style="margin-top:12px"></div>
+
+                        <div id="owner-key-output" class="mono small" style="margin-bottom:10px"></div>
+                        <div id="owner-keys-history" style="display:grid;gap:6px;max-height:220px;overflow:auto"></div>
                     </div>
                 ` : ''}
             `;
@@ -3833,32 +3868,98 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     } catch (err) { toast(err.message, 'error'); }
                 });
             });
-            $('btn-owner-gen-key')?.addEventListener('click', async () => {
-                const tier = $('owner-key-tier')?.value || 'premium';
-                const days = Number($('owner-key-days')?.value ?? 30);
-                try {
+            if (String(session?.user?.id || '') === '741434579570655332') {
+                const ownerHeaders = () => {
                     const tok = localStorage.getItem('sg_auth_token') || '';
-                    const res = await fetch(`${CFG.API_URL}/api/owner/generate-key`, {
-                        method: 'POST',
-                        credentials: 'include',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            ...(tok ? { Authorization: `Bearer ${tok}` } : {})
-                        },
-                        body: JSON.stringify({ tier, days })
+                    const dTok = localStorage.getItem('sg_discord_access_token') || '';
+                    return {
+                        'Content-Type': 'application/json',
+                        ...(tok ? { Authorization: `Bearer ${tok}` } : {}),
+                        ...(dTok ? { 'X-Discord-Token': dTok } : {})
+                    };
+                };
+                const paintOwnerKeys = (keys) => {
+                    const box = $('owner-keys-history');
+                    if (!box) return;
+                    if (!Array.isArray(keys) || !keys.length) {
+                        box.innerHTML = `<div class="muted small">Aucune clé générée pour le moment.</div>`;
+                        return;
+                    }
+                    box.innerHTML = keys.slice(0, 12).map(k => `
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07)">
+                            <div>
+                                <span class="mono" style="font-weight:700;color:#fff">${esc(k.key)}</span>
+                                <span class="badge ${k.tier === 'vip' ? 'badge-warn' : 'badge-info'}" style="margin-left:6px">${esc((k.tier || 'premium').toUpperCase())}</span>
+                                <span class="muted small" style="margin-left:6px">${k.durationDays === 0 ? '♾️ À vie' : `${k.durationDays}j`}${k.note ? ` • ${esc(k.note)}` : ''}</span>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm" data-copy-ownk="${esc(k.key)}">📋 Copier</button>
+                        </div>
+                    `).join('');
+                    box.querySelectorAll('[data-copy-ownk]').forEach(b => {
+                        b.addEventListener('click', () => {
+                            navigator.clipboard?.writeText(b.getAttribute('data-copy-ownk')).catch(() => {});
+                            toast('📋 Clé copiée !');
+                        });
                     });
-                    const data = await res.json();
-                    if (!res.ok) throw new Error(data.error || 'Erreur génération clé');
-                    const k = data.key?.key || '';
-                    const out = $('owner-key-output');
-                    if (out) out.innerHTML = `<div style="padding:10px 12px;border-radius:8px;background:rgba(0,0,0,0.4);border:1px solid rgba(245,196,67,0.4);display:flex;justify-content:space-between;align-items:center;gap:10px"><span>🔑 <strong>${esc(k)}</strong> (${esc(tier.toUpperCase())} • ${days === 0 ? 'À vie' : `${days}j`})</span><button type="button" class="btn btn-secondary btn-sm" id="btn-copy-own-key">📋 Copier</button></div>`;
-                    $('btn-copy-own-key')?.addEventListener('click', () => {
-                        navigator.clipboard?.writeText(k).catch(() => {});
-                        toast('📋 Clé copiée !');
-                    });
-                    toast(`🔑 Clé ${tier.toUpperCase()} générée !`);
-                } catch (err) { toast(err.message, 'error'); }
-            });
+                };
+                const loadKeysList = async () => {
+                    try {
+                        const res = await fetch(`${CFG.API_URL}/api/owner/keys`, { credentials: 'include', headers: ownerHeaders() });
+                        const txt = await res.text();
+                        const data = JSON.parse(txt);
+                        if (res.ok) paintOwnerKeys(data.keys || []);
+                    } catch {}
+                };
+                loadKeysList();
+
+                $('btn-owner-refresh-keys')?.addEventListener('click', loadKeysList);
+                $('btn-owner-gen-key')?.addEventListener('click', async () => {
+                    const tier = $('owner-key-tier')?.value || 'vip';
+                    const days = Number($('owner-key-days')?.value ?? 30);
+                    const note = $('owner-key-note')?.value.trim() || '';
+                    try {
+                        const res = await fetch(`${CFG.API_URL}/api/owner/generate-key`, {
+                            method: 'POST',
+                            credentials: 'include',
+                            headers: ownerHeaders(),
+                            body: JSON.stringify({ tier, days, note, guildId: activeGuildId })
+                        });
+                        const rawText = await res.text();
+                        let data = {};
+                        try { data = JSON.parse(rawText); } catch { throw new Error('Serveur en cours de déploiement (Render), réessayez dans 30s.'); }
+                        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+                        const k = data.key?.key || '';
+                        const out = $('owner-key-output');
+                        if (out) out.innerHTML = `<div style="padding:10px 12px;border-radius:10px;background:rgba(0,0,0,0.42);border:1px solid rgba(245,196,67,0.5);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><span>🔑 <strong style="color:#FDE047">${esc(k)}</strong> (${esc(tier.toUpperCase())} • ${days === 0 ? 'À vie' : `${days}j`})</span><button type="button" class="btn btn-secondary btn-sm" id="btn-copy-own-key">📋 Copier</button></div>`;
+                        $('btn-copy-own-key')?.addEventListener('click', () => {
+                            navigator.clipboard?.writeText(k).catch(() => {});
+                            toast('📋 Clé copiée !');
+                        });
+                        if (Array.isArray(data.keys)) paintOwnerKeys(data.keys);
+                        toast(`🔑 Clé ${tier.toUpperCase()} générée & synchronisée !`);
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+                $('btn-owner-grant-guild')?.addEventListener('click', async () => {
+                    const tier = $('owner-grant-tier')?.value || 'vip';
+                    const days = Number($('owner-grant-days')?.value ?? 0);
+                    try {
+                        const res = await fetch(`${CFG.API_URL}/api/owner/grant-guild`, {
+                            method: 'POST',
+                            credentials: 'include',
+                            headers: ownerHeaders(),
+                            body: JSON.stringify({ guildId: activeGuildId, tier, days })
+                        });
+                        const rawText = await res.text();
+                        let data = {};
+                        try { data = JSON.parse(rawText); } catch { throw new Error('Serveur en cours de déploiement (Render), réessayez dans 30s.'); }
+                        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+                        toast(`⚡ Plan ${tier.toUpperCase()} attribué à ce serveur !`);
+                        setTimeout(async () => {
+                            try { activeGuildData = await API.getGuildOverview(activeGuildId); renderDashboardFrame(); } catch {}
+                        }, 1800);
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+            }
             return;
         }
 
@@ -6746,275 +6847,4 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     try {
                         await API.saveGuildSection(selectedGuild, 'actions', { action: 'redeem_license_key', key });
                         closeModal();
-                        toast(isEn ? '🎉 License activated!' : '🎉 Abonnement activé avec succès !');
-                        activeTab = 'premium_config';
-                        window.location.hash = `#dashboard/${selectedGuild}`;
-                    } catch (err) { toast(err.message, 'error'); }
-                });
-                return;
-            }
-
-            if (!clientId) {
-                const box = $('sg-paypal-buttons');
-                if (box) box.innerHTML = `<a href="${esc(fallbackDirectUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-full">💳 ${isEn ? 'Pay via PayPal' : 'Payer via PayPal'} ($${amount})</a>`;
-                return;
-            }
-
-            try {
-                const paypal = await loadPayPalSdk(clientId, CFG.PAYPAL_CURRENCY || 'USD');
-                const box = $('sg-paypal-buttons');
-                if (!box) return;
-                box.innerHTML = '';
-                paypal.Buttons({
-                    style: { layout: 'vertical', color: tier === 'vip' ? 'gold' : 'blue', shape: 'rect', label: 'paypal', height: 42 },
-                    createOrder: (_data, actions) => {
-                        if (!selectedGuild) {
-                            toast(isEn ? 'Select a Discord server first.' : 'Sélectionnez un serveur Discord.', 'error');
-                            return Promise.reject(new Error('No guild selected'));
-                        }
-                        return actions.order.create({
-                            purchase_units: [{
-                                description: `${planMeta.label} (${periodTxt}) — Guild ${selectedGuild}`,
-                                custom_id: `${selectedGuild}:${tier}:${currentCycle}`,
-                                amount: { currency_code: 'USD', value: amount }
-                            }]
-                        });
-                    },
-                    onApprove: async (data, actions) => {
-                        try {
-                            const details = await actions.order.capture();
-                            const tok = localStorage.getItem('sg_auth_token') || '';
-                            const capRes = await fetch(`${CFG.API_URL}/api/billing/paypal/capture`, {
-                                method: 'POST',
-                                credentials: 'include',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    ...(tok ? { Authorization: `Bearer ${tok}` } : {})
-                                },
-                                body: JSON.stringify({
-                                    orderId: details.id || data.orderID,
-                                    guildId: selectedGuild,
-                                    tier,
-                                    billing: currentCycle,
-                                    payerEmail: details?.payer?.email_address || ''
-                                })
-                            });
-                            const capJson = await capRes.json();
-                            if (!capRes.ok) throw new Error(capJson.message || capJson.error || 'Erreur activation');
-                            closeModal();
-                            toast(isEn ? `🎉 ${planMeta.label} activated! Check your Discord DMs for your receipt.` : `🎉 ${planMeta.label} activé ! Votre reçu officiel a été envoyé en MP Discord.`);
-                            activeTab = 'premium_config';
-                            window.location.hash = `#dashboard/${selectedGuild}`;
-                        } catch (err) {
-                            toast(err.message, 'error');
-                        }
-                    },
-                    onError: (err) => {
-                        toast(isEn ? `PayPal error: ${err?.message || 'Payment cancelled'}` : `Erreur PayPal : ${err?.message || 'Paiement interrompu'}`, 'error');
-                    }
-                }).render('#sg-paypal-buttons');
-            } catch (err) {
-                const box = $('sg-paypal-buttons');
-                if (box) {
-                    box.innerHTML = `
-                        <div class="muted small" style="text-align:center;margin-bottom:8px">${esc(err.message)}</div>
-                        <a href="${esc(fallbackDirectUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-full">💳 ${isEn ? 'Pay via PayPal Direct' : 'Payer via PayPal Direct'} ($${amount} USD)</a>
-                    `;
-                }
-            }
-        };
-
-        await renderModalContent();
-    }
-
-    // ==========================================
-    // 🚦 SPA ROUTER & INIT
-    // ==========================================
-    async function router() {
-        hideSaveBar();
-        $('mobile-drawer')?.classList.add('hidden');
-        const hash = (window.location.hash || '#home').replace(/^#/, '');
-        const [route, param] = hash.split('/');
-
-        document.querySelectorAll('.nav-link[data-route], .mobile-link[data-route]').forEach(a => {
-            const r = a.getAttribute('data-route');
-            a.classList.toggle('active', r === route || (route === 'dashboard' && r === 'profile'));
-        });
-
-        window.scrollTo({ top: 0, behavior: 'instant' });
-        if (route === 'commands') return await renderCommands();
-        if (route === 'status') return renderStatus();
-        if (route === 'premium') return renderPremium();
-        if (route === 'profile') return await renderProfile();
-        if (route === 'dashboard' && param) return await renderDashboard(param);
-        return renderHome();
-    }
-
-    async function bootstrap() {
-        API.captureOAuthHash();
-        API.onStats(updateLiveTelemetryUI);
-        API.connectRealtime();
-
-        session = await API.getMe();
-        if (session?.profile) {
-            if (session.profile.lang) {
-                lang = session.profile.lang;
-                localStorage.setItem('sg_lang', lang);
-            }
-            applyUserTheme(session.profile);
-        }
-        renderNavbarAuth();
-
-        // Mobile drawer & Ctrl+K
-        $('mobile-menu-btn')?.addEventListener('click', () => {
-            const drawer = $('mobile-drawer');
-            const isHidden = drawer?.classList.toggle('hidden');
-            $('mobile-menu-btn')?.setAttribute('aria-expanded', String(!isHidden));
-        });
-        $('btn-open-cmdk')?.addEventListener('click', openCmdK);
-        $('cmdk-modal')?.addEventListener('click', (e) => {
-            if (e.target.id === 'cmdk-modal') closeCmdK();
-        });
-        $('cmdk-input')?.addEventListener('input', (e) => renderCmdKResults(e.target.value));
-        window.addEventListener('keydown', (e) => {
-            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-                e.preventDefault();
-                openCmdK();
-            } else if (e.key === 'Escape') {
-                closeCmdK();
-                closeConnectModal();
-            }
-        });
-
-        // Global Event Listeners
-        $('close-connect-modal')?.addEventListener('click', closeConnectModal);
-        $('connect-modal')?.addEventListener('click', (e) => {
-            if (e.target.id === 'connect-modal') closeConnectModal();
-        });
-
-        $('lang-toggle')?.addEventListener('click', () => {
-            lang = lang === 'fr' ? 'en' : 'fr';
-            localStorage.setItem('sg_lang', lang);
-            renderNavbarAuth();
-            router();
-        });
-
-        $('btn-oauth-login')?.addEventListener('click', async () => {
-            const btn = $('btn-oauth-login');
-            const label = $('btn-oauth-label');
-            const prev = label ? label.textContent : '';
-            if (btn) btn.disabled = true;
-            if (label) label.textContent = lang === 'en' ? 'Connecting to Discord...' : 'Connexion à Discord...';
-            try {
-                await API.startOAuthLogin();
-            } catch (err) {
-                toast(err.message, 'error');
-                if (btn) btn.disabled = false;
-                if (label) label.textContent = prev;
-            }
-        });
-
-        $('btn-discard-changes')?.addEventListener('click', () => {
-            hideSaveBar();
-            renderDashboardFrame();
-        });
-
-        $('btn-save-changes')?.addEventListener('click', async () => {
-            if (!draftSection || !draftPayload || !activeGuildId) return;
-            try {
-                activeGuildData = await API.saveGuildSection(activeGuildId, draftSection, draftPayload);
-                hideSaveBar();
-                toast(lang === 'en' ? '✅ Saved & synced in real time!' : '✅ Enregistré et synchronisé en temps réel !');
-                renderDashboardFrame();
-            } catch (err) {
-                toast(err.message, 'error');
-            }
-        });
-
-        window.addEventListener('hashchange', router);
-
-        // Synchro bidirectionnelle : toute modif faite sur Discord se reflète sans recharger ni faire sauter le scroll
-        API.onGuildUpdated(async (evt) => {
-            if (!activeGuildId || evt.guildId !== activeGuildId) return;
-            if (!window.location.hash.startsWith('#dashboard/')) return;
-            if (draftSection || evt.source === 'web') return;
-            const activeEl = document.activeElement;
-            if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT')) return;
-            try {
-                const fresh = await API.getGuildOverview(activeGuildId);
-                activeGuildData = fresh;
-                const sy = window.scrollY;
-                renderDashTabBody();
-                window.scrollTo(0, sy);
-                if (evt.source === 'discord') {
-                    toast(lang === 'en' ? '🔄 Updated live from Discord' : '🔄 Mis à jour en direct depuis Discord');
-                }
-            } catch {}
-        });
-
-        // Après une modif web, repasse le badge en "En direct" sans jamais reconstruire toute la page
-        setInterval(async () => {
-            if (!activeGuildId || !window.location.hash.startsWith('#dashboard/')) return;
-            const chip = $('guild-sync-chip');
-            if (!chip || !chip.classList.contains('syncing') || draftSection) return;
-            try {
-                const fresh = await API.getGuildOverview(activeGuildId);
-                if (fresh.syncStatus !== 'syncing') {
-                    activeGuildData = fresh;
-                    chip.classList.remove('syncing');
-                    const txt = $('guild-sync-text');
-                    if (txt) txt.textContent = lang === 'en' ? 'Live (just now)' : 'En direct (à l\'instant)';
-                }
-            } catch {}
-        }, 2500);
-
-        // Thème visuel global V6.5 (Carbon / Aurora / Frost / Emerald / Cyber)
-        const SITE_THEMES = [
-            { id: 'carbon',   ico: '◆',  lbl: 'Carbon' },
-            { id: 'aurora',   ico: '🌅', lbl: 'Aurora' },
-            { id: 'frost',    ico: '❄️', lbl: 'Frost' },
-            { id: 'emerald',  ico: '🌿', lbl: 'Emerald' },
-            { id: 'cyber',    ico: '⚡', lbl: 'Cyber' }
-        ];
-        const applySiteTheme = (themeId) => {
-            const th = SITE_THEMES.find(x => x.id === themeId) || SITE_THEMES[0];
-            document.documentElement.setAttribute('data-theme', th.id);
-            localStorage.setItem('sg_site_theme_v5', th.id);
-            if ($('theme-cycle-ico')) $('theme-cycle-ico').textContent = th.ico;
-            if ($('theme-cycle-lbl')) $('theme-cycle-lbl').textContent = th.lbl;
-            return th;
-        };
-        applySiteTheme(localStorage.getItem('sg_site_theme_v5') || 'carbon');
-        $('btn-theme-cycle')?.addEventListener('click', () => {
-            const cur = document.documentElement.getAttribute('data-theme') || 'carbon';
-            const idx = SITE_THEMES.findIndex(x => x.id === cur);
-            const next = applySiteTheme(SITE_THEMES[(idx + 1) % SITE_THEMES.length].id);
-            toast(`${next.ico} Thème ${next.lbl} activé !`);
-        });
-
-        // Effet Spotlight Curseur réaliste sur toutes les cartes (Apple / visionOS Glass)
-        document.addEventListener('pointermove', (e) => {
-            const card = e.target?.closest?.('.card, .pillar-card, .guild-card, .cmd-card, .bento-card, .dash-bento-tile, .kpi-card, .prem-card, .prem-feat-card');
-            if (!card) return;
-            const rect = card.getBoundingClientRect();
-            card.style.setProperty('--mx', `${Math.round(e.clientX - rect.left)}px`);
-            card.style.setProperty('--my', `${Math.round(e.clientY - rect.top)}px`);
-        }, { passive: true });
-
-        // Scroll-to-Top flottant
-        const scrollBtn = $('sg-scroll-top');
-        if (scrollBtn) {
-            window.addEventListener('scroll', () => {
-                scrollBtn.classList.toggle('hidden', window.scrollY < 320);
-            }, { passive: true });
-            scrollBtn.addEventListener('click', () => {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            });
-        }
-
-        router();
-    }
-
-    document.addEventListener('DOMContentLoaded', bootstrap);
-})();
-
+... [truncated for diff preview]
