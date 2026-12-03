@@ -6847,4 +6847,274 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     try {
                         await API.saveGuildSection(selectedGuild, 'actions', { action: 'redeem_license_key', key });
                         closeModal();
-... [truncated for diff preview]
+                        toast(isEn ? '🎉 License activated!' : '🎉 Abonnement activé avec succès !');
+                        activeTab = 'premium_config';
+                        window.location.hash = `#dashboard/${selectedGuild}`;
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+                return;
+            }
+
+            if (!clientId) {
+                const box = $('sg-paypal-buttons');
+                if (box) box.innerHTML = `<a href="${esc(fallbackDirectUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-full">💳 ${isEn ? 'Pay via PayPal' : 'Payer via PayPal'} ($${amount})</a>`;
+                return;
+            }
+
+            try {
+                const paypal = await loadPayPalSdk(clientId, CFG.PAYPAL_CURRENCY || 'USD');
+                const box = $('sg-paypal-buttons');
+                if (!box) return;
+                box.innerHTML = '';
+                paypal.Buttons({
+                    style: { layout: 'vertical', color: tier === 'vip' ? 'gold' : 'blue', shape: 'rect', label: 'paypal', height: 42 },
+                    createOrder: (_data, actions) => {
+                        if (!selectedGuild) {
+                            toast(isEn ? 'Select a Discord server first.' : 'Sélectionnez un serveur Discord.', 'error');
+                            return Promise.reject(new Error('No guild selected'));
+                        }
+                        return actions.order.create({
+                            purchase_units: [{
+                                description: `${planMeta.label} (${periodTxt}) — Guild ${selectedGuild}`,
+                                custom_id: `${selectedGuild}:${tier}:${currentCycle}`,
+                                amount: { currency_code: 'USD', value: amount }
+                            }]
+                        });
+                    },
+                    onApprove: async (data, actions) => {
+                        try {
+                            const details = await actions.order.capture();
+                            const tok = localStorage.getItem('sg_auth_token') || '';
+                            const capRes = await fetch(`${CFG.API_URL}/api/billing/paypal/capture`, {
+                                method: 'POST',
+                                credentials: 'include',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    ...(tok ? { Authorization: `Bearer ${tok}` } : {})
+                                },
+                                body: JSON.stringify({
+                                    orderId: details.id || data.orderID,
+                                    guildId: selectedGuild,
+                                    tier,
+                                    billing: currentCycle,
+                                    payerEmail: details?.payer?.email_address || ''
+                                })
+                            });
+                            const capJson = await capRes.json();
+                            if (!capRes.ok) throw new Error(capJson.message || capJson.error || 'Erreur activation');
+                            closeModal();
+                            toast(isEn ? `🎉 ${planMeta.label} activated! Check your Discord DMs for your receipt.` : `🎉 ${planMeta.label} activé ! Votre reçu officiel a été envoyé en MP Discord.`);
+                            activeTab = 'premium_config';
+                            window.location.hash = `#dashboard/${selectedGuild}`;
+                        } catch (err) {
+                            toast(err.message, 'error');
+                        }
+                    },
+                    onError: (err) => {
+                        toast(isEn ? `PayPal error: ${err?.message || 'Payment cancelled'}` : `Erreur PayPal : ${err?.message || 'Paiement interrompu'}`, 'error');
+                    }
+                }).render('#sg-paypal-buttons');
+            } catch (err) {
+                const box = $('sg-paypal-buttons');
+                if (box) {
+                    box.innerHTML = `
+                        <div class="muted small" style="text-align:center;margin-bottom:8px">${esc(err.message)}</div>
+                        <a href="${esc(fallbackDirectUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-full">💳 ${isEn ? 'Pay via PayPal Direct' : 'Payer via PayPal Direct'} ($${amount} USD)</a>
+                    `;
+                }
+            }
+        };
+
+        await renderModalContent();
+    }
+
+    // ==========================================
+    // 🚦 SPA ROUTER & INIT
+    // ==========================================
+    async function router() {
+        hideSaveBar();
+        $('mobile-drawer')?.classList.add('hidden');
+        const hash = (window.location.hash || '#home').replace(/^#/, '');
+        const [route, param] = hash.split('/');
+
+        document.querySelectorAll('.nav-link[data-route], .mobile-link[data-route]').forEach(a => {
+            const r = a.getAttribute('data-route');
+            a.classList.toggle('active', r === route || (route === 'dashboard' && r === 'profile'));
+        });
+
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        if (route === 'commands') return await renderCommands();
+        if (route === 'status') return renderStatus();
+        if (route === 'premium') return renderPremium();
+        if (route === 'profile') return await renderProfile();
+        if (route === 'dashboard' && param) return await renderDashboard(param);
+        return renderHome();
+    }
+
+    async function bootstrap() {
+        API.captureOAuthHash();
+        API.onStats(updateLiveTelemetryUI);
+        API.connectRealtime();
+
+        session = await API.getMe();
+        if (session?.profile) {
+            if (session.profile.lang) {
+                lang = session.profile.lang;
+                localStorage.setItem('sg_lang', lang);
+            }
+            applyUserTheme(session.profile);
+        }
+        renderNavbarAuth();
+
+        // Mobile drawer & Ctrl+K
+        $('mobile-menu-btn')?.addEventListener('click', () => {
+            const drawer = $('mobile-drawer');
+            const isHidden = drawer?.classList.toggle('hidden');
+            $('mobile-menu-btn')?.setAttribute('aria-expanded', String(!isHidden));
+        });
+        $('btn-open-cmdk')?.addEventListener('click', openCmdK);
+        $('cmdk-modal')?.addEventListener('click', (e) => {
+            if (e.target.id === 'cmdk-modal') closeCmdK();
+        });
+        $('cmdk-input')?.addEventListener('input', (e) => renderCmdKResults(e.target.value));
+        window.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                openCmdK();
+            } else if (e.key === 'Escape') {
+                closeCmdK();
+                closeConnectModal();
+            }
+        });
+
+        // Global Event Listeners
+        $('close-connect-modal')?.addEventListener('click', closeConnectModal);
+        $('connect-modal')?.addEventListener('click', (e) => {
+            if (e.target.id === 'connect-modal') closeConnectModal();
+        });
+
+        $('lang-toggle')?.addEventListener('click', () => {
+            lang = lang === 'fr' ? 'en' : 'fr';
+            localStorage.setItem('sg_lang', lang);
+            renderNavbarAuth();
+            router();
+        });
+
+        $('btn-oauth-login')?.addEventListener('click', async () => {
+            const btn = $('btn-oauth-login');
+            const label = $('btn-oauth-label');
+            const prev = label ? label.textContent : '';
+            if (btn) btn.disabled = true;
+            if (label) label.textContent = lang === 'en' ? 'Connecting to Discord...' : 'Connexion à Discord...';
+            try {
+                await API.startOAuthLogin();
+            } catch (err) {
+                toast(err.message, 'error');
+                if (btn) btn.disabled = false;
+                if (label) label.textContent = prev;
+            }
+        });
+
+        $('btn-discard-changes')?.addEventListener('click', () => {
+            hideSaveBar();
+            renderDashboardFrame();
+        });
+
+        $('btn-save-changes')?.addEventListener('click', async () => {
+            if (!draftSection || !draftPayload || !activeGuildId) return;
+            try {
+                activeGuildData = await API.saveGuildSection(activeGuildId, draftSection, draftPayload);
+                hideSaveBar();
+                toast(lang === 'en' ? '✅ Saved & synced in real time!' : '✅ Enregistré et synchronisé en temps réel !');
+                renderDashboardFrame();
+            } catch (err) {
+                toast(err.message, 'error');
+            }
+        });
+
+        window.addEventListener('hashchange', router);
+
+        // Synchro bidirectionnelle : toute modif faite sur Discord se reflète sans recharger ni faire sauter le scroll
+        API.onGuildUpdated(async (evt) => {
+            if (!activeGuildId || evt.guildId !== activeGuildId) return;
+            if (!window.location.hash.startsWith('#dashboard/')) return;
+            if (draftSection || evt.source === 'web') return;
+            const activeEl = document.activeElement;
+            if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT')) return;
+            try {
+                const fresh = await API.getGuildOverview(activeGuildId);
+                activeGuildData = fresh;
+                const sy = window.scrollY;
+                renderDashTabBody();
+                window.scrollTo(0, sy);
+                if (evt.source === 'discord') {
+                    toast(lang === 'en' ? '🔄 Updated live from Discord' : '🔄 Mis à jour en direct depuis Discord');
+                }
+            } catch {}
+        });
+
+        // Après une modif web, repasse le badge en "En direct" sans jamais reconstruire toute la page
+        setInterval(async () => {
+            if (!activeGuildId || !window.location.hash.startsWith('#dashboard/')) return;
+            const chip = $('guild-sync-chip');
+            if (!chip || !chip.classList.contains('syncing') || draftSection) return;
+            try {
+                const fresh = await API.getGuildOverview(activeGuildId);
+                if (fresh.syncStatus !== 'syncing') {
+                    activeGuildData = fresh;
+                    chip.classList.remove('syncing');
+                    const txt = $('guild-sync-text');
+                    if (txt) txt.textContent = lang === 'en' ? 'Live (just now)' : 'En direct (à l\'instant)';
+                }
+            } catch {}
+        }, 2500);
+
+        // Thème visuel global V6.5 (Carbon / Aurora / Frost / Emerald / Cyber)
+        const SITE_THEMES = [
+            { id: 'carbon',   ico: '◆',  lbl: 'Carbon' },
+            { id: 'aurora',   ico: '🌅', lbl: 'Aurora' },
+            { id: 'frost',    ico: '❄️', lbl: 'Frost' },
+            { id: 'emerald',  ico: '🌿', lbl: 'Emerald' },
+            { id: 'cyber',    ico: '⚡', lbl: 'Cyber' }
+        ];
+        const applySiteTheme = (themeId) => {
+            const th = SITE_THEMES.find(x => x.id === themeId) || SITE_THEMES[0];
+            document.documentElement.setAttribute('data-theme', th.id);
+            localStorage.setItem('sg_site_theme_v5', th.id);
+            if ($('theme-cycle-ico')) $('theme-cycle-ico').textContent = th.ico;
+            if ($('theme-cycle-lbl')) $('theme-cycle-lbl').textContent = th.lbl;
+            return th;
+        };
+        applySiteTheme(localStorage.getItem('sg_site_theme_v5') || 'carbon');
+        $('btn-theme-cycle')?.addEventListener('click', () => {
+            const cur = document.documentElement.getAttribute('data-theme') || 'carbon';
+            const idx = SITE_THEMES.findIndex(x => x.id === cur);
+            const next = applySiteTheme(SITE_THEMES[(idx + 1) % SITE_THEMES.length].id);
+            toast(`${next.ico} Thème ${next.lbl} activé !`);
+        });
+
+        // Effet Spotlight Curseur réaliste sur toutes les cartes (Apple / visionOS Glass)
+        document.addEventListener('pointermove', (e) => {
+            const card = e.target?.closest?.('.card, .pillar-card, .guild-card, .cmd-card, .bento-card, .dash-bento-tile, .kpi-card, .prem-card, .prem-feat-card');
+            if (!card) return;
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${Math.round(e.clientX - rect.left)}px`);
+            card.style.setProperty('--my', `${Math.round(e.clientY - rect.top)}px`);
+        }, { passive: true });
+
+        // Scroll-to-Top flottant
+        const scrollBtn = $('sg-scroll-top');
+        if (scrollBtn) {
+            window.addEventListener('scroll', () => {
+                scrollBtn.classList.toggle('hidden', window.scrollY < 320);
+            }, { passive: true });
+            scrollBtn.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+
+        router();
+    }
+
+    document.addEventListener('DOMContentLoaded', bootstrap);
+})();
