@@ -5683,7 +5683,11 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 cyber: 'linear-gradient(135deg,#0F172A,#312E81,#1E3A8A)',
                 sunset: 'linear-gradient(135deg,#2D142C,#801336,#C72C41)',
                 emerald: 'linear-gradient(135deg,#06281E,#0F5132,#134E4A)',
-                midnight: 'linear-gradient(135deg,#0B0D14,#161B2E,#0F172A)'
+                midnight: 'linear-gradient(135deg,#0B0D14,#161B2E,#0F172A)',
+                obsidian: 'linear-gradient(135deg,#070709,#141418,#0A0A0D)',
+                royal: 'linear-gradient(135deg,#0E061B,#27114A,#170B2A)',
+                gold: 'linear-gradient(135deg,#140F05,#332409,#110D06)',
+                ocean: 'linear-gradient(135deg,#041320,#0A314F,#0B4B6B)'
             };
 
             const BG_GALLERY = [
@@ -5712,7 +5716,11 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 { cat: 'nature', name: 'Château Brume',   url: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1024&q=80' },
                 { cat: 'art',    name: 'Abstrait 3D',     url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1024&q=80' },
                 { cat: 'art',    name: 'Vagues Fluides',  url: 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&w=1024&q=80' },
-                { cat: 'art',    name: 'Cristal Sombre',  url: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=1024&q=80' }
+                { cat: 'art',    name: 'Cristal Sombre',  url: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'art',    name: 'Or Liquide',      url: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'art',    name: 'Obsidian Luxe',   url: 'https://images.unsplash.com/photo-1557672172-298e090bd0f1?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'space',  name: 'Cosmos Royal',    url: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1024&q=80' },
+                { cat: 'nature', name: 'Océan Abyssal',   url: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1024&q=80' }
             ];
 
             const CARD_STYLES = [
