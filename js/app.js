@@ -6830,6 +6830,14 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                                 </button>
                             </div>
 
+                            <!-- Avertissement MP Discord Ouverts -->
+                            <div style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.38);font-size:0.79rem;line-height:1.45;color:#fde68a">
+                                <span style="font-size:1.05rem;flex-shrink:0">📩</span>
+                                <span>${isEn
+                                    ? '<strong>Important before paying:</strong> Make sure your <strong>Discord Direct Messages (DMs) are open</strong> so ShieldGuard can automatically send you your <strong>license key &amp; official receipt</strong>.'
+                                    : '<strong>Important avant le paiement :</strong> Assurez-vous d\'avoir vos <strong>MP Discord ouverts</strong> afin que le bot puisse vous envoyer automatiquement votre <strong>clé de licence et votre reçu officiel</strong>.'}</span>
+                            </div>
+
                             <div id="sg-paypal-buttons" style="min-height:52px;display:flex;flex-direction:column;justify-content:center">
                                 <div class="muted small" style="text-align:center">⏳ ${isEn ? 'Loading official PayPal Smart Buttons...' : 'Chargement des boutons sécurisés PayPal...'}</div>
                             </div>
