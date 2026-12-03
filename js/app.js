@@ -3636,9 +3636,13 @@
 
                     <div class="card">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-                            <h3 style="margin:0;font-size:1.05rem">🛡️ ${isEn ? 'Inter-Server Global Banlist' : 'Global Banlist Inter-Serveurs'}</h3>
+                            <h3 style="margin:0;font-size:1.05rem">🛡️ ${isEn ? 'Predictive AI Anti-Raid & Global Banlist' : 'Anti-Raid IA Prédictif & Global Banlist'}</h3>
                             <span class="badge ${isVip ? 'badge-success' : 'badge-warn'}">${isVip ? 'VIP ACTIVE' : 'VIP ELITE'}</span>
                         </div>
+                        <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;cursor:pointer">
+                            <input type="checkbox" id="pc-pred-raid" ${pc.predictiveAntiRaid ? 'checked' : ''} ${!isVip ? 'disabled' : ''}>
+                            <span>🧠 ${isEn ? 'Predictive AI Alt/Raid Risk Scoring (0-100)' : 'Anti-Raid IA Prédictif (Score de risque 0-100 sur nouveaux comptes)'}</span>
+                        </label>
                         <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;cursor:pointer">
                             <input type="checkbox" id="pc-gban-on" ${pc.globalBanlistEnabled ? 'checked' : ''} ${!isVip ? 'disabled' : ''}>
                             <span>${isEn ? 'Auto-ban known raiders on join' : 'Bannir automatiquement les raiders connus dès leur arrivée'}</span>
@@ -3653,6 +3657,36 @@
                                 <span class="sg-chip mono" title="${esc(b.reason)}">${esc(b.userId)} ${isVip ? `<button type="button" data-rm-gban="${esc(b.userId)}">✕</button>` : ''}</span>
                             `).join('') : `<span class="muted small">${isEn ? 'Global Banlist is clean.' : 'Aucun raider dans la liste globale.'}</span>`}
                         </div>
+                    </div>
+                </div>
+
+                <!-- AUDIO AUTO-DJ, CARTES GIF ANIMÉES & RÉSUMÉ RÉUNION STAFF -->
+                <div class="grid-2" style="gap:16px">
+                    <div class="card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                            <h3 style="margin:0;font-size:1.05rem">🎨 ${isEn ? 'Animated GIF Cards & Auto-DJ IA' : 'Cartes GIF Animées & Auto-DJ IA'}</h3>
+                            <span class="badge ${isPrem ? 'badge-success' : 'badge-warn'}">${isPrem ? 'UNLOCKED' : 'PREMIUM'}</span>
+                        </div>
+                        <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;cursor:pointer">
+                            <input type="checkbox" id="pc-autodj-on" ${pc.autoDjEnabled ? 'checked' : ''} ${!isPrem ? 'disabled' : ''}>
+                            <span>🎧 ${isEn ? 'Auto-DJ IA (auto-queue real hits when queue ends)' : 'Auto-DJ IA (enchaîne des vrais hits automatiquement en fin de file)'}</span>
+                        </label>
+                        <div>
+                            <label class="label">🖼️ ${isEn ? 'Custom Welcome GIF URL (https://...)' : 'URL Bannière GIF Bienvenue (https://...)'}</label>
+                            <input type="url" id="pc-welcome-gif" class="input" value="${esc(pc.welcomeGifUrl || '')}" placeholder="https://media.giphy.com/media/.../giphy.gif" ${!isPrem ? 'disabled' : ''}>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                            <h3 style="margin:0;font-size:1.05rem">🎙️ ${isEn ? 'Staff Meeting Recap Channel' : 'Salon Résumé Réunion Staff (/premium recap)'}</h3>
+                            <span class="badge ${isVip ? 'badge-success' : 'badge-warn'}">${isVip ? 'VIP ACTIVE' : 'VIP ELITE'}</span>
+                        </div>
+                        <p class="muted small" style="margin:0 0 10px">${isEn ? 'Target channel where /premium recap automatically posts structured staff voice meeting summaries.' : 'Salon où /premium recap publie automatiquement les résumés structurés et participants des réunions vocales.'}</p>
+                        <select id="pc-recap-ch" class="select" ${!isVip ? 'disabled' : ''}>
+                            <option value="">${isEn ? '-- Current channel --' : '-- Salon actuel par défaut --'}</option>
+                            ${(r.textChannels || []).map(ch => `<option value="${esc(ch.id)}" ${pc.voiceRecapChannel === ch.id ? 'selected' : ''}>#${esc(ch.name)}</option>`).join('')}
+                        </select>
                     </div>
                 </div>
 
@@ -3725,6 +3759,10 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         aiModEnabled: Boolean($('pc-aimod-on')?.checked),
                         aiModSensitivity: $('pc-aimod-sens')?.value || 'medium',
                         aiModAction: $('pc-aimod-act')?.value || 'timeout',
+                        autoDjEnabled: Boolean($('pc-autodj-on')?.checked),
+                        predictiveAntiRaid: Boolean($('pc-pred-raid')?.checked),
+                        welcomeGifUrl: $('pc-welcome-gif')?.value.trim() || '',
+                        voiceRecapChannel: $('pc-recap-ch')?.value || null,
                         autoBackupEnabled: Boolean($('pc-backup-on')?.checked),
                         autoBackupHours: Number($('pc-backup-hrs')?.value || 6),
                         htmlTranscripts: Boolean($('pc-html-tk')?.checked),
