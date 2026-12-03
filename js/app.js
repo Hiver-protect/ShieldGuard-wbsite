@@ -1293,7 +1293,7 @@
                 items: [
                     { id: 'tickets', icon: '🎫', label: 'Tickets Pro', desc: isEn ? 'Custom ticket panels, themes & categories' : 'Panels tickets custom, thèmes pro et catégories', badge: `${d.tickets?.categories?.length || 0}` },
                     { id: 'economy', icon: '💰', label: isEn ? 'Economy & XP' : 'Économie & XP', desc: isEn ? 'Currency, custom role shop, voice XP & AFK channel' : 'Devise, boutique de rôles, XP vocal et salon AFK', badge: `${d.economy?.shop?.length || 0}` },
-                    { id: 'music', icon: '🎵', label: isEn ? 'Music Studio HD' : 'Studio Musique HD', desc: isEn ? '12 Master playlists, custom, radios & DSP filters' : '12 playlists, custom, radios 24/7 et filtres DSP', badge: d.music?.connected ? 'LIVE' : '' },
+                    { id: 'music', icon: '🎵', label: isEn ? 'Music Studio HD' : 'Studio Musique HD', desc: isEn ? '15 Master playlists (300 hits), Spotify/YT & DSP EQ' : '15 playlists (300 hits), Spotify/YT, radios & EQ DSP', badge: d.music?.connected ? 'LIVE' : '' },
                     { id: 'voicelogs', icon: '🔊', label: isEn ? 'Voice & Logs' : 'Vocaux & Logs', desc: isEn ? 'TempVoice hub & 6-stream audit logging' : 'Salons vocaux temporaires et logs 6 flux' },
                     { id: 'welcome', icon: '👋', label: isEn ? 'Welcome & Roles' : 'Bienvenue & Rôles', desc: isEn ? 'HD welcome/leave cards & auto-roles' : 'Cartes HD bienvenue/départ et auto-rôles' },
                     { id: 'community', icon: '🏆', label: isEn ? 'Community' : 'Communauté', desc: isEn ? 'Starboard, birthdays, suggestions & auto-responder' : 'Starboard, anniversaires, suggestions et auto-réponses' }
@@ -2792,8 +2792,10 @@
                             <input type="range" id="mu-vol" min="0" max="150" value="${curVol}" style="width:100%">
                             <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:8px">
                                 ${[
-                                    ['normal', '🎛️ Normal'],
+                                    ['normal', '🎛️ Normal (1.0x)'],
+                                    ['studio', '🎚️ Studio EQ'],
                                     ['bassboost', '🔊 BassBoost'],
+                                    ['warm', '🔥 Warm'],
                                     ['8d', '🌌 8D'],
                                     ['nightcore', '⚡ Nightcore'],
                                     ['vaporwave', '🌙 Chill']
@@ -3595,6 +3597,13 @@
                             <input type="checkbox" id="pc-html-tk" ${pc.htmlTranscripts !== false ? 'checked' : ''} ${!isPrem ? 'disabled' : ''}>
                             <span>📄 ${isEn ? 'Generate Styled HTML Ticket Archives' : 'Générer les Transcripts Tickets en HTML Pro'} (${(pc.savedTranscripts || []).length} archivé(s))</span>
                         </label>
+                        ${(pc.savedTranscripts || []).length ? `
+                            <div class="sg-chip-list" style="margin-top:10px">
+                                ${pc.savedTranscripts.slice(0, 6).map(fn => `
+                                    <a href="${esc(CFG.API_URL)}/api/guilds/${esc(activeGuildId)}/transcripts/${encodeURIComponent(fn)}" target="_blank" rel="noopener" class="sg-chip" style="text-decoration:none;color:#93c5fd">📄 ${esc(fn.replace(/-\d+\.html$/, ''))} ↗</a>
+                                `).join('')}
+                            </div>
+                        ` : ''}
                     </div>
                 </div>
 
@@ -3670,6 +3679,31 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 <div style="display:flex;justify-content:flex-end">
                     <button type="button" class="btn btn-success" id="btn-save-prem-cfg" ${!isPrem ? 'disabled' : ''}>💾 ${isEn ? 'Save Premium & VIP Settings' : 'Enregistrer la Configuration Premium & VIP'}</button>
                 </div>
+
+                ${(session?.user?.isOwner || session?.user?.id === '741434579570655332') ? `
+                    <div class="card" style="border-color:rgba(245,196,67,0.45);background:linear-gradient(135deg,rgba(245,196,67,0.08),rgba(237,66,69,0.05))">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+                            <div>
+                                <h3 style="margin:0;font-size:1.05rem;color:#FDE047">👑 Owner Studio — Générateur de Clés de Licence</h3>
+                                <p class="muted small" style="margin:4px 0 0">Visible uniquement par le propriétaire du bot (ID 741434579570655332).</p>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                            <select id="owner-key-tier" class="select" style="max-width:190px">
+                                <option value="premium">⚡ Premium (4.99$/mois)</option>
+                                <option value="vip">👑 VIP Elite (9.99$/mois)</option>
+                            </select>
+                            <select id="owner-key-days" class="select" style="max-width:170px">
+                                <option value="30">30 jours (1 mois)</option>
+                                <option value="90">90 jours (3 mois)</option>
+                                <option value="365">365 jours (1 an)</option>
+                                <option value="0">♾️ À vie (Lifetime)</option>
+                            </select>
+                            <button type="button" class="btn btn-primary btn-sm" id="btn-owner-gen-key">🔑 Générer une Clé</button>
+                        </div>
+                        <div id="owner-key-output" class="mono small" style="margin-top:12px"></div>
+                    </div>
+                ` : ''}
             `;
 
             $('btn-redeem-key')?.addEventListener('click', async () => {
@@ -3729,6 +3763,32 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         renderDashTabBody();
                     } catch (err) { toast(err.message, 'error'); }
                 });
+            });
+            $('btn-owner-gen-key')?.addEventListener('click', async () => {
+                const tier = $('owner-key-tier')?.value || 'premium';
+                const days = Number($('owner-key-days')?.value ?? 30);
+                try {
+                    const tok = localStorage.getItem('sg_auth_token') || '';
+                    const res = await fetch(`${CFG.API_URL}/api/owner/generate-key`, {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            ...(tok ? { Authorization: `Bearer ${tok}` } : {})
+                        },
+                        body: JSON.stringify({ tier, days })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Erreur génération clé');
+                    const k = data.key?.key || '';
+                    const out = $('owner-key-output');
+                    if (out) out.innerHTML = `<div style="padding:10px 12px;border-radius:8px;background:rgba(0,0,0,0.4);border:1px solid rgba(245,196,67,0.4);display:flex;justify-content:space-between;align-items:center;gap:10px"><span>🔑 <strong>${esc(k)}</strong> (${esc(tier.toUpperCase())} • ${days === 0 ? 'À vie' : `${days}j`})</span><button type="button" class="btn btn-secondary btn-sm" id="btn-copy-own-key">📋 Copier</button></div>`;
+                    $('btn-copy-own-key')?.addEventListener('click', () => {
+                        navigator.clipboard?.writeText(k).catch(() => {});
+                        toast('📋 Clé copiée !');
+                    });
+                    toast(`🔑 Clé ${tier.toUpperCase()} générée !`);
+                } catch (err) { toast(err.message, 'error'); }
             });
             return;
         }
