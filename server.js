@@ -1071,7 +1071,7 @@ async function handleRequest(req, res) {
                 id: `okey_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
                 guildId: targetGuildId,
                 section: 'actions',
-                payload: { action: 'register_license_key', key: keyStr, tier, days },
+                payload: { action: 'register_license_key', key: keyStr, tier, days, _actorId: sess.user.id },
                 actorId: sess.user.id,
                 actorName: rec.createdBy,
                 createdAt: Date.now()
@@ -1096,7 +1096,7 @@ async function handleRequest(req, res) {
                 id: `ogrant_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
                 guildId,
                 section: 'actions',
-                payload: { action: 'owner_grant_plan', tier, days },
+                payload: { action: 'owner_grant_plan', tier, days, _actorId: sess.user.id },
                 actorId: sess.user.id,
                 actorName: sess.user.global_name || sess.user.username || 'Founder',
                 createdAt: Date.now()
@@ -1163,6 +1163,9 @@ async function handleRequest(req, res) {
         }
 
         const body = await readJson(req);
+        if (section === 'actions' && ['register_license_key', 'owner_grant_plan', 'sync_user_plan', 'activate_paypal_plan'].includes(body?.action)) {
+            if (!isFounderSession(sess)) return sendJson(req, res, 403, { error: 'FOUNDER_ONLY' });
+        }
         const updatedOverview = applyOptimisticOverviewPatch(liveG.overview, section, body, sess.user.global_name || sess.user.username);
         liveBotGuilds.set(guildId, {
             ...liveG,
