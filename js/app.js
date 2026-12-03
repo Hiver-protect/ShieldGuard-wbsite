@@ -6730,7 +6730,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         if (paypalSdkPromise) return paypalSdkPromise;
         paypalSdkPromise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(clientId)}&currency=${encodeURIComponent(currency)}&intent=capture`;
+            s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(clientId)}&currency=${encodeURIComponent(currency)}&intent=capture&disable-funding=paylater,credit`;
             s.async = true;
             s.onload = () => (window.paypal?.Buttons ? resolve(window.paypal) : reject(new Error('PayPal SDK indisponible')));
             s.onerror = () => { paypalSdkPromise = null; reject(new Error('Impossible de charger le SDK PayPal (vérifiez votre bloqueur de pub).')); };
