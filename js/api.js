@@ -276,19 +276,28 @@ window.ShieldGuardAPI = (() => {
         if (base) {
             fetch(`${base}/api/stats`, { cache: 'no-store' })
                 .then(r => {
-                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                    if (!r.ok) {
+                        const err = new Error(`HTTP ${r.status}`);
+                        err.status = r.status;
+                        throw err;
+                    }
                     return r.json();
                 })
                 .then(data => {
                     if (data && typeof data === 'object') {
-                        ingestRealStats(data, 'sse');
+                        ingestRealStats({ ...data, apiOffline: false, apiErrorStatus: null }, 'sse');
                         openSse();
                     } else {
                         fetchSnapshotFallback();
                     }
                 })
-                .catch(() => {
+                .catch((err) => {
                     backendOffline = true;
+                    emitStats({
+                        ...currentStats,
+                        apiOffline: true,
+                        apiErrorStatus: err?.status || 503
+                    });
                     fetchSnapshotFallback();
                 });
         } else {

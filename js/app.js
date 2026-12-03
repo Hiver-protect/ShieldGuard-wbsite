@@ -724,7 +724,7 @@
                 <div class="card" style="margin-top:20px;border-color:rgba(88,101,242,0.35)">
                     <div class="card-header">
                         <h3 class="card-title">🛰️ ${isEn ? 'Real-Time API Relay & Hosting Mode' : 'Relais API Temps Réel & Hébergement'}</h3>
-                        <span class="badge ${s.source === 'sse' ? 'badge-success' : 'badge-warning'}">${s.source === 'sse' ? '⚡ SSE LIVE' : '📦 GITHUB SNAPSHOT'}</span>
+                        <span class="badge ${s.source === 'sse' ? 'badge-success' : (s.apiOffline ? 'badge-danger' : 'badge-warning')}">${s.source === 'sse' ? '⚡ SSE LIVE' : (s.apiOffline ? '⚠️ RELAIS RENDER SUSPENDU (5 GO)' : '📦 GITHUB SNAPSHOT')}</span>
                     </div>
                     <p class="muted small" style="margin:0 0 12px">
                         ${isEn
