@@ -4768,3 +4768,112 @@ html[data-theme="frost"] .guild-card {
         transition-duration: 0.01ms !important;
     }
 }
+
+
+/* ============================================================
+   ShieldGuard v7.0 Pro Studio UX — Progress Bar, Spotlight & HUD
+   ============================================================ */
+.sg-scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2.5px;
+    background: linear-gradient(90deg, var(--accent, #ED4245), #F5C443, #38BDF8);
+    transform: scaleX(0);
+    transform-origin: left center;
+    z-index: 9999;
+    pointer-events: none;
+    transition: transform 0.08s linear;
+    box-shadow: 0 0 12px rgba(237, 66, 69, 0.55);
+}
+
+.card, .pricing-card, .feature-card, .stat-card, .guild-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.card::before, .pricing-card::before, .feature-card::before, .stat-card::before, .guild-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.065), transparent 60%);
+    z-index: 0;
+}
+
+.card:hover::before, .pricing-card:hover::before, .feature-card:hover::before, .stat-card:hover::before, .guild-card:hover::before {
+    opacity: 1;
+}
+
+.card > *, .pricing-card > *, .feature-card > *, .stat-card > *, .guild-card > * {
+    position: relative;
+    z-index: 1;
+}
+
+.cmd-name {
+    cursor: pointer;
+    transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.cmd-name:hover {
+    opacity: 0.88;
+    text-decoration: underline dotted;
+}
+
+.sg-shortcuts-card {
+    max-width: 480px;
+    width: 92vw;
+    animation: sgPopIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sg-shortcuts-grid {
+    display: grid;
+    gap: 10px;
+}
+
+.sg-sc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 0.9rem;
+}
+
+.sg-sc-row kbd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #F4F4F5;
+    white-space: nowrap;
+}
+
+.sg-footer-shortcut-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: inherit;
+    font-size: 0.82rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.sg-footer-shortcut-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+@keyframes sgPopIn {
+    from { opacity: 0; transform: scale(0.96) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}

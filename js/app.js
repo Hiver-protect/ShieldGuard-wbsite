@@ -3618,8 +3618,8 @@
                         <input type="text" id="prem-license-key" class="input mono" style="max-width:260px" placeholder="SG-PREM-XXXX-XXXX-XXXX">
                         <button type="button" class="btn btn-primary btn-sm" id="btn-redeem-key">🔑 ${isEn ? 'Activate Key' : 'Activer la Clé'}</button>
                         <button type="button" class="btn btn-secondary btn-sm" id="btn-dash-paypal-7d" style="border-color:rgba(74,222,128,0.5);color:#4ADE80">🔑 ${isEn ? '7-Day Key ($3)' : 'Clé 7 Jours (3$)'}</button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="btn-dash-paypal-prem" style="border-color:rgba(237,66,69,0.5)">💳 ${isEn ? 'Premium ($4.99)' : 'Premium (3.74$ -25%)'}</button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="btn-dash-paypal-vip" style="border-color:rgba(245,196,67,0.55);color:#FDE047">👑 ${isEn ? 'VIP ($9.99)' : 'VIP Elite (7.49$ -25%)'}</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-dash-paypal-prem" style="border-color:rgba(237,66,69,0.5)">💳 ${isEn ? 'Premium ($3.74 -25%)' : 'Premium (3.74$ -25%)'}</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-dash-paypal-vip" style="border-color:rgba(245,196,67,0.55);color:#FDE047">👑 ${isEn ? 'VIP ($7.49 -25%)' : 'VIP Elite (7.49$ -25%)'}</button>
                     </div>
                 </div>
 
@@ -3653,7 +3653,13 @@
                                 </select>
                             </div>
                         </div>
-                    </div>
+                    
+                        <div class="sg-ai-telemetry" style="margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                            <span class="small">🛡️ <strong>${Number(pc.aiStats?.blocked || 0)}</strong> ${isEn ? 'threats blocked live' : 'menaces bloquées en direct'}</span>
+                            <div class="sg-chip-list" style="margin:0">
+                                ${Object.entries(pc.aiStats?.categories || {}).slice(0, 4).map(([cat, cnt]) => `<span class="sg-chip mono">${esc(cat)}: ${cnt}</span>`).join('') || `<span class="muted small">${isEn ? 'Anti-evasion & phishing active' : 'Anti-évasion & phishing actifs'}</span>`}
+                            </div>
+                        </div></div>
 
                     <div class="card">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
@@ -3735,6 +3741,11 @@
                                 <span class="sg-chip mono" title="${esc(b.reason)}">${esc(b.userId)} ${isVip ? `<button type="button" data-rm-gban="${esc(b.userId)}">✕</button>` : ''}</span>
                             `).join('') : `<span class="muted small">${isEn ? 'Global Banlist is clean.' : 'Aucun raider dans la liste globale.'}</span>`}
                         </div>
+                        <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.07);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                            <span class="muted small">🌍 <strong>${Number(pc.globalBanStats?.totalEntries || 0)}</strong> entrées • <strong>${Number(pc.globalBanStats?.totalBlocked || 0)}</strong> raiders interceptés</span>
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-gban-scan" ${!isVip ? 'disabled' : ''}>🔍 ${isEn ? 'Scan Server Now' : 'Scanner le Serveur'}</button>
+                        </div>
+                        ${pc.lastVipScan ? `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:${(pc.lastVipScan.bannedMatches || []).length ? 'rgba(237,66,69,0.12)' : 'rgba(46,204,113,0.09)'};border:1px solid ${(pc.lastVipScan.bannedMatches || []).length ? 'rgba(237,66,69,0.4)' : 'rgba(46,204,113,0.3)'}"><div class="small"><strong>📊 Dernier Audit :</strong> ${pc.lastVipScan.scannedCount || 0} membres scannés • <strong style="color:${(pc.lastVipScan.bannedMatches || []).length ? '#f87171' : '#4ade80'}">${(pc.lastVipScan.bannedMatches || []).length} menace(s) Global Banlist</strong> • <strong>${(pc.lastVipScan.suspiciousAccounts || []).length}</strong> compte(s) &lt; 3j</div></div>` : ''}
                     </div>
                 </div>
 
@@ -3937,6 +3948,18 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     toast('🛡️ Ajouté à la Global Banlist !');
                     renderDashTabBody();
                 } catch (err) { toast(err.message, 'error'); }
+            });
+            $('btn-gban-scan')?.addEventListener('click', async () => {
+                const btn = $('btn-gban-scan');
+                if (btn) { btn.disabled = true; btn.textContent = '⏳ Scan en cours...'; }
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'global_ban_scan' });
+                    toast('🔍 Audit Sécurité VIP terminé !');
+                    renderDashTabBody();
+                } catch (err) {
+                    toast(err.message, 'error');
+                    if (btn) { btn.disabled = false; btn.textContent = '🔍 Scanner le Serveur'; }
+                }
             });
             body.querySelectorAll('[data-rm-gban]').forEach(btn => {
                 btn.addEventListener('click', async () => {
