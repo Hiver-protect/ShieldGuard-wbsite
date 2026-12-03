@@ -273,7 +273,7 @@
         const features = [
             { tag: 'SECURITY', icon: '🛡️', title: isEn ? 'Anti-Raid, Anti-Nuke & Quarantine' : 'Anti-Raid, Anti-Nuke & Quarantaine', desc: isEn ? '24/7 real-time defense, automatic role-saving quarantine, ServerGuard channel/role rollback and Honeypot trap.' : 'Défense 24/7 en direct, quarantaine avec sauvegarde des rôles, rollback ServerGuard salons/rôles et piège Honeypot.' },
             { tag: 'TICKETS PRO', icon: '🎫', title: isEn ? 'Tickets Pro Studio V3 & Simulator' : 'Tickets Pro Studio V3 & Simulateur', desc: isEn ? '6 visual themes, live interactive Discord simulator, up to 10 custom categories, Dropdown or Colored Buttons & transcripts.' : '6 thèmes visuels pro, simulateur Discord interactif, 10 catégories custom, Menu ou Boutons colorés et archives.' },
-            { tag: 'ECONOMY & XP', icon: '💰', title: isEn ? 'Economy, Role Shop & PNG Rank Card' : 'Économie, Boutique & Carte Rang PNG', desc: isEn ? 'Custom currency, Daily streaks, Role Shop, Voice XP per minute, AFK Voice exclusion & 6-style HD Rank Cards.' : 'Devise custom, Daily, Boutique de Rôles, XP Vocal/min, Salon AFK exclu & Cartes Rang PNG HD 6 styles.' },
+            { tag: 'ECONOMY & XP', icon: '💰', title: isEn ? 'Economy, Role Shop & PNG Rank Card' : 'Économie, Boutique & Carte Rang PNG', desc: isEn ? 'Custom currency, Daily streaks, Role Shop, Voice XP per minute, AFK Voice exclusion & 10-style HD Rank Cards.' : 'Devise custom, Daily, Boutique de Rôles, XP Vocal/min, Salon AFK exclu & Cartes Rang PNG HD 10 styles.' },
             { tag: 'MUSIC HD', icon: '🎵', title: isEn ? 'YouTube/Spotify HD, 15 Master Playlists & Radios' : 'Studio Musique HD, 15 Playlists & Radios', desc: isEn ? '15 verified playlists (300 real hits), full Spotify/YouTube playlist import, Top 10 live radios, 48kHz 1.0x real-time audio.' : '15 playlists vérifiées (300 vrais hits), import complet playlists Spotify/YouTube, Top 10 radios live, son HD 48kHz 1.0x.' },
             { tag: 'VOICE & LOGS', icon: '🔊', title: isEn ? 'Private TempVoice & 6-Flow Logs' : 'Vocaux Privés & Logs 6 Flux Live', desc: isEn ? 'Join-to-Create private voice rooms with 10 controls + 6 dedicated audit log streams, live console & Invite Tracker.' : 'Salons vocaux privés auto 10 boutons + 6 flux de logs dédiés, console d\'audit live et suivi d\'invitations.' },
             { tag: 'ALL-IN-ONE', icon: '⚡', title: isEn ? 'Virtual Discord Client & 1-Click Setup' : 'Client Discord Virtuel & Setup 1-Clic', desc: isEn ? 'Read & send real Discord messages live, deploy /stats counters & /rolepanel buttons, backup & restore in 1 click.' : 'Messages Discord réels en direct, compteurs /stats, panneaux /rolepanel, backups et Setup Complet en 1 clic.' }
@@ -2252,7 +2252,11 @@
                 gold:     { name: '👑 Gold VIP', bg: 'linear-gradient(135deg,#120E05,#261C08,#0D0B07)', a1: '#F5C443', a2: '#FEF08A' },
                 emerald:  { name: '🟢 Emerald',  bg: 'linear-gradient(135deg,#04120C,#0A291C,#061418)', a1: '#10B981', a2: '#34D399' },
                 cyber:    { name: '⚡ Cyber',    bg: 'linear-gradient(135deg,#040B16,#0A1E36,#190A2E)', a1: '#06B6D4', a2: '#A855F7' },
-                minimal:  { name: '🖤 Minimal',  bg: 'linear-gradient(135deg,#08090C,#12141B,#0A0B0F)', a1: '#CBD5E1', a2: '#64748B' }
+                minimal:  { name: '🖤 Minimal',  bg: 'linear-gradient(135deg,#08090C,#12141B,#0A0B0F)', a1: '#CBD5E1', a2: '#64748B' },
+                obsidian: { name: '🌑 Obsidian', bg: 'linear-gradient(135deg,#070709,#141418,#0B0B0E)', a1: '#F4F4F5', a2: '#A1A1AA' },
+                aurora:   { name: '🌌 Aurora',   bg: 'linear-gradient(135deg,#04101C,#0C283B,#131636)', a1: '#2DD4BF', a2: '#818CF8' },
+                sunset:   { name: '🌅 Sunset',   bg: 'linear-gradient(135deg,#1A0810,#361322,#1D120A)', a1: '#FB7185', a2: '#F59E0B' },
+                royal:    { name: '💜 Royal',    bg: 'linear-gradient(135deg,#0D061A,#21103F,#150B24)', a1: '#A855F7', a2: '#F5C443' }
             };
 
             body.innerHTML = `
@@ -2283,7 +2287,7 @@
                             </div>
 
                             <div class="form-group">
-                                <label class="form-label">✨ ${isEn ? '6 Custom Rank Card Styles (1-Click)' : '6 Styles de Carte de Rang (1 Clic)'}</label>
+                                <label class="form-label">✨ ${isEn ? '10 Custom Rank Card Styles (1-Click)' : '10 Styles de Carte de Rang (1 Clic)'}</label>
                                 <div class="tk-theme-grid">
                                     ${Object.entries(RANK_STYLES).map(([k, st]) => `
                                         <button type="button" class="tk-theme-card ${rankStyle === k ? 'active' : ''}" data-rk-style="${k}" style="${rankStyle === k ? `border-color:${st.a1}` : ''}">
