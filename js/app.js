@@ -6889,20 +6889,10 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         </div>
 
                         ${payTab === 'paypal' ? `
-                            <!-- Billing Cycle Switcher (7d Key / Monthly / Yearly) -->
-                            <div class="sg-cycle-grid">
-                                <button type="button" class="sg-cycle-opt ${currentCycle === 'weekly' ? 'active' : ''}" data-pp-cycle="weekly">
-                                    <div class="small" style="color:#4ADE80;font-weight:700">🔑 ${isEn ? '7 Days' : '7 Jours'}</div>
-                                    <div class="mono" style="font-weight:800;font-size:1.05rem;color:#fff">$${planMeta.weekly}</div>
-                                </button>
-                                <button type="button" class="sg-cycle-opt ${currentCycle === 'monthly' ? 'active' : ''}" data-pp-cycle="monthly">
-                                    <div class="small muted">${isEn ? '30 Days' : '30 Jours'}</div>
-                                    <div class="mono" style="font-weight:800;font-size:1.05rem;color:#fff">$${planMeta.monthly}</div>
-                                </button>
-                                <button type="button" class="sg-cycle-opt ${currentCycle === 'yearly' ? 'active' : ''}" data-pp-cycle="yearly">
-                                    <div class="small" style="color:#FDE047;font-weight:700">${isEn ? '1 Year -25%' : '1 An -25%'}</div>
-                                    <div class="mono" style="font-weight:800;font-size:1.05rem;color:#fff">$${planMeta.yearly}</div>
-                                </button>
+                            <!-- Résumé montant -->
+                            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09)">
+                                <span class="muted small">${esc(periodTxt)}</span>
+                                <span class="mono" style="font-size:1.25rem;font-weight:800;color:${tier === 'vip' ? '#FDE047' : '#fff'}">${amount} USD</span>
                             </div>
 
                             <!-- Avertissement MP Discord Ouverts -->
