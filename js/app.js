@@ -6246,6 +6246,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             ['voicelogs', '🔊', isEn ? 'Dashboard: Voice & 6-Flow Logs' : 'Panel : Vocaux & Logs 6 Flux'],
             ['welcome', '👋', isEn ? 'Dashboard: Welcome HD & Roles' : 'Panel : Cartes Bienvenue & Rôles'],
             ['community', '🏆', isEn ? 'Dashboard: Community & RolePanel' : 'Panel : Communauté & RolePanel'],
+            ['premium_config', '👑', isEn ? 'Dashboard: Premium, VIP & PayPal' : 'Panel : Premium, VIP & PayPal'],
             ['announce', '📢', isEn ? 'Dashboard: Embeds, Polls & Giveaways' : 'Panel : Annonces, Sondages & Giveaways']
         ].map(([tid, icon, title]) => ({
             icon,
@@ -6851,6 +6852,17 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             card.style.setProperty('--mx', `${Math.round(e.clientX - rect.left)}px`);
             card.style.setProperty('--my', `${Math.round(e.clientY - rect.top)}px`);
         }, { passive: true });
+
+        // Scroll-to-Top flottant
+        const scrollBtn = $('sg-scroll-top');
+        if (scrollBtn) {
+            window.addEventListener('scroll', () => {
+                scrollBtn.classList.toggle('hidden', window.scrollY < 320);
+            }, { passive: true });
+            scrollBtn.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
 
         router();
     }

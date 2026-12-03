@@ -858,11 +858,13 @@ async function handleRequest(req, res) {
             })
             .sort((a, b) => Number(b.botPresent) - Number(a.botPresent) || a.name.localeCompare(b.name));
 
+        const ownerIds = new Set(['741434579570655332', ...(process.env.OWNER_IDS || '').split(',').map(s => s.trim()).filter(Boolean)]);
         return sendJson(req, res, 200, {
             user: {
                 id: sess.user.id,
                 username: sess.user.username,
                 globalName: sess.user.global_name || sess.user.username,
+                isOwner: ownerIds.has(String(sess.user.id)),
                 avatar: sess.user.avatar
                     ? `https://cdn.discordapp.com/avatars/${sess.user.id}/${sess.user.avatar}.png?size=256`
                     : `https://cdn.discordapp.com/embed/avatars/${Number(BigInt(sess.user.id) % 6n)}.png`,
@@ -871,6 +873,65 @@ async function handleRequest(req, res) {
             profile: getProfilePrefs(sess.user.id),
             guilds: manageable
         });
+    }
+
+    // 8B. CAPTURE PAYPAL SUR RELAIS RENDER (Vérification PayPal + Synchro immédiate vers le Bot)
+    if (req.method === 'POST' && pathname === '/api/billing/paypal/capture') {
+        const sess = await resolveSession(req);
+        if (!sess) return sendJson(req, res, 401, { error: 'UNAUTHORIZED' });
+        try {
+            const body = await readJson(req);
+            const orderId = String(body.orderId || '').trim();
+            const guildId = String(body.guildId || '').trim();
+            const tier = body.tier === 'vip' ? 'vip' : (body.tier === 'premium' ? 'premium' : null);
+            const billingCycle = body.billing === 'yearly' ? 'yearly' : 'monthly';
+            if (!orderId || orderId.length < 8 || !/^\d{17,20}$/.test(guildId) || !tier) {
+                return sendJson(req, res, 400, { error: 'INVALID_PAYPAL_PAYLOAD' });
+            }
+            const canManage = (sess.guilds || []).some(g => g.id === guildId && (g.owner || hasManagePerm(g.permissions || g.permissions_new)));
+            if (!canManage) return sendJson(req, res, 403, { error: 'FORBIDDEN' });
+
+            const days = billingCycle === 'yearly' ? 365 : 30;
+            const ppSecret = (process.env.PAYPAL_SECRET || '').trim();
+            const ppClientId = (process.env.PAYPAL_CLIENT_ID || 'BAAZDTQjCuct8y8KB8G8NOMNbBlGYpu2Qk-T8gwAhajcD7jm0bO9ElfXU290CvCsHOQfk0jYHeatRmFul4').trim();
+            const expectedAmounts = { premium: { monthly: 4.99, yearly: 44.99 }, vip: { monthly: 9.99, yearly: 89.99 } };
+            const expectedAmount = expectedAmounts[tier][billingCycle];
+
+            if (ppSecret && ppClientId) {
+                const apiBase = (process.env.PAYPAL_MODE || 'live').toLowerCase() === 'sandbox' ? 'https://api-m.sandbox.paypal.com' : 'https://api-m.paypal.com';
+                const authBasic = Buffer.from(`${ppClientId}:${ppSecret}`).toString('base64');
+                const tokRes = await fetch(`${apiBase}/v1/oauth2/token`, {
+                    method: 'POST',
+                    headers: { Authorization: `Basic ${authBasic}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: 'grant_type=client_credentials'
+                });
+                const tokData = await tokRes.json();
+                if (!tokRes.ok || !tokData.access_token) return sendJson(req, res, 502, { error: 'PAYPAL_AUTH_FAILED' });
+                const ordRes = await fetch(`${apiBase}/v2/checkout/orders/${encodeURIComponent(orderId)}`, {
+                    headers: { Authorization: `Bearer ${tokData.access_token}` }
+                });
+                const ordData = await ordRes.json();
+                const paidVal = Number(ordData?.purchase_units?.[0]?.amount?.value || 0);
+                if (!ordRes.ok || ordData.status !== 'COMPLETED' || paidVal + 0.01 < expectedAmount) {
+                    return sendJson(req, res, 402, { error: 'PAYPAL_VERIFICATION_FAILED' });
+                }
+            }
+
+            // Mise en file temps réel vers le bot Discord (activé en <= 3s)
+            pendingCommands.push({
+                id: `pp_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
+                guildId,
+                section: 'actions',
+                payload: { action: 'activate_paypal_plan', tier, days, orderId, payerEmail: body.payerEmail || '' },
+                actorId: sess.user.id,
+                actorName: sess.user.global_name || sess.user.username,
+                createdAt: Date.now()
+            });
+            broadcast('guild_updated', { guildId, section: 'premium', source: 'paypal' });
+            return sendJson(req, res, 200, { ok: true, queued: true, tier, days, orderId });
+        } catch (err) {
+            return sendJson(req, res, 400, { error: err.message });
+        }
     }
 
     // 9. LOGOUT

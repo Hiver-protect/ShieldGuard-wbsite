@@ -4613,3 +4613,56 @@ html[data-theme="frost"] .guild-card {
     font-weight: 700;
     padding: 0 2px;
 }
+
+/* Global Footer & Scroll-to-Top (v6.9) */
+.sg-footer {
+    margin-top: 56px;
+    padding: 22px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(9, 9, 11, 0.55);
+    backdrop-filter: blur(12px);
+    font-size: 0.84rem;
+    color: var(--muted, #94a3b8);
+}
+.sg-footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+.sg-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.sg-footer-links a {
+    color: var(--muted, #94a3b8);
+    text-decoration: none;
+    transition: color 0.18s ease;
+}
+.sg-footer-links a:hover {
+    color: #fff;
+}
+.sg-scroll-top {
+    position: fixed;
+    right: 22px;
+    bottom: 24px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(15, 23, 42, 0.88);
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    z-index: 90;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(10px);
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+.sg-scroll-top:hover {
+    transform: translateY(-3px);
+    background: var(--accent, #ED4245);
+}

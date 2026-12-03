@@ -4,9 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ShieldGuard — Sécurité Discord 24/7 & Dashboard Temps Réel</title>
+    <title>ShieldGuard v6.9 — Sécurité Discord 24/7, Musique HD & Dashboard Temps Réel</title>
     <meta name="description"
-        content="ShieldGuard v6.0 : Protection Anti-Raid & Anti-Nuke 24/7, Quarantaine, Tickets Pro Studio, Backups, Vocaux Privés, Logs 6 Catégories et Dashboard Web Temps Réel.">
+        content="ShieldGuard v6.9 : Protection Anti-Raid & Anti-Nuke 24/7, Auto-Modération IA, 15 Playlists Master (300 hits), Tickets Pro Studio, Backups Cloud, Vocaux Privés & Dashboard Web Temps Réel.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="ShieldGuard v6.9 — Sécurité Discord 24/7 & Dashboard Temps Réel">
+    <meta property="og:description" content="Anti-Raid 24/7, Auto-Mod IA, 15 Playlists Master (300 vrais hits YouTube/Spotify), Tickets Pro Studio, Économie, Logs 6 Flux & Dashboard Web Temps Réel.">
+    <meta property="og:image" content="assets/logo.png">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#09090B">
     <link rel="icon" type="image/png" href="assets/logo.png">
     <link rel="apple-touch-icon" href="assets/logo.png">
@@ -15,7 +20,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css?v=6.8">
+    <link rel="stylesheet" href="css/styles.css?v=6.9">
 </head>
 
 <body>
@@ -36,7 +41,7 @@
                 </div>
                 <div class="brand-text">
                     <span class="brand-name">ShieldGuard</span>
-                    <span class="brand-badge">v6.0</span>
+                    <span class="brand-badge">v6.9</span>
                 </div>
             </a>
 
@@ -94,6 +99,26 @@
 
     <!-- Main Dynamic SPA Root -->
     <main id="app-root" class="app-root"></main>
+
+    <!-- Global Architectural Footer -->
+    <footer class="sg-footer">
+        <div class="container sg-footer-inner">
+            <div style="display:flex;align-items:center;gap:10px">
+                <img src="assets/logo.png" alt="ShieldGuard" style="width:26px;height:26px;border-radius:7px">
+                <span><strong>ShieldGuard v6.9</strong> • Suite Sécurité & Musique Discord 24/7</span>
+            </div>
+            <div class="sg-footer-links">
+                <a href="#home">Accueil</a>
+                <a href="#commands">52 Commandes</a>
+                <a href="#status">Statut Live</a>
+                <a href="#premium">👑 Premium & VIP</a>
+                <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener">Support Discord</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating Scroll-to-Top Button -->
+    <button type="button" id="sg-scroll-top" class="sg-scroll-top hidden" aria-label="Remonter en haut" title="Remonter en haut">↑</button>
 
     <!-- Floating Unsaved Changes Bar -->
     <div class="save-bar hidden" id="save-bar">
@@ -158,9 +183,9 @@
     <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
     <!-- Scripts -->
-    <script src="js/config.js?v=6.8"></script>
-    <script src="js/api.js?v=6.8"></script>
-    <script src="js/app.js?v=6.8"></script>
+    <script src="js/config.js?v=6.9"></script>
+    <script src="js/api.js?v=6.9"></script>
+    <script src="js/app.js?v=6.9"></script>
 </body>
 
 </html>

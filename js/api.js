@@ -107,10 +107,19 @@ window.ShieldGuardAPI = (() => {
         if (tok) headers.Authorization = `Bearer ${tok}`;
         if (dTok) headers['X-Discord-Token'] = dTok;
 
-        const res = await fetch(`${base}${path}`, { ...options, headers });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.message || data.error || `HTTP ${res.status}`);
-        return data;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), options.timeoutMs || 15000);
+        try {
+            const res = await fetch(`${base}${path}`, { ...options, headers, signal: ctrl.signal });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.message || data.error || `HTTP ${res.status}`);
+            return data;
+        } catch (err) {
+            if (err.name === 'AbortError') throw new Error('Le serveur met trop de temps à répondre (réveil Render en cours, réessayez).');
+            throw err;
+        } finally {
+            clearTimeout(timer);
+        }
     }
 
     /**
@@ -255,6 +264,13 @@ window.ShieldGuardAPI = (() => {
         pollTimer = setInterval(() => {
             if (currentStats.source !== 'sse') fetchSnapshotFallback();
         }, 15000);
+
+        if (!window._sgOnlineBound) {
+            window._sgOnlineBound = true;
+            window.addEventListener('online', () => {
+                connectRealtime();
+            });
+        }
     }
 
     // ==========================================
