@@ -8,6 +8,9 @@ window.SHIELDGUARD_CONFIG = {
     VERSION: '6.0.0',
     SUPPORT_URL: 'https://discord.gg/xzFhXQU9WR',
     DEFAULT_INVITE_URL: 'https://discord.gg/xzFhXQU9WR',
+    PAYPAL_EMAIL: 'jdp8532@gmail.com',
+    PAYPAL_CLIENT_ID: 'BAAZDTQjCuct8y8KB8G8NOMNbBlGYpu2Qk-T8gwAhajcD7jm0bO9ElfXU290CvCsHOQfk0jYHeatRmFul4',
+    PAYPAL_CURRENCY: 'USD',
     // ID public de votre application Discord (Portail Développeur Discord -> General Information -> Application ID)
     // Auto-détecté aussi en temps réel dès que le bot est synchronisé avec Render !
     DISCORD_CLIENT_ID: '',
