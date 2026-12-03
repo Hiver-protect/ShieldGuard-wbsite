@@ -597,7 +597,21 @@
             else openConnectModal();
         });
 
-        updateLiveTelemetryUI(API.getStats());
+        $('btn-apply-custom-api')?.addEventListener('click', () => {
+            const val = ($('sg-custom-api-input')?.value || '').trim().replace(/\/+$/, '');
+            if (!val || !/^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(val)) {
+                return toast(isEn ? 'Invalid URL (ex: https://... or http://ip:3000)' : 'URL invalide (ex: https://... ou http://ip:3000)', 'error');
+            }
+            localStorage.setItem('sg_custom_api_url', val);
+            toast('🛰️ API mise à jour — Reconnexion...');
+            setTimeout(() => window.location.reload(), 500);
+        });
+        $('btn-reset-custom-api')?.addEventListener('click', () => {
+            localStorage.removeItem('sg_custom_api_url');
+            toast('↺ URL par défaut restaurée');
+            setTimeout(() => window.location.reload(), 400);
+        });
+                updateLiveTelemetryUI(API.getStats());
 
         // Révélation progressive au scroll
         const io = new IntersectionObserver((entries) => {
@@ -707,10 +721,39 @@
                         `).join('')}
                     </div>
                 </div>
-            </div>
+                <div class="card" style="margin-top:20px;border-color:rgba(88,101,242,0.35)">
+                    <div class="card-header">
+                        <h3 class="card-title">🛰️ ${isEn ? 'Real-Time API Relay & Hosting Mode' : 'Relais API Temps Réel & Hébergement'}</h3>
+                        <span class="badge ${s.source === 'sse' ? 'badge-success' : 'badge-warning'}">${s.source === 'sse' ? '⚡ SSE LIVE' : '📦 GITHUB SNAPSHOT'}</span>
+                    </div>
+                    <p class="muted small" style="margin:0 0 12px">
+                        ${isEn
+                            ? 'Frontend hosted free on GitHub Pages (100 GB/mo). Sync optimized with Delta MD5 + Gzip (-95% bandwidth). If Render is suspended, enter your direct Bot API URL or a new relay URL below:'
+                            : 'Site hébergé gratuitement sur GitHub Pages (100 Go/mois). Synchro optimisée Delta MD5 + Gzip (-95% bande passante). Si votre relais Render est suspendu (limite 5 Go), connectez directement l\'URL de votre Bot ou d\'un autre hébergeur ci-dessous :'}
+                    </p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                        <input type="url" id="sg-custom-api-input" class="input mono" style="flex:1;min-width:240px" value="${esc(API.getApiUrl() || '')}" placeholder="https://mon-relais.koyeb.app ou http://ip-bot:3000">
+                        <button type="button" class="btn btn-primary btn-sm" id="btn-apply-custom-api">🔌 ${isEn ? 'Connect API' : 'Connecter'}</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-custom-api">↺ ${isEn ? 'Default' : 'Défaut'}</button>
+                    </div>
+                </div>            </div>
         `;
 
-        updateLiveTelemetryUI(API.getStats());
+        $('btn-apply-custom-api')?.addEventListener('click', () => {
+            const val = ($('sg-custom-api-input')?.value || '').trim().replace(/\/+$/, '');
+            if (!val || !/^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(val)) {
+                return toast(isEn ? 'Invalid URL (ex: https://... or http://ip:3000)' : 'URL invalide (ex: https://... ou http://ip:3000)', 'error');
+            }
+            localStorage.setItem('sg_custom_api_url', val);
+            toast('🛰️ API mise à jour — Reconnexion...');
+            setTimeout(() => window.location.reload(), 500);
+        });
+        $('btn-reset-custom-api')?.addEventListener('click', () => {
+            localStorage.removeItem('sg_custom_api_url');
+            toast('↺ URL par défaut restaurée');
+            setTimeout(() => window.location.reload(), 400);
+        });
+                updateLiveTelemetryUI(API.getStats());
         API.getRecentBotUpdates().then(updates => {
             const feed = $('status-updates-feed');
             if (!feed) return;
@@ -1269,6 +1312,7 @@
     function startGuildLiveSync(guildId) {
         stopGuildLiveSync();
         guildLiveTimer = setInterval(async () => {
+            if (document.hidden) return;
             if (!window.location.hash.startsWith(`#dashboard/${guildId}`)) {
                 stopGuildLiveSync();
                 return;
@@ -1300,7 +1344,7 @@
                     window.scrollTo(0, sy);
                 }
             } catch { /* silent background sync */ }
-        }, 6000);
+        }, 15000);
     }
 
     async function renderDashboard(guildId) {
@@ -3080,6 +3124,7 @@
 
             if (window._sgMusicPollTimer) clearInterval(window._sgMusicPollTimer);
             window._sgMusicPollTimer = setInterval(async () => {
+                if (document.hidden) return;
                 if (activeTab !== 'music' || !activeGuildId) {
                     clearInterval(window._sgMusicPollTimer);
                     window._sgMusicPollTimer = null;
@@ -3098,7 +3143,7 @@
                         window.scrollTo(0, sy);
                     }
                 } catch {}
-            }, 4000);
+            }, 8000);
 
             let musicRefreshTimer = null;
             const sendMusic = async (payload, msg) => {
@@ -6299,7 +6344,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
                                 <span class="muted small">⚡ Exemples :</span>
                                 <button type="button" class="pill" data-ar-tpl="!support|Besoin d'aide {user} ? Ouvre un ticket dans #support !" style="padding:2px 8px;font-size:0.7rem">!support</button>
-                                <button type="button" class="pill" data-ar-tpl="!site|🌐 Panel Web de {server} : https://shieldguard-wbsite.onrender.com" style="padding:2px 8px;font-size:0.7rem">!site</button>
+                                <button type="button" class="pill" data-ar-tpl="!site|🌐 Panel Web de {server} : https://hiver-protect.github.io/ShieldGuard-wbsite" style="padding:2px 8px;font-size:0.7rem">!site</button>
                                 <button type="button" class="pill" data-ar-tpl="!regles|📜 Merci de respecter les règles de {server}, {user} !" style="padding:2px 8px;font-size:0.7rem">!regles</button>
                             </div>
                             <div class="two-col" style="gap:8px;margin-bottom:8px">
