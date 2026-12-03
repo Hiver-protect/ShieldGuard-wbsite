@@ -1,6 +1,6 @@
 /**
  * @file app.js
- * @description Application SPA complète ShieldGuard v6.0 : Accueil Temps Réel, Explorateur 35 Commandes, Profil Utilisateur & Dashboard Multi-Serveurs.
+ * @description Application SPA complète ShieldGuard v7.0 : Accueil Temps Réel, Explorateur 35 Commandes, Profil Utilisateur & Dashboard Multi-Serveurs.
  */
 
 (() => {
@@ -281,7 +281,7 @@
 
         const srvCount = Number(s.servers || 9);
         const memCount = Number(s.members || 160);
-        const cmdCount = Number(s.commands || 51);
+        const cmdCount = Number(s.commands || 52);
         const pingVal = Number(s.ping || 65);
 
         $('app-root').innerHTML = `
@@ -292,7 +292,7 @@
                     </div>
                     <div class="hero-eyebrow">
                         <span class="pulse-dot"></span>
-                        <span>ShieldGuard v6.0 • ${isEn ? 'All-in-One Discord Security & Real-Time Dashboard' : 'Suite Discord Tout-en-Un & Dashboard Temps Réel'}</span>
+                        <span>ShieldGuard v7.0 • ${isEn ? 'All-in-One Discord Security & Real-Time Dashboard' : 'Suite Discord Tout-en-Un & Dashboard Temps Réel'}</span>
                     </div>
                     <h1 class="hero-title">${isEn ? 'Protect, Automate & Elevate your Discord ' : 'Protégez, Automatisez & Pilotez votre Discord '}<span class="gradient-text">${isEn ? 'in Real Time.' : 'en Temps Réel.'}</span></h1>
                     <p class="hero-desc">
@@ -308,7 +308,7 @@
                             ➕ ${isEn ? 'Add ShieldGuard' : 'Inviter le Bot'}
                         </a>
                         <a href="#premium" class="btn btn-secondary btn-lg" style="border-color:rgba(245,196,67,0.4);color:#FDE047">
-                            👑 ${isEn ? 'Premium & VIP' : 'Premium & VIP'}
+                            👑 ${isEn ? 'Premium & VIP (-25%)' : 'Premium & VIP (-25%)'}
                         </a>
                     </div>
                     <div class="hero-trust">
@@ -425,7 +425,7 @@
                         <div class="brand" style="margin-bottom:10px">
                             <div class="brand-logo brand-logo-img" style="width:34px;height:34px"><img src="assets/logo.png" alt="ShieldGuard"></div>
                             <span class="brand-name">ShieldGuard</span>
-                            <span class="brand-badge">v6.0</span>
+                            <span class="brand-badge">v7.0</span>
                         </div>
                         <p class="muted small" style="margin:0;line-height:1.6;max-width:300px">
                             ${isEn ? 'Next-generation Discord protection, Pro Ticketing, HD Music, Economy & Real-Time Web Dashboard.' : 'Protection Discord nouvelle génération, Tickets Pro, Musique HD, Économie & Dashboard Web Temps Réel.'}
@@ -454,7 +454,7 @@
                 </div>
                 <div class="footer-bottom">
                     <span>© ${new Date().getFullYear()} ShieldGuard Core Security. ${isEn ? 'All rights reserved.' : 'Tous droits réservés.'}</span>
-                    <span class="mono">ShieldGuard v6.0 • ${cmdCount} Commands • 24/7</span>
+                    <span class="mono">ShieldGuard v7.0 • ${cmdCount} Commands • 24/7</span>
                 </div>
             </footer>
         `;
@@ -620,7 +620,9 @@
             ['🏰 ServerGuard Rollback Engine', isEn ? 'Channels, categories & roles guard' : 'Auto-restauration salons & rôles'],
             ['🎫 Tickets Pro Studio V3', isEn ? '6 themes, live simulator & transcripts' : '6 thèmes pro, simulateur & archives'],
             ['💰 Economy, Role Shop & Voice XP', isEn ? 'Custom currency, shop, AFK voice & HD Rank PNG' : 'Devise custom, boutique, vocal AFK & Carte Rang PNG'],
-            ['🎵 Music HD, 12 Playlists & Radios', isEn ? 'YouTube HD (yt-dlp), custom playlists & 10 live radios' : 'YouTube HD, 12 playlists vérifiées, custom & 10 radios'],
+            ['🎵 Studio Musique HD 48kHz (100% Complets)', isEn ? 'YouTube/Spotify/SoundCloud full tracks, 15 Master Playlists (300 hits) & 10 radios' : 'YouTube/Spotify/SoundCloud 100% complets, 15 Playlists Master (300 hits) & 10 radios'],
+            ['🧠 Auto-Modération IA v7.0', isEn ? 'Real-time anti-evasion, phishing detector & repeat escalation' : 'Anti-évasion, détecteur phishing & escalade automatique'],
+            ['🌍 Global Banlist & Scanner VIP', isEn ? 'Cross-server raider banlist & instant member security audit' : 'Liste noire inter-serveurs & scanner de membres en 1 clic'],
             ['🎨 HD 16:9 Welcome & Rank Cards', isEn ? '6 AAA PNG styles rendered via @napi-rs/canvas' : '6 styles PNG AAA générés via @napi-rs/canvas'],
             ['🔊 TempVoice Join-to-Create', isEn ? 'Private rooms & 10-button hub' : 'Salons privés auto & 10 boutons'],
             ['📜 6-Category Advanced Logger', isEn ? 'Messages, Members, Voice, Mod, Server, Security' : '6 flux dédiés temps réel'],
@@ -680,7 +682,7 @@
                     <div class="card">
                         <div class="card-header">
                             <h3 class="card-title">⚡ ${isEn ? 'Latest Live Bot Deployments' : 'Derniers Déploiements du Bot'}</h3>
-                            <span class="badge badge-info">v6.0</span>
+                            <span class="badge badge-info">v7.0</span>
                         </div>
                         <div class="updates-feed" id="status-updates-feed">
                             <div class="muted small">${isEn ? 'Loading live updates...' : 'Chargement...'}</div>
@@ -690,7 +692,7 @@
 
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title">🧩 ${isEn ? 'Core Subsystems Health (10 Engines)' : 'État des 10 Moteurs ShieldGuard'}</h3>
+                        <h3 class="card-title">🧩 ${isEn ? 'Core Subsystems Health (12 Engines)' : 'État des 12 Moteurs ShieldGuard v7.0'}</h3>
                         <span class="mono small muted"><strong id="stat-commands">${s.commands || 56}</strong> cmd • <strong id="stat-events">${s.events || 25}</strong> events</span>
                     </div>
                     <div class="status-matrix">
@@ -792,7 +794,7 @@
                             <span class="badge badge-success">🟢 ${isEn ? 'LIVE BOT SYNC' : 'SYNCHRO BOT EN DIRECT'}</span>
                             <span class="badge badge-info">${commands.length} cmd • ${totalSubs} sub</span>
                         </div>
-                        <p class="muted" style="margin:0">${isEn ? `All ${commands.length} live bilingual ShieldGuard v6.0 commands synced directly from Discord. Click any command or subcommand to copy.` : `Les ${commands.length} commandes bilingues ShieldGuard v6.0 synchronisées en direct depuis votre bot. Cliquez pour copier en 1 clic.`}</p>
+                        <p class="muted" style="margin:0">${isEn ? `All ${commands.length} live bilingual ShieldGuard v7.0 commands synced directly from Discord. Click any command or subcommand to copy.` : `Les ${commands.length} commandes bilingues ShieldGuard v7.0 synchronisées en direct depuis votre bot. Cliquez pour copier en 1 clic.`}</p>
                     </div>
                     <button class="btn btn-secondary btn-sm" id="btn-cmd-refresh">🔄 ${isEn ? 'Refresh Live' : 'Actualiser en direct'}</button>
                 </div>
@@ -4103,7 +4105,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             `;
             $('cfg-export')?.addEventListener('click', () => {
                 const payload = {
-                    app: 'ShieldGuard', version: '6.0', exportedAt: new Date().toISOString(),
+                    app: 'ShieldGuard', version: '7.0', exportedAt: new Date().toISOString(),
                     guildName: d.guild.name, config: d.config, welcome: d.welcome, tickets: d.tickets, autoResponder: d.autoResponder
                 };
                 const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
