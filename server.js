@@ -884,17 +884,23 @@ async function handleRequest(req, res) {
             const orderId = String(body.orderId || '').trim();
             const guildId = String(body.guildId || '').trim();
             const tier = body.tier === 'vip' ? 'vip' : (body.tier === 'premium' ? 'premium' : null);
-            const billingCycle = body.billing === 'yearly' ? 'yearly' : 'monthly';
-            if (!orderId || orderId.length < 8 || !/^\d{17,20}$/.test(guildId) || !tier) {
+            const billingCycle = ['weekly', 'monthly', 'yearly'].includes(body.billing) ? body.billing : 'monthly';
+            const hasGuild = /^\d{17,20}$/.test(guildId);
+            if (!orderId || orderId.length < 8 || !tier) {
                 return sendJson(req, res, 400, { error: 'INVALID_PAYPAL_PAYLOAD' });
             }
-            const canManage = (sess.guilds || []).some(g => g.id === guildId && (g.owner || hasManagePerm(g.permissions || g.permissions_new)));
-            if (!canManage) return sendJson(req, res, 403, { error: 'FORBIDDEN' });
+            if (hasGuild) {
+                const canManage = (sess.guilds || []).some(g => g.id === guildId && (g.owner || hasManagePerm(g.permissions || g.permissions_new)));
+                if (!canManage) return sendJson(req, res, 403, { error: 'FORBIDDEN' });
+            }
 
-            const days = billingCycle === 'yearly' ? 365 : 30;
+            const days = billingCycle === 'yearly' ? 365 : (billingCycle === 'weekly' ? 7 : 30);
             const ppSecret = (process.env.PAYPAL_SECRET || '').trim();
             const ppClientId = (process.env.PAYPAL_CLIENT_ID || 'BAAZDTQjCuct8y8KB8G8NOMNbBlGYpu2Qk-T8gwAhajcD7jm0bO9ElfXU290CvCsHOQfk0jYHeatRmFul4').trim();
-            const expectedAmounts = { premium: { monthly: 4.99, yearly: 44.99 }, vip: { monthly: 9.99, yearly: 89.99 } };
+            const expectedAmounts = {
+                premium: { weekly: 3.00, monthly: 4.99, yearly: 44.99 },
+                vip: { weekly: 5.99, monthly: 9.99, yearly: 89.99 }
+            };
             const expectedAmount = expectedAmounts[tier][billingCycle];
 
             if (ppSecret && ppClientId) {
@@ -917,18 +923,33 @@ async function handleRequest(req, res) {
                 }
             }
 
-            // Mise en file temps réel vers le bot Discord (activé en <= 3s)
-            pendingCommands.push({
-                id: `pp_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
-                guildId,
-                section: 'actions',
-                payload: { action: 'activate_paypal_plan', tier, days, orderId, payerEmail: body.payerEmail || '' },
-                actorId: sess.user.id,
-                actorName: sess.user.global_name || sess.user.username,
-                createdAt: Date.now()
-            });
-            broadcast('guild_updated', { guildId, section: 'premium', source: 'paypal' });
-            return sendJson(req, res, 200, { ok: true, queued: true, tier, days, orderId });
+            let generatedKey = null;
+            if (hasGuild && body.asKeyOnly !== true) {
+                pendingCommands.push({
+                    id: `pp_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
+                    guildId,
+                    section: 'actions',
+                    payload: { action: 'activate_paypal_plan', tier, days, orderId, payerEmail: body.payerEmail || '' },
+                    actorId: sess.user.id,
+                    actorName: sess.user.global_name || sess.user.username,
+                    createdAt: Date.now()
+                });
+                broadcast('guild_updated', { guildId, section: 'premium', source: 'paypal' });
+            } else {
+                const prefix = tier === 'vip' ? 'SG-VIP' : 'SG-PREM';
+                generatedKey = `${prefix}-${crypto.randomBytes(2).toString('hex').toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+                const targetGuildId = Array.from(liveBotGuilds.keys())[0] || '000000000000000000';
+                pendingCommands.push({
+                    id: `ppk_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
+                    guildId: targetGuildId,
+                    section: 'actions',
+                    payload: { action: 'register_license_key', key: generatedKey, tier, days },
+                    actorId: sess.user.id,
+                    actorName: sess.user.global_name || sess.user.username,
+                    createdAt: Date.now()
+                });
+            }
+            return sendJson(req, res, 200, { ok: true, queued: true, tier, days, orderId, generatedKey });
         } catch (err) {
             return sendJson(req, res, 400, { error: err.message });
         }

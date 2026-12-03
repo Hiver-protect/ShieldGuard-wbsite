@@ -3538,10 +3538,11 @@
                         <a href="#premium" class="btn btn-secondary btn-sm">👑 ${isEn ? 'View Plans' : 'Voir les Offres'}</a>
                     </div>
                     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);align-items:center">
-                        <input type="text" id="prem-license-key" class="input mono" style="max-width:300px" placeholder="SG-PREM-XXXX-XXXX-XXXX ou SG-VIP-...">
+                        <input type="text" id="prem-license-key" class="input mono" style="max-width:260px" placeholder="SG-PREM-XXXX-XXXX-XXXX">
                         <button type="button" class="btn btn-primary btn-sm" id="btn-redeem-key">🔑 ${isEn ? 'Activate Key' : 'Activer la Clé'}</button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="btn-dash-paypal-prem" style="border-color:rgba(237,66,69,0.5)">💳 ${isEn ? 'Buy Premium (4.99$)' : 'Payer Premium (4.99$)'}</button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="btn-dash-paypal-vip" style="border-color:rgba(245,196,67,0.55);color:#FDE047">👑 ${isEn ? 'Buy VIP (9.99$)' : 'Payer VIP Elite (9.99$)'}</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-dash-paypal-7d" style="border-color:rgba(74,222,128,0.5);color:#4ADE80">🔑 ${isEn ? '7-Day Key ($3)' : 'Clé 7 Jours (3$)'}</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-dash-paypal-prem" style="border-color:rgba(237,66,69,0.5)">💳 ${isEn ? 'Premium ($4.99)' : 'Premium (4.99$)'}</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-dash-paypal-vip" style="border-color:rgba(245,196,67,0.55);color:#FDE047">👑 ${isEn ? 'VIP ($9.99)' : 'VIP Elite (9.99$)'}</button>
                     </div>
                 </div>
 
@@ -3813,6 +3814,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     renderDashboardFrame();
                 } catch (err) { toast(err.message, 'error'); }
             });
+            $('btn-dash-paypal-7d')?.addEventListener('click', () => openPayPalCheckoutModal('premium', 'weekly', activeGuildId));
             $('btn-dash-paypal-prem')?.addEventListener('click', () => openPayPalCheckoutModal('premium', 'monthly', activeGuildId));
             $('btn-dash-paypal-vip')?.addEventListener('click', () => openPayPalCheckoutModal('vip', 'monthly', activeGuildId));
             $('btn-save-prem-cfg')?.addEventListener('click', async () => {
@@ -6504,19 +6506,20 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         ];
 
         const draw = () => {
-            const pPrice = billing === 'yearly' ? '44.99$' : '4.99$';
-            const vPrice = billing === 'yearly' ? '89.99$' : '9.99$';
-            const perLbl = billing === 'yearly' ? (isEn ? '/ year' : '/ an') : (isEn ? '/ month' : '/ mois');
+            const pPrice = billing === 'yearly' ? '44.99$' : (billing === 'weekly' ? '3.00$' : '4.99$');
+            const vPrice = billing === 'yearly' ? '89.99$' : (billing === 'weekly' ? '5.99$' : '9.99$');
+            const perLbl = billing === 'yearly' ? (isEn ? '/ year' : '/ an') : (billing === 'weekly' ? (isEn ? '/ 7 days' : '/ 7 jours') : (isEn ? '/ month' : '/ mois'));
 
             root.innerHTML = `
                 <div class="container">
                     <section class="prem-hero">
-                        <div class="prem-soon-pill">⏳ ${isEn ? 'COMING SOON — EARLY ACCESS OPENING SOON' : 'COMING SOON — BIENTÔT DISPONIBLE'}</div>
+                        <div class="prem-soon-pill">⚡ ${isEn ? 'PAYPAL & CARD LIVE — INSTANT ACTIVATION & 7-DAY KEY ($3)' : 'PAIEMENT PAYPAL / CARTE ACTIF — CLÉ 7 JOURS À 3$ & ACTIVATION INSTANTANÉE'}</div>
                         <h1 class="prem-title">${isEn ? 'Unlock ShieldGuard Premium & VIP Elite' : 'Passez au Niveau Supérieur : Premium & VIP'}</h1>
                         <p class="prem-sub">${isEn
-                            ? 'Exclusive next-generation AI defense, custom bot branding, Hi-Fi DSP audio, private webhooks and cloud automation — coming soon.'
-                            : 'Des fonctionnalités exclusives nouvelle génération : Modération IA, Bot 100% Personnalisé, Audio Hi-Fi DSP, Backups Auto et API FiveM/Roblox — bientôt disponibles.'}</p>
+                            ? 'Try Premium for 7 days with a $3 license key, or upgrade monthly/yearly with instant PayPal & Card checkout.'
+                            : 'Testez Premium pendant 7 jours avec une clé à 3$, ou passez au mensuel/annuel avec paiement sécurisé PayPal & Carte Bancaire.'}</p>
                         <div class="prem-billing-toggle">
+                            <button type="button" class="prem-bill-btn ${billing === 'weekly' ? 'active' : ''}" data-bill="weekly">🔑 ${isEn ? '7-Day Key' : 'Clé 7 Jours'} <span style="color:#4ADE80;margin-left:4px">3$</span></button>
                             <button type="button" class="prem-bill-btn ${billing === 'monthly' ? 'active' : ''}" data-bill="monthly">${isEn ? 'Monthly' : 'Mensuel'}</button>
                             <button type="button" class="prem-bill-btn ${billing === 'yearly' ? 'active' : ''}" data-bill="yearly">${isEn ? 'Yearly' : 'Annuel'} <span style="color:#4ADE80;margin-left:4px">-25%</span></button>
                         </div>
@@ -6565,7 +6568,10 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                                 <li><span>📄</span><span>Transcripts Tickets HTML Cloud Illimités</span></li>
                                 <li><span>🎨</span><span>Cartes Bienvenue & Rang Animées (GIF Custom)</span></li>
                             </ul>
-                            <button type="button" class="btn btn-primary btn-full" data-open-paypal="premium">💳 ${isEn ? 'Pay with PayPal / Card' : 'Payer avec PayPal / Carte'} (${pPrice})</button>
+                            <div style="display:flex;flex-direction:column;gap:8px">
+                                <button type="button" class="btn btn-primary btn-full" data-open-paypal="premium">💳 ${isEn ? 'Pay with PayPal / Card' : 'Payer avec PayPal / Carte'} (${pPrice})</button>
+                                <button type="button" class="btn btn-secondary btn-full" data-open-paypal-7d="premium" style="border-color:rgba(74,222,128,0.45);color:#4ADE80">🔑 ${isEn ? 'Buy 7-Day License Key — $3.00' : 'Acheter une Clé 7 Jours — 3.00$'}</button>
+                            </div>
                         </div>
 
                         <!-- VIP ELITE -->
@@ -6699,6 +6705,11 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     openPayPalCheckoutModal(tier, billing, activeGuildId);
                 });
             });
+            root.querySelectorAll('[data-open-paypal-7d]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    openPayPalCheckoutModal('premium', 'weekly', activeGuildId);
+                });
+            });
             $('btn-vip-waitlist')?.addEventListener('click', () => {
                 localStorage.setItem('sg_vip_waitlist', '1');
                 const btn = $('btn-vip-waitlist');
@@ -6738,12 +6749,12 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         const botGuilds = (session.guilds || []).filter(g => g.botPresent || g.botInGuild);
         const allGuilds = botGuilds.length ? botGuilds : (session.guilds || []);
         let selectedGuild = preselectedGuildId || allGuilds[0]?.id || '';
-        let currentCycle = billingCycle === 'yearly' ? 'yearly' : 'monthly';
+        let currentCycle = ['weekly', 'monthly', 'yearly'].includes(billingCycle) ? billingCycle : 'monthly';
         let payTab = 'paypal'; // 'paypal' | 'key'
 
         const prices = {
-            premium: { monthly: '4.99', yearly: '44.99', label: '⚡ ShieldGuard Premium', accent: '#ED4245' },
-            vip: { monthly: '9.99', yearly: '89.99', label: '👑 ShieldGuard VIP Elite', accent: '#F5C443' }
+            premium: { weekly: '3.00', monthly: '4.99', yearly: '44.99', label: '⚡ ShieldGuard Premium', accent: '#ED4245' },
+            vip: { weekly: '5.99', monthly: '9.99', yearly: '89.99', label: '👑 ShieldGuard VIP Elite', accent: '#F5C443' }
         };
         const planMeta = prices[tier] || prices.premium;
         const cachedBilling = API.getCachedStats?.()?.billing || {};
@@ -6762,7 +6773,11 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
 
         const renderModalContent = async () => {
             const amount = planMeta[currentCycle];
-            const periodTxt = currentCycle === 'yearly' ? (isEn ? '1 Year (365 days • -25%)' : '1 An (365 jours • -25%)') : (isEn ? '1 Month (30 days)' : '1 Mois (30 jours)');
+            const periodTxt = currentCycle === 'yearly'
+                ? (isEn ? '1 Year (365 days • -25%)' : '1 An (365 jours • -25%)')
+                : (currentCycle === 'weekly'
+                    ? (isEn ? '7-Day Pass / License Key' : 'Clé / Pass 7 Jours')
+                    : (isEn ? '1 Month (30 days)' : '1 Mois (30 jours)'));
             const fallbackDirectUrl = `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(ppEmail)}&item_name=${encodeURIComponent(`${planMeta.label} (${periodTxt})`)}&amount=${encodeURIComponent(amount)}&currency_code=USD`;
 
             modal.innerHTML = `
@@ -6799,15 +6814,19 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         </div>
 
                         ${payTab === 'paypal' ? `
-                            <!-- Billing Cycle Switcher -->
+                            <!-- Billing Cycle Switcher (7d Key / Monthly / Yearly) -->
                             <div class="sg-cycle-grid">
+                                <button type="button" class="sg-cycle-opt ${currentCycle === 'weekly' ? 'active' : ''}" data-pp-cycle="weekly">
+                                    <div class="small" style="color:#4ADE80;font-weight:700">🔑 ${isEn ? '7 Days' : '7 Jours'}</div>
+                                    <div class="mono" style="font-weight:800;font-size:1.05rem;color:#fff">$${planMeta.weekly}</div>
+                                </button>
                                 <button type="button" class="sg-cycle-opt ${currentCycle === 'monthly' ? 'active' : ''}" data-pp-cycle="monthly">
-                                    <div class="small muted">${isEn ? 'Monthly (30d)' : 'Mensuel (30j)'}</div>
-                                    <div class="mono" style="font-weight:800;font-size:1.1rem;color:#fff">$${planMeta.monthly}</div>
+                                    <div class="small muted">${isEn ? '30 Days' : '30 Jours'}</div>
+                                    <div class="mono" style="font-weight:800;font-size:1.05rem;color:#fff">$${planMeta.monthly}</div>
                                 </button>
                                 <button type="button" class="sg-cycle-opt ${currentCycle === 'yearly' ? 'active' : ''}" data-pp-cycle="yearly">
-                                    <div class="small" style="color:#4ADE80;font-weight:700">${isEn ? 'Yearly (-25%)' : 'Annuel (-25%)'}</div>
-                                    <div class="mono" style="font-weight:800;font-size:1.1rem;color:#fff">$${planMeta.yearly}</div>
+                                    <div class="small" style="color:#FDE047;font-weight:700">${isEn ? '1 Year -25%' : '1 An -25%'}</div>
+                                    <div class="mono" style="font-weight:800;font-size:1.05rem;color:#fff">$${planMeta.yearly}</div>
                                 </button>
                             </div>
 

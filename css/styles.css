@@ -4681,8 +4681,8 @@ html[data-theme="frost"] .guild-card {
 }
 .sg-cycle-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
 }
 .sg-cycle-opt {
     padding: 10px 12px;
