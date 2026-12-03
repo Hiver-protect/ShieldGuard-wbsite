@@ -3712,6 +3712,33 @@ Headers: { "Content-Type": "application/json", "X-API-Key": "${esc(pc.privateApi
 Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500 }</pre>
                 </div>
 
+                <!-- BILLING HISTORY & RECEIPTS -->
+                <div class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+                        <div>
+                            <h3 style="margin:0;font-size:1.05rem">🧾 ${isEn ? 'Billing History & Receipts' : 'Historique des Paiements & Reçus'}</h3>
+                            <p class="muted small" style="margin:4px 0 0">${isEn ? 'All verified PayPal orders & activations for this server.' : 'Toutes les commandes PayPal vérifiées et activations enregistrées sur ce serveur.'}</p>
+                        </div>
+                        <span class="badge badge-info">${(pc.billingHistory || []).length} ${isEn ? 'order(s)' : 'commande(s)'}</span>
+                    </div>
+                    ${(pc.billingHistory || []).length ? `
+                        <div style="display:grid;gap:8px">
+                            ${pc.billingHistory.map(o => `
+                                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07)">
+                                    <div>
+                                        <div style="font-weight:700">${o.tier === 'vip' ? '👑 VIP Elite' : '⚡ Premium'} <span class="muted small">(${o.billingCycle === 'yearly' ? (isEn ? 'Yearly' : 'Annuel') : (isEn ? 'Monthly' : 'Mensuel')})</span></div>
+                                        <div class="muted small mono">Ref: ${esc(o.orderId)} • ${new Date(o.at).toLocaleDateString(isEn ? 'en-US' : 'fr-FR')}</div>
+                                    </div>
+                                    <div style="display:flex;align-items:center;gap:8px">
+                                        <span class="mono" style="font-weight:800;color:#4ADE80">$${esc(o.amount)} ${esc(o.currency || 'USD')}</span>
+                                        <span class="badge badge-success">✅ ${isEn ? 'Active' : 'Payé'}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : `<p class="muted small" style="margin:0">${isEn ? 'No PayPal receipts recorded yet for this server.' : 'Aucun reçu PayPal enregistré pour le moment sur ce serveur.'}</p>`}
+                </div>
+
                 <div style="display:flex;justify-content:flex-end">
                     <button type="button" class="btn btn-success" id="btn-save-prem-cfg" ${!isPrem ? 'disabled' : ''}>💾 ${isEn ? 'Save Premium & VIP Settings' : 'Enregistrer la Configuration Premium & VIP'}</button>
                 </div>
@@ -6521,6 +6548,29 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         </table>
                     </div>
 
+                    <!-- FAQ ABONNEMENTS & PAIEMENTS -->
+                    <section style="margin-top:34px;margin-bottom:26px">
+                        <div class="section-head" style="margin-bottom:14px">
+                            <div>
+                                <h2 style="margin:0 0 4px">❓ ${isEn ? 'Subscriptions & Payments FAQ' : 'Questions Fréquentes — Abonnements & Paiements'}</h2>
+                                <div class="muted small">${isEn ? 'Everything you need to know about PayPal, Card payments and instant activation.' : 'Tout savoir sur le paiement sécurisé PayPal, la carte bancaire et l\'activation instantanée.'}</div>
+                            </div>
+                        </div>
+                        <div class="grid-2" style="gap:12px">
+                            ${[
+                                [isEn ? '⚡ How fast is activation?' : '⚡ En combien de temps mon serveur est activé ?', isEn ? 'Activation is 100% automatic in under 3 seconds right after PayPal confirmation, with an official Discord DM receipt.' : 'L\'activation est 100 % automatique en moins de 3 secondes dès la validation PayPal, accompagnée d\'un reçu officiel par MP Discord.'],
+                                [isEn ? '💳 Can I pay by Card without a PayPal account?' : '💳 Puis-je payer par Carte Bancaire sans compte PayPal ?', isEn ? 'Yes! PayPal Smart Checkout accepts Visa, Mastercard & Debit cards directly without creating a PayPal account.' : 'Oui ! PayPal Smart Checkout accepte directement Visa, Mastercard et cartes de débit, même sans compte PayPal.'],
+                                [isEn ? '🔒 Are there hidden recurring charges?' : '🔒 Y a-t-il des prélèvements cachés ?', isEn ? 'Never. You pay once for 30 days or 365 days and can renew whenever you want from your Dashboard.' : 'Jamais. Vous payez uniquement pour la durée choisie (30 jours ou 365 jours) et prolongez librement quand vous le souhaitez.'],
+                                [isEn ? '🔑 How do license keys work?' : '🔑 Comment utiliser une clé de licence ?', isEn ? 'Enter your key (SG-PREM-... or SG-VIP-...) in the checkout modal, in Dashboard → Premium & VIP, or via /premium activate on Discord.' : 'Entrez votre clé (SG-PREM-... ou SG-VIP-...) dans la fenêtre de paiement, dans Dashboard → Premium & VIP ou via /premium activate sur Discord.']
+                            ].map(([q, a]) => `
+                                <details class="sg-faq-item">
+                                    <summary>${q}</summary>
+                                    <p class="muted small" style="margin:8px 0 0;line-height:1.55">${a}</p>
+                                </details>
+                            `).join('')}
+                        </div>
+                    </section>
+
                     <!-- EARLY VIP WAITLIST BANNER -->
                     <section class="prem-waitlist-banner">
                         <div style="max-width:580px">
@@ -6586,19 +6636,18 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         }
         const botGuilds = (session.guilds || []).filter(g => g.botPresent || g.botInGuild);
         const allGuilds = botGuilds.length ? botGuilds : (session.guilds || []);
-        const selectedGuild = preselectedGuildId || allGuilds[0]?.id || '';
+        let selectedGuild = preselectedGuildId || allGuilds[0]?.id || '';
+        let currentCycle = billingCycle === 'yearly' ? 'yearly' : 'monthly';
+        let payTab = 'paypal'; // 'paypal' | 'key'
+
         const prices = {
-            premium: { monthly: '4.99', yearly: '44.99', label: '⚡ ShieldGuard Premium' },
-            vip: { monthly: '9.99', yearly: '89.99', label: '👑 ShieldGuard VIP Elite' }
+            premium: { monthly: '4.99', yearly: '44.99', label: '⚡ ShieldGuard Premium', accent: '#ED4245' },
+            vip: { monthly: '9.99', yearly: '89.99', label: '👑 ShieldGuard VIP Elite', accent: '#F5C443' }
         };
         const planMeta = prices[tier] || prices.premium;
-        const amount = planMeta[billingCycle === 'yearly' ? 'yearly' : 'monthly'];
-        const periodTxt = billingCycle === 'yearly' ? (isEn ? '1 Year (365 days)' : '1 An (365 jours)') : (isEn ? '1 Month (30 days)' : '1 Mois (30 jours)');
-
         const cachedBilling = API.getCachedStats?.()?.billing || {};
         const clientId = cachedBilling.paypalClientId || CFG.PAYPAL_CLIENT_ID || '';
         const ppEmail = cachedBilling.paypalEmail || CFG.PAYPAL_EMAIL || 'jdp8532@gmail.com';
-        const fallbackDirectUrl = `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(ppEmail)}&item_name=${encodeURIComponent(`${planMeta.label} (${periodTxt})`)}&amount=${encodeURIComponent(amount)}&currency_code=USD`;
 
         $('sg-paypal-modal')?.remove();
         const modal = document.createElement('div');
@@ -6606,115 +6655,176 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         modal.className = 'modal-backdrop';
         modal.setAttribute('role', 'dialog');
         modal.setAttribute('aria-modal', 'true');
-        modal.innerHTML = `
-            <div class="modal-card" style="max-width:460px;width:94%">
-                <div class="modal-header">
-                    <h3 style="margin:0;font-size:1.1rem">${esc(planMeta.label)}</h3>
-                    <button type="button" class="modal-close" id="close-paypal-modal">&times;</button>
-                </div>
-                <div class="modal-body" style="display:flex;flex-direction:column;gap:14px">
-                    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09)">
-                        <div>
-                            <div style="font-weight:700">${esc(planMeta.label)}</div>
-                            <div class="muted small">${esc(periodTxt)} • ${isEn ? 'Instant Activation' : 'Activation Instantanée'}</div>
-                        </div>
-                        <div class="mono" style="font-size:1.35rem;font-weight:800;color:${tier === 'vip' ? '#FDE047' : '#fff'}">$${amount} USD</div>
-                    </div>
-
-                    <div>
-                        <label class="label">🖥️ ${isEn ? 'Discord Server to Upgrade' : 'Serveur Discord à activer'}</label>
-                        <select id="pp-guild-select" class="select">
-                            ${allGuilds.length ? allGuilds.map(g => `<option value="${esc(g.id)}" ${g.id === selectedGuild ? 'selected' : ''}>${esc(g.name)}${(g.botPresent || g.botInGuild) ? '' : ' (Bot non présent)'}</option>`).join('') : `<option value="">${isEn ? 'No manageable server found' : 'Aucun serveur administrable trouvé'}</option>`}
-                        </select>
-                    </div>
-
-                    <div id="sg-paypal-buttons" style="min-height:48px;display:flex;flex-direction:column;justify-content:center">
-                        <div class="muted small" style="text-align:center">⏳ ${isEn ? 'Loading secure PayPal Smart Buttons...' : 'Chargement sécurisé des boutons PayPal...'}</div>
-                    </div>
-
-                    <div style="text-align:center;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08)">
-                        <a href="${esc(fallbackDirectUrl)}" target="_blank" rel="noopener" class="muted small" style="color:#60a5fa;text-decoration:none">
-                            🔗 ${isEn ? 'Buttons blocked? Open Direct PayPal Checkout →' : 'Boutons bloqués ? Ouvrir PayPal Direct →'}
-                        </a>
-                    </div>
-                </div>
-            </div>
-        `;
         document.body.appendChild(modal);
         const closeModal = () => modal.remove();
-        $('close-paypal-modal')?.addEventListener('click', closeModal);
         modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
-        if (!clientId) {
-            const box = $('sg-paypal-buttons');
-            if (box) box.innerHTML = `<a href="${esc(fallbackDirectUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-full">💳 ${isEn ? 'Pay via PayPal' : 'Payer via PayPal'} ($${amount})</a>`;
-            return;
-        }
+        const renderModalContent = async () => {
+            const amount = planMeta[currentCycle];
+            const periodTxt = currentCycle === 'yearly' ? (isEn ? '1 Year (365 days • -25%)' : '1 An (365 jours • -25%)') : (isEn ? '1 Month (30 days)' : '1 Mois (30 jours)');
+            const fallbackDirectUrl = `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(ppEmail)}&item_name=${encodeURIComponent(`${planMeta.label} (${periodTxt})`)}&amount=${encodeURIComponent(amount)}&currency_code=USD`;
 
-        try {
-            const paypal = await loadPayPalSdk(clientId, CFG.PAYPAL_CURRENCY || 'USD');
-            const box = $('sg-paypal-buttons');
-            if (!box) return;
-            box.innerHTML = '';
-            paypal.Buttons({
-                style: { layout: 'vertical', color: tier === 'vip' ? 'gold' : 'blue', shape: 'rect', label: 'paypal' },
-                createOrder: (_data, actions) => {
-                    const targetGuildId = $('pp-guild-select')?.value;
-                    if (!targetGuildId) {
-                        toast(isEn ? 'Select a Discord server first.' : 'Sélectionnez un serveur Discord.', 'error');
-                        return Promise.reject(new Error('No guild selected'));
-                    }
-                    return actions.order.create({
-                        purchase_units: [{
-                            description: `${planMeta.label} (${periodTxt}) — Guild ${targetGuildId}`,
-                            custom_id: `${targetGuildId}:${tier}:${billingCycle}`,
-                            amount: { currency_code: 'USD', value: amount }
-                        }]
-                    });
-                },
-                onApprove: async (data, actions) => {
-                    const targetGuildId = $('pp-guild-select')?.value;
+            modal.innerHTML = `
+                <div class="modal-card sg-checkout-card" style="max-width:490px;width:95%;border-color:${tier === 'vip' ? 'rgba(245,196,67,0.45)' : 'rgba(237,66,69,0.42)'}">
+                    <div class="modal-header" style="padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.08)">
+                        <div>
+                            <h3 style="margin:0;font-size:1.12rem;color:${tier === 'vip' ? '#FDE047' : '#fff'}">${esc(planMeta.label)}</h3>
+                            <div class="muted small">${isEn ? 'Secure Checkout & Instant Server Activation' : 'Paiement Sécurisé & Activation Instantanée'}</div>
+                        </div>
+                        <button type="button" class="modal-close" id="close-paypal-modal">&times;</button>
+                    </div>
+                    <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;padding-top:14px">
+                        <!-- 3-Step Trust Strip -->
+                        <div class="sg-trust-steps">
+                            <span><strong>1.</strong> ${isEn ? 'Server' : 'Serveur'}</span>
+                            <span>→</span>
+                            <span><strong>2.</strong> PayPal / Carte</span>
+                            <span>→</span>
+                            <span><strong>3.</strong> ⚡ ${isEn ? 'Instant' : 'Instantané'}</span>
+                        </div>
+
+                        <!-- Server Selector -->
+                        <div>
+                            <label class="label">🖥️ ${isEn ? 'Discord Server to Upgrade' : 'Serveur Discord à activer'}</label>
+                            <select id="pp-guild-select" class="select">
+                                ${allGuilds.length ? allGuilds.map(g => `<option value="${esc(g.id)}" ${g.id === selectedGuild ? 'selected' : ''}>${esc(g.name)}${(g.botPresent || g.botInGuild) ? '' : ' (Bot non présent)'}</option>`).join('') : `<option value="">${isEn ? 'No manageable server found' : 'Aucun serveur administrable trouvé'}</option>`}
+                            </select>
+                        </div>
+
+                        <!-- Payment Method Tabs -->
+                        <div class="pill-group" style="width:100%;display:grid;grid-template-columns:1fr 1fr">
+                            <button type="button" class="pill ${payTab === 'paypal' ? 'active' : ''}" data-pp-tab="paypal">💳 PayPal / Carte</button>
+                            <button type="button" class="pill ${payTab === 'key' ? 'active' : ''}" data-pp-tab="key">🔑 ${isEn ? 'License Key' : 'Clé de Licence'}</button>
+                        </div>
+
+                        ${payTab === 'paypal' ? `
+                            <!-- Billing Cycle Switcher -->
+                            <div class="sg-cycle-grid">
+                                <button type="button" class="sg-cycle-opt ${currentCycle === 'monthly' ? 'active' : ''}" data-pp-cycle="monthly">
+                                    <div class="small muted">${isEn ? 'Monthly (30d)' : 'Mensuel (30j)'}</div>
+                                    <div class="mono" style="font-weight:800;font-size:1.1rem;color:#fff">$${planMeta.monthly}</div>
+                                </button>
+                                <button type="button" class="sg-cycle-opt ${currentCycle === 'yearly' ? 'active' : ''}" data-pp-cycle="yearly">
+                                    <div class="small" style="color:#4ADE80;font-weight:700">${isEn ? 'Yearly (-25%)' : 'Annuel (-25%)'}</div>
+                                    <div class="mono" style="font-weight:800;font-size:1.1rem;color:#fff">$${planMeta.yearly}</div>
+                                </button>
+                            </div>
+
+                            <div id="sg-paypal-buttons" style="min-height:52px;display:flex;flex-direction:column;justify-content:center">
+                                <div class="muted small" style="text-align:center">⏳ ${isEn ? 'Loading official PayPal Smart Buttons...' : 'Chargement des boutons sécurisés PayPal...'}</div>
+                            </div>
+
+                            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);font-size:0.75rem" class="muted">
+                                <span>🔒 TLS • Sans prélèvement caché</span>
+                                <a href="${esc(fallbackDirectUrl)}" target="_blank" rel="noopener" style="color:#60a5fa;text-decoration:none">🔗 PayPal Direct →</a>
+                            </div>
+                        ` : `
+                            <div style="display:flex;flex-direction:column;gap:10px">
+                                <p class="muted small" style="margin:0">${isEn ? 'Already have a ShieldGuard license key? Redeem it immediately on the selected server.' : 'Vous avez déjà une clé ShieldGuard ? Activez-la immédiatement sur le serveur sélectionné.'}</p>
+                                <input type="text" id="pp-modal-key-input" class="input mono" placeholder="SG-PREM-XXXX-XXXX-XXXX ou SG-VIP-...">
+                                <button type="button" class="btn btn-primary btn-full" id="btn-pp-modal-redeem">🔑 ${isEn ? 'Activate Instantly' : 'Activer Instantanément'}</button>
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+
+            $('close-paypal-modal')?.addEventListener('click', closeModal);
+            $('pp-guild-select')?.addEventListener('change', (e) => { selectedGuild = e.target.value; });
+            modal.querySelectorAll('[data-pp-tab]').forEach(b => {
+                b.addEventListener('click', () => { payTab = b.getAttribute('data-pp-tab'); renderModalContent(); });
+            });
+            modal.querySelectorAll('[data-pp-cycle]').forEach(b => {
+                b.addEventListener('click', () => { currentCycle = b.getAttribute('data-pp-cycle'); renderModalContent(); });
+            });
+
+            if (payTab === 'key') {
+                $('btn-pp-modal-redeem')?.addEventListener('click', async () => {
+                    const key = $('pp-modal-key-input')?.value.trim();
+                    if (!selectedGuild) return toast(isEn ? 'Select a server.' : 'Sélectionnez un serveur.', 'error');
+                    if (!key) return toast(isEn ? 'Enter a license key.' : 'Entrez une clé de licence.', 'error');
                     try {
-                        const details = await actions.order.capture();
-                        const tok = localStorage.getItem('sg_auth_token') || '';
-                        const capRes = await fetch(`${CFG.API_URL}/api/billing/paypal/capture`, {
-                            method: 'POST',
-                            credentials: 'include',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                ...(tok ? { Authorization: `Bearer ${tok}` } : {})
-                            },
-                            body: JSON.stringify({
-                                orderId: details.id || data.orderID,
-                                guildId: targetGuildId,
-                                tier,
-                                billing: billingCycle,
-                                payerEmail: details?.payer?.email_address || ''
-                            })
-                        });
-                        const capJson = await capRes.json();
-                        if (!capRes.ok) throw new Error(capJson.message || capJson.error || 'Erreur activation');
+                        await API.saveGuildSection(selectedGuild, 'actions', { action: 'redeem_license_key', key });
                         closeModal();
-                        toast(isEn ? `🎉 ${planMeta.label} activated instantly!` : `🎉 ${planMeta.label} activé instantanément sur votre serveur !`);
+                        toast(isEn ? '🎉 License activated!' : '🎉 Abonnement activé avec succès !');
                         activeTab = 'premium_config';
-                        window.location.hash = `#dashboard/${targetGuildId}`;
-                    } catch (err) {
-                        toast(err.message, 'error');
-                    }
-                },
-                onError: (err) => {
-                    toast(isEn ? `PayPal error: ${err?.message || 'Payment cancelled'}` : `Erreur PayPal : ${err?.message || 'Paiement interrompu'}`, 'error');
-                }
-            }).render('#sg-paypal-buttons');
-        } catch (err) {
-            const box = $('sg-paypal-buttons');
-            if (box) {
-                box.innerHTML = `
-                    <div class="muted small" style="text-align:center;margin-bottom:8px">${esc(err.message)}</div>
-                    <a href="${esc(fallbackDirectUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-full">💳 ${isEn ? 'Pay via PayPal Direct' : 'Payer via PayPal Direct'} ($${amount} USD)</a>
-                `;
+                        window.location.hash = `#dashboard/${selectedGuild}`;
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+                return;
             }
-        }
+
+            if (!clientId) {
+                const box = $('sg-paypal-buttons');
+                if (box) box.innerHTML = `<a href="${esc(fallbackDirectUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-full">💳 ${isEn ? 'Pay via PayPal' : 'Payer via PayPal'} ($${amount})</a>`;
+                return;
+            }
+
+            try {
+                const paypal = await loadPayPalSdk(clientId, CFG.PAYPAL_CURRENCY || 'USD');
+                const box = $('sg-paypal-buttons');
+                if (!box) return;
+                box.innerHTML = '';
+                paypal.Buttons({
+                    style: { layout: 'vertical', color: tier === 'vip' ? 'gold' : 'blue', shape: 'rect', label: 'paypal', height: 42 },
+                    createOrder: (_data, actions) => {
+                        if (!selectedGuild) {
+                            toast(isEn ? 'Select a Discord server first.' : 'Sélectionnez un serveur Discord.', 'error');
+                            return Promise.reject(new Error('No guild selected'));
+                        }
+                        return actions.order.create({
+                            purchase_units: [{
+                                description: `${planMeta.label} (${periodTxt}) — Guild ${selectedGuild}`,
+                                custom_id: `${selectedGuild}:${tier}:${currentCycle}`,
+                                amount: { currency_code: 'USD', value: amount }
+                            }]
+                        });
+                    },
+                    onApprove: async (data, actions) => {
+                        try {
+                            const details = await actions.order.capture();
+                            const tok = localStorage.getItem('sg_auth_token') || '';
+                            const capRes = await fetch(`${CFG.API_URL}/api/billing/paypal/capture`, {
+                                method: 'POST',
+                                credentials: 'include',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    ...(tok ? { Authorization: `Bearer ${tok}` } : {})
+                                },
+                                body: JSON.stringify({
+                                    orderId: details.id || data.orderID,
+                                    guildId: selectedGuild,
+                                    tier,
+                                    billing: currentCycle,
+                                    payerEmail: details?.payer?.email_address || ''
+                                })
+                            });
+                            const capJson = await capRes.json();
+                            if (!capRes.ok) throw new Error(capJson.message || capJson.error || 'Erreur activation');
+                            closeModal();
+                            toast(isEn ? `🎉 ${planMeta.label} activated! Check your Discord DMs for your receipt.` : `🎉 ${planMeta.label} activé ! Votre reçu officiel a été envoyé en MP Discord.`);
+                            activeTab = 'premium_config';
+                            window.location.hash = `#dashboard/${selectedGuild}`;
+                        } catch (err) {
+                            toast(err.message, 'error');
+                        }
+                    },
+                    onError: (err) => {
+                        toast(isEn ? `PayPal error: ${err?.message || 'Payment cancelled'}` : `Erreur PayPal : ${err?.message || 'Paiement interrompu'}`, 'error');
+                    }
+                }).render('#sg-paypal-buttons');
+            } catch (err) {
+                const box = $('sg-paypal-buttons');
+                if (box) {
+                    box.innerHTML = `
+                        <div class="muted small" style="text-align:center;margin-bottom:8px">${esc(err.message)}</div>
+                        <a href="${esc(fallbackDirectUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-full">💳 ${isEn ? 'Pay via PayPal Direct' : 'Payer via PayPal Direct'} ($${amount} USD)</a>
+                    `;
+                }
+            }
+        };
+
+        await renderModalContent();
     }
 
     // ==========================================

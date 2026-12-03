@@ -4666,3 +4666,54 @@ html[data-theme="frost"] .guild-card {
     transform: translateY(-3px);
     background: var(--accent, #ED4245);
 }
+
+/* Clean PayPal Checkout & Billing FAQ (v7.0) */
+.sg-trust-steps {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.78rem;
+    color: #cbd5e1;
+}
+.sg-cycle-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.sg-cycle-opt {
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.03);
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+.sg-cycle-opt:hover {
+    border-color: rgba(255, 255, 255, 0.28);
+    transform: translateY(-1px);
+}
+.sg-cycle-opt.active {
+    border-color: var(--accent, #ED4245);
+    background: rgba(var(--accent-rgb, 237, 66, 69), 0.14);
+}
+.sg-faq-item {
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.sg-faq-item summary {
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: #f8fafc;
+    cursor: pointer;
+    list-style: none;
+}
+.sg-faq-item summary::-webkit-details-marker {
+    display: none;
+}
