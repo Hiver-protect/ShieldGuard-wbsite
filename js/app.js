@@ -1012,12 +1012,52 @@
                             </div>
                         </div>
 
+                        <!-- ABONNEMENT COMPTE & SLOTS MULTI-SERVEURS -->
+                        ${(() => {
+                            const accSub = session.accountSubscription || { tier: 'starter', maxServers: 1, assignedGuilds: [], expiresAt: null };
+                            const isAccPrem = accSub.tier === 'premium' || accSub.tier === 'vip';
+                            const isAccVip = accSub.tier === 'vip';
+                            const used = (accSub.assignedGuilds || []).length;
+                            const max = accSub.maxServers || (isAccVip ? 10 : (isAccPrem ? 3 : 1));
+                            const expLbl = accSub.expiresAt ? new Date(accSub.expiresAt).toLocaleDateString(isEn ? 'en-US' : 'fr-FR') : (isAccPrem ? '♾️ À vie' : (isEn ? 'Free' : 'Gratuit'));
+                            return `
+                                <div class="card" style="margin-bottom:16px;padding:14px 16px;border-color:${isAccVip ? 'rgba(245,196,67,0.45)' : (isAccPrem ? 'rgba(237,66,69,0.42)' : 'rgba(255,255,255,0.08)')}">
+                                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+                                        <div>
+                                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                                                <strong style="font-size:1rem;color:${isAccVip ? '#FDE047' : '#fff'}">${isAccVip ? '👑 Compte VIP Elite' : (isAccPrem ? '⚡ Compte Premium' : '🛡️ Compte Starter')}</strong>
+                                                ${isAccPrem
+                                                    ? `<span class="badge badge-success">${used} / ${max} ${isEn ? 'servers active' : 'serveur(s) activé(s)'}</span><span class="muted small">• ${isEn ? 'Expires' : 'Expire'} : ${esc(expLbl)}</span>`
+                                                    : `<span class="badge badge-info">${isEn ? 'Pay once for your account, pick up to 3 or 10 servers' : 'Payez pour votre compte, activez jusqu\'à 3 ou 10 serveurs'}</span>`
+                                                }
+                                            </div>
+                                            <div class="muted small" style="margin-top:4px">
+                                                ${isAccPrem
+                                                    ? (isEn ? 'Click "Activate on this server" on any server below to assign or transfer your slots anytime.' : 'Cliquez sur « Activer sur ce serveur » ci-dessous pour choisir ou transférer vos serveurs à tout moment.')
+                                                    : (isEn ? 'Upgrade your Discord account and choose which servers get Premium/VIP features in 1 click.' : 'Améliorez votre compte Discord puis choisissez librement quels serveurs profitent de Premium / VIP en 1 clic.')
+                                                }
+                                            </div>
+                                        </div>
+                                        <div style="display:flex;gap:8px;flex-wrap:wrap">
+                                            <button type="button" class="btn btn-secondary btn-sm" id="btn-prof-buy-7d" style="border-color:rgba(74,222,128,0.5);color:#4ADE80">🔑 ${isEn ? '7-Day Key ($3)' : 'Clé 7 Jours (3$)'}</button>
+                                            <button type="button" class="btn btn-primary btn-sm" id="btn-prof-buy-prem">⚡ ${isAccPrem ? (isEn ? 'Extend Account' : 'Prolonger') : 'Premium (3 serv.)'}</button>
+                                            ${!isAccVip ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-prof-buy-vip" style="border-color:rgba(245,196,67,0.5);color:#FDE047">👑 VIP (10 serv.)</button>` : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        })()}
+
                         <div class="guild-grid">
                             ${filteredGuilds.map(g => {
                                 const initials = g.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
                                 const isPinned = pinned.has(g.id);
+                                const accSub = session.accountSubscription || { tier: 'starter', maxServers: 1, assignedGuilds: [] };
+                                const isAccPrem = accSub.tier === 'premium' || accSub.tier === 'vip';
+                                const isAssigned = (accSub.assignedGuilds || []).includes(g.id);
+                                const slotsFull = (accSub.assignedGuilds || []).length >= (accSub.maxServers || 1);
                                 return `
-                                    <div class="guild-card">
+                                    <div class="guild-card" style="${isAssigned ? 'border-color:rgba(245,196,67,0.45)' : ''}">
                                         <div class="guild-head">
                                             <div class="guild-icon-wrap">
                                                 <div class="guild-icon">
@@ -1026,7 +1066,7 @@
                                                 <span class="guild-status-dot ${g.botPresent ? 'online' : 'offline'}"></span>
                                             </div>
                                             <div style="flex:1;min-width:0">
-                                                <div style="font-weight:700;font-size:0.96rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.name)}</div>
+                                                <div style="font-weight:700;font-size:0.96rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.name)} ${isAssigned ? `<span class="badge badge-warn" style="font-size:0.62rem;margin-left:4px">${accSub.tier === 'vip' ? '👑 VIP' : '⚡ PREM'}</span>` : ''}</div>
                                                 <div class="muted small">
                                                     ${g.botPresent ? `👥 ${(g.memberCount || 0).toLocaleString()} ${isEn ? 'members' : 'membres'}` : (isEn ? 'ShieldGuard not added yet' : 'ShieldGuard non présent')}
                                                 </div>
@@ -1040,12 +1080,19 @@
                                                 <span class="mono small" style="font-weight:700;color:#fff">${g.securityScore ?? 0}%</span>
                                             </div>
                                         ` : ''}
-                                        <div class="guild-card-foot">
+                                        <div class="guild-card-foot" style="flex-wrap:wrap;gap:6px">
                                             <span class="badge ${g.botPresent ? 'badge-success' : 'badge-warning'}">${g.botPresent ? (isEn ? '🟢 ACTIVE' : '🟢 ACTIF') : (isEn ? '➕ SETUP' : '➕ INVITER')}</span>
-                                            ${g.botPresent
-                                                ? `<a href="#dashboard/${esc(g.id)}" class="btn btn-primary btn-sm">⚙️ ${isEn ? 'Manage' : 'Gérer'}</a>`
-                                                : `<a href="${esc(g.inviteUrl || CFG.DEFAULT_INVITE_URL)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">➕ ${isEn ? 'Invite Bot' : 'Inviter'}</a>`
-                                            }
+                                            <div style="display:flex;gap:6px;margin-left:auto">
+                                                ${g.botPresent && isAccPrem ? `
+                                                    <button type="button" class="btn ${isAssigned ? 'btn-secondary' : 'btn-success'} btn-sm" data-slot-guild="${esc(g.id)}" data-slot-active="${isAssigned ? 'false' : 'true'}" ${!isAssigned && slotsFull ? 'disabled' : ''}>
+                                                        ${isAssigned ? '✕ Retirer' : (slotsFull ? '🔒 Plein' : (accSub.tier === 'vip' ? '👑 Activer VIP' : '⚡ Activer Prem'))}
+                                                    </button>
+                                                ` : ''}
+                                                ${g.botPresent
+                                                    ? `<a href="#dashboard/${esc(g.id)}" class="btn btn-primary btn-sm">⚙️ ${isEn ? 'Manage' : 'Gérer'}</a>`
+                                                    : `<a href="${esc(g.inviteUrl || CFG.DEFAULT_INVITE_URL)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">➕ ${isEn ? 'Invite Bot' : 'Inviter'}</a>`
+                                                }
+                                            </div>
                                         </div>
                                     </div>
                                 `;
@@ -1068,6 +1115,36 @@
                 } catch {}
             }, 3500);
         }
+
+        $('btn-prof-buy-7d')?.addEventListener('click', () => openPayPalCheckoutModal('premium', 'weekly', null));
+        $('btn-prof-buy-prem')?.addEventListener('click', () => openPayPalCheckoutModal('premium', 'monthly', null));
+        $('btn-prof-buy-vip')?.addEventListener('click', () => openPayPalCheckoutModal('vip', 'monthly', null));
+
+        document.querySelectorAll('[data-slot-guild]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const guildId = btn.getAttribute('data-slot-guild');
+                const active = btn.getAttribute('data-slot-active') === 'true';
+                try {
+                    const tok = localStorage.getItem('sg_auth_token') || '';
+                    const dTok = localStorage.getItem('sg_discord_access_token') || '';
+                    const res = await fetch(`${CFG.API_URL}/api/account/assign-guild`, {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            ...(tok ? { Authorization: `Bearer ${tok}` } : {}),
+                            ...(dTok ? { 'X-Discord-Token': dTok } : {})
+                        },
+                        body: JSON.stringify({ guildId, active })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Erreur slot serveur');
+                    session.accountSubscription = data.accountSubscription;
+                    toast(active ? '⚡ Abonnement activé sur ce serveur !' : '🔄 Slot libéré ! Vous pouvez l\'attribuer à un autre serveur.');
+                    renderProfile();
+                } catch (err) { toast(err.message, 'error'); }
+            });
+        });
 
         $('btn-toggle-studio')?.addEventListener('click', () => {
             const panel = $('profile-studio-panel');
@@ -6896,10 +6973,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 paypal.Buttons({
                     style: { layout: 'vertical', color: tier === 'vip' ? 'gold' : 'blue', shape: 'rect', label: 'paypal', height: 42 },
                     createOrder: (_data, actions) => {
-                        if (!selectedGuild) {
-                            toast(isEn ? 'Select a Discord server first.' : 'Sélectionnez un serveur Discord.', 'error');
-                            return Promise.reject(new Error('No guild selected'));
-                        }
+                        // Abonnement lie au compte utilisateur (serveur initial optionnel)
                         return actions.order.create({
                             purchase_units: [{
                                 description: `${planMeta.label} (${periodTxt}) — Guild ${selectedGuild}`,
@@ -6931,8 +7005,8 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             if (!capRes.ok) throw new Error(capJson.message || capJson.error || 'Erreur activation');
                             closeModal();
                             toast(isEn ? `🎉 ${planMeta.label} activated! Check your Discord DMs for your receipt.` : `🎉 ${planMeta.label} activé ! Votre reçu officiel a été envoyé en MP Discord.`);
-                            activeTab = 'premium_config';
-                            window.location.hash = `#dashboard/${selectedGuild}`;
+                            if (capJson.accountSubscription) session.accountSubscription = capJson.accountSubscription;
+                            if (selectedGuild) { activeTab = 'premium_config'; window.location.hash = `#dashboard/${selectedGuild}`; } else { window.location.hash = '#profile'; }
                         } catch (err) {
                             toast(err.message, 'error');
                         }

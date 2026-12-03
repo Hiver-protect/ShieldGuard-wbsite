@@ -858,6 +858,19 @@ async function handleRequest(req, res) {
             })
             .sort((a, b) => Number(b.botPresent) - Number(a.botPresent) || a.name.localeCompare(b.name));
 
+        const USER_SUBS_PATH = path.join(DATA_DIR, 'user_subs.json');
+        const loadUserSubs = () => {
+            try { return fs.existsSync(USER_SUBS_PATH) ? JSON.parse(fs.readFileSync(USER_SUBS_PATH, 'utf8') || '{}') : {}; } catch { return {}; }
+        };
+        const getRenderUserSub = (uid) => {
+            const all = loadUserSubs();
+            const r = all[String(uid)];
+            if (!r || !['premium', 'vip'].includes(r.tier)) return { tier: 'starter', maxServers: 1, assignedGuilds: [], expiresAt: null };
+            if (r.expiresAt && Date.now() > r.expiresAt) return { tier: 'starter', maxServers: 1, assignedGuilds: [], expiresAt: null };
+            const maxServers = r.tier === 'vip' ? 10 : 3;
+            return { tier: r.tier, maxServers, assignedGuilds: Array.isArray(r.assignedGuilds) ? r.assignedGuilds.slice(0, maxServers) : [], expiresAt: r.expiresAt || null };
+        };
+
         const ownerIds = new Set(['741434579570655332', ...(process.env.OWNER_IDS || '').split(',').map(s => s.trim()).filter(Boolean)]);
         return sendJson(req, res, 200, {
             user: {
@@ -871,8 +884,62 @@ async function handleRequest(req, res) {
                 bannerColor: sess.user.banner_color || '#ED4245'
             },
             profile: getProfilePrefs(sess.user.id),
+            accountSubscription: getRenderUserSub(sess.user.id),
             guilds: manageable
         });
+    }
+
+    // 8A. ATTRIBUTION / RETRAIT D'UN SLOT SERVEUR (Abonnement Compte Multi-Serveurs)
+    if (req.method === 'POST' && pathname === '/api/account/assign-guild') {
+        const sess = await resolveSession(req);
+        if (!sess) return sendJson(req, res, 401, { error: 'UNAUTHORIZED' });
+        try {
+            const body = await readJson(req);
+            const guildId = String(body.guildId || '').trim();
+            const active = body.active !== false;
+            if (!/^\d{17,20}$/.test(guildId)) return sendJson(req, res, 400, { error: 'INVALID_GUILD_ID' });
+            const canManage = (sess.guilds || []).some(g => g.id === guildId && (g.owner || hasManagePerm(g.permissions || g.permissions_new)));
+            if (active && !canManage) return sendJson(req, res, 403, { error: 'FORBIDDEN' });
+
+            const USER_SUBS_PATH = path.join(DATA_DIR, 'user_subs.json');
+            let all = {};
+            try { all = fs.existsSync(USER_SUBS_PATH) ? JSON.parse(fs.readFileSync(USER_SUBS_PATH, 'utf8') || '{}') : {}; } catch {}
+            const uid = String(sess.user.id);
+            const rec = all[uid];
+            if (!rec || !['premium', 'vip'].includes(rec.tier) || (rec.expiresAt && Date.now() > rec.expiresAt)) {
+                return sendJson(req, res, 400, { error: 'Vous devez posséder un abonnement Premium ou VIP Elite actif sur votre compte.' });
+            }
+            const maxServers = rec.tier === 'vip' ? 10 : 3;
+            let list = Array.isArray(rec.assignedGuilds) ? [...rec.assignedGuilds] : [];
+            if (active) {
+                if (!list.includes(guildId)) {
+                    if (list.length >= maxServers) {
+                        return sendJson(req, res, 400, { error: `Limite atteinte (${list.length}/${maxServers} serveurs). Retirez d'abord un autre serveur.` });
+                    }
+                    list.push(guildId);
+                }
+            } else {
+                list = list.filter(id => id !== guildId);
+            }
+            rec.assignedGuilds = list;
+            all[uid] = rec;
+            if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+            fs.writeFileSync(USER_SUBS_PATH, JSON.stringify(all, null, 2), 'utf8');
+
+            pendingCommands.push({
+                id: `asgn_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
+                guildId,
+                section: 'actions',
+                payload: { action: 'assign_user_guild', userId: uid, targetGuildId: guildId, active },
+                actorId: uid,
+                actorName: sess.user.global_name || sess.user.username,
+                createdAt: Date.now()
+            });
+            broadcast('guild_updated', { guildId, section: 'premium', source: 'account_slot' });
+            return sendJson(req, res, 200, { ok: true, accountSubscription: { tier: rec.tier, maxServers, assignedGuilds: list, expiresAt: rec.expiresAt || null } });
+        } catch (err) {
+            return sendJson(req, res, 400, { error: err.message });
+        }
     }
 
     // 8B. CAPTURE PAYPAL SUR RELAIS RENDER (Vérification PayPal + Synchro immédiate vers le Bot)
@@ -923,33 +990,34 @@ async function handleRequest(req, res) {
                 }
             }
 
-            let generatedKey = null;
-            if (hasGuild && body.asKeyOnly !== true) {
-                pendingCommands.push({
-                    id: `pp_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
-                    guildId,
-                    section: 'actions',
-                    payload: { action: 'activate_paypal_plan', tier, days, orderId, payerEmail: body.payerEmail || '' },
-                    actorId: sess.user.id,
-                    actorName: sess.user.global_name || sess.user.username,
-                    createdAt: Date.now()
-                });
-                broadcast('guild_updated', { guildId, section: 'premium', source: 'paypal' });
-            } else {
-                const prefix = tier === 'vip' ? 'SG-VIP' : 'SG-PREM';
-                generatedKey = `${prefix}-${crypto.randomBytes(2).toString('hex').toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
-                const targetGuildId = Array.from(liveBotGuilds.keys())[0] || '000000000000000000';
-                pendingCommands.push({
-                    id: `ppk_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
-                    guildId: targetGuildId,
-                    section: 'actions',
-                    payload: { action: 'register_license_key', key: generatedKey, tier, days },
-                    actorId: sess.user.id,
-                    actorName: sess.user.global_name || sess.user.username,
-                    createdAt: Date.now()
-                });
-            }
-            return sendJson(req, res, 200, { ok: true, queued: true, tier, days, orderId, generatedKey });
+            // Enregistre l'abonnement sur le COMPTE utilisateur (3 slots Premium / 10 slots VIP)
+            const USER_SUBS_PATH = path.join(DATA_DIR, 'user_subs.json');
+            let allSubs = {};
+            try { allSubs = fs.existsSync(USER_SUBS_PATH) ? JSON.parse(fs.readFileSync(USER_SUBS_PATH, 'utf8') || '{}') : {}; } catch {}
+            const uid = String(sess.user.id);
+            const maxServers = tier === 'vip' ? 10 : 3;
+            const prev = allSubs[uid];
+            const now = Date.now();
+            const baseExp = (prev && prev.tier === tier && prev.expiresAt && prev.expiresAt > now) ? prev.expiresAt : now;
+            const expiresAt = baseExp + days * 24 * 60 * 60 * 1000;
+            const prevGuilds = Array.isArray(prev?.assignedGuilds) ? prev.assignedGuilds : [];
+            const assignedGuilds = hasGuild ? Array.from(new Set([...prevGuilds, guildId])).slice(0, maxServers) : prevGuilds.slice(0, maxServers);
+            allSubs[uid] = { tier, maxServers, assignedGuilds, expiresAt, orderId, updatedAt: now };
+            if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+            fs.writeFileSync(USER_SUBS_PATH, JSON.stringify(allSubs, null, 2), 'utf8');
+
+            const syncGuildId = hasGuild ? guildId : (Array.from(liveBotGuilds.keys())[0] || '000000000000000000');
+            pendingCommands.push({
+                id: `ppu_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
+                guildId: syncGuildId,
+                section: 'actions',
+                payload: { action: 'sync_user_plan', userId: uid, tier, days, orderId, initialGuildId: hasGuild ? guildId : null, source: 'paypal' },
+                actorId: uid,
+                actorName: sess.user.global_name || sess.user.username,
+                createdAt: now
+            });
+            if (hasGuild) broadcast('guild_updated', { guildId, section: 'premium', source: 'paypal' });
+            return sendJson(req, res, 200, { ok: true, queued: true, tier, days, orderId, accountSubscription: allSubs[uid] });
         } catch (err) {
             return sendJson(req, res, 400, { error: err.message });
         }
