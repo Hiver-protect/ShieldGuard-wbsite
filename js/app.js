@@ -6876,12 +6876,10 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             <span><strong>3.</strong> ⚡ ${isEn ? 'Instant' : 'Instantané'}</span>
                         </div>
 
-                        <!-- Server Selector -->
-                        <div>
-                            <label class="label">🖥️ ${isEn ? 'Discord Server to Upgrade' : 'Serveur Discord à activer'}</label>
-                            <select id="pp-guild-select" class="select">
-                                ${allGuilds.length ? allGuilds.map(g => `<option value="${esc(g.id)}" ${g.id === selectedGuild ? 'selected' : ''}>${esc(g.name)}${(g.botPresent || g.botInGuild) ? '' : ' (Bot non présent)'}</option>`).join('') : `<option value="">${isEn ? 'No manageable server found' : 'Aucun serveur administrable trouvé'}</option>`}
-                            </select>
+                        <!-- Compte bénéficiaire -->
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.08);font-size:0.82rem">
+                            <span>👤 <strong>${isEn ? 'Account:' : 'Compte :'}</strong> ${esc(session.user.globalName || session.user.username)}</span>
+                            <span style="color:#4ADE80;font-weight:700">${tier === 'vip' ? (isEn ? '10 servers' : '10 serveurs') : (isEn ? '3 servers' : '3 serveurs')}</span>
                         </div>
 
                         <!-- Payment Method Tabs -->
@@ -6995,7 +6993,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                                 },
                                 body: JSON.stringify({
                                     orderId: details.id || data.orderID,
-                                    guildId: selectedGuild,
+                                    guildId: '',
                                     tier,
                                     billing: currentCycle,
                                     payerEmail: details?.payer?.email_address || ''
