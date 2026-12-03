@@ -396,7 +396,7 @@
                 <!-- Premium & VIP Coming Soon Teaser Banner -->
                 <section class="prem-waitlist-banner fade-up" style="margin-top:40px">
                     <div style="max-width:620px">
-                        <div class="prem-soon-pill" style="margin-bottom:10px">⏳ ${isEn ? 'COMING SOON' : 'BIENTÔT DISPONIBLE'}</div>
+                        <div class="prem-soon-pill" style="margin-bottom:10px">🔥 ${isEn ? '-25% OFF FOR 3 MONTHS' : 'RABAIS -25% PENDANT 3 MOIS'}</div>
                         <h2 style="margin:0 0 6px;font-size:1.35rem;color:#fff">👑 ${isEn ? 'ShieldGuard Premium & VIP Elite' : 'ShieldGuard Premium & VIP Elite'}</h2>
                         <p class="muted small" style="margin:0;line-height:1.55">
                             ${isEn
@@ -3618,8 +3618,8 @@
                         <input type="text" id="prem-license-key" class="input mono" style="max-width:260px" placeholder="SG-PREM-XXXX-XXXX-XXXX">
                         <button type="button" class="btn btn-primary btn-sm" id="btn-redeem-key">🔑 ${isEn ? 'Activate Key' : 'Activer la Clé'}</button>
                         <button type="button" class="btn btn-secondary btn-sm" id="btn-dash-paypal-7d" style="border-color:rgba(74,222,128,0.5);color:#4ADE80">🔑 ${isEn ? '7-Day Key ($3)' : 'Clé 7 Jours (3$)'}</button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="btn-dash-paypal-prem" style="border-color:rgba(237,66,69,0.5)">💳 ${isEn ? 'Premium ($4.99)' : 'Premium (4.99$)'}</button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="btn-dash-paypal-vip" style="border-color:rgba(245,196,67,0.55);color:#FDE047">👑 ${isEn ? 'VIP ($9.99)' : 'VIP Elite (9.99$)'}</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-dash-paypal-prem" style="border-color:rgba(237,66,69,0.5)">💳 ${isEn ? 'Premium ($4.99)' : 'Premium (3.74$ -25%)'}</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-dash-paypal-vip" style="border-color:rgba(245,196,67,0.55);color:#FDE047">👑 ${isEn ? 'VIP ($9.99)' : 'VIP Elite (7.49$ -25%)'}</button>
                     </div>
                 </div>
 
@@ -6583,8 +6583,8 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         ];
 
         const draw = () => {
-            const pPrice = billing === 'yearly' ? '44.99$' : (billing === 'weekly' ? '3.00$' : '4.99$');
-            const vPrice = billing === 'yearly' ? '89.99$' : (billing === 'weekly' ? '5.99$' : '9.99$');
+            const pPrice = billing === 'yearly' ? '33.74$' : (billing === 'weekly' ? '3.00$' : '3.74$'); const pOld = billing === 'yearly' ? '44.99$' : (billing === 'weekly' ? '' : '4.99$');
+            const vPrice = billing === 'yearly' ? '67.49$' : (billing === 'weekly' ? '4.49$' : '7.49$'); const vOld = billing === 'yearly' ? '89.99$' : (billing === 'weekly' ? '5.99$' : '9.99$');
             const perLbl = billing === 'yearly' ? (isEn ? '/ year' : '/ an') : (billing === 'weekly' ? (isEn ? '/ 7 days' : '/ 7 jours') : (isEn ? '/ month' : '/ mois'));
 
             root.innerHTML = `
@@ -6630,11 +6630,11 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         <div class="prem-card is-premium">
                             <div class="prem-tier-head">
                                 <strong style="font-size:1.08rem">⚡ Premium</strong>
-                                <span class="badge badge-warning">⏳ COMING SOON</span>
+                                <span class="badge badge-success">🔥 -25% (3 MOIS)</span>
                             </div>
                             <div class="muted small">${isEn ? 'AI moderation, Hi-Fi DSP audio & cloud automation.' : 'Modération IA, Audio Hi-Fi DSP & automatisation Cloud.'}</div>
                             <div class="prem-price-row">
-                                <span class="prem-price">${pPrice}</span>
+                                <span class="prem-price">${pPrice}</span>${pOld ? `<span class="muted small" style="text-decoration:line-through;opacity:0.65;margin-left:6px">${pOld}</span>` : ""}
                                 <span class="muted small">${perLbl}</span>
                             </div>
                             <ul class="prem-perks">
@@ -6655,11 +6655,11 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         <div class="prem-card is-vip">
                             <div class="prem-tier-head">
                                 <strong style="font-size:1.08rem;color:#FDE047">👑 VIP Elite</strong>
-                                <span class="badge" style="background:rgba(245,196,67,0.18);color:#FDE047;border:1px solid rgba(245,196,67,0.45)">⏳ COMING SOON</span>
+                                <span class="badge" style="background:rgba(245,196,67,0.18);color:#FDE047;border:1px solid rgba(245,196,67,0.45)">🔥 -25% (3 MOIS)</span>
                             </div>
                             <div class="muted small">${isEn ? 'Custom bot branding, private shard & API access.' : 'Bot 100% à votre image, Global Banlist & API privée.'}</div>
                             <div class="prem-price-row">
-                                <span class="prem-price" style="color:#FDE047">${vPrice}</span>
+                                <span class="prem-price" style="color:#FDE047">${vPrice}</span>${vOld ? `<span class="muted small" style="text-decoration:line-through;opacity:0.65;margin-left:6px">${vOld}</span>` : ""}
                                 <span class="muted small">${perLbl}</span>
                             </div>
                             <ul class="prem-perks">
@@ -6830,8 +6830,8 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         let payTab = 'paypal'; // 'paypal' | 'key'
 
         const prices = {
-            premium: { weekly: '3.00', monthly: '4.99', yearly: '44.99', label: '⚡ ShieldGuard Premium', accent: '#ED4245' },
-            vip: { weekly: '5.99', monthly: '9.99', yearly: '89.99', label: '👑 ShieldGuard VIP Elite', accent: '#F5C443' }
+            premium: { weekly: '3.00', monthly: '3.74', yearly: '33.74', label: '⚡ ShieldGuard Premium (-25%)', accent: '#ED4245' },
+            vip: { weekly: '4.49', monthly: '7.49', yearly: '67.49', label: '👑 ShieldGuard VIP Elite (-25%)', accent: '#F5C443' }
         };
         const planMeta = prices[tier] || prices.premium;
         const cachedBilling = API.getCachedStats?.()?.billing || {};
