@@ -123,6 +123,43 @@ function createSession(user, guilds) {
     return `${sid}.${sig}`;
 }
 
+function safeCompare(a, b) {
+    if (typeof a !== 'string' || typeof b !== 'string') return false;
+    const bufA = Buffer.from(a, 'utf8');
+    const bufB = Buffer.from(b, 'utf8');
+    if (bufA.length !== bufB.length) return false;
+    return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function isAllowedOrigin(origin, req) {
+    if (!origin) return false;
+    try {
+        const parsed = new URL(origin);
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+        const host = (req?.headers['x-forwarded-host'] || req?.headers?.host || '').toLowerCase();
+        if (host && parsed.host.toLowerCase() === host) return true;
+        const h = parsed.hostname.toLowerCase();
+        if (h === 'localhost' || h === '127.0.0.1' || h === '::1') return true;
+        if (h.endsWith('.github.io') || h.endsWith('.onrender.com')) return true;
+        const extra = (process.env.ALLOWED_ORIGINS || process.env.WEB_URL || '').split(',').map(s => s.trim()).filter(Boolean);
+        for (const item of extra) {
+            try { if (new URL(item).origin === parsed.origin) return true; } catch {}
+        }
+        return false;
+    } catch { return false; }
+}
+
+const sessionCleanupTimer = setInterval(() => {
+    const now = Date.now();
+    for (const [sid, s] of sessions.entries()) {
+        if (now > s.expiresAt) sessions.delete(sid);
+    }
+    for (const [k, v] of discordTokenCache.entries()) {
+        if (now - (v.at || 0) > 10 * 60 * 1000) discordTokenCache.delete(k);
+    }
+}, 10 * 60 * 1000);
+if (typeof sessionCleanupTimer.unref === 'function') sessionCleanupTimer.unref();
+
 function getSession(req) {
     let token = null;
     const auth = req.headers.authorization || '';
@@ -134,7 +171,7 @@ function getSession(req) {
     if (!token || !token.includes('.')) return null;
     const [sid, sig] = token.split('.');
     const expected = crypto.createHmac('sha256', SESSION_SECRET).update(sid).digest('hex').slice(0, 24);
-    if (sig !== expected) return null;
+    if (!safeCompare(sig, expected)) return null;
     const sess = sessions.get(sid);
     if (!sess) return null;
     if (Date.now() > sess.expiresAt) {
@@ -541,11 +578,11 @@ setInterval(() => {
 // ==========================================
 function setCors(req, res) {
     const origin = req.headers.origin;
-    if (origin) {
+    if (origin && isAllowedOrigin(origin, req)) {
         res.setHeader('Access-Control-Allow-Origin', origin);
         res.setHeader('Vary', 'Origin');
         res.setHeader('Access-Control-Allow-Credentials', 'true');
-    } else {
+    } else if (!origin) {
         res.setHeader('Access-Control-Allow-Origin', '*');
     }
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
@@ -616,7 +653,7 @@ async function handleRequest(req, res) {
     if (req.method === 'POST' && pathname === '/api/push-stats') {
         const expectedSecret = (process.env.SYNC_SECRET || '').trim();
         const providedSecret = (req.headers['x-sync-secret'] || '').trim();
-        if (expectedSecret && providedSecret !== expectedSecret) {
+        if (expectedSecret && !safeCompare(providedSecret, expectedSecret)) {
             return sendJson(req, res, 403, { error: 'INVALID_SYNC_SECRET' });
         }
         try {
@@ -718,7 +755,12 @@ async function handleRequest(req, res) {
         const clientId = process.env.DISCORD_CLIENT_ID || liveBotStats?.botId;
         const clientSecret = process.env.DISCORD_CLIENT_SECRET;
         const redirectUri = process.env.DISCORD_REDIRECT_URI || `${baseUrl}/api/auth/callback`;
-        const returnTo = url.searchParams.get('returnTo') || `${baseUrl}/`;
+        const rawReturnTo = url.searchParams.get('returnTo') || `${baseUrl}/`;
+        let returnTo = `${baseUrl}/`;
+        try {
+            const parsedReturn = new URL(rawReturnTo);
+            if (isAllowedOrigin(parsedReturn.origin, req)) returnTo = parsedReturn.toString();
+        } catch {}
 
         if (!clientId || !clientSecret) {
             return sendJson(req, res, 503, {
@@ -783,8 +825,9 @@ async function handleRequest(req, res) {
             const target = new URL(saved.returnTo);
             target.hash = `sg_token=${encodeURIComponent(sessionToken)}`;
 
+            const isHttps = baseUrl.startsWith('https://');
             res.writeHead(302, {
-                'Set-Cookie': `sg_session=${encodeURIComponent(sessionToken)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800`,
+                'Set-Cookie': `sg_session=${encodeURIComponent(sessionToken)}; Path=/; HttpOnly; SameSite=Lax${isHttps ? '; Secure' : ''}; Max-Age=604800`,
                 Location: target.toString()
             });
             return res.end();
@@ -915,7 +958,7 @@ async function handleRequest(req, res) {
         return sendJson(req, res, 404, { error: 'NOT_FOUND' });
     }
     const fullPath = path.normalize(path.join(ROOT_DIR, relPath));
-    if (fullPath.startsWith(ROOT_DIR) && fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
+    if (fullPath.startsWith(ROOT_DIR + path.sep) && fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
         const ext = path.extname(fullPath).toLowerCase();
         res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
         return fs.createReadStream(fullPath).pipe(res);

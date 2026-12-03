@@ -1,18 +1,23 @@
 <!DOCTYPE html>
 <html lang="fr" data-theme="carbon">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ShieldGuard — Sécurité Discord 24/7 & Dashboard Temps Réel</title>
-    <meta name="description" content="ShieldGuard v6.0 : Protection Anti-Raid & Anti-Nuke 24/7, Quarantaine, Tickets Pro Studio, Backups, Vocaux Privés, Logs 6 Catégories et Dashboard Web Temps Réel.">
+    <meta name="description"
+        content="ShieldGuard v6.0 : Protection Anti-Raid & Anti-Nuke 24/7, Quarantaine, Tickets Pro Studio, Backups, Vocaux Privés, Logs 6 Catégories et Dashboard Web Temps Réel.">
     <meta name="theme-color" content="#09090B">
     <link rel="icon" type="image/png" href="assets/logo.png">
     <link rel="apple-touch-icon" href="assets/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css?v=6.7">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css?v=6.8">
 </head>
+
 <body>
     <!-- Cinematic Layered Background -->
     <div class="bg-artwork" aria-hidden="true"></div>
@@ -41,7 +46,8 @@
                 <a href="#status" class="nav-link" data-route="status" data-i18n="nav.status">Statut</a>
                 <a href="#premium" class="nav-link nav-link-vip" data-route="premium">👑 Premium</a>
                 <a href="#profile" class="nav-link" data-route="profile" data-i18n="nav.dashboard">Dashboard</a>
-                <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="nav-link" data-i18n="nav.support">Support</a>
+                <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="nav-link"
+                    data-i18n="nav.support">Support</a>
             </nav>
 
             <div class="nav-actions">
@@ -56,7 +62,8 @@
                     <span id="live-pill-text">En ligne</span>
                 </a>
 
-                <button class="theme-cycle-btn" id="btn-theme-cycle" title="Changer le thème du site (Carbon Pro / Emerald / Sapphire / Cyber)">
+                <button class="theme-cycle-btn" id="btn-theme-cycle"
+                    title="Changer le thème du site (Carbon Pro / Emerald / Sapphire / Cyber)">
                     <span id="theme-cycle-ico">◆</span>
                     <span class="theme-cycle-label" id="theme-cycle-lbl">Carbon</span>
                 </button>
@@ -69,7 +76,7 @@
                     </button>
                 </div>
 
-                <button class="btn-icon mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu">☰</button>
+                <button class="btn-icon mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mobile-drawer">☰</button>
             </div>
         </div>
 
@@ -80,7 +87,8 @@
             <a href="#status" class="mobile-link" data-route="status" data-i18n="nav.status">Statut Temps Réel</a>
             <a href="#premium" class="mobile-link" data-route="premium">👑 Premium & VIP</a>
             <a href="#profile" class="mobile-link" data-route="profile" data-i18n="nav.dashboard">Dashboard</a>
-            <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="mobile-link" data-i18n="nav.support">Serveur Support</a>
+            <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="mobile-link"
+                data-i18n="nav.support">Serveur Support</a>
         </div>
     </header>
 
@@ -99,7 +107,7 @@
     </div>
 
     <!-- Clean Discord OAuth2 Login Modal -->
-    <div class="modal-backdrop hidden" id="connect-modal">
+    <div class="modal-backdrop hidden" id="connect-modal" role="dialog" aria-modal="true" aria-labelledby="modal-connect-title">
         <div class="modal-card modal-auth">
             <div class="modal-header" style="justify-content:flex-end;margin-bottom:2px">
                 <button class="modal-close" id="close-connect-modal">&times;</button>
@@ -110,17 +118,22 @@
                 </div>
                 <div>
                     <h3 id="modal-connect-title" class="auth-title">Connexion à ShieldGuard</h3>
-                    <p class="muted small" id="modal-connect-sub" style="margin:0">Connectez votre compte Discord pour accéder à votre profil et gérer vos serveurs en temps réel.</p>
+                    <p class="muted small" id="modal-connect-sub" style="margin:0">Connectez votre compte Discord pour
+                        accéder à votre profil et gérer vos serveurs en temps réel.</p>
                 </div>
 
                 <div class="auth-perks">
                     <div><span>✅</span><span>Authentification officielle <strong>Discord OAuth2</strong></span></div>
-                    <div><span>🛡️</span><span>Accès exclusif à <strong>vos serveurs administrables</strong></span></div>
+                    <div><span>🛡️</span><span>Accès exclusif à <strong>vos serveurs administrables</strong></span>
+                    </div>
                     <div><span>⚡</span><span>Synchronisation <strong>instantanée</strong> avec votre bot</span></div>
                 </div>
 
                 <button class="btn btn-discord btn-lg btn-full" id="btn-oauth-login">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z" />
+                    </svg>
                     <span id="btn-oauth-label">Se connecter avec Discord</span>
                 </button>
             </div>
@@ -128,11 +141,13 @@
     </div>
 
     <!-- Quick Command Palette (Ctrl+K) -->
-    <div class="modal-backdrop hidden" id="cmdk-modal">
+    <div class="modal-backdrop hidden" id="cmdk-modal" role="dialog" aria-modal="true" aria-label="Recherche rapide">
         <div class="cmdk-card">
             <div class="cmdk-input-wrap">
                 <span>🔍</span>
-                <input type="text" id="cmdk-input" class="cmdk-input" placeholder="Rechercher une page ou une commande (/ticket, /protect, /backup...)" autocomplete="off">
+                <input type="text" id="cmdk-input" class="cmdk-input"
+                    placeholder="Rechercher une page ou une commande (/ticket, /protect, /backup...)"
+                    autocomplete="off">
                 <kbd>ESC</kbd>
             </div>
             <div class="cmdk-results" id="cmdk-results"></div>
@@ -140,12 +155,12 @@
     </div>
 
     <!-- Toast Notifications -->
-    <div class="toast-container" id="toast-container"></div>
+    <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
     <!-- Scripts -->
-    <script src="js/config.js?v=6.7"></script>
-    <script src="js/api.js?v=6.7"></script>
-    <script src="js/app.js?v=6.7"></script>
+    <script src="js/config.js?v=6.8"></script>
+    <script src="js/api.js?v=6.8"></script>
+    <script src="js/app.js?v=6.8"></script>
 </body>
-</html>
 
+</html>

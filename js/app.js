@@ -274,14 +274,14 @@
             { tag: 'SECURITY', icon: '🛡️', title: isEn ? 'Anti-Raid, Anti-Nuke & Quarantine' : 'Anti-Raid, Anti-Nuke & Quarantaine', desc: isEn ? '24/7 real-time defense, automatic role-saving quarantine, ServerGuard channel/role rollback and Honeypot trap.' : 'Défense 24/7 en direct, quarantaine avec sauvegarde des rôles, rollback ServerGuard salons/rôles et piège Honeypot.' },
             { tag: 'TICKETS PRO', icon: '🎫', title: isEn ? 'Tickets Pro Studio V3 & Simulator' : 'Tickets Pro Studio V3 & Simulateur', desc: isEn ? '6 visual themes, live interactive Discord simulator, up to 10 custom categories, Dropdown or Colored Buttons & transcripts.' : '6 thèmes visuels pro, simulateur Discord interactif, 10 catégories custom, Menu ou Boutons colorés et archives.' },
             { tag: 'ECONOMY & XP', icon: '💰', title: isEn ? 'Economy, Role Shop & PNG Rank Card' : 'Économie, Boutique & Carte Rang PNG', desc: isEn ? 'Custom currency, Daily streaks, Role Shop, Voice XP per minute, AFK Voice exclusion & 6-style HD Rank Cards.' : 'Devise custom, Daily, Boutique de Rôles, XP Vocal/min, Salon AFK exclu & Cartes Rang PNG HD 6 styles.' },
-            { tag: 'MUSIC HD', icon: '🎵', title: isEn ? 'YouTube HD, 12 Master Playlists & Radios' : 'Studio Musique HD, Playlists & Radios', desc: isEn ? '12 verified playlists (144 real hits), custom server playlists, Top 10 live radios, spinning vinyl & 48kHz audio.' : '12 playlists vérifiées (144 vrais titres), playlists custom, Top 10 radios live, vinyle animé & son HD 48kHz.' },
+            { tag: 'MUSIC HD', icon: '🎵', title: isEn ? 'YouTube/Spotify HD, 15 Master Playlists & Radios' : 'Studio Musique HD, 15 Playlists & Radios', desc: isEn ? '15 verified playlists (300 real hits), full Spotify/YouTube playlist import, Top 10 live radios, 48kHz 1.0x real-time audio.' : '15 playlists vérifiées (300 vrais hits), import complet playlists Spotify/YouTube, Top 10 radios live, son HD 48kHz 1.0x.' },
             { tag: 'VOICE & LOGS', icon: '🔊', title: isEn ? 'Private TempVoice & 6-Flow Logs' : 'Vocaux Privés & Logs 6 Flux Live', desc: isEn ? 'Join-to-Create private voice rooms with 10 controls + 6 dedicated audit log streams, live console & Invite Tracker.' : 'Salons vocaux privés auto 10 boutons + 6 flux de logs dédiés, console d\'audit live et suivi d\'invitations.' },
             { tag: 'ALL-IN-ONE', icon: '⚡', title: isEn ? 'Virtual Discord Client & 1-Click Setup' : 'Client Discord Virtuel & Setup 1-Clic', desc: isEn ? 'Read & send real Discord messages live, deploy /stats counters & /rolepanel buttons, backup & restore in 1 click.' : 'Messages Discord réels en direct, compteurs /stats, panneaux /rolepanel, backups et Setup Complet en 1 clic.' }
         ];
 
         const srvCount = Number(s.servers || 9);
         const memCount = Number(s.members || 160);
-        const cmdCount = Number(s.commands || 56);
+        const cmdCount = Number(s.commands || 51);
         const pingVal = Number(s.ping || 65);
 
         $('app-root').innerHTML = `
@@ -319,22 +319,22 @@
                     </div>
 
                     <!-- Live Architectural Telemetry Strip -->
-                    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:780px;margin:28px auto 0">
+                    <div class="hero-kpi-grid">
                         <div class="kpi-card" style="padding:14px 12px;text-align:center">
                             <div class="muted small" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em">${isEn ? 'Servers' : 'Serveurs'}</div>
-                            <div class="mono" style="font-size:1.35rem;font-weight:800;color:#fff;margin-top:4px">${srvCount}</div>
+                            <div id="stat-servers" class="mono" style="font-size:1.35rem;font-weight:800;color:#fff;margin-top:4px">${srvCount}</div>
                         </div>
                         <div class="kpi-card" style="padding:14px 12px;text-align:center">
                             <div class="muted small" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em">${isEn ? 'Members' : 'Membres'}</div>
-                            <div class="mono" style="font-size:1.35rem;font-weight:800;color:#fff;margin-top:4px">${memCount.toLocaleString()}</div>
+                            <div id="stat-members" class="mono" style="font-size:1.35rem;font-weight:800;color:#fff;margin-top:4px">${memCount.toLocaleString()}</div>
                         </div>
                         <div class="kpi-card" style="padding:14px 12px;text-align:center">
                             <div class="muted small" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em">${isEn ? 'Commands' : 'Commandes'}</div>
-                            <div class="mono" style="font-size:1.35rem;font-weight:800;color:#fff;margin-top:4px">${cmdCount}</div>
+                            <div id="stat-commands" class="mono" style="font-size:1.35rem;font-weight:800;color:#fff;margin-top:4px">${cmdCount}</div>
                         </div>
                         <div class="kpi-card" style="padding:14px 12px;text-align:center">
                             <div class="muted small" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em">${isEn ? 'Latency' : 'Latence'}</div>
-                            <div class="mono" style="font-size:1.35rem;font-weight:800;color:#4ADE80;margin-top:4px">${pingVal}ms</div>
+                            <div id="stat-ping" class="mono" style="font-size:1.35rem;font-weight:800;color:#4ADE80;margin-top:4px">${pingVal}ms</div>
                         </div>
                     </div>
                 </section>
@@ -818,6 +818,22 @@
                     toast(isEn ? `📋 Copied ${text}` : `📋 Copié : ${text}`);
                 });
             });
+            document.querySelectorAll('#cmd-grid-live [data-cmd-open-tab]').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    const targetTab = link.getAttribute('data-cmd-open-tab');
+                    if (!targetTab) return;
+                    e.preventDefault();
+                    activeTab = targetTab;
+                    if (activeGuildId) {
+                        window.location.hash = `#dashboard/${activeGuildId}`;
+                    } else if (session?.guilds?.length) {
+                        const firstActive = session.guilds.find(g => g.botInGuild);
+                        window.location.hash = firstActive ? `#dashboard/${firstActive.id}` : '#profile';
+                    } else {
+                        openConnectModal();
+                    }
+                });
+            });
         };
         const repaintCmdGrid = () => {
             const g = $('cmd-grid-live');
@@ -1284,8 +1300,9 @@
                 ]
             },
             {
-                title: isEn ? 'TOOLS' : 'OUTILS',
+                title: isEn ? 'TOOLS & VIP' : 'OUTILS & VIP',
                 items: [
+                    { id: 'premium_config', icon: '👑', label: 'Premium & VIP', desc: isEn ? 'Subscription, AI Mod, Auto-Backups, Branding & API' : 'Abonnement, Mod IA, Backups Auto, Branding & API', badge: (d.subscription?.tier || 'starter').toUpperCase() },
                     { id: 'announce', icon: '📢', label: isEn ? 'Announcements' : 'Annonces', desc: isEn ? 'Rich embeds, live polls & giveaways' : 'Embeds stylés, sondages live et giveaways' },
                     { id: 'activity', icon: '🧾', label: isEn ? 'Journal & Export' : 'Journal & Export', desc: isEn ? 'Web audit log & JSON config export/import' : 'Historique web et export/import JSON' }
                 ]
@@ -3493,6 +3510,230 @@
         }
 
         // ------------------------------------------
+        // TAB: PREMIUM & VIP ELITE CONTROL CENTER
+        // ------------------------------------------
+        if (activeTab === 'premium_config') {
+            const sub = d.subscription || { tier: 'starter', plan: { name: 'Starter', badge: '🛡️ Starter', features: [] }, expiresAt: null };
+            const pc = d.premiumConfig || {};
+            const isPrem = sub.tier === 'premium' || sub.tier === 'vip';
+            const isVip = sub.tier === 'vip';
+            const expStr = sub.tier === 'starter'
+                ? (isEn ? 'Free Forever' : 'Gratuit à vie')
+                : (sub.expiresAt ? new Date(sub.expiresAt).toLocaleDateString(isEn ? 'en-US' : 'fr-FR') : (isEn ? '♾️ Lifetime' : '♾️ À vie'));
+            const apiEndpoint = `${CFG.API_URL}/api/v1/guilds/${activeGuildId}/webhook`;
+
+            body.innerHTML = `
+                <!-- PLAN STATUS & LICENSE ACTIVATION -->
+                <div class="card" style="border-color:${isVip ? 'rgba(245,196,67,0.45)' : (isPrem ? 'rgba(237,66,69,0.45)' : 'var(--border)')}">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
+                        <div>
+                            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                                <h2 style="margin:0;font-size:1.3rem">${esc(sub.plan?.badge || '🛡️ Starter')}</h2>
+                                <span class="badge ${isVip ? 'badge-warn' : (isPrem ? 'badge-success' : 'badge-info')}">${sub.tier.toUpperCase()} • ${esc(expStr)}</span>
+                            </div>
+                            <p class="muted small" style="margin:6px 0 0">${isEn ? 'Activate a Premium or VIP Elite license key to unlock AI Moderation, Auto Cloud Backups, HTML Transcripts, Custom Branding, Global Banlist & Private API.' : 'Activez une clé de licence Premium ou VIP Elite pour débloquer l\'Auto-Mod IA, Backups Cloud Auto, Transcripts HTML, Bot Personnalisé, Global Banlist et l\'API Privée FiveM/Roblox.'}</p>
+                        </div>
+                        <a href="#premium" class="btn btn-secondary btn-sm">👑 ${isEn ? 'View Plans' : 'Voir les Offres'}</a>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08)">
+                        <input type="text" id="prem-license-key" class="input mono" style="max-width:340px" placeholder="SG-PREM-XXXX-XXXX-XXXX ou SG-VIP-...">
+                        <button type="button" class="btn btn-primary btn-sm" id="btn-redeem-key">🔑 ${isEn ? 'Activate License Key' : 'Activer la Clé'}</button>
+                    </div>
+                </div>
+
+                <!-- PREMIUM FEATURES: AI MOD, AUTO BACKUPS & HTML TRANSCRIPTS -->
+                <div class="grid-2" style="gap:16px">
+                    <div class="card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                            <h3 style="margin:0;font-size:1.05rem">🧠 ${isEn ? 'Real-Time AI Moderation' : 'Auto-Modération IA Temps Réel'}</h3>
+                            <span class="badge ${isPrem ? 'badge-success' : 'badge-warn'}">${isPrem ? 'UNLOCKED' : 'PREMIUM'}</span>
+                        </div>
+                        <p class="muted small" style="margin:0 0 12px">${isEn ? 'Detects toxicity, harassment, crypto/Nitro scams & social engineering in FR/EN.' : 'Détecte toxicité, harcèlement, arnaques Nitro/crypto et ingénierie sociale en FR/EN.'}</p>
+                        <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;cursor:pointer">
+                            <input type="checkbox" id="pc-aimod-on" ${pc.aiModEnabled ? 'checked' : ''} ${!isPrem ? 'disabled' : ''}>
+                            <span>${isEn ? 'Enable AI Moderation Engine' : 'Activer le moteur Auto-Modération IA'}</span>
+                        </label>
+                        <div class="grid-2" style="gap:10px">
+                            <div>
+                                <label class="label">${isEn ? 'Sensitivity' : 'Sensibilité'}</label>
+                                <select id="pc-aimod-sens" class="select" ${!isPrem ? 'disabled' : ''}>
+                                    <option value="low" ${pc.aiModSensitivity === 'low' ? 'selected' : ''}>🟢 Basse (Menaces graves)</option>
+                                    <option value="medium" ${(pc.aiModSensitivity || 'medium') === 'medium' ? 'selected' : ''}>🟡 Équilibrée (Recommandé)</option>
+                                    <option value="strict" ${pc.aiModSensitivity === 'strict' ? 'selected' : ''}>🔴 Stricte (Tolérance zéro)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="label">${isEn ? 'Sanction' : 'Action'}</label>
+                                <select id="pc-aimod-act" class="select" ${!isPrem ? 'disabled' : ''}>
+                                    <option value="delete" ${pc.aiModAction === 'delete' ? 'selected' : ''}>🗑️ Supprimer + Warn</option>
+                                    <option value="timeout" ${(pc.aiModAction || 'timeout') === 'timeout' ? 'selected' : ''}>🔇 Timeout 15 min</option>
+                                    <option value="quarantine" ${pc.aiModAction === 'quarantine' ? 'selected' : ''}>🔒 Quarantaine Auto</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                            <h3 style="margin:0;font-size:1.05rem">💾 ${isEn ? 'Auto Cloud Backups & HTML Transcripts' : 'Backups Auto Cloud & Transcripts HTML'}</h3>
+                            <span class="badge ${isPrem ? 'badge-success' : 'badge-warn'}">${isPrem ? 'UNLOCKED' : 'PREMIUM'}</span>
+                        </div>
+                        <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;cursor:pointer">
+                            <input type="checkbox" id="pc-backup-on" ${pc.autoBackupEnabled ? 'checked' : ''} ${!isPrem ? 'disabled' : ''}>
+                            <span>${isEn ? 'Enable Scheduled Auto-Backups' : 'Activer les Backups Cloud Automatiques'}</span>
+                        </label>
+                        <div style="margin-bottom:14px">
+                            <label class="label">${isEn ? 'Backup Frequency' : 'Fréquence des sauvegardes'}</label>
+                            <select id="pc-backup-hrs" class="select" ${!isPrem ? 'disabled' : ''}>
+                                ${isVip ? `<option value="1" ${Number(pc.autoBackupHours) === 1 ? 'selected' : ''}>⚡ Toutes les 1 heure (VIP Elite)</option>` : ''}
+                                <option value="6" ${Number(pc.autoBackupHours || 6) === 6 ? 'selected' : ''}>💾 Toutes les 6 heures (Premium)</option>
+                                <option value="12" ${Number(pc.autoBackupHours) === 12 ? 'selected' : ''}>💾 Toutes les 12 heures</option>
+                                <option value="24" ${Number(pc.autoBackupHours) === 24 ? 'selected' : ''}>💾 Toutes les 24 heures</option>
+                            </select>
+                        </div>
+                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                            <input type="checkbox" id="pc-html-tk" ${pc.htmlTranscripts !== false ? 'checked' : ''} ${!isPrem ? 'disabled' : ''}>
+                            <span>📄 ${isEn ? 'Generate Styled HTML Ticket Archives' : 'Générer les Transcripts Tickets en HTML Pro'} (${(pc.savedTranscripts || []).length} archivé(s))</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- VIP ELITE FEATURES: BRANDING & GLOBAL BANLIST -->
+                <div class="grid-2" style="gap:16px">
+                    <div class="card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                            <h3 style="margin:0;font-size:1.05rem">🤖 ${isEn ? 'Custom Bot Branding' : 'Bot 100% Personnalisé (Branding)'}</h3>
+                            <span class="badge ${isVip ? 'badge-success' : 'badge-warn'}">${isVip ? 'VIP ACTIVE' : 'VIP ELITE'}</span>
+                        </div>
+                        <div style="display:grid;gap:10px">
+                            <div>
+                                <label class="label">${isEn ? 'Custom Bot Nickname on Server' : 'Nom personnalisé du Bot sur ce serveur'}</label>
+                                <input type="text" id="pc-bot-name" class="input" maxlength="32" value="${esc(pc.customBotName || '')}" placeholder="Ex: MonServeur Protect" ${!isVip ? 'disabled' : ''}>
+                            </div>
+                            <div class="grid-2" style="gap:10px">
+                                <div>
+                                    <label class="label">${isEn ? 'Embed Accent Color' : 'Couleur des Embeds'}</label>
+                                    <input type="color" id="pc-bot-color" class="input" style="height:40px;padding:4px" value="${esc(pc.customBotColor || '#ED4245')}" ${!isVip ? 'disabled' : ''}>
+                                </div>
+                                <div>
+                                    <label class="label">${isEn ? 'Custom Embed Footer' : 'Texte Footer Personnalisé'}</label>
+                                    <input type="text" id="pc-bot-footer" class="input" maxlength="80" value="${esc(pc.customBotFooter || '')}" placeholder="MonServeur • Sécurité" ${!isVip ? 'disabled' : ''}>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                            <h3 style="margin:0;font-size:1.05rem">🛡️ ${isEn ? 'Inter-Server Global Banlist' : 'Global Banlist Inter-Serveurs'}</h3>
+                            <span class="badge ${isVip ? 'badge-success' : 'badge-warn'}">${isVip ? 'VIP ACTIVE' : 'VIP ELITE'}</span>
+                        </div>
+                        <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;cursor:pointer">
+                            <input type="checkbox" id="pc-gban-on" ${pc.globalBanlistEnabled ? 'checked' : ''} ${!isVip ? 'disabled' : ''}>
+                            <span>${isEn ? 'Auto-ban known raiders on join' : 'Bannir automatiquement les raiders connus dès leur arrivée'}</span>
+                        </label>
+                        <div style="display:flex;gap:8px;margin-bottom:10px">
+                            <input type="text" id="pc-gban-id" class="input" placeholder="ID Discord Raider" ${!isVip ? 'disabled' : ''}>
+                            <input type="text" id="pc-gban-reason" class="input" placeholder="Motif" ${!isVip ? 'disabled' : ''}>
+                            <button type="button" class="btn btn-danger btn-sm" id="btn-gban-add" ${!isVip ? 'disabled' : ''}>➕</button>
+                        </div>
+                        <div class="sg-chip-list">
+                            ${(pc.globalBanlist || []).length ? pc.globalBanlist.slice(0, 10).map(b => `
+                                <span class="sg-chip mono" title="${esc(b.reason)}">${esc(b.userId)} ${isVip ? `<button type="button" data-rm-gban="${esc(b.userId)}">✕</button>` : ''}</span>
+                            `).join('') : `<span class="muted small">${isEn ? 'Global Banlist is clean.' : 'Aucun raider dans la liste globale.'}</span>`}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIP ELITE: PRIVATE REST API & WEBHOOKS (FIVEM / ROBLOX / TEBEX) -->
+                <div class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+                        <div>
+                            <h3 style="margin:0;font-size:1.05rem">🔗 ${isEn ? 'Private REST API & Webhooks (FiveM / Roblox / Tebex)' : 'API REST Privée & Webhooks (FiveM / Roblox / Tebex)'}</h3>
+                            <p class="muted small" style="margin:4px 0 0">${isEn ? 'Trigger give_coins, add_role, remove_role or send_embed directly from your game server or store.' : 'Déclenchez give_coins, add_role, remove_role ou send_embed en temps réel depuis FiveM, Roblox ou Tebex.'}</p>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" id="btn-gen-apikey" ${!isVip ? 'disabled' : ''}>🔄 ${pc.privateApiKey ? (isEn ? 'Regenerate API Key' : 'Régénérer Clé API') : (isEn ? 'Generate API Key' : 'Générer Clé API')}</button>
+                    </div>
+                    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+                        <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer">
+                            <input type="checkbox" id="pc-api-on" ${pc.privateApiEnabled ? 'checked' : ''} ${!isVip ? 'disabled' : ''}>
+                            <span>${isEn ? 'Enable Private Webhook API' : 'Activer l\'API Privée'}</span>
+                        </label>
+                        <input type="text" id="pc-api-key-display" class="input mono" readonly style="flex:1;min-width:240px" value="${esc(pc.privateApiKey || (isVip ? 'Cliquez sur Générer Clé API' : 'Réservé au plan VIP Elite'))}">
+                        ${pc.privateApiKey ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-copy-apikey">📋 Copier</button>` : ''}
+                    </div>
+                    <pre class="mono small" style="background:rgba(0,0,0,0.35);padding:12px;border-radius:10px;overflow:auto;margin:0;border:1px solid rgba(255,255,255,0.08)">POST ${esc(apiEndpoint)}
+Headers: { "Content-Type": "application/json", "X-API-Key": "${esc(pc.privateApiKey || 'sg_live_VOTRE_CLE')}" }
+Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500 }</pre>
+                </div>
+
+                <div style="display:flex;justify-content:flex-end">
+                    <button type="button" class="btn btn-success" id="btn-save-prem-cfg" ${!isPrem ? 'disabled' : ''}>💾 ${isEn ? 'Save Premium & VIP Settings' : 'Enregistrer la Configuration Premium & VIP'}</button>
+                </div>
+            `;
+
+            $('btn-redeem-key')?.addEventListener('click', async () => {
+                const key = $('prem-license-key')?.value.trim();
+                if (!key) return toast(isEn ? 'Enter a license key.' : 'Entrez une clé de licence.', 'error');
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'redeem_license_key', key });
+                    toast(isEn ? '🎉 License activated!' : '🎉 Abonnement activé avec succès !');
+                    renderDashboardFrame();
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            $('btn-save-prem-cfg')?.addEventListener('click', async () => {
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'premium', {
+                        aiModEnabled: Boolean($('pc-aimod-on')?.checked),
+                        aiModSensitivity: $('pc-aimod-sens')?.value || 'medium',
+                        aiModAction: $('pc-aimod-act')?.value || 'timeout',
+                        autoBackupEnabled: Boolean($('pc-backup-on')?.checked),
+                        autoBackupHours: Number($('pc-backup-hrs')?.value || 6),
+                        htmlTranscripts: Boolean($('pc-html-tk')?.checked),
+                        globalBanlistEnabled: Boolean($('pc-gban-on')?.checked),
+                        customBotName: $('pc-bot-name')?.value || '',
+                        customBotColor: $('pc-bot-color')?.value || '#ED4245',
+                        customBotFooter: $('pc-bot-footer')?.value || '',
+                        privateApiEnabled: Boolean($('pc-api-on')?.checked)
+                    });
+                    toast(isEn ? '✅ Premium & VIP settings synced!' : '✅ Configuration Premium & VIP enregistrée !');
+                    renderDashTabBody();
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            $('btn-gen-apikey')?.addEventListener('click', async () => {
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'generate_api_key' });
+                    toast('🔑 Nouvelle clé API générée !');
+                    renderDashTabBody();
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            $('btn-copy-apikey')?.addEventListener('click', () => {
+                navigator.clipboard?.writeText(pc.privateApiKey || '').catch(() => {});
+                toast('📋 Clé API copiée !');
+            });
+            $('btn-gban-add')?.addEventListener('click', async () => {
+                const userId = $('pc-gban-id')?.value.trim();
+                const reason = $('pc-gban-reason')?.value.trim() || 'Raider signalé';
+                if (!/^\d{17,20}$/.test(userId || '')) return toast('ID Discord invalide.', 'error');
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'global_ban_add', userId, reason });
+                    toast('🛡️ Ajouté à la Global Banlist !');
+                    renderDashTabBody();
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            body.querySelectorAll('[data-rm-gban]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    try {
+                        activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'global_ban_remove', userId: btn.getAttribute('data-rm-gban') });
+                        toast('🗑️ Retiré de la Global Banlist.');
+                        renderDashTabBody();
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+            });
+            return;
+        }
+
+        // ------------------------------------------
         // TAB: ACTIVITY JOURNAL + EXPORT / IMPORT
         // ------------------------------------------
         if (activeTab === 'activity') {
@@ -4213,6 +4454,108 @@
                     emitSecDraft();
                 });
             });
+
+            // Module Avancé : Vérification Captcha, Quarantaine 1-Clic & Whitelist ServerGuard
+            const verif = data.verification || { enabled: false, roleId: null, mode: 'CHANNEL' };
+            const sg = data.serverGuard || { whitelist: [] };
+            const verifCard = document.createElement('div');
+            verifCard.className = 'card';
+            verifCard.style.marginTop = '18px';
+            verifCard.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+                    <div>
+                        <h3 style="margin:0;font-size:1.05rem">🛡️ ${isEn ? 'Visual Captcha Verification, Quarantine & ServerGuard Whitelist' : 'Vérification Captcha Visuel, Quarantaine & Whitelist ServerGuard'}</h3>
+                        <p class="muted small" style="margin:4px 0 0">${isEn ? 'Configure Captcha verification, 1-click Quarantine setup, and trusted ServerGuard admin IDs.' : 'Configurez le Captcha visuel, la Quarantaine en 1 clic et la Whitelist anti-rollback ServerGuard.'}</p>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" id="btn-quarantine-setup">🔒 ${isEn ? '1-Click Quarantine Setup' : 'Auto-Setup Quarantaine'}</button>
+                </div>
+                <div class="grid-2" style="gap:14px;margin-bottom:16px">
+                    <div>
+                        <label class="label">${isEn ? 'Verified Role' : 'Rôle Vérifié'}</label>
+                        <select id="verif-role" class="select">
+                            <option value="">${isEn ? '-- Select a role --' : '-- Sélectionner un rôle --'}</option>
+                            ${(res.roles || []).map(r => `<option value="${esc(r.id)}" ${verif.roleId === r.id ? 'selected' : ''}>@${esc(r.name)}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="label">${isEn ? 'Verification Mode' : 'Mode de Vérification'}</label>
+                        <select id="verif-mode" class="select">
+                            <option value="CHANNEL" ${verif.mode === 'CHANNEL' ? 'selected' : ''}>💬 ${isEn ? 'Channel (Ephemeral)' : 'Salon (Éphémère)'}</option>
+                            <option value="DM" ${verif.mode === 'DM' ? 'selected' : ''}>📩 ${isEn ? 'Direct Message (DM)' : 'Message Privé (MP)'}</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px">
+                    <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer">
+                        <input type="checkbox" id="verif-enabled" ${verif.enabled ? 'checked' : ''}>
+                        <span>${isEn ? 'Enable Captcha Verification' : 'Activer la Vérification Captcha'}</span>
+                    </label>
+                    <button class="btn btn-success btn-sm" id="btn-save-verif">💾 ${isEn ? 'Save Verification' : 'Enregistrer Vérification'}</button>
+                    <select id="verif-deploy-ch" class="select" style="max-width:210px">
+                        <option value="">${isEn ? '-- Panel channel --' : '-- Salon du panneau --'}</option>
+                        ${(res.textChannels || []).map(ch => `<option value="${esc(ch.id)}">#${esc(ch.name)}</option>`).join('')}
+                    </select>
+                    <button class="btn btn-primary btn-sm" id="btn-deploy-verif">🚀 ${isEn ? 'Deploy Captcha Panel' : 'Déployer Panneau Captcha'}</button>
+                </div>
+                <div style="padding-top:14px;border-top:1px solid rgba(255,255,255,0.08)">
+                    <label class="label">👑 ${isEn ? 'ServerGuard Whitelist (Trusted User IDs)' : 'Whitelist ServerGuard (IDs Membres de Confiance)'}</label>
+                    <div style="display:flex;gap:8px;max-width:440px">
+                        <input type="text" id="sg-wl-input" class="input" placeholder="ID Discord (ex: 123456789012345678)">
+                        <button class="btn btn-secondary btn-sm" id="btn-sg-wl-add">➕ ${isEn ? 'Add' : 'Ajouter'}</button>
+                    </div>
+                    <div class="sg-chip-list">
+                        ${(sg.whitelist || []).length ? sg.whitelist.map(uid => `
+                            <span class="sg-chip mono">${esc(uid)} <button type="button" data-rm-sg-wl="${esc(uid)}" title="Retirer">✕</button></span>
+                        `).join('') : `<span class="muted small">${isEn ? 'Only server owner & bot are whitelisted.' : 'Seuls le propriétaire et le bot sont exemptés.'}</span>`}
+                    </div>
+                </div>
+            `;
+            body.appendChild(verifCard);
+
+            $('btn-save-verif')?.addEventListener('click', async () => {
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'verification', {
+                        enabled: Boolean($('verif-enabled')?.checked),
+                        roleId: $('verif-role')?.value || null,
+                        mode: $('verif-mode')?.value || 'CHANNEL'
+                    });
+                    toast(isEn ? '✅ Captcha verification saved!' : '✅ Vérification Captcha enregistrée !');
+                    renderDashTabBody();
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            $('btn-deploy-verif')?.addEventListener('click', async () => {
+                const chId = $('verif-deploy-ch')?.value;
+                if (!chId) return toast(isEn ? 'Select a channel first.' : 'Choisissez un salon.', 'error');
+                try {
+                    await API.saveGuildSection(activeGuildId, 'actions', { action: 'deploy_verification_panel', channelId: chId });
+                    toast(isEn ? '🚀 Verification panel deployed!' : '🚀 Panneau de vérification déployé !');
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            $('btn-quarantine-setup')?.addEventListener('click', async () => {
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'quarantine_setup' });
+                    toast(isEn ? '🔒 Quarantine role & channel configured!' : '🔒 Rôle & salon Quarantaine configurés !');
+                    renderDashTabBody();
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            $('btn-sg-wl-add')?.addEventListener('click', async () => {
+                const uid = $('sg-wl-input')?.value.trim();
+                if (!/^\d{17,20}$/.test(uid || '')) return toast(isEn ? 'Invalid Discord ID.' : 'ID Discord invalide (17-20 chiffres).', 'error');
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'serverguard_whitelist_add', userId: uid });
+                    toast('✅ Ajouté à la Whitelist ServerGuard !');
+                    renderDashTabBody();
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            verifCard.querySelectorAll('[data-rm-sg-wl]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    try {
+                        activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'serverguard_whitelist_remove', userId: btn.getAttribute('data-rm-sg-wl') });
+                        toast('🗑️ Retiré de la Whitelist.');
+                        renderDashTabBody();
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+            });
             return;
         }
 
@@ -4757,6 +5100,43 @@
                     } catch (err) {
                         toast(err.message, 'error');
                     }
+                });
+
+                // Panneau Live : Tickets actuellement ouverts sur le serveur
+                const openTks = data.openTickets || [];
+                const liveCard = document.createElement('div');
+                liveCard.className = 'card';
+                liveCard.style.marginTop = '18px';
+                liveCard.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                        <h3 style="margin:0;font-size:1.05rem">🎫 ${isEn ? 'Live Open Tickets' : 'Tickets Ouverts en Direct'}</h3>
+                        <span class="badge badge-info">${openTks.length} ${isEn ? 'open' : 'ouvert(s)'}</span>
+                    </div>
+                    ${openTks.length ? `
+                        <div style="display:grid;gap:8px">
+                            ${openTks.map(tk => `
+                                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07)">
+                                    <div>
+                                        <div style="font-weight:600">#${esc(tk.name)} ${tk.locked ? '<span class="badge badge-warn">🔒 Lock</span>' : ''} ${tk.claimedBy ? '<span class="badge badge-success">🙋‍♂️ Claimed</span>' : '<span class="badge badge-info">🟡 En attente</span>'}</div>
+                                        <div class="muted small mono">${tk.ownerId ? `Owner: ${esc(tk.ownerId)}` : ''} • ${formatRelativeAgo(tk.createdAt)}</div>
+                                    </div>
+                                    <button class="btn btn-danger btn-sm" data-close-web-tk="${esc(tk.id)}">🗑️ ${isEn ? 'Close' : 'Fermer'}</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : `<p class="muted small" style="margin:0">${isEn ? 'No open tickets right now.' : 'Aucun ticket ouvert actuellement sur le serveur.'}</p>`}
+                `;
+                body.appendChild(liveCard);
+                liveCard.querySelectorAll('[data-close-web-tk]').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const chId = btn.getAttribute('data-close-web-tk');
+                        if (!confirm(isEn ? 'Close and delete this ticket channel?' : 'Fermer et supprimer ce salon ticket ?')) return;
+                        try {
+                            activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'ticket_close_web', channelId: chId });
+                            toast(isEn ? '🔒 Ticket closed!' : '🔒 Ticket fermé à distance !');
+                            renderDashTabBody();
+                        } catch (err) { toast(err.message, 'error'); }
+                    });
                 });
             };
 
@@ -5682,6 +6062,73 @@
                     } catch (err) { toast(err.message, 'error'); }
                 });
             });
+
+            // File de Suggestions (Validation Staff Live) + Prochains Anniversaires
+            const suggestions = data.suggestions || [];
+            const birthdays = data.birthdays || [];
+            const extraWrap = document.createElement('div');
+            extraWrap.className = 'grid-2';
+            extraWrap.style.marginTop = '18px';
+            extraWrap.style.gap = '16px';
+            extraWrap.innerHTML = `
+                <div class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                        <h3 style="margin:0;font-size:1.05rem">💡 ${isEn ? 'Suggestions Review Queue' : 'File de Suggestions (Staff)'}</h3>
+                        <span class="badge badge-info">${suggestions.filter(s => s.status === 'pending').length} ${isEn ? 'pending' : 'en attente'}</span>
+                    </div>
+                    ${suggestions.length ? `
+                        <div style="display:grid;gap:10px;max-height:360px;overflow:auto">
+                            ${suggestions.slice(0, 12).map(s => `
+                                <div style="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07)">
+                                    <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px">
+                                        <span class="mono small" style="font-weight:700">${esc(s.id)}</span>
+                                        <span class="badge ${s.status === 'approved' ? 'badge-success' : (s.status === 'rejected' ? 'badge-danger' : 'badge-warn')}">${esc(s.status)}</span>
+                                    </div>
+                                    <p class="small" style="margin:0 0 8px;line-height:1.45">${esc(s.content)}</p>
+                                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                                        <span class="muted small">👍 ${(s.upvotes || []).length} • 👎 ${(s.downvotes || []).length}</span>
+                                        ${s.status === 'pending' ? `
+                                            <div style="display:flex;gap:6px">
+                                                <button class="btn btn-success btn-sm" data-sug-act="approved" data-sug-id="${esc(s.id)}">✅ ${isEn ? 'Approve' : 'Approuver'}</button>
+                                                <button class="btn btn-danger btn-sm" data-sug-act="rejected" data-sug-id="${esc(s.id)}">❌ ${isEn ? 'Reject' : 'Refuser'}</button>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : `<p class="muted small" style="margin:0">${isEn ? 'No suggestions submitted yet.' : 'Aucune suggestion enregistrée pour le moment.'}</p>`}
+                </div>
+                <div class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                        <h3 style="margin:0;font-size:1.05rem">🎂 ${isEn ? 'Upcoming Birthdays' : 'Prochains Anniversaires'}</h3>
+                        <span class="badge badge-info">${birthdays.length}</span>
+                    </div>
+                    ${birthdays.length ? `
+                        <div style="display:grid;gap:8px">
+                            ${birthdays.map(b => `
+                                <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06)">
+                                    <span style="font-weight:600">🎈 ${esc(b.username)}</span>
+                                    <span class="mono small muted">${String(b.day).padStart(2, '0')}/${String(b.month).padStart(2, '0')} ${b.daysUntil === 0 ? '🎉 Aujourd\'hui !' : `(J-${b.daysUntil})`}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : `<p class="muted small" style="margin:0">${isEn ? 'No upcoming birthdays saved (/birthday set).' : 'Aucun anniversaire enregistré (/birthday set).'}</p>`}
+                </div>
+            `;
+            body.appendChild(extraWrap);
+            extraWrap.querySelectorAll('[data-sug-act]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const decision = btn.getAttribute('data-sug-act');
+                    const sugId = btn.getAttribute('data-sug-id');
+                    const comment = prompt(isEn ? 'Optional staff comment:' : 'Commentaire staff optionnel :') || '';
+                    try {
+                        activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'suggestion_review', suggestionId: sugId, decision, comment });
+                        toast(decision === 'approved' ? '✅ Suggestion approuvée !' : '❌ Suggestion refusée.');
+                        renderDashTabBody();
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+            });
         }
     }
 
@@ -5833,11 +6280,11 @@
             root.innerHTML = `
                 <div class="container">
                     <section class="prem-hero">
-                        <div class="prem-soon-pill">⏳ ${isEn ? 'COMING SOON — EARLY ACCESS OPENING SOON' : 'BIENTÔT DISPONIBLE — ACCÈS ANTICIPÉ VIP'}</div>
+                        <div class="prem-soon-pill">⏳ ${isEn ? 'COMING SOON — EARLY ACCESS OPENING SOON' : 'COMING SOON — BIENTÔT DISPONIBLE'}</div>
                         <h1 class="prem-title">${isEn ? 'Unlock ShieldGuard Premium & VIP Elite' : 'Passez au Niveau Supérieur : Premium & VIP'}</h1>
                         <p class="prem-sub">${isEn
-                            ? 'Exclusive next-generation AI defense, custom bot branding, Hi-Fi DSP audio, private shards and cloud automation — built for ambitious Discord communities.'
-                            : 'Des fonctionnalités exclusives nouvelle génération que la version gratuite n\'a pas : Modération IA, Bot 100% Personnalisé, Audio Hi-Fi DSP, Shards privés et API FiveM/Roblox.'}</p>
+                            ? 'Exclusive next-generation AI defense, custom bot branding, Hi-Fi DSP audio, private webhooks and cloud automation — coming soon.'
+                            : 'Des fonctionnalités exclusives nouvelle génération : Modération IA, Bot 100% Personnalisé, Audio Hi-Fi DSP, Backups Auto et API FiveM/Roblox — bientôt disponibles.'}</p>
                         <div class="prem-billing-toggle">
                             <button type="button" class="prem-bill-btn ${billing === 'monthly' ? 'active' : ''}" data-bill="monthly">${isEn ? 'Monthly' : 'Mensuel'}</button>
                             <button type="button" class="prem-bill-btn ${billing === 'yearly' ? 'active' : ''}" data-bill="yearly">${isEn ? 'Yearly' : 'Annuel'} <span style="color:#4ADE80;margin-left:4px">-25%</span></button>
@@ -5858,9 +6305,9 @@
                                 <span class="muted small">${isEn ? 'forever' : 'pour toujours'}</span>
                             </div>
                             <ul class="prem-perks">
-                                <li><span>✅</span><span>56 Commandes FR/EN & Setup 1-Clic</span></li>
+                                <li><span>✅</span><span>52 Commandes FR/EN & Setup 1-Clic</span></li>
                                 <li><span>✅</span><span>Anti-Raid, Anti-Nuke, ServerGuard & Quarantaine</span></li>
-                                <li><span>✅</span><span>12 Playlists Master + 10 Radios + Playlists Custom</span></li>
+                                <li><span>✅</span><span>15 Playlists Master (300 vrais hits) + 10 Radios</span></li>
                                 <li><span>✅</span><span>Tickets Pro Studio V3, Économie, Shop & XP Vocal</span></li>
                                 <li><span>✅</span><span>Cartes PNG HD (Bienvenue & /level rank)</span></li>
                                 <li><span>✅</span><span>Logs 6 Flux + Vocaux Privés + Dashboard Live</span></li>
@@ -5872,7 +6319,7 @@
                         <div class="prem-card is-premium">
                             <div class="prem-tier-head">
                                 <strong style="font-size:1.08rem">⚡ Premium</strong>
-                                <span class="badge badge-warning">⏳ ${isEn ? 'SOON' : 'BIENTÔT'}</span>
+                                <span class="badge badge-warning">⏳ COMING SOON</span>
                             </div>
                             <div class="muted small">${isEn ? 'AI moderation, Hi-Fi DSP audio & cloud automation.' : 'Modération IA, Audio Hi-Fi DSP & automatisation Cloud.'}</div>
                             <div class="prem-price-row">
@@ -5882,34 +6329,34 @@
                             <ul class="prem-perks">
                                 <li><span>⚡</span><span><strong>Tout Starter + jusqu'à 3 serveurs</strong></span></li>
                                 <li><span>🧠</span><span>Auto-Modération IA (Anti-Toxicité & Anti-Scam)</span></li>
-                                <li><span>🎧</span><span>Audio Hi-Fi 320 kbps + BassBoost / 8D / Égaliseur</span></li>
-                                <li><span>💾</span><span>Backups Cloud Automatiques (toutes les 6h, illimitées)</span></li>
-                                <li><span>📄</span><span>Transcripts Tickets HTML/PDF Cloud Illimités</span></li>
+                                <li><span>🎧</span><span>Audio Hi-Fi 320 kbps + BassBoost / 8D / Studio EQ</span></li>
+                                <li><span>💾</span><span>Backups Cloud Automatiques (toutes les 6h)</span></li>
+                                <li><span>📄</span><span>Transcripts Tickets HTML Cloud Illimités</span></li>
                                 <li><span>🎨</span><span>Cartes Bienvenue & Rang Animées (GIF Custom)</span></li>
                             </ul>
-                            <button type="button" class="btn btn-primary btn-full" data-join-waitlist="premium" disabled style="opacity:0.92;cursor:not-allowed">🔒 ${isEn ? 'Coming Soon — Not Available Yet' : 'Bientôt Disponible'}</button>
+                            <button type="button" class="btn btn-primary btn-full" disabled style="opacity:0.9;cursor:not-allowed">🔒 ${isEn ? 'Coming Soon' : 'Coming Soon — Bientôt Disponible'}</button>
                         </div>
 
                         <!-- VIP ELITE -->
                         <div class="prem-card is-vip">
                             <div class="prem-tier-head">
                                 <strong style="font-size:1.08rem;color:#FDE047">👑 VIP Elite</strong>
-                                <span class="badge" style="background:rgba(245,196,67,0.18);color:#FDE047;border:1px solid rgba(245,196,67,0.45)">⏳ ${isEn ? 'SOON' : 'BIENTÔT'}</span>
+                                <span class="badge" style="background:rgba(245,196,67,0.18);color:#FDE047;border:1px solid rgba(245,196,67,0.45)">⏳ COMING SOON</span>
                             </div>
-                            <div class="muted small">${isEn ? 'Custom bot branding, private shard & API access.' : 'Bot 100% à votre image, shard dédié & API privée.'}</div>
+                            <div class="muted small">${isEn ? 'Custom bot branding, private shard & API access.' : 'Bot 100% à votre image, Global Banlist & API privée.'}</div>
                             <div class="prem-price-row">
                                 <span class="prem-price" style="color:#FDE047">${vPrice}</span>
                                 <span class="muted small">${perLbl}</span>
                             </div>
                             <ul class="prem-perks">
                                 <li><span>👑</span><span><strong>Tout Premium + jusqu'à 10 serveurs</strong></span></li>
-                                <li><span>🤖</span><span><strong>Bot Personnalisé</strong> (Nom, Avatar, Bannière & Statut)</span></li>
-                                <li><span>⚡</span><span>Shard Privé Dédié (&lt;15ms, 99.99% SLA)</span></li>
-                                <li><span>🛡️</span><span>Anti-Raid IA Prédictif + Global Banlist Inter-Serveurs</span></li>
+                                <li><span>🤖</span><span><strong>Bot Personnalisé</strong> (Nom, Couleur & Footer)</span></li>
+                                <li><span>⚡</span><span>Backups Auto 1h + Priorité Serveur Dédié</span></li>
+                                <li><span>🛡️</span><span>Anti-Raid IA + Global Banlist Inter-Serveurs</span></li>
                                 <li><span>🔗</span><span>API REST Privée & Webhooks (Tebex, FiveM, Roblox)</span></li>
-                                <li><span>🎙️</span><span>Résumé IA Vocal & Support VIP Prioritaire 24/7</span></li>
+                                <li><span>🎙️</span><span>Support VIP Prioritaire 24/7</span></li>
                             </ul>
-                            <button type="button" class="btn btn-secondary btn-full" style="border-color:rgba(245,196,67,0.45);color:#FDE047;opacity:0.92;cursor:not-allowed" disabled>👑 ${isEn ? 'VIP Coming Soon' : 'VIP Bientôt Disponible'}</button>
+                            <button type="button" class="btn btn-secondary btn-full" disabled style="border-color:rgba(245,196,67,0.45);color:#FDE047;opacity:0.9;cursor:not-allowed">👑 ${isEn ? 'VIP Coming Soon' : 'VIP Coming Soon'}</button>
                         </div>
                     </section>
 
@@ -6041,18 +6488,11 @@
         }
         renderNavbarAuth();
 
-        // Interactive cursor spotlight on glass cards
-        document.addEventListener('pointermove', (e) => {
-            const card = e.target.closest?.('.spotlight-card');
-            if (!card) return;
-            const rect = card.getBoundingClientRect();
-            card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-            card.style.setProperty('--my', `${e.clientY - rect.top}px`);
-        });
-
         // Mobile drawer & Ctrl+K
         $('mobile-menu-btn')?.addEventListener('click', () => {
-            $('mobile-drawer')?.classList.toggle('hidden');
+            const drawer = $('mobile-drawer');
+            const isHidden = drawer?.classList.toggle('hidden');
+            $('mobile-menu-btn')?.setAttribute('aria-expanded', String(!isHidden));
         });
         $('btn-open-cmdk')?.addEventListener('click', openCmdK);
         $('cmdk-modal')?.addEventListener('click', (e) => {

@@ -4543,3 +4543,73 @@ html[data-theme="frost"] .guild-card {
 .prem-card.is-vip {
     backdrop-filter: blur(20px) saturate(145%);
 }
+
+/* ==========================================
+   ♿ ACCESSIBILITY (:focus-visible) & MOBILE POLISH (v6.8)
+   ========================================== */
+:is(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent, #ED4245) !important;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(var(--accent-rgb, 237, 66, 69), 0.22);
+}
+
+.hero-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    max-width: 780px;
+    margin: 28px auto 0;
+}
+
+@media (max-width: 640px) {
+    .hero-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1080px) {
+    .dash-sidebar {
+        display: flex !important;
+        flex-direction: row !important;
+        overflow-x: auto;
+        gap: 8px;
+        padding: 10px 12px !important;
+        scrollbar-width: thin;
+        -webkit-overflow-scrolling: touch;
+    }
+    .dash-sidebar .dash-group-label,
+    .dash-sidebar .dash-guild-head {
+        display: none !important;
+    }
+    .dash-sidebar .dash-tab {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        width: auto !important;
+        padding: 8px 14px !important;
+    }
+}
+
+.sg-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+.sg-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 0.78rem;
+}
+.sg-chip button {
+    background: none;
+    border: none;
+    color: #f87171;
+    cursor: pointer;
+    font-weight: 700;
+    padding: 0 2px;
+}
