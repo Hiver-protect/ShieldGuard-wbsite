@@ -14,12 +14,22 @@ window.SHIELDGUARD_CONFIG = {
     // ID public de votre application Discord (Portail Développeur Discord -> General Information -> Application ID)
     // Auto-détecté aussi en temps réel dès que le bot est synchronisé avec Render !
     DISCORD_CLIENT_ID: '',
-    // URL du backend Render temps réel (auto-détectée sur Render / port Node ; sur Live Server 5500 ou GitHub Pages, pointe sur Render)
+    // URL du backend Render temps réel (auto-détectée sur Render / port Node ; sur Live Server 5500 ou GitHub Pages, pointe sur Render ou URL ?api=...)
     RENDER_API_URL: 'https://shieldguard-wbsite.onrender.com',
     API_URL: (() => {
+        try {
+            const qApi = new URLSearchParams(window.location.search).get('api');
+            if (qApi && /^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(qApi.trim())) {
+                localStorage.setItem('sg_custom_api_url', qApi.trim().replace(/\/+$/, ''));
+            } else if (qApi === 'reset') {
+                localStorage.removeItem('sg_custom_api_url');
+            }
+            const savedApi = localStorage.getItem('sg_custom_api_url');
+            if (savedApi && /^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(savedApi)) return savedApi;
+        } catch {}
         const host = window.location.hostname;
         const port = window.location.port;
-        if (host.endsWith('github.io') || port === '5500' || port === '5501' || window.location.protocol === 'file:') {
+        if (host.endsWith('github.io') || host.endsWith('pages.dev') || host.endsWith('netlify.app') || port === '5500' || port === '5501' || window.location.protocol === 'file:') {
             return 'https://shieldguard-wbsite.onrender.com';
         }
         return window.location.origin;
@@ -52,7 +62,7 @@ window.SHIELDGUARD_CONFIG = {
         { name: 'stats', cat: 'voice', fr: 'Compteurs vocaux auto-actualisés en haut du serveur (Membres, Humains, Boosts)', en: 'Auto-updating server voice stat counters', subs: ['setup', 'refresh', 'disable'] },
         { name: 'userinfo', cat: 'voice', fr: 'Fiche complète du membre : compte, rôles, niveau, boosts et invitations', en: 'Full member card: account, roles, level, boosts and invites', subs: [] },
         { name: 'serverinfo', cat: 'voice', fr: 'Fiche complète du serveur avec score sécurité, boosts et salons', en: 'Complete server overview with security score, boosts & channels', subs: [] },
-        { name: 'level', cat: 'community', fr: 'Niveaux XP, cartes de rang stylisées, Top 10 et rôles récompenses auto', en: 'XP levels, styled rank cards, Top 10 & automatic role rewards', subs: ['rank', 'leaderboard', 'reward', 'channel', 'toggle', 'reset'] },
+        { name: 'level', cat: 'community', fr: 'Niveaux XP, 10 styles de cartes de rang HD, XP vocal, Top 10 et rôles récompenses', en: 'XP levels, 10 HD rank card styles, voice XP, Top 10 & role rewards', subs: ['rank', 'style', 'leaderboard', 'reward', 'channel', 'toggle', 'voice-xp', 'afk-voice', 'reset'] },
         { name: 'starboard', cat: 'community', fr: 'Hall of Fame automatique des meilleurs messages étoilés ⭐', en: 'Automatic ⭐ Hall of Fame for top community messages', subs: ['setup', 'status', 'disable'] },
         { name: 'suggest', cat: 'community', fr: 'Boîte à suggestions avec votes en direct, fil auto et réponses staff', en: 'Live voting suggestions with auto threads & staff review', subs: ['setup', 'send', 'approve', 'reject'] },
         { name: 'autoresponder', cat: 'community', fr: 'Réponses automatiques personnalisées par mots-clés avec variables dynamiques', en: 'Custom keyword auto-responses with dynamic variables', subs: ['add', 'remove', 'list', 'clear'] },
@@ -74,7 +84,7 @@ window.SHIELDGUARD_CONFIG = {
         { name: 'moderation', cat: 'mod', fr: 'Suite complète de 16 outils : ban, kick, mute, warn, purge, lock, lockdown, whois...', en: 'Complete 16-tool moderation suite: ban, kick, mute, warn, purge, lock, lockdown...', subs: ['ban', 'unban', 'kick', 'mute', 'unmute', 'warn', 'warns', 'clearwarns', 'purge', 'lock', 'unlock-channel', 'lockdown', 'unlock', 'slowmode', 'renew', 'whois'] },
         { name: 'clear', cat: 'mod', fr: 'Suppression rapide de 1 à 100 messages (avec filtre membre optionnel)', en: 'Fast bulk delete of 1 to 100 messages (with optional user filter)', subs: [] },
         { name: 'slowmode', cat: 'mod', fr: 'Régler rapidement le mode lent (slowmode) d\'un salon (0s à 6h)', en: 'Quickly set channel slowmode (0s to 6h)', subs: [] },
-        { name: 'music', cat: 'voice', fr: 'Lecteur Musique & 105+ Playlists Auto 24/7 (Spotify, YouTube, Radios & Dashboard Live)', en: 'Music Player & 105+ Auto 24/7 Playlists (Spotify, YouTube, Radios & Live Dashboard)', subs: ['play', 'playlist', 'pause', 'resume', 'skip', 'stop', 'queue', '247', 'leave'] },
+        { name: 'music', cat: 'voice', fr: 'Lecteur Musique HD 48kHz 100% complet, 15 Playlists (300 hits), DSP EQ & Radios 24/7', en: 'Full-track 48kHz HD Music Player, 15 Playlists (300 hits), DSP EQ & 24/7 Radios', subs: ['play', 'playlist', 'nowplaying', 'volume', 'shuffle', 'loop', 'filter', 'pause', 'resume', 'skip', 'stop', 'queue', '247', 'leave'] },
         { name: 'avatar', cat: 'community', fr: 'Afficher l\'avatar HD d\'un membre avec liens PNG/JPG/WEBP', en: 'Display a member\'s HD avatar with PNG/JPG/WEBP links', subs: [] },
         { name: 'banner', cat: 'community', fr: 'Afficher la bannière de profil HD d\'un membre', en: 'Display a member\'s HD profile banner', subs: [] },
         { name: 'ping', cat: 'config', fr: 'Afficher la latence WebSocket, l\'uptime et la RAM en direct', en: 'Show live WebSocket latency, uptime and RAM', subs: [] },
@@ -88,7 +98,7 @@ window.SHIELDGUARD_CONFIG = {
         { name: 'autoroles', cat: 'config', fr: 'Attribution automatique de rôles à l\'arrivée des membres et des bots', en: 'Automatic role assignment on member and bot join', subs: ['add', 'remove', 'list', 'clear'] },
         { name: 'setting', cat: 'config', fr: 'Panneau de configuration interactif multi-onglets directement sur Discord', en: 'Interactive multi-tab configuration dashboard directly in Discord', subs: [] },
         { name: 'dashboard', cat: 'config', fr: 'Ouvrir le panel web temps réel synchronisé bidirectionnellement avec ce serveur', en: 'Open the real-time bidirectionally synced web dashboard for this server', subs: [] },
-        { name: 'premium', cat: 'config', fr: 'Gérer l\'abonnement Premium / VIP Elite du serveur et activer une clé de licence', en: 'Manage server Premium / VIP Elite subscription and redeem a license key', subs: ['status', 'activate', 'generate', 'grant'] },
+        { name: 'premium', cat: 'config', fr: 'Centre de contrôle Premium / VIP Elite : slots serveurs, Auto-Mod IA, Scanner VIP & Branding', en: 'Premium & VIP Elite Control Center: server slots, AI Mod, VIP Scan & Branding', subs: ['status', 'servers', 'aimod', 'scan', 'branding', 'backup', 'activate', 'recap', 'generate', 'grant', 'revoke'] },
         { name: 'language', cat: 'config', fr: 'Basculer le serveur entre Français et Anglais instantanément', en: 'Switch server language between French and English instantly', subs: [] },
         { name: 'help', cat: 'config', fr: 'Centre d\'aide interactif bilingue par catégories', en: 'Interactive bilingual command center by category', subs: [] }
     ]

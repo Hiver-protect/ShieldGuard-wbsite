@@ -11,6 +11,8 @@ window.ShieldGuardAPI = (() => {
     let eventSource = null;
     let pollTimer = null;
     let tickTimer = null;
+    let sseErrorCount = 0;
+    let backendOffline = false;
     let statsListeners = [];
     let guildListeners = [];
     let pingHistory = [];
@@ -232,6 +234,8 @@ window.ShieldGuardAPI = (() => {
         if (eventSource) { try { eventSource.close(); } catch {} eventSource = null; }
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
         if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+        sseErrorCount = 0;
+        backendOffline = false;
 
         tickTimer = setInterval(() => {
             if (currentStats.connected && currentStats.startedAt) {
@@ -240,30 +244,60 @@ window.ShieldGuardAPI = (() => {
         }, 1000);
 
         const base = getApiUrl();
-        if (base) {
-            fetch(`${base}/api/stats`, { cache: 'no-store' })
-                .then(r => r.ok ? r.json() : null)
-                .then(data => { if (data) ingestRealStats(data, 'sse'); })
-                .catch(() => {});
-
+        const openSse = () => {
+            if (!base || backendOffline) return;
             try {
                 eventSource = new EventSource(`${base}/api/stream`);
                 eventSource.addEventListener('stats', (e) => {
+                    sseErrorCount = 0;
+                    backendOffline = false;
                     try { ingestRealStats(JSON.parse(e.data), 'sse'); } catch {}
                 });
                 eventSource.addEventListener('guild_updated', (e) => {
+                    sseErrorCount = 0;
                     try {
                         const evt = JSON.parse(e.data);
                         for (const cb of guildListeners) { try { cb(evt); } catch {} }
                     } catch {}
                 });
-                eventSource.onerror = () => { fetchSnapshotFallback(); };
+                eventSource.onerror = () => {
+                    sseErrorCount += 1;
+                    fetchSnapshotFallback();
+                    // Stoppe la reconnexion infinie si le relais est suspendu/hors-ligne (économise requêtes & batterie)
+                    if (sseErrorCount >= 2 && eventSource) {
+                        backendOffline = true;
+                        try { eventSource.close(); } catch {}
+                        eventSource = null;
+                    }
+                };
             } catch {}
+        };
+
+        if (base) {
+            fetch(`${base}/api/stats`, { cache: 'no-store' })
+                .then(r => {
+                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                    return r.json();
+                })
+                .then(data => {
+                    if (data && typeof data === 'object') {
+                        ingestRealStats(data, 'sse');
+                        openSse();
+                    } else {
+                        fetchSnapshotFallback();
+                    }
+                })
+                .catch(() => {
+                    backendOffline = true;
+                    fetchSnapshotFallback();
+                });
+        } else {
+            fetchSnapshotFallback();
         }
 
         pollTimer = setInterval(() => {
             if (currentStats.source !== 'sse') fetchSnapshotFallback();
-        }, 15000);
+        }, 30000);
 
         if (!window._sgOnlineBound) {
             window._sgOnlineBound = true;

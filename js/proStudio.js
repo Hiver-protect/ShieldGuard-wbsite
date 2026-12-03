@@ -152,10 +152,15 @@
         }
     });
 
-    // 7. Mesure live de latence API sur la pastille Statut
+    // 7. Mesure live de latence API sur la pastille Statut (uniquement quand le flux SSE est actif)
     async function probeLiveLatency() {
         const pill = document.getElementById('live-status-pill');
         if (!pill || !window.SHIELDGUARD_CONFIG?.API_URL) return;
+        const stats = window.ShieldGuardAPI?.getStats?.();
+        if (stats && stats.source === 'snapshot') {
+            pill.title = 'ShieldGuard • Mode Statique GitHub Pages actif';
+            return;
+        }
         const t0 = performance.now();
         try {
             const res = await fetch(`${window.SHIELDGUARD_CONFIG.API_URL}/api/health`, { cache: 'no-store' });
@@ -165,6 +170,6 @@
             }
         } catch {}
     }
-    setTimeout(probeLiveLatency, 1500);
-    setInterval(probeLiveLatency, 45000);
+    setTimeout(probeLiveLatency, 2500);
+    setInterval(probeLiveLatency, 60000);
 })();

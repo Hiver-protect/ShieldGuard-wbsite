@@ -11,6 +11,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const zlib = require('zlib');
 
 const PORT = Number(process.env.PORT || 3000);
 const ROOT_DIR = __dirname;
@@ -31,13 +32,16 @@ const discordTokenCache = new Map(); // access_token -> { user, guilds, expiresA
 const oauthStates = new Map();
 
 // Données 100% réelles collectées en temps réel + Queue de synchro bidirectionnelle Web <-> Discord
-let liveBotStats = null;        // Poussé par le bot Pterodactyl toutes les 3s (ou via DISCORD_TOKEN REST)
+let liveBotStats = null;        // Poussé par le bot Pterodactyl (delta sync ultra-léger)
 let liveBotCommands = [];       // Commandes slash réelles poussées en direct par le bot
+let liveMusicCatalog = [];      // Catalogue des playlists partagé une seule fois
 let liveBotGuilds = new Map();  // guildId -> résumé + overview
 let guildHashes = new Map();    // guildId -> hash pour détecter les modifs faites sur Discord
-let pendingCommands = [];       // Queue Web -> Bot exécutée en temps réel toutes les 3s
+let pendingCommands = [];       // Queue Web -> Bot exécutée en temps réel
 let liveSupportGuild = null;    // Vraies données du serveur Support Discord (discord.gg/xzFhXQU9WR)
 let liveDiscordApiPing = null;  // Vraie latence mesurée vers Discord API v10
+let lastSseBroadcastAt = 0;
+let lastSseStatsHash = '';
 
 const MIME_TYPES = {
     '.html': 'text/html; charset=utf-8',
@@ -388,8 +392,16 @@ function broadcastEvent(eventName, payload) {
     }
 }
 
-function broadcastStats() {
-    broadcastEvent('stats', buildPublicStatsPayload());
+function broadcastStats(force = false) {
+    if (sseClients.size === 0) return;
+    const now = Date.now();
+    if (!force && (now - lastSseBroadcastAt) < 4000) return;
+    const payload = buildPublicStatsPayload();
+    const h = `${payload.servers}:${payload.members}:${payload.ping}:${payload.botSynced}:${(payload.activeGuilds || []).length}`;
+    if (!force && h === lastSseStatsHash && (now - lastSseBroadcastAt) < 15000) return;
+    lastSseBroadcastAt = now;
+    lastSseStatsHash = h;
+    broadcastEvent('stats', payload);
 }
 
 function recomputeAudit(gConf = {}, tConf = {}) {
@@ -566,7 +578,7 @@ fetchDirectDiscordBotStats().then(() => broadcastStats()).catch(() => {});
 setInterval(() => {
     pollUpstreamBot();
     broadcastStats();
-}, 3000).unref();
+}, 6000).unref();
 
 setInterval(() => {
     fetchRealSupportServer();
@@ -574,7 +586,7 @@ setInterval(() => {
 }, 30000).unref();
 
 // ==========================================
-// 🌐 HELPERS HTTP
+// 🌐 HELPERS HTTP (Avec compression Gzip & Cache)
 // ==========================================
 function setCors(req, res) {
     const origin = req.headers.origin;
@@ -589,10 +601,30 @@ function setCors(req, res) {
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Sync-Secret, X-Discord-Token');
 }
 
+function acceptsGzip(req) {
+    return /\bgzip\b/i.test(String(req.headers['accept-encoding'] || ''));
+}
+
 function sendJson(req, res, code, data) {
     setCors(req, res);
+    const json = JSON.stringify(data);
+    if (json.length > 512 && acceptsGzip(req)) {
+        zlib.gzip(json, (err, gz) => {
+            if (err) {
+                res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
+                return res.end(json);
+            }
+            res.writeHead(code, {
+                'Content-Type': 'application/json; charset=utf-8',
+                'Content-Encoding': 'gzip',
+                'Vary': 'Accept-Encoding'
+            });
+            res.end(gz);
+        });
+        return;
+    }
     res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify(data));
+    res.end(json);
 }
 
 function readJson(req) {
@@ -668,40 +700,70 @@ async function handleRequest(req, res) {
             const now = Date.now();
             pendingCommands = pendingCommands.filter(c => (now - c.createdAt) < 5 * 60 * 1000);
 
+            let needsFullSync = false;
             if (body && typeof body.servers === 'number') {
-                liveBotStats = { ...body, source: 'bot-push', timestamp: now };
+                liveBotStats = { ...body, guildSummaries: undefined, commandsList: undefined, musicPlaylistsCatalog: undefined, source: 'bot-push', timestamp: now };
                 if (Array.isArray(body.commandsList) && body.commandsList.length > 0) {
                     liveBotCommands = body.commandsList;
+                } else if (liveBotCommands.length === 0) {
+                    needsFullSync = true;
+                }
+                if (Array.isArray(body.musicPlaylistsCatalog) && body.musicPlaylistsCatalog.length > 0) {
+                    liveMusicCatalog = body.musicPlaylistsCatalog;
                 }
                 if (Array.isArray(body.guildSummaries)) {
                     for (const g of body.guildSummaries) {
                         const hasPending = pendingCommands.some(c => c.guildId === g.id);
                         const prev = liveBotGuilds.get(g.id);
-                        const nextOverview = g.overview ? { ...g.overview, syncStatus: hasPending ? 'syncing' : 'synced', lastBotSyncAt: now } : prev?.overview;
+
+                        if (g.unchanged) {
+                            if (!prev?.overview) {
+                                needsFullSync = true;
+                                continue;
+                            }
+                            if (!hasPending) {
+                                const keptOverview = { ...prev.overview, syncStatus: 'synced', lastBotSyncAt: now };
+                                if (keptOverview.music && !keptOverview.music.playlists?.length && liveMusicCatalog.length) {
+                                    keptOverview.music = { ...keptOverview.music, playlists: liveMusicCatalog };
+                                }
+                                liveBotGuilds.set(g.id, {
+                                    ...prev,
+                                    memberCount: g.memberCount ?? prev.memberCount,
+                                    securityScore: g.securityScore ?? prev.securityScore,
+                                    overview: keptOverview
+                                });
+                            }
+                            continue;
+                        }
+
+                        let nextOverview = g.overview ? { ...g.overview, syncStatus: hasPending ? 'syncing' : 'synced', lastBotSyncAt: now } : prev?.overview;
+                        if (nextOverview?.music && (!nextOverview.music.playlists || !nextOverview.music.playlists.length) && liveMusicCatalog.length) {
+                            nextOverview.music = { ...nextOverview.music, playlists: liveMusicCatalog };
+                        }
 
                         // Si aucune commande web n'est en attente pour ce serveur, on accepte l'état Discord et on notifie si modifié !
                         if (!hasPending) {
                             liveBotGuilds.set(g.id, { ...g, overview: nextOverview });
                             const h = crypto.createHash('md5').update(JSON.stringify({
-                                c: g.overview?.config,
-                                w: g.overview?.welcome,
-                                t: g.overview?.tickets,
-                                e: g.overview?.economy,
+                                c: nextOverview?.config,
+                                w: nextOverview?.welcome,
+                                t: nextOverview?.tickets,
+                                e: nextOverview?.economy,
                                 m: {
-                                    t: g.overview?.music?.current?.title || null,
-                                    np: g.overview?.music?.current?.nowPlaying || null,
-                                    ap: g.overview?.music?.activePlaylistId || null,
-                                    p: Boolean(g.overview?.music?.paused),
-                                    v: g.overview?.music?.volume ?? 80,
-                                    c: Boolean(g.overview?.music?.connected),
-                                    ch: g.overview?.music?.channelId || null,
-                                    m247: Boolean(g.overview?.music?.mode247),
-                                    q: (g.overview?.music?.queue || []).map(x => x.title).slice(0, 6),
-                                    cp: (g.overview?.music?.customPlaylists || []).length
+                                    t: nextOverview?.music?.current?.title || null,
+                                    np: nextOverview?.music?.current?.nowPlaying || null,
+                                    ap: nextOverview?.music?.activePlaylistId || null,
+                                    p: Boolean(nextOverview?.music?.paused),
+                                    v: nextOverview?.music?.volume ?? 80,
+                                    c: Boolean(nextOverview?.music?.connected),
+                                    ch: nextOverview?.music?.channelId || null,
+                                    m247: Boolean(nextOverview?.music?.mode247),
+                                    q: (nextOverview?.music?.queue || []).map(x => x.title).slice(0, 6),
+                                    cp: (nextOverview?.music?.customPlaylists || []).length
                                 },
-                                a: g.overview?.autoResponder,
-                                q: g.overview?.quarantine,
-                                l: g.overview?.lockdownActive
+                                a: nextOverview?.autoResponder,
+                                q: nextOverview?.quarantine,
+                                l: nextOverview?.lockdownActive
                             })).digest('hex');
                             if (guildHashes.has(g.id) && guildHashes.get(g.id) !== h) {
                                 broadcastEvent('guild_updated', { guildId: g.id, source: 'discord', timestamp: now });
@@ -714,7 +776,7 @@ async function handleRequest(req, res) {
                 }
                 broadcastStats();
             }
-            return sendJson(req, res, 200, { ok: true, commands: pendingCommands });
+            return sendJson(req, res, 200, { ok: true, needsFullSync, commands: pendingCommands });
         } catch (err) {
             return sendJson(req, res, 400, { error: err.message });
         }
@@ -1195,21 +1257,58 @@ async function handleRequest(req, res) {
         return sendJson(req, res, 404, { error: 'API_NOT_FOUND', path: pathname });
     }
 
-    // 12. FICHIERS STATIQUES FRONTEND
+    // 12. FICHIERS STATIQUES FRONTEND (Gzip + ETag + Cache-Control pour économiser >85% de bande passante)
+    const serveStaticFile = (filePath) => {
+        const ext = path.extname(filePath).toLowerCase();
+        const stat = fs.statSync(filePath);
+        const etag = `W/"${stat.size}-${Math.floor(stat.mtimeMs)}"`;
+        const isHtml = ext === '.html';
+        const isMedia = ['.png', '.jpg', '.jpeg', '.webp', '.ico', '.svg'].includes(ext);
+        const cacheControl = isHtml ? 'no-cache' : (isMedia ? 'public, max-age=604800' : 'public, max-age=86400');
+
+        if (req.headers['if-none-match'] === etag) {
+            res.writeHead(304, { 'ETag': etag, 'Cache-Control': cacheControl });
+            return res.end();
+        }
+
+        const isCompressible = ['.html', '.css', '.js', '.json', '.svg'].includes(ext);
+        if (isCompressible && stat.size > 512 && acceptsGzip(req)) {
+            const raw = fs.readFileSync(filePath);
+            zlib.gzip(raw, (err, gz) => {
+                if (err) {
+                    res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream', 'ETag': etag, 'Cache-Control': cacheControl });
+                    return res.end(raw);
+                }
+                res.writeHead(200, {
+                    'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+                    'Content-Encoding': 'gzip',
+                    'Vary': 'Accept-Encoding',
+                    'ETag': etag,
+                    'Cache-Control': cacheControl
+                });
+                res.end(gz);
+            });
+            return;
+        }
+
+        res.writeHead(200, {
+            'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+            'ETag': etag,
+            'Cache-Control': cacheControl
+        });
+        return fs.createReadStream(filePath).pipe(res);
+    };
+
     let relPath = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
     if (relPath.startsWith('data/') || relPath === 'server.js' || relPath === 'package.json') {
         return sendJson(req, res, 404, { error: 'NOT_FOUND' });
     }
     const fullPath = path.normalize(path.join(ROOT_DIR, relPath));
     if (fullPath.startsWith(ROOT_DIR + path.sep) && fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
-        const ext = path.extname(fullPath).toLowerCase();
-        res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
-        return fs.createReadStream(fullPath).pipe(res);
+        return serveStaticFile(fullPath);
     }
 
-    const indexPath = path.join(ROOT_DIR, 'index.html');
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    return fs.createReadStream(indexPath).pipe(res);
+    return serveStaticFile(path.join(ROOT_DIR, 'index.html'));
 }
 
 const server = http.createServer((req, res) => {
