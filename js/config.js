@@ -14,8 +14,8 @@ window.SHIELDGUARD_CONFIG = {
     // ID public de votre application Discord (Portail Développeur Discord -> General Information -> Application ID)
     // Auto-détecté aussi en temps réel dès que le bot est synchronisé avec Render !
     DISCORD_CLIENT_ID: '',
-    // URL du backend Render temps réel (auto-détectée sur Render / port Node ; sur Live Server 5500 ou GitHub Pages, pointe sur Render ou URL ?api=...)
-    RENDER_API_URL: 'https://shieldguard-wbsite.onrender.com',
+    // URL du backend temps réel (auto-détectée sur Vercel / port Node ; sur Live Server 5500 ou GitHub Pages, pointe sur Vercel ou URL ?api=...)
+    RENDER_API_URL: 'https://shield-guard-wbsite.vercel.app',
     API_URL: (() => {
         try {
             const qApi = new URLSearchParams(window.location.search).get('api');
@@ -30,7 +30,7 @@ window.SHIELDGUARD_CONFIG = {
         const host = window.location.hostname;
         const port = window.location.port;
         if (host.endsWith('github.io') || host.endsWith('pages.dev') || host.endsWith('netlify.app') || port === '5500' || port === '5501' || window.location.protocol === 'file:') {
-            return 'https://shieldguard-wbsite.onrender.com';
+            return 'https://shield-guard-wbsite.vercel.app';
         }
         return window.location.origin;
     })(),

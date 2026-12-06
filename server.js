@@ -144,7 +144,7 @@ function isAllowedOrigin(origin, req) {
         if (host && parsed.host.toLowerCase() === host) return true;
         const h = parsed.hostname.toLowerCase();
         if (h === 'localhost' || h === '127.0.0.1' || h === '::1') return true;
-        if (h.endsWith('.github.io') || h.endsWith('.onrender.com')) return true;
+        if (h.endsWith('.github.io') || h.endsWith('.onrender.com') || h.endsWith('.vercel.app')) return true;
         const extra = (process.env.ALLOWED_ORIGINS || process.env.WEB_URL || '').split(',').map(s => s.trim()).filter(Boolean);
         for (const item of extra) {
             try { if (new URL(item).origin === parsed.origin) return true; } catch {}
