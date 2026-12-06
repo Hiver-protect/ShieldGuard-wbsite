@@ -4958,3 +4958,35 @@ html[data-theme="frost"] .guild-card {
     border: 1px solid rgba(237, 66, 69, 0.4);
     box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55), 0 0 24px rgba(237, 66, 69, 0.18);
 }
+
+
+/* ============================================================
+   ShieldGuard v7.0 Immersive Panels & Realistic Preview Layer
+   ============================================================ */
+.tk-sim-card, .discord-preview-card, .guild-card, .cmd-card {
+    background: linear-gradient(165deg, rgba(22, 24, 34, 0.88) 0%, rgba(12, 13, 20, 0.94) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.085);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 14px 36px rgba(0, 0, 0, 0.36);
+}
+
+.guild-card:hover, .cmd-card:hover {
+    border-color: rgba(237, 66, 69, 0.42);
+    transform: translateY(-2px);
+}
+
+.badge {
+    letter-spacing: 0.03em;
+    font-weight: 700;
+    backdrop-filter: blur(8px);
+}
+
+.status-node {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.032) 0%, rgba(255, 255, 255, 0.014) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.status-node:hover {
+    border-color: rgba(46, 204, 113, 0.4);
+    transform: translateY(-1px);
+}
