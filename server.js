@@ -1324,4 +1324,7 @@ if (require.main === module) {
     });
 }
 
-module.exports = { server, handleRequest, buildPublicStatsPayload };
+module.exports = server;
+module.exports.server = server;
+module.exports.handleRequest = handleRequest;
+module.exports.buildPublicStatsPayload = buildPublicStatsPayload;
