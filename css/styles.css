@@ -4990,3 +4990,28 @@ html[data-theme="frost"] .guild-card {
     border-color: rgba(46, 204, 113, 0.4);
     transform: translateY(-1px);
 }
+
+
+/* ============================================================
+   ShieldGuard v7.0 Responsive Mobile & Tablet Polish
+   ============================================================ */
+@media (max-width: 768px) {
+    .tk-seg-tabs {
+        min-width: 0 !important;
+        width: 100%;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 4px;
+    }
+    .sg-footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .sg-footer-links {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .hero-kpi-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
