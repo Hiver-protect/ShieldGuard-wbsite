@@ -1385,6 +1385,7 @@
     function renderDashboardFrame() {
         const gid = activeGuildData?.guild?.id || activeGuildId;
         if (gid) localStorage.setItem('sg_last_guild_id', gid);
+        renderNavbarAuth();
         const pendingTab = localStorage.getItem('sg_pending_dash_tab');
         if (pendingTab) {
             activeTab = pendingTab;
