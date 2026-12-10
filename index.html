@@ -64,19 +64,19 @@
         <div class="sidebar-section-group" style="margin-top:10px">
             <div class="sidebar-section-header" style="cursor:default"><span>GESTION DU SERVEUR</span></div>
             <div class="sidebar-section-items">
-                <a href="#commands" class="mee6-nav-item"><span>💬</span><span class="mee6-nav-label">Custom Commands</span></a>
-                <a href="#profile" class="mee6-nav-item"><span>🛡️</span><span class="mee6-nav-label">Anti-Raid &amp; Mod</span></a>
-                <a href="#profile" class="mee6-nav-item"><span>🎭</span><span class="mee6-nav-label">Reaction Roles</span></a>
-                <a href="#profile" class="mee6-nav-item"><span>🎫</span><span class="mee6-nav-label">Ticketing</span></a>
-                <a href="#profile" class="mee6-nav-item"><span>👋</span><span class="mee6-nav-label">Welcome</span></a>
+                <a href="#commands" class="mee6-nav-item" data-route="commands"><span>💬</span><span class="mee6-nav-label">Custom Commands</span></a>
+                <a href="#profile" class="mee6-nav-item" data-dash-jump="security"><span>🛡️</span><span class="mee6-nav-label">Anti-Raid &amp; Mod</span></a>
+                <a href="#profile" class="mee6-nav-item" data-dash-jump="welcome"><span>🎭</span><span class="mee6-nav-label">Reaction Roles</span></a>
+                <a href="#profile" class="mee6-nav-item" data-dash-jump="tickets"><span>🎫</span><span class="mee6-nav-label">Ticketing</span></a>
+                <a href="#profile" class="mee6-nav-item" data-dash-jump="welcome"><span>👋</span><span class="mee6-nav-label">Welcome</span></a>
             </div>
         </div>
 
         <div class="sidebar-section-group" style="margin-top:8px">
             <div class="sidebar-section-header" style="cursor:default"><span>UTILITAIRES</span></div>
             <div class="sidebar-section-items">
-                <a href="#profile" class="mee6-nav-item"><span>🎵</span><span class="mee6-nav-label">Musique HD</span></a>
-                <a href="#profile" class="mee6-nav-item"><span>💰</span><span class="mee6-nav-label">Économie &amp; XP</span></a>
+                <a href="#profile" class="mee6-nav-item" data-dash-jump="music"><span>🎵</span><span class="mee6-nav-label">Musique HD</span></a>
+                <a href="#profile" class="mee6-nav-item" data-dash-jump="economy"><span>💰</span><span class="mee6-nav-label">Économie &amp; XP</span></a>
                 <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="mee6-nav-item"><span>🆘</span><span class="mee6-nav-label" data-i18n="nav.support">Support</span></a>
             </div>
         </div>
@@ -230,6 +230,16 @@
                 const collapsed = document.body.classList.toggle('mee6-sidebar-collapsed');
                 localStorage.setItem('sg_mee6_collapsed', collapsed ? '1' : '0');
                 btn.textContent = collapsed ? '☰' : '|<';
+            });
+            document.querySelectorAll('[data-dash-jump]').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    const tab = el.getAttribute('data-dash-jump');
+                    const dashBtn = tab && document.querySelector('.dash-sidebar [data-dash-tab="' + tab + '"]');
+                    if (dashBtn) {
+                        e.preventDefault();
+                        dashBtn.click();
+                    }
+                });
             });
         })();
     </script>
