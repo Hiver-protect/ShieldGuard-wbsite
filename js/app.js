@@ -1522,6 +1522,26 @@
                         </button>
                     </div>
 
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:20px">
+                        <div style="background:#202225;border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:18px 20px">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+                                <span style="font-size:12px;font-weight:700;letter-spacing:.08em;color:#F2F3F5;text-transform:uppercase">${isEn ? 'Recent Commands' : 'Commandes Récentes'}</span>
+                                <span style="font-size:11px;color:#949BA4"><span style="display:inline-block;width:10px;height:6px;background:#C94B6D;border-radius:2px;margin-right:4px"></span>All <span style="display:inline-block;width:10px;height:6px;background:#247BA0;border-radius:2px;margin:0 4px 0 10px"></span>Live</span>
+                            </div>
+                            <div style="display:flex;align-items:flex-end;gap:10px;height:96px;padding-top:10px">
+                                ${[18, 32, 24, 48, 36, 72, 54, 88].map((h, idx) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:100%;max-width:16px;height:${h}%;background:${idx % 3 === 0 ? '#247BA0' : '#C94B6D'};border-radius:3px 3px 0 0"></div><span style="font-size:10px;color:#949BA4">${idx + 1}</span></div>`).join('')}
+                            </div>
+                        </div>
+                        <div style="background:#202225;border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:18px 20px">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                                <span style="font-size:12px;font-weight:700;letter-spacing:.08em;color:#F2F3F5;text-transform:uppercase">${isEn ? 'Changes' : 'Changements & XP'}</span>
+                                <span style="font-size:11px;color:#247BA0;font-weight:600">LIVE</span>
+                            </div>
+                            <div style="display:grid;grid-template-columns:36px 1fr 72px;font-size:11px;color:#949BA4;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,0.06)"><span>#</span><span>BY</span><span style="text-align:right">AT</span></div>
+                            ${(d.recentLogs?.slice(0, 3) || [{ title: 'ShieldGuard Sync', at: Date.now() }, { title: 'AutoMod 24/7', at: Date.now() - 60000 }, { title: 'Leveling & XP', at: Date.now() - 120000 }]).map((l, i) => `<div style="display:grid;grid-template-columns:36px 1fr 72px;font-size:12px;color:#F2F3F5;padding:8px;border-bottom:1px solid rgba(255,255,255,0.04);background:${i % 2 === 0 ? 'rgba(255,255,255,0.02)' : 'transparent'}"><span style="color:#949BA4">${i + 1}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(l.title || 'Update')}</span><span style="text-align:right;color:#949BA4">${new Date(l.at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></div>`).join('')}
+                        </div>
+                    </div>
+
                     <div id="dash-tab-body" style="display:flex;flex-direction:column;gap:20px"></div>
                 </section>
             </div>
