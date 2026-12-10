@@ -1,4 +1,4 @@
-﻿# 🛡️ ShieldGuard v7.0 — Site Web Officiel & Dashboard Temps Réel
+# 🛡️ ShieldGuard v7.0 — Site Web Officiel & Dashboard Temps Réel
 
 Interface web officielle et panneau de gestion en temps réel pour le bot Discord **ShieldGuard v7.0**.
 

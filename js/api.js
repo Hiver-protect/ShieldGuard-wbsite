@@ -238,12 +238,35 @@ window.ShieldGuardAPI = (() => {
         backendOffline = false;
 
         tickTimer = setInterval(() => {
-            if (currentStats.connected && currentStats.startedAt) {
+            if (document.visibilityState === 'visible' && currentStats.connected && currentStats.startedAt) {
                 emitStats({ ...currentStats, uptimeMs: Math.max(0, Date.now() - currentStats.startedAt) });
             }
-        }, 1000);
+        }, 5000);
 
         const base = getApiUrl();
+        const startPolling = () => {
+            if (pollTimer) return;
+            pollTimer = setInterval(async () => {
+                if (document.visibilityState !== 'visible') return;
+                if (!base) {
+                    await fetchSnapshotFallback();
+                    return;
+                }
+                try {
+                    const r = await fetch(`${base}/api/stats`, { cache: 'no-store', signal: AbortSignal.timeout(5000) });
+                    if (r.ok) {
+                        const data = await r.json();
+                        if (data && typeof data === 'object') {
+                            backendOffline = false;
+                            ingestRealStats({ ...data, apiOffline: false, apiErrorStatus: null }, 'poll');
+                            return;
+                        }
+                    }
+                } catch {}
+                await fetchSnapshotFallback();
+            }, 5000);
+        };
+
         const openSse = () => {
             if (!base || backendOffline) return;
             try {
@@ -263,18 +286,19 @@ window.ShieldGuardAPI = (() => {
                 eventSource.onerror = () => {
                     sseErrorCount += 1;
                     fetchSnapshotFallback();
-                    // Stoppe la reconnexion infinie si le relais est suspendu/hors-ligne (économise requêtes & batterie)
                     if (sseErrorCount >= 2 && eventSource) {
-                        backendOffline = true;
                         try { eventSource.close(); } catch {}
                         eventSource = null;
+                        startPolling();
                     }
                 };
-            } catch {}
+            } catch {
+                startPolling();
+            }
         };
 
         if (base) {
-            fetch(`${base}/api/stats`, { cache: 'no-store' })
+            fetch(`${base}/api/stats`, { cache: 'no-store', signal: AbortSignal.timeout(5000) })
                 .then(r => {
                     if (!r.ok) {
                         const err = new Error(`HTTP ${r.status}`);

@@ -282,78 +282,71 @@
         const srvCount = (s.connected && typeof s.servers === 'number') ? s.servers.toLocaleString() : '—';
         const memCount = (s.connected && typeof s.members === 'number') ? s.members.toLocaleString() : '—';
         const cmdCount = Number(s.commands || 52);
-        const pingVal = (s.connected && typeof s.ping === 'number') ? `ms` : '—';
+        const pingVal = (s.connected && typeof s.ping === 'number') ? `${s.ping} ms` : '—';
 
         $('app-root').innerHTML = `
-            <div class="container">
-                <section class="hero-centered fade-up">
-                    <div class="hero-mascot-wrap">
-                        <img src="assets/logo.png" alt="ShieldGuard Mascot">
-                    </div>
-                    <div class="hero-eyebrow">
-                        <span class="pulse-dot"></span>
-                        <span>ShieldGuard v7.0 • ${isEn ? 'All-in-One Discord Security & Real-Time Dashboard' : 'Suite Discord Tout-en-Un & Dashboard Temps Réel'}</span>
-                    </div>
-                    <h1 class="hero-title">${isEn ? 'Protect, Automate & Elevate your Discord ' : 'Protégez, Automatisez & Pilotez votre Discord '}<span class="gradient-text">${isEn ? 'in Real Time.' : 'en Temps Réel.'}</span></h1>
-                    <p class="hero-desc">
-                        ${isEn
-                            ? 'Anti-Raid 24/7, Tickets Pro Studio, Economy & HD Rank Cards, YouTube HD Music & Custom Playlists, TempVoice & 6-Flow Logs — all controlled live from one ultra-clean Web Dashboard.'
-                            : 'Anti-Raid 24/7, Tickets Pro Studio, Économie & Cartes Rang HD, Musique YouTube HD & Playlists Custom, Vocaux Privés & 6 Flux Logs — tout piloté en direct depuis un Dashboard épuré.'}
-                    </p>
-                    <div class="hero-cta">
-                        <button class="btn btn-primary btn-lg" id="hero-open-dash">
-                            🔐 ${session ? (isEn ? 'Open My Dashboard' : 'Ouvrir mon Dashboard') : (isEn ? 'Manage My Servers' : 'Gérer mes Serveurs')}
-                        </button>
-                        <a href="${esc(inviteUrl)}" target="_blank" rel="noopener" class="btn btn-discord btn-lg" id="hero-invite-btn">
-                            ➕ ${isEn ? 'Add ShieldGuard' : 'Inviter le Bot'}
-                        </a>
-                        <a href="#premium" class="btn btn-secondary btn-lg" style="border-color:rgba(245,196,67,0.4);color:#FDE047">
-                            👑 ${isEn ? 'Premium & VIP (-25%)' : 'Premium & VIP (-25%)'}
-                        </a>
-                    </div>
-                    <div class="hero-trust">
-                        <span>✅ ${isEn ? '100% Free Core' : 'Cœur 100% Gratuit'}</span>
-                        <span>⚡ ${isEn ? '1.5s Live Sync' : 'Synchro Live 1.5s'}</span>
-                        <span>◆ ${isEn ? '4 Clean Themes' : '4 Thèmes Design'}</span>
-                        <span>🌍 ${isEn ? 'Bilingual FR / EN' : 'Bilingue FR / EN'}</span>
-                    </div>
-
-                    <!-- Live Architectural Telemetry Strip -->
-                    <div class="hero-kpi-grid">
-                        <div class="kpi-card" style="padding:14px 12px;text-align:center">
-                            <div class="muted small" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em">${isEn ? 'Servers' : 'Serveurs'}</div>
-                            <div id="stat-servers" class="mono" style="font-size:1.35rem;font-weight:800;color:#fff;margin-top:4px">${srvCount}</div>
-                        </div>
-                        <div class="kpi-card" style="padding:14px 12px;text-align:center">
-                            <div class="muted small" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em">${isEn ? 'Members' : 'Membres'}</div>
-                            <div id="stat-members" class="mono" style="font-size:1.35rem;font-weight:800;color:#fff;margin-top:4px">${memCount}</div>
-                        </div>
-                        <div class="kpi-card" style="padding:14px 12px;text-align:center">
-                            <div class="muted small" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em">${isEn ? 'Commands' : 'Commandes'}</div>
-                            <div id="stat-commands" class="mono" style="font-size:1.35rem;font-weight:800;color:#fff;margin-top:4px">${cmdCount}</div>
-                        </div>
-                        <div class="kpi-card" style="padding:14px 12px;text-align:center">
-                            <div class="muted small" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em">${isEn ? 'Latency' : 'Latence'}</div>
-                            <div id="stat-ping" class="mono" style="font-size:1.35rem;font-weight:800;color:#4ADE80;margin-top:4px">${pingVal}</div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- 6-Card Architectural Bento Feature Grid -->
-                <section class="fade-up" style="margin-top:34px">
-                    <div class="bento-grid">
-                        ${features.map(f => `
-                            <div class="bento-card spotlight-card">
-                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-                                    <span style="font-size:1.45rem">${f.icon}</span>
-                                    <span class="badge badge-info" style="font-size:0.64rem">${f.tag}</span>
-                                </div>
-                                <h3 style="margin:0 0 6px;font-size:0.98rem">${esc(f.title)}</h3>
-                                <p class="muted small" style="margin:0;line-height:1.55">${esc(f.desc)}</p>
+            <div class="fade-up" style="max-width:1160px;margin:0 auto">
+                <div class="card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;margin-bottom:22px;padding:24px 28px">
+                    <div style="display:flex;align-items:center;gap:16px;min-width:0">
+                        <img src="assets/logo.png" alt="ShieldGuard" style="width:52px;height:52px;border-radius:14px;flex-shrink:0">
+                        <div>
+                            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                                <span style="font-weight:800;font-size:1.35rem;color:#fff">ShieldGuard</span>
+                                <span class="badge badge-info">v10.0</span>
+                                <span class="badge ${s.connected ? 'badge-success' : 'badge-warning'}">${s.connected ? '🟢 LIVE' : '⏳ SYNC'}</span>
                             </div>
-                        `).join('')}
+                            <p class="muted small" style="margin:0;max-width:600px">
+                                ${isEn
+                                    ? 'All-in-One Discord Security, Tickets Pro, Music HD & Real-Time Web Dashboard.'
+                                    : 'Sécurité Anti-Raid 24/7, Tickets Pro, Musique HD & Dashboard Web synchronisé en temps réel.'}
+                            </p>
+                        </div>
                     </div>
-                </section>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap">
+                        <button class="btn btn-primary" id="hero-open-dash">
+                            📊 ${session ? (isEn ? 'Open Dashboard' : 'Ouvrir le Dashboard') : (isEn ? 'Manage Servers' : 'Gérer mes Serveurs')}
+                        </button>
+                        <a href="${esc(inviteUrl)}" target="_blank" rel="noopener" class="btn btn-discord" id="hero-invite-btn">
+                            ➕ ${isEn ? 'Add to Discord' : 'Inviter le Bot'}
+                        </a>
+                    </div>
+                </div>
+
+                <div class="kpi-row" style="margin-bottom:22px">
+                    <div class="card">
+                        <div class="metric-label">🏰 ${isEn ? 'Servers' : 'Serveurs'}</div>
+                        <div id="stat-servers" class="metric-value">${srvCount}</div>
+                    </div>
+                    <div class="card">
+                        <div class="metric-label">👥 ${isEn ? 'Members' : 'Membres'}</div>
+                        <div id="stat-members" class="metric-value">${memCount}</div>
+                    </div>
+                    <div class="card">
+                        <div class="metric-label">⚡ ${isEn ? 'Commands' : 'Commandes'}</div>
+                        <div id="stat-commands" class="metric-value">${cmdCount}</div>
+                    </div>
+                    <div class="card">
+                        <div class="metric-label">📡 ${isEn ? 'Latency' : 'Latence WS'}</div>
+                        <div id="stat-ping" class="metric-value" style="color:#4ADE80">${pingVal}</div>
+                    </div>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+                    <h2 style="margin:0;font-size:1.05rem;font-weight:700;color:#fff">${isEn ? 'Core Modules & Categories' : 'Catégories & Modules'}</h2>
+                    <a href="#commands" class="muted small" style="text-decoration:none">${isEn ? 'View all commands →' : 'Voir les commandes →'}</a>
+                </div>
+                <div class="bento-grid">
+                    ${features.map(f => `
+                        <a href="#profile" class="card" style="text-decoration:none;display:flex;flex-direction:column;gap:8px;padding:18px;transition:border-color 0.15s ease">
+                            <div style="display:flex;justify-content:space-between;align-items:center">
+                                <span style="font-size:1.35rem">${f.icon}</span>
+                                <span class="badge badge-info" style="font-size:0.64rem">${f.tag}</span>
+                            </div>
+                            <h3 style="margin:0;font-size:0.95rem;color:#fff">${esc(f.title)}</h3>
+                            <p class="muted small" style="margin:0;line-height:1.5">${esc(f.desc)}</p>
+                        </a>
+                    `).join('')}
+                </div>
 
                 <!-- Centerpiece Interactive Virtual Discord Preview -->
                 <section class="showcase-shell fade-up" style="margin-top:36px">
@@ -615,36 +608,24 @@
     function renderStatus() {
         const isEn = lang === 'en';
         const s = API.getStats();
-        const subsystems = [
-            ['🛡️ Anti-Raid & Anti-Nuke Core', isEn ? 'Real-time audit, /panic & join protection' : 'Protection raids, /panic & destructions 24/7'],
-            ['🏰 ServerGuard Rollback Engine', isEn ? 'Channels, categories & roles guard' : 'Auto-restauration salons & rôles'],
-            ['🎫 Tickets Pro Studio V3', isEn ? '6 themes, live simulator & transcripts' : '6 thèmes pro, simulateur & archives'],
-            ['💰 Economy, Role Shop & Voice XP', isEn ? 'Custom currency, shop, AFK voice & HD Rank PNG' : 'Devise custom, boutique, vocal AFK & Carte Rang PNG'],
-            ['🎵 Studio Musique HD 48kHz (100% Complets)', isEn ? 'YouTube/Spotify/SoundCloud full tracks, 15 Master Playlists (300 hits) & 10 radios' : 'YouTube/Spotify/SoundCloud 100% complets, 15 Playlists Master (300 hits) & 10 radios'],
-            ['🧠 Auto-Modération IA v7.0', isEn ? 'Real-time anti-evasion, phishing detector & repeat escalation' : 'Anti-évasion, détecteur phishing & escalade automatique'],
-            ['🌍 Global Banlist & Scanner VIP', isEn ? 'Cross-server raider banlist & instant member security audit' : 'Liste noire inter-serveurs & scanner de membres en 1 clic'],
-            ['🎨 HD 16:9 Welcome & Rank Cards', isEn ? '6 AAA PNG styles rendered via @napi-rs/canvas' : '6 styles PNG AAA générés via @napi-rs/canvas'],
-            ['🔊 TempVoice Join-to-Create', isEn ? 'Private rooms & 10-button hub' : 'Salons privés auto & 10 boutons'],
-            ['📜 6-Category Advanced Logger', isEn ? 'Messages, Members, Voice, Mod, Server, Security' : '6 flux dédiés temps réel'],
-            ['📨 Live Invite Tracker & Anti-Alt', isEn ? 'Regular, Left & Fake tracking' : 'Suivi invitations & anti-alts'],
-            ['🌐 Web Dashboard SSE & Virtual Sync', isEn ? '1.5s bidirectional telemetry & live messages' : 'Synchro bidirectionnelle 1.5s & messages réels']
+        const coreServices = [
+            [isEn ? 'Discord Bot Gateway' : 'Bot Discord (Gateway 24/7)', isEn ? 'Live events, slash commands & slash sync' : 'Événements live, commandes slash & synchro'],
+            [isEn ? 'Web Dashboard & API' : 'Dashboard Web & API Temps Réel', isEn ? 'Bidirectional SSE & 5s live polling' : 'Synchro bidirectionnelle SSE & polling 5s'],
+            [isEn ? 'Security & Auto-Mod' : 'Sécurité, Anti-Raid & Auto-Mod', isEn ? '24/7 raid shield & AI moderation' : 'Protection Anti-Raid 24/7 & Auto-Modération'],
+            [isEn ? 'Music HD & TempVoice' : 'Musique HD & Vocaux Privés', isEn ? '48kHz audio & Join-to-Create rooms' : 'Audio 48kHz & salons vocaux temporaires']
         ];
 
         $('app-root').innerHTML = `
-            <div class="container fade-up">
-                <div class="status-hero-banner">
-                    <div style="display:flex;align-items:center;gap:14px">
-                        <img src="assets/logo.png" alt="ShieldGuard" style="width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.4))">
-                        <div>
-                            <h1 style="margin:0 0 4px;font-size:1.55rem">${s.connected
-                                ? (isEn ? 'All ShieldGuard Systems Operational' : 'Tous les Systèmes ShieldGuard sont Opérationnels')
-                                : (isEn ? 'Synchronizing Live Telemetry...' : 'Synchronisation de la Télémétrie Live...')}</h1>
-                            <div class="muted small mono" id="stat-sync-age">${s.connected ? formatRelativeAgo(s.lastSyncAt) : (isEn ? 'Waiting for bot heartbeat...' : 'En attente du signal bot...')}</div>
-                        </div>
+            <div class="container fade-up" style="max-width:1080px">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px">
+                    <div>
+                        <h1 style="margin:0 0 4px;font-size:1.45rem;font-weight:700">${s.connected
+                            ? (isEn ? 'System Status' : 'Statut en Temps Réel')
+                            : (isEn ? 'Connecting to Live Telemetry...' : 'Connexion au Temps Réel...')}</h1>
+                        <div class="muted small mono" id="stat-sync-age">${s.connected ? formatRelativeAgo(s.lastSyncAt) : (isEn ? 'Waiting for bot heartbeat...' : 'En attente du signal bot...')}</div>
                     </div>
-                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                        <span class="badge badge-info">⚡ 99.98% SLA</span>
-                        <span class="badge ${s.connected ? 'badge-success' : 'badge-warning'}" id="stat-live-badge">${s.connected ? '🟢 LIVE' : '⏳ SYNCHRO'}</span>
+                    <div style="display:flex;gap:8px;align-items:center">
+                        <span class="badge ${s.connected ? 'badge-success' : 'badge-warning'}" id="stat-live-badge">${s.connected ? '🟢 LIVE 24/7' : '⏳ SYNCHRO'}</span>
                     </div>
                 </div>
 
@@ -667,42 +648,30 @@
                     </div>
                 </div>
 
-                <div class="two-col" style="margin-bottom:20px">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">📈 ${isEn ? 'Real-Time Latency Curve' : 'Courbe de Latence en Temps Réel'}</h3>
-                            <span class="mono small muted" id="stat-ram">${s.connected && s.ramBotMB !== null ? `${s.ramBotMB} MB RAM` : '—'}</span>
-                        </div>
-                        <div id="stat-sparkline">${buildPingSparkline(s.pingHistory)}</div>
-                        <div class="progress-track" style="margin-top:14px">
-                            <div class="progress-fill" id="stat-ram-bar" style="width:${s.connected && s.ramHostPercent !== null ? Math.min(100, s.ramHostPercent) : 0}%"></div>
-                        </div>
+                <div class="card" style="margin-bottom:20px">
+                    <div class="card-header">
+                        <h3 class="card-title">📈 ${isEn ? 'Real-Time Latency & Resources' : 'Latence & Ressources en Temps Réel'}</h3>
+                        <span class="mono small muted" id="stat-ram">${s.connected && s.ramBotMB !== null ? `${s.ramBotMB} MB RAM` : '—'}</span>
                     </div>
-
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">⚡ ${isEn ? 'Latest Live Bot Deployments' : 'Derniers Déploiements du Bot'}</h3>
-                            <span class="badge badge-info">v7.0</span>
-                        </div>
-                        <div class="updates-feed" id="status-updates-feed">
-                            <div class="muted small">${isEn ? 'Loading live updates...' : 'Chargement...'}</div>
-                        </div>
+                    <div id="stat-sparkline">${buildPingSparkline(s.pingHistory)}</div>
+                    <div class="progress-track" style="margin-top:14px">
+                        <div class="progress-fill" id="stat-ram-bar" style="width:${s.connected && s.ramHostPercent !== null ? Math.min(100, s.ramHostPercent) : 0}%"></div>
                     </div>
                 </div>
 
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title">🧩 ${isEn ? 'Core Subsystems Health (12 Engines)' : 'État des 12 Moteurs ShieldGuard v7.0'}</h3>
+                        <h3 class="card-title">⚡ ${isEn ? 'Core Services' : 'Services Principaux'}</h3>
                         <span class="mono small muted"><strong id="stat-commands">${s.commands || 56}</strong> cmd • <strong id="stat-events">${s.events || 25}</strong> events</span>
                     </div>
-                    <div class="status-matrix">
-                        ${subsystems.map(([name, desc]) => `
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
+                        ${coreServices.map(([name, desc]) => `
                             <div class="status-node">
                                 <div>
-                                    <div style="font-weight:600;font-size:0.9rem">${name}</div>
-                                    <div class="muted" style="font-size:0.78rem">${desc}</div>
+                                    <div style="font-weight:600;font-size:0.88rem">${name}</div>
+                                    <div class="muted" style="font-size:0.76rem">${desc}</div>
                                 </div>
-                                <span class="badge badge-success">ONLINE</span>
+                                <span class="badge ${s.connected ? 'badge-success' : 'badge-warning'}">${s.connected ? 'ONLINE' : 'SYNC'}</span>
                             </div>
                         `).join('')}
                     </div>
@@ -1359,8 +1328,38 @@
     }
 
     let virtualSelectedChannelId = null;
+    let sidebarCollapsed = localStorage.getItem('sg_sidebar_collapsed') === '1';
+    const collapsedSidebarSections = new Set();
+    let guildLivePollTimer = null;
+
+    function startGuildLiveSync(guildId) {
+        if (guildLivePollTimer) { clearInterval(guildLivePollTimer); guildLivePollTimer = null; }
+        if (!guildId) return;
+        guildLivePollTimer = setInterval(async () => {
+            if (currentRoute !== 'dashboard' || activeGuildId !== guildId) {
+                clearInterval(guildLivePollTimer);
+                guildLivePollTimer = null;
+                return;
+            }
+            if (document.visibilityState !== 'visible' || pendingChanges) return;
+            try {
+                const prevHash = JSON.stringify(activeGuildData?.config || {}) + '|' + JSON.stringify(activeGuildData?.tickets || {});
+                const fresh = await API.getGuildOverview(guildId);
+                if (fresh && fresh.guild) {
+                    const nextHash = JSON.stringify(fresh.config || {}) + '|' + JSON.stringify(fresh.tickets || {});
+                    activeGuildData = fresh;
+                    const syncEl = $('guild-sync-text');
+                    if (syncEl) syncEl.textContent = lang === 'en' ? 'Live Sync' : 'Synchro Direct';
+                    if (prevHash !== nextHash) {
+                        renderDashTabBody();
+                    }
+                }
+            } catch {}
+        }, 5000);
+    }
 
     function renderDashboardFrame() {
+        startGuildLiveSync(activeGuildData?.guild?.id || activeGuildId);
         const isEn = lang === 'en';
         const d = activeGuildData;
         const g = d.guild;
@@ -1416,13 +1415,20 @@
         const musicLive = Boolean(d.music?.connected);
 
         $('app-root').innerHTML = `
-            <div class="dash-layout fade-up">
+            <div class="dash-layout fade-up ${sidebarCollapsed ? 'sidebar-collapsed' : ''}" id="dash-layout-root">
                 <aside class="dash-sidebar">
+                    <div class="sidebar-brand-row">
+                        <div class="sidebar-brand-left">
+                            <img src="assets/logo.png" alt="ShieldGuard" class="sidebar-brand-logo">
+                            <span class="sidebar-brand-title">ShieldGuard</span>
+                        </div>
+                        <button class="sidebar-collapse-btn" id="btn-sidebar-collapse" title="${isEn ? 'Toggle sidebar' : 'Réduire / Agrandir le menu'}">${sidebarCollapsed ? '☰' : '|<'}</button>
+                    </div>
                     <div class="sidebar-guild">
                         <div class="guild-icon">
                             ${g.icon ? `<img src="${esc(g.icon)}" alt="">` : esc(initials)}
                         </div>
-                        <div style="min-width:0;flex:1">
+                        <div class="sidebar-guild-meta" style="min-width:0;flex:1">
                             <div style="font-weight:800;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff">${esc(g.name)}</div>
                             <div class="muted small" style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px">
                                 <span>🛡️ ${auditScore}/100</span>
@@ -1441,7 +1447,7 @@
                         <button class="btn-icon" id="btn-guild-refresh" title="${isEn ? 'Refresh now' : 'Actualiser maintenant'}" style="width:22px;height:22px;font-size:0.74rem;border:none;background:transparent">🔄</button>
                     </div>
                     ${(session?.guilds || []).filter(sg => sg.botPresent).length > 1 ? `
-                        <div style="margin-bottom:8px">
+                        <div class="sidebar-server-select-wrap" style="margin-bottom:8px">
                             <select id="dash-server-switch" class="select" style="font-size:0.76rem;padding:6px 26px 6px 9px" title="${isEn ? 'Switch server instantly' : 'Changer de serveur en 1 clic'}">
                                 ${(session.guilds || []).filter(sg => sg.botPresent).map(sg => `<option value="${esc(sg.id)}" ${sg.id === g.id ? 'selected' : ''}>🏰 ${esc(sg.name)}</option>`).join('')}
                             </select>
@@ -1449,17 +1455,24 @@
                     ` : ''}
                     <div id="sidebar-nav-list">
                         ${tabGroups.map(grp => `
-                            <div class="sidebar-section-label">${esc(grp.title)}</div>
-                            ${grp.items.map(t => `
-                                <button class="sidebar-btn ${activeTab === t.id ? 'active' : ''}" data-dash-tab="${t.id}" data-search-text="${esc((t.label + ' ' + t.desc + ' ' + grp.title).toLowerCase())}">
-                                    <span><span>${t.icon}</span><span style="overflow:hidden;text-overflow:ellipsis">${esc(t.label)}</span></span>
-                                    ${t.badge ? `<span class="badge ${t.badge === 'LIVE' ? 'badge-success' : 'badge-info'}" style="font-size:0.64rem;padding:2px 6px;flex-shrink:0">${esc(t.badge)}</span>` : ''}
+                            <div class="sidebar-section-group ${collapsedSidebarSections.has(grp.title) ? 'is-collapsed' : ''}" data-section="${esc(grp.title)}">
+                                <button type="button" class="sidebar-section-header" data-toggle-section="${esc(grp.title)}">
+                                    <span>${esc(grp.title)}</span>
+                                    <span class="sidebar-section-chevron">⌄</span>
                                 </button>
-                            `).join('')}
+                                <div class="sidebar-section-items">
+                                    ${grp.items.map(t => `
+                                        <button class="sidebar-btn ${activeTab === t.id ? 'active' : ''}" data-dash-tab="${t.id}" title="${esc(t.label)}" data-search-text="${esc((t.label + ' ' + t.desc + ' ' + grp.title).toLowerCase())}">
+                                            <span><span>${t.icon}</span><span class="sidebar-btn-label" style="overflow:hidden;text-overflow:ellipsis">${esc(t.label)}</span></span>
+                                            ${t.badge ? `<span class="badge ${t.badge === 'LIVE' ? 'badge-success' : 'badge-info'}" style="font-size:0.64rem;padding:2px 6px;flex-shrink:0">${esc(t.badge)}</span>` : ''}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
                         `).join('')}
                     </div>
                     <div style="border-top:1px solid rgba(255,255,255,0.07);margin-top:10px;padding-top:10px">
-                        <a href="#profile" class="sidebar-btn" style="text-decoration:none"><span><span>↩️</span><span>${isEn ? 'Switch Server' : 'Changer de Serveur'}</span></span></a>
+                        <a href="#profile" class="sidebar-btn" title="${isEn ? 'Switch Server' : 'Changer de Serveur'}" style="text-decoration:none"><span><span>↩️</span><span class="sidebar-btn-label">${isEn ? 'Switch Server' : 'Changer de Serveur'}</span></span></a>
                     </div>
                 </aside>
 
@@ -1546,6 +1559,32 @@
                 </section>
             </div>
         `;
+
+        const btnCollapseSidebar = $('btn-sidebar-collapse');
+        if (btnCollapseSidebar) {
+            btnCollapseSidebar.addEventListener('click', () => {
+                sidebarCollapsed = !sidebarCollapsed;
+                localStorage.setItem('sg_sidebar_collapsed', sidebarCollapsed ? '1' : '0');
+                const rootLayout = $('dash-layout-root');
+                if (rootLayout) rootLayout.classList.toggle('sidebar-collapsed', sidebarCollapsed);
+                btnCollapseSidebar.textContent = sidebarCollapsed ? '☰' : '|<';
+            });
+        }
+
+        document.querySelectorAll('.sidebar-section-header[data-toggle-section]').forEach(hdr => {
+            hdr.addEventListener('click', () => {
+                const sec = hdr.getAttribute('data-toggle-section');
+                const grp = hdr.closest('.sidebar-section-group');
+                if (!sec || !grp) return;
+                if (collapsedSidebarSections.has(sec)) {
+                    collapsedSidebarSections.delete(sec);
+                    grp.classList.remove('is-collapsed');
+                } else {
+                    collapsedSidebarSections.add(sec);
+                    grp.classList.add('is-collapsed');
+                }
+            });
+        });
 
         const switchDashTab = (tabId) => {
             if (!tabId) return;

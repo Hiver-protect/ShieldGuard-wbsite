@@ -4,11 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ShieldGuard v7.0 — Sécurité Discord 24/7, Musique HD & Dashboard Temps Réel</title>
+    <title>ShieldGuard v10.0 — Sécurité Discord 24/7, Musique HD & Dashboard Temps Réel</title>
     <meta name="description"
-        content="ShieldGuard v7.0 : Protection Anti-Raid & Anti-Nuke 24/7, Auto-Modération IA, 15 Playlists Master (300 hits), Tickets Pro Studio, Backups Cloud, Vocaux Privés & Dashboard Web Temps Réel.">
+        content="ShieldGuard v10.0 : Protection Anti-Raid & Anti-Nuke 24/7, Auto-Modération IA, 15 Playlists Master (300 hits), Tickets Pro Studio, Backups Cloud, Vocaux Privés & Dashboard Web Temps Réel.">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="ShieldGuard v7.0 — Sécurité Discord 24/7 & Dashboard Temps Réel">
+    <meta property="og:title" content="ShieldGuard v10.0 — Sécurité Discord 24/7 & Dashboard Temps Réel">
     <meta property="og:description" content="Anti-Raid 24/7, Auto-Mod IA, 15 Playlists Master (300 vrais hits YouTube/Spotify), Tickets Pro Studio, Économie, Logs 6 Flux & Dashboard Web Temps Réel.">
     <meta property="og:image" content="assets/logo.png">
     <meta name="twitter:card" content="summary_large_image">
@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="css/styles.css?v=9.2">
 </head>
 
-<body>
+<body class="mee6-mode">
     <!-- Cinematic Layered Background -->
     <div class="bg-artwork" aria-hidden="true"></div>
     <div class="bg-vignette" aria-hidden="true"></div>
@@ -34,44 +34,70 @@
     <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
     <div class="bg-grid" aria-hidden="true"></div>
 
-    <!-- Top Navigation Bar -->
-    <header class="navbar">
-        <div class="nav-hairline"></div>
-        <div class="nav-inner">
-            <a href="#home" class="brand" id="nav-brand">
-                <div class="brand-logo brand-logo-img">
-                    <img src="assets/logo.png" alt="ShieldGuard Logo">
-                </div>
-                <div class="brand-text">
-                    <span class="brand-name">ShieldGuard</span>
-                    <span class="brand-badge">v7.0</span>
-                </div>
+    <!-- MEE6-Style Full-Height Left Sidebar -->
+    <aside class="mee6-sidebar" id="mee6-sidebar">
+        <div class="sidebar-brand-row">
+            <a href="#home" class="sidebar-brand-left" style="text-decoration:none">
+                <img src="assets/logo.png" alt="ShieldGuard" class="sidebar-brand-logo">
+                <span class="sidebar-brand-title">ShieldGuard</span>
             </a>
+            <button class="sidebar-collapse-btn" id="btn-mee6-collapse" title="Réduire / Agrandir">|&lt;</button>
+        </div>
 
-            <nav class="nav-links" id="nav-links">
-                <a href="#home" class="nav-link" data-route="home" data-i18n="nav.home">Accueil</a>
-                <a href="#commands" class="nav-link" data-route="commands" data-i18n="nav.commands">Commandes</a>
-                <a href="#status" class="nav-link" data-route="status" data-i18n="nav.status">Statut</a>
-                <a href="#premium" class="nav-link nav-link-vip" data-route="premium">👑 Premium</a>
-                <a href="#profile" class="nav-link" data-route="profile" data-i18n="nav.dashboard">Dashboard</a>
-                <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="nav-link"
-                    data-i18n="nav.support">Support</a>
-            </nav>
+        <a href="#profile" class="mee6-server-pill" title="Sélectionner un serveur">
+            <span style="display:flex;align-items:center;gap:10px;min-width:0">
+                <img src="assets/logo.png" alt="" style="width:24px;height:24px;border-radius:6px;flex-shrink:0">
+                <span class="mee6-server-pill-text" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Mes Serveurs</span>
+            </span>
+            <span class="mee6-server-chevron" style="color:#9CA3AF;font-size:0.75rem">⌄</span>
+        </a>
+
+        <nav style="display:flex;flex-direction:column;gap:2px">
+            <a href="#profile" class="mee6-nav-item" data-route="profile"><span>📊</span><span class="mee6-nav-label" data-i18n="nav.dashboard">Dashboard</span></a>
+            <a href="#home" class="mee6-nav-item" data-route="home"><span>🏠</span><span class="mee6-nav-label" data-i18n="nav.home">Accueil</span></a>
+            <a href="#commands" class="mee6-nav-item" data-route="commands"><span>⚡</span><span class="mee6-nav-label" data-i18n="nav.commands">Commandes</span></a>
+            <a href="#status" class="mee6-nav-item" data-route="status"><span>📡</span><span class="mee6-nav-label" data-i18n="nav.status">Statut Live</span></a>
+            <a href="#premium" class="mee6-nav-item" data-route="premium"><span>👑</span><span class="mee6-nav-label">Premium</span></a>
+        </nav>
+
+        <div class="sidebar-section-group" style="margin-top:10px">
+            <div class="sidebar-section-header" style="cursor:default"><span>GESTION DU SERVEUR</span></div>
+            <div class="sidebar-section-items">
+                <a href="#commands" class="mee6-nav-item"><span>💬</span><span class="mee6-nav-label">Custom Commands</span></a>
+                <a href="#profile" class="mee6-nav-item"><span>🛡️</span><span class="mee6-nav-label">Anti-Raid &amp; Mod</span></a>
+                <a href="#profile" class="mee6-nav-item"><span>🎭</span><span class="mee6-nav-label">Reaction Roles</span></a>
+                <a href="#profile" class="mee6-nav-item"><span>🎫</span><span class="mee6-nav-label">Ticketing</span></a>
+                <a href="#profile" class="mee6-nav-item"><span>👋</span><span class="mee6-nav-label">Welcome</span></a>
+            </div>
+        </div>
+
+        <div class="sidebar-section-group" style="margin-top:8px">
+            <div class="sidebar-section-header" style="cursor:default"><span>UTILITAIRES</span></div>
+            <div class="sidebar-section-items">
+                <a href="#profile" class="mee6-nav-item"><span>🎵</span><span class="mee6-nav-label">Musique HD</span></a>
+                <a href="#profile" class="mee6-nav-item"><span>💰</span><span class="mee6-nav-label">Économie &amp; XP</span></a>
+                <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="mee6-nav-item"><span>🆘</span><span class="mee6-nav-label" data-i18n="nav.support">Support</span></a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="mee6-main-wrap">
+        <!-- Top Search & Actions Bar -->
+        <header class="mee6-topbar">
+            <button class="mee6-search-bar" id="btn-open-cmdk" title="Recherche rapide (Ctrl+K)">
+                <span>🔍</span>
+                <span data-i18n="nav.search">Search...</span>
+            </button>
 
             <div class="nav-actions">
-                <button class="cmdk-trigger" id="btn-open-cmdk" title="Recherche rapide (Ctrl+K)">
-                    <span>🔍</span>
-                    <span class="cmdk-label" data-i18n="nav.search">Rechercher...</span>
-                    <kbd>Ctrl K</kbd>
-                </button>
-
                 <a href="#status" class="live-pill" id="live-status-pill" title="Statut ShieldGuard en temps réel">
                     <span class="pulse-dot" id="live-dot"></span>
                     <span id="live-pill-text">En ligne</span>
                 </a>
 
                 <button class="theme-cycle-btn" id="btn-theme-cycle"
-                    title="Changer le thème du site (Carbon Pro / Emerald / Sapphire / Cyber)">
+                    title="Changer le thème du site">
                     <span id="theme-cycle-ico">◆</span>
                     <span class="theme-cycle-label" id="theme-cycle-lbl">Carbon</span>
                 </button>
@@ -86,22 +112,21 @@
 
                 <button class="btn-icon mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mobile-drawer">☰</button>
             </div>
-        </div>
+        </header>
 
         <!-- Mobile Slide Drawer -->
         <div class="mobile-drawer hidden" id="mobile-drawer">
             <a href="#home" class="mobile-link" data-route="home" data-i18n="nav.home">Accueil</a>
             <a href="#commands" class="mobile-link" data-route="commands" data-i18n="nav.commands">Commandes</a>
             <a href="#status" class="mobile-link" data-route="status" data-i18n="nav.status">Statut Temps Réel</a>
-            <a href="#premium" class="mobile-link" data-route="premium">👑 Premium & VIP</a>
+            <a href="#premium" class="mobile-link" data-route="premium">👑 Premium &amp; VIP</a>
             <a href="#profile" class="mobile-link" data-route="profile" data-i18n="nav.dashboard">Dashboard</a>
             <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="mobile-link"
                 data-i18n="nav.support">Serveur Support</a>
         </div>
-    </header>
 
-    <!-- Main Dynamic SPA Root -->
-    <main id="app-root" class="app-root"></main>
+        <!-- Main Dynamic SPA Root -->
+        <main id="app-root" class="app-root mee6-content"></main>
 
     <!-- Global Architectural Footer -->
     <footer class="sg-footer">
@@ -168,6 +193,8 @@
         </div>
     </div>
 
+    </div><!-- /.mee6-main-wrap -->
+
     <!-- Quick Command Palette (Ctrl+K) -->
     <div class="modal-backdrop hidden" id="cmdk-modal" role="dialog" aria-modal="true" aria-label="Recherche rapide">
         <div class="cmdk-card">
@@ -190,6 +217,21 @@
     <script src="js/api.js?v=8.0"></script>
     <script src="js/app.js?v=8.0"></script>
     <script src="js/proStudio.js?v=8.0"></script>
+    <script>
+        (function () {
+            const btn = document.getElementById('btn-mee6-collapse');
+            if (!btn) return;
+            if (localStorage.getItem('sg_mee6_collapsed') === '1') {
+                document.body.classList.add('mee6-sidebar-collapsed');
+                btn.textContent = '☰';
+            }
+            btn.addEventListener('click', () => {
+                const collapsed = document.body.classList.toggle('mee6-sidebar-collapsed');
+                localStorage.setItem('sg_mee6_collapsed', collapsed ? '1' : '0');
+                btn.textContent = collapsed ? '☰' : '|<';
+            });
+        })();
+    </script>
 </body>
 
 </html>
