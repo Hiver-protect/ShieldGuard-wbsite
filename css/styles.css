@@ -5861,6 +5861,10 @@ body:not(.is-logged-in) .auth-only-nav {
     border-color: rgba(56, 189, 248, 0.22) !important;
 }
 
-body.in-dashboard .mee6-sidebar {
+body.in-dashboard .dash-sidebar {
     display: none !important;
+}
+
+body.in-dashboard .dash-layout {
+    grid-template-columns: 1fr !important;
 }
