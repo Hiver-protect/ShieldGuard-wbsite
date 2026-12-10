@@ -247,6 +247,14 @@
                     }
                 });
             });
+            const syncActiveNav = () => {
+                const hash = (window.location.hash || '#home').split('/')[0].replace('#', '') || 'home';
+                document.querySelectorAll('.mee6-nav-item[data-route]').forEach(el => {
+                    el.classList.toggle('active', el.getAttribute('data-route') === hash);
+                });
+            };
+            window.addEventListener('hashchange', syncActiveNav);
+            syncActiveNav();
         })();
     </script>
 </body>

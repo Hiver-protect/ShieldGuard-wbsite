@@ -5848,3 +5848,15 @@ body.mee6-sidebar-collapsed .mee6-sidebar .mee6-nav-item {
 body:not(.is-logged-in) .auth-only-nav {
     display: none !important;
 }
+
+.mee6-nav-item:hover {
+    transform: translateX(2px);
+}
+
+.card {
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.card:hover {
+    border-color: rgba(56, 189, 248, 0.22) !important;
+}
