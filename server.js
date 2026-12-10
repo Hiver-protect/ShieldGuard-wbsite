@@ -1208,6 +1208,9 @@ async function handleRequest(req, res) {
                     method: req.method,
                     headers: {
                         'Content-Type': 'application/json',
+                        ...(process.env.SYNC_SECRET ? { 'X-Sync-Secret': process.env.SYNC_SECRET.trim() } : {}),
+                        'X-Actor-Id': String(sess.user?.id || ''),
+                        'X-Actor-Name': String(sess.user?.global_name || sess.user?.username || 'Dashboard'),
                         ...(req.headers.authorization ? { Authorization: req.headers.authorization } : {}),
                         ...(req.headers['x-discord-token'] ? { 'X-Discord-Token': req.headers['x-discord-token'] } : {})
                     },
