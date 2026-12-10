@@ -5262,3 +5262,48 @@ body {
     background: linear-gradient(135deg, #2563EB, #1D4ED8) !important;
     color: #FFFFFF !important;
 }
+
+
+/* ============================================================
+   ShieldGuard v8.2 — SAAS ANALYTICS RINGS, GLOW CHARTS & ICON BADGES
+   ============================================================ */
+.progress-track {
+    background: rgba(15, 23, 42, 0.85) !important;
+    border: 1px solid rgba(59, 130, 246, 0.2) !important;
+    border-radius: 999px !important;
+    overflow: hidden;
+}
+
+.progress-fill {
+    background: linear-gradient(90deg, #2563EB 0%, #38BDF8 100%) !important;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.55) !important;
+    border-radius: 999px !important;
+}
+
+.update-row, .activity-row {
+    border-bottom: 1px solid rgba(59, 130, 246, 0.12) !important;
+}
+
+.update-sha {
+    background: rgba(37, 99, 235, 0.18) !important;
+    color: #93C5FD !important;
+    border: 1px solid rgba(59, 130, 246, 0.35) !important;
+    border-radius: 7px !important;
+}
+
+.metric-value {
+    color: #F8FAFC !important;
+    text-shadow: 0 2px 14px rgba(56, 189, 248, 0.22);
+}
+
+.badge-success {
+    background: rgba(34, 197, 94, 0.14) !important;
+    color: #4ADE80 !important;
+    border: 1px solid rgba(74, 222, 128, 0.32) !important;
+}
+
+.badge-info {
+    background: rgba(37, 99, 235, 0.18) !important;
+    color: #93C5FD !important;
+    border: 1px solid rgba(59, 130, 246, 0.35) !important;
+}
