@@ -5411,3 +5411,24 @@ body {
 .sg-scroll-progress {
     background: linear-gradient(90deg, #6366F1, #8B5CF6, #38BDF8) !important;
 }
+
+
+/* ============================================================
+   ShieldGuard v9.1 — HORIZON FEATURE CARDS & CATEGORY PANELS
+   ============================================================ */
+.bento-card, .cmd-card, .guild-card {
+    padding-top: 22px !important;
+    border-top: 4px solid #6366F1 !important;
+    background: linear-gradient(180deg, rgba(99, 102, 241, 0.08) 0%, #1A2033 26%) !important;
+}
+
+.bento-card:hover, .cmd-card:hover, .guild-card:hover {
+    border-top-color: #8B5CF6 !important;
+    transform: translateY(-3px) !important;
+}
+
+.pill.active, .cat-btn.active {
+    background: linear-gradient(135deg, #6366F1 0%, #7C3AED 100%) !important;
+    border-color: rgba(167, 139, 250, 0.5) !important;
+    color: #FFFFFF !important;
+}
