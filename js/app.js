@@ -279,10 +279,10 @@
             { tag: 'ALL-IN-ONE', icon: '⚡', title: isEn ? 'Virtual Discord Client & 1-Click Setup' : 'Client Discord Virtuel & Setup 1-Clic', desc: isEn ? 'Read & send real Discord messages live, deploy /stats counters & /rolepanel buttons, backup & restore in 1 click.' : 'Messages Discord réels en direct, compteurs /stats, panneaux /rolepanel, backups et Setup Complet en 1 clic.' }
         ];
 
-        const srvCount = Number(s.servers || 9);
-        const memCount = Number(s.members || 160);
+        const srvCount = (s.connected && typeof s.servers === 'number') ? s.servers.toLocaleString() : '—';
+        const memCount = (s.connected && typeof s.members === 'number') ? s.members.toLocaleString() : '—';
         const cmdCount = Number(s.commands || 52);
-        const pingVal = Number(s.ping || 65);
+        const pingVal = (s.connected && typeof s.ping === 'number') ? `ms` : '—';
 
         $('app-root').innerHTML = `
             <div class="container">
@@ -326,7 +326,7 @@
                         </div>
                         <div class="kpi-card" style="padding:14px 12px;text-align:center">
                             <div class="muted small" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em">${isEn ? 'Members' : 'Membres'}</div>
-                            <div id="stat-members" class="mono" style="font-size:1.35rem;font-weight:800;color:#fff;margin-top:4px">${memCount.toLocaleString()}</div>
+                            <div id="stat-members" class="mono" style="font-size:1.35rem;font-weight:800;color:#fff;margin-top:4px">${memCount}</div>
                         </div>
                         <div class="kpi-card" style="padding:14px 12px;text-align:center">
                             <div class="muted small" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em">${isEn ? 'Commands' : 'Commandes'}</div>
@@ -334,7 +334,7 @@
                         </div>
                         <div class="kpi-card" style="padding:14px 12px;text-align:center">
                             <div class="muted small" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em">${isEn ? 'Latency' : 'Latence'}</div>
-                            <div id="stat-ping" class="mono" style="font-size:1.35rem;font-weight:800;color:#4ADE80;margin-top:4px">${pingVal}ms</div>
+                            <div id="stat-ping" class="mono" style="font-size:1.35rem;font-weight:800;color:#4ADE80;margin-top:4px">${pingVal}</div>
                         </div>
                     </div>
                 </section>
