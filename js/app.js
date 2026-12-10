@@ -597,21 +597,7 @@
             else openConnectModal();
         });
 
-        $('btn-apply-custom-api')?.addEventListener('click', () => {
-            const val = ($('sg-custom-api-input')?.value || '').trim().replace(/\/+$/, '');
-            if (!val || !/^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(val)) {
-                return toast(isEn ? 'Invalid URL (ex: https://... or http://ip:3000)' : 'URL invalide (ex: https://... ou http://ip:3000)', 'error');
-            }
-            localStorage.setItem('sg_custom_api_url', val);
-            toast('🛰️ API mise à jour — Reconnexion...');
-            setTimeout(() => window.location.reload(), 500);
-        });
-        $('btn-reset-custom-api')?.addEventListener('click', () => {
-            localStorage.removeItem('sg_custom_api_url');
-            toast('↺ URL par défaut restaurée');
-            setTimeout(() => window.location.reload(), 400);
-        });
-                updateLiveTelemetryUI(API.getStats());
+        updateLiveTelemetryUI(API.getStats());
 
         // Révélation progressive au scroll
         const io = new IntersectionObserver((entries) => {
@@ -721,22 +707,7 @@
                         `).join('')}
                     </div>
                 </div>
-                <div class="card" style="margin-top:20px;border-color:rgba(88,101,242,0.35)">
-                    <div class="card-header">
-                        <h3 class="card-title">🛰️ ${isEn ? 'Real-Time API Relay & Hosting Mode' : 'Relais API Temps Réel & Hébergement'}</h3>
-                        <span class="badge ${s.source === 'sse' ? 'badge-success' : (s.apiOffline ? 'badge-danger' : 'badge-warning')}">${s.source === 'sse' ? '⚡ SSE LIVE' : (s.apiOffline ? '⚠️ RELAIS RENDER SUSPENDU (5 GO)' : '📦 GITHUB SNAPSHOT')}</span>
-                    </div>
-                    <p class="muted small" style="margin:0 0 12px">
-                        ${isEn
-                            ? 'Frontend hosted free on GitHub Pages (100 GB/mo). Sync optimized with Delta MD5 + Gzip (-95% bandwidth). If Render is suspended, enter your direct Bot API URL or a new relay URL below:'
-                            : 'Site hébergé gratuitement sur GitHub Pages (100 Go/mois). Synchro optimisée Delta MD5 + Gzip (-95% bande passante). Si votre relais Render est suspendu (limite 5 Go), connectez directement l\'URL de votre Bot ou d\'un autre hébergeur ci-dessous :'}
-                    </p>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-                        <input type="url" id="sg-custom-api-input" class="input mono" style="flex:1;min-width:240px" value="${esc(API.getApiUrl() || '')}" placeholder="https://mon-relais.koyeb.app ou http://ip-bot:3000">
-                        <button type="button" class="btn btn-primary btn-sm" id="btn-apply-custom-api">🔌 ${isEn ? 'Connect API' : 'Connecter'}</button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-custom-api">↺ ${isEn ? 'Default' : 'Défaut'}</button>
-                    </div>
-                </div>            </div>
+            </div>
         `;
 
         $('btn-apply-custom-api')?.addEventListener('click', () => {
