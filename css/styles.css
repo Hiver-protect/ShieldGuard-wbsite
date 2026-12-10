@@ -5307,3 +5307,34 @@ body {
     color: #93C5FD !important;
     border: 1px solid rgba(59, 130, 246, 0.35) !important;
 }
+
+
+/* ============================================================
+   ShieldGuard v8.3 — HERO & HOMEPAGE ELECTRIC BLUE SHOWCASE
+   ============================================================ */
+.gradient-text {
+    background: linear-gradient(90deg, #3B82F6 0%, #38BDF8 55%, #60A5FA 100%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+}
+
+.hero-eyebrow {
+    background: rgba(37, 99, 235, 0.14) !important;
+    border: 1px solid rgba(59, 130, 246, 0.35) !important;
+    color: #93C5FD !important;
+}
+
+.hero-mascot-wrap {
+    filter: drop-shadow(0 0 28px rgba(37, 99, 235, 0.45));
+}
+
+.bento-grid {
+    gap: 16px !important;
+}
+
+.bento-card .badge-info {
+    background: rgba(37, 99, 235, 0.22) !important;
+    color: #60A5FA !important;
+    border-color: rgba(59, 130, 246, 0.4) !important;
+}
