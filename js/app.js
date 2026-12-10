@@ -4337,6 +4337,41 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         <button type="button" class="btn btn-secondary" id="btn-test-notif">🔔 ${isEn ? 'Send Test Notification' : 'Tester sur Discord'}</button>
                     </div>
                 </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">📡 ${isEn ? 'Social, Streamers & Website Alerts' : 'Notifications Sociales, Streamers & Sites Web'}</h3>
+                            <div class="muted small">${isEn ? 'Twitch, YouTube, TikTok, Kick, Steam & Website/RSS feeds.' : 'Twitch, YouTube, TikTok, Kick, Steam & Sites Web / RSS en direct sur Discord.'}</div>
+                        </div>
+                        <span class="badge badge-info">${(n.socialFeeds || []).length} / 25</span>
+                    </div>
+                    <div class="two-col" style="gap:10px;margin-bottom:10px">
+                        <select id="soc-platform" class="select">
+                            <option value="twitch">🟣 Twitch (Live Stream)</option>
+                            <option value="youtube">🔴 YouTube (Vidéo / Live)</option>
+                            <option value="tiktok">🎵 TikTok (Nouvelle Vidéo / Live)</option>
+                            <option value="kick">🟢 Kick (Live Stream)</option>
+                            <option value="steam">🎮 Steam (Jeu / News / Promo)</option>
+                            <option value="website">🌐 Site Web / Flux RSS</option>
+                        </select>
+                        <input type="text" id="soc-target" class="input" placeholder="Pseudo, @chaine, AppID Steam ou URL https://...">
+                    </div>
+                    <div class="two-col" style="gap:10px;margin-bottom:10px">
+                        <select id="soc-channel" class="select">
+                            <option value="">-- Salon d'annonce (défaut ci-dessus) --</option>
+                            ${(r.textChannels || []).map(ch => `<option value="${esc(ch.id)}">#${esc(ch.name)}</option>`).join('')}
+                        </select>
+                        <input type="text" id="soc-msg" class="input" placeholder="Message custom (ex: 🔴 {creator} est en live !)">
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-soc-add" style="margin-bottom:14px">➕ ${isEn ? 'Add Social Alert' : 'Ajouter cette Notification Sociale'}</button>
+                    <div style="display:grid;gap:8px">
+                        ${(n.socialFeeds || []).length ? (n.socialFeeds || []).map(f => {
+                            const icons = { twitch: '🟣 Twitch', youtube: '🔴 YouTube', tiktok: '🎵 TikTok', kick: '🟢 Kick', steam: '🎮 Steam', website: '🌐 Site Web' };
+                            const chName = (r.textChannels || []).find(c2 => c2.id === f.channelId)?.name;
+                            return `<div class="toggle-row" style="margin:0;justify-content:space-between"><div><strong>${icons[f.platform] || esc(f.platform)}</strong> • <span class="mono">${esc(f.target)}</span>${chName ? ` <span class="muted small">→ #${esc(chName)}</span>` : ''}</div><button type="button" class="btn btn-danger btn-sm" data-rm-soc="${esc(f.id)}">✕</button></div>`;
+                        }).join('') : `<div class="muted small">${isEn ? 'No social alerts configured yet.' : 'Aucune alerte Twitch, YouTube, TikTok, Steam ou Site Web configurée.'}</div>`}
+                    </div>
+                </div>
             `;
             $('btn-save-notif')?.addEventListener('click', async () => {
                 try {
@@ -4355,7 +4390,27 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     renderDashTabBody();
                 } catch (err) { toast(err.message, 'error'); }
             });
-            $('btn-test-notif')?.addEventListener('click', async () => {
+                        $('btn-soc-add')?.addEventListener('click', async () => {
+                const platform = $('soc-platform')?.value || 'twitch';
+                const target = $('soc-target')?.value.trim();
+                const channelId = $('soc-channel')?.value || $('notif-channel')?.value || null;
+                const message = $('soc-msg')?.value.trim() || '';
+                if (!target) return toast('Entrez un pseudo, @chaine ou URL.', 'error');
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'social_notif_add', platform, target, channelId, message });
+                    toast('📡 Notification sociale ajoutée !');
+                    renderDashTabBody();
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            body.querySelectorAll('[data-rm-soc]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    try {
+                        activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'social_notif_remove', id: btn.getAttribute('data-rm-soc') });
+                        toast('🗑️ Notification sociale supprimée.');
+                        renderDashTabBody();
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+            });$('btn-test-notif')?.addEventListener('click', async () => {
                 try {
                     await API.saveGuildSection(activeGuildId, 'actions', {
                         action: 'test_notification',
