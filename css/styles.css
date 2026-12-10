@@ -5051,3 +5051,126 @@ html[data-theme="frost"] .guild-card {
 .btn-primary:hover {
     box-shadow: 0 10px 26px rgba(237, 66, 69, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
+
+
+/* ============================================================
+   ShieldGuard v8.0 — OBSIDIAN & NEON GLASS ARCHITECTURAL REDESIGN
+   ============================================================ */
+:root {
+    --bg-main: #050508;
+    --bg-elevated: rgba(14, 15, 22, 0.82);
+    --border-subtle: rgba(255, 255, 255, 0.085);
+    --accent: #ED4245;
+    --accent-glow: rgba(237, 66, 69, 0.35);
+}
+
+body {
+    background: #050508 !important;
+    letter-spacing: -0.01em;
+}
+
+.bg-orb-1 {
+    background: radial-gradient(circle, rgba(237, 66, 69, 0.22) 0%, transparent 65%) !important;
+    filter: blur(90px);
+}
+
+.bg-orb-2 {
+    background: radial-gradient(circle, rgba(88, 101, 242, 0.20) 0%, transparent 65%) !important;
+    filter: blur(95px);
+}
+
+/* Floating Glassmorphic Pill Navbar */
+.navbar {
+    position: sticky;
+    top: 10px;
+    max-width: 1320px;
+    margin: 10px auto 0;
+    border-radius: 18px;
+    background: rgba(11, 12, 18, 0.78) !important;
+    backdrop-filter: blur(28px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.nav-link {
+    border-radius: 10px;
+    padding: 7px 12px;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.nav-link:hover, .nav-link.active {
+    background: rgba(255, 255, 255, 0.07);
+    color: #FFFFFF;
+}
+
+/* Hero Architectural Polish */
+.hero-centered {
+    padding: 56px 0 36px;
+}
+
+.hero-title {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+}
+
+.hero-kpi-grid .kpi-card {
+    background: linear-gradient(160deg, rgba(20, 22, 32, 0.85) 0%, rgba(10, 11, 16, 0.92) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 16px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 32px rgba(0, 0, 0, 0.36);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+}
+
+.hero-kpi-grid .kpi-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(237, 66, 69, 0.45);
+}
+
+/* Bento Cards & Dashboard Workspace */
+.bento-card, .card, .prem-card, .cmd-card, .guild-card {
+    background: linear-gradient(165deg, rgba(18, 20, 29, 0.88) 0%, rgba(10, 11, 17, 0.95) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.085) !important;
+    border-radius: 18px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 16px 40px rgba(0, 0, 0, 0.42) !important;
+}
+
+.dashboard-sidebar {
+    border-radius: 18px !important;
+    padding: 14px !important;
+    background: linear-gradient(180deg, rgba(15, 16, 24, 0.92) 0%, rgba(9, 10, 15, 0.96) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+}
+
+.sidebar-btn {
+    border-radius: 11px !important;
+    padding: 10px 12px !important;
+    margin-bottom: 3px;
+}
+
+.sidebar-btn.active {
+    background: linear-gradient(90deg, rgba(237, 66, 69, 0.22) 0%, rgba(237, 66, 69, 0.06) 100%) !important;
+    border: 1px solid rgba(237, 66, 69, 0.42) !important;
+}
+
+/* Sleek Modern Inputs & Buttons */
+.input, .select, textarea.input {
+    background: rgba(7, 8, 13, 0.85) !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    border-radius: 11px !important;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.btn {
+    border-radius: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em;
+}
+
+@media (max-width: 768px) {
+    .navbar {
+        margin: 6px 8px 0;
+        border-radius: 14px;
+    }
+}
