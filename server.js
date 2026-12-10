@@ -1324,7 +1324,14 @@ if (require.main === module) {
     });
 }
 
-module.exports = server;
-module.exports.server = server;
-module.exports.handleRequest = handleRequest;
-module.exports.buildPublicStatsPayload = buildPublicStatsPayload;
+const vercelHandler = (req, res) => {
+    return handleRequest(req, res).catch(err => {
+        console.error('HTTP Error:', err);
+        if (!res.headersSent) sendJson(req, res, 500, { error: 'INTERNAL_ERROR' });
+    });
+};
+vercelHandler.server = server;
+vercelHandler.handleRequest = handleRequest;
+vercelHandler.buildPublicStatsPayload = buildPublicStatsPayload;
+
+module.exports = vercelHandler;
