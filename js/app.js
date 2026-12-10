@@ -1359,7 +1359,14 @@
     }
 
     function renderDashboardFrame() {
-        startGuildLiveSync(activeGuildData?.guild?.id || activeGuildId);
+        const gid = activeGuildData?.guild?.id || activeGuildId;
+        if (gid) localStorage.setItem('sg_last_guild_id', gid);
+        const pendingTab = localStorage.getItem('sg_pending_dash_tab');
+        if (pendingTab) {
+            activeTab = pendingTab;
+            localStorage.removeItem('sg_pending_dash_tab');
+        }
+        startGuildLiveSync(gid);
         const isEn = lang === 'en';
         const d = activeGuildData;
         const g = d.guild;

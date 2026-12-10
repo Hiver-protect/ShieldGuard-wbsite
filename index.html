@@ -238,6 +238,13 @@
                     if (dashBtn) {
                         e.preventDefault();
                         dashBtn.click();
+                        return;
+                    }
+                    const lastGuild = localStorage.getItem('sg_last_guild_id');
+                    if (lastGuild && tab) {
+                        e.preventDefault();
+                        localStorage.setItem('sg_pending_dash_tab', tab);
+                        window.location.hash = '#dashboard/' + lastGuild;
                     }
                 });
             });
