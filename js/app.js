@@ -87,6 +87,23 @@
     // ==========================================
     function renderNavbarAuth() {
         document.body.classList.toggle('is-logged-in', Boolean(session));
+        const serverMenu = $('mee6-server-menu');
+        const pillName = $('mee6-server-pill-name');
+        const pillIcon = $('mee6-server-pill-icon');
+        if (serverMenu && session?.guilds) {
+            const activeServers = session.guilds.filter(g => g.botPresent);
+            const cur = activeServers.find(g => g.id === (activeGuildId || localStorage.getItem('sg_last_guild_id'))) || activeServers[0];
+            if (cur && pillName) pillName.textContent = cur.name;
+            if (cur && pillIcon && cur.icon) pillIcon.src = cur.icon;
+            serverMenu.innerHTML = activeServers.length
+                ? activeServers.map(g => `
+                    <a href="#dashboard/${esc(g.id)}" class="mee6-nav-item" style="padding:7px 9px;font-size:0.82rem" onclick="document.getElementById('mee6-server-menu')?.classList.add('hidden')">
+                        <img src="${esc(g.icon || 'assets/logo.png')}" alt="" style="width:20px;height:20px;border-radius:5px;flex-shrink:0;object-fit:cover">
+                        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.name)}</span>
+                    </a>
+                `).join('')
+                : `<a href="#profile" class="mee6-nav-item" style="padding:7px 9px;font-size:0.82rem">➕ Inviter sur un serveur</a>`;
+        }
         const area = $('auth-area');
         $('lang-toggle').textContent = lang.toUpperCase();
         document.querySelectorAll('[data-i18n]').forEach(el => {

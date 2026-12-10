@@ -45,13 +45,16 @@
             <button class="sidebar-collapse-btn" id="btn-mee6-collapse" title="Réduire / Agrandir">|&lt;</button>
         </div>
 
-        <a href="#profile" class="mee6-server-pill auth-only-nav" title="Sélectionner un serveur">
-            <span style="display:flex;align-items:center;gap:10px;min-width:0">
-                <img src="assets/logo.png" alt="" style="width:24px;height:24px;border-radius:6px;flex-shrink:0">
-                <span class="mee6-server-pill-text" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Mes Serveurs</span>
-            </span>
-            <span class="mee6-server-chevron" style="color:#9CA3AF;font-size:0.75rem">⌄</span>
-        </a>
+        <div class="mee6-server-dropdown-wrap auth-only-nav" style="position:relative;margin-bottom:14px">
+            <button type="button" class="mee6-server-pill" id="btn-mee6-server-pill" style="width:100%;margin-bottom:0" title="Sélectionner un serveur">
+                <span style="display:flex;align-items:center;gap:10px;min-width:0">
+                    <img src="assets/logo.png" id="mee6-server-pill-icon" alt="" style="width:24px;height:24px;border-radius:6px;flex-shrink:0;object-fit:cover">
+                    <span class="mee6-server-pill-text" id="mee6-server-pill-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Mes Serveurs</span>
+                </span>
+                <span class="mee6-server-chevron" style="color:#9CA3AF;font-size:0.75rem">⌄</span>
+            </button>
+            <div class="mee6-server-menu hidden" id="mee6-server-menu" style="position:absolute;left:0;right:0;top:calc(100% + 6px);background:#15171C;border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:6px;z-index:60;max-height:260px;overflow-y:auto;box-shadow:0 12px 32px rgba(0,0,0,0.5)"></div>
+        </div>
 
         <nav style="display:flex;flex-direction:column;gap:2px">
             <a href="#home" class="mee6-nav-item" data-route="home"><span>🏠</span><span class="mee6-nav-label" data-i18n="nav.home">Accueil</span></a>
@@ -255,6 +258,15 @@
                     el.classList.toggle('active', el.getAttribute('data-route') === hash);
                 });
             };
+            const pillBtn = document.getElementById('btn-mee6-server-pill');
+            const pillMenu = document.getElementById('mee6-server-menu');
+            if (pillBtn && pillMenu) {
+                pillBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    pillMenu.classList.toggle('hidden');
+                });
+                document.addEventListener('click', () => pillMenu.classList.add('hidden'));
+            }
             window.addEventListener('hashchange', syncActiveNav);
             syncActiveNav();
         })();
