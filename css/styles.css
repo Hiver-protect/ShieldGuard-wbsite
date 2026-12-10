@@ -5915,3 +5915,7 @@ html {
 .metric-value {
     font-size: 1.35rem !important;
 }
+
+.showcase-shell {
+    display: none !important;
+}
