@@ -427,7 +427,9 @@ function applyOptimisticOverviewPatch(overview, section, body, actorName = null)
     next.autoResponder = Array.isArray(next.autoResponder) ? next.autoResponder : [];
     next.quarantine = Array.isArray(next.quarantine) ? next.quarantine : [];
 
-    if (section === 'security' || section === 'automod' || section === 'voice-logs' || section === 'levels') {
+    if (section === 'notifications') {
+        next.notifications = { ...(next.notifications || {}), ...body };
+    } else if (section === 'security' || section === 'automod' || section === 'voice-logs' || section === 'levels') {
         Object.assign(next.config, body);
         if (body.advancedLogs) {
             next.config.advancedLogs = { ...(next.config.advancedLogs || {}), ...body.advancedLogs };
