@@ -121,10 +121,13 @@ function saveProfilePrefs(userId, patch) {
 // 🔐 SESSIONS HMAC & PERMISSIONS
 // ==========================================
 function createSession(user, guilds) {
-    const sid = crypto.randomBytes(24).toString('hex');
-    const sig = crypto.createHmac('sha256', SESSION_SECRET).update(sid).digest('hex').slice(0, 24);
-    sessions.set(sid, { user, guilds, createdAt: Date.now(), expiresAt: Date.now() + SESSION_TTL_MS });
-    return `${sid}.${sig}`;
+    const minUser = { id: user.id, username: user.username, global_name: user.global_name, avatar: user.avatar };
+    const minGuilds = (Array.isArray(guilds) ? guilds : []).map(g => ({
+        id: g.id, name: g.name, icon: g.icon, owner: g.owner, permissions: g.permissions, permissions_new: g.permissions_new
+    }));
+    const payload = Buffer.from(JSON.stringify({ user: minUser, guilds: minGuilds, exp: Date.now() + SESSION_TTL_MS }), 'utf8').toString('base64url');
+    const sig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('hex').slice(0, 24);
+    return `${payload}.${sig}`;
 }
 
 function safeCompare(a, b) {
@@ -173,16 +176,16 @@ function getSession(req) {
         if (m) token = decodeURIComponent(m[1]);
     }
     if (!token || !token.includes('.')) return null;
-    const [sid, sig] = token.split('.');
-    const expected = crypto.createHmac('sha256', SESSION_SECRET).update(sid).digest('hex').slice(0, 24);
+    const [payload, sig] = token.split('.');
+    const expected = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('hex').slice(0, 24);
     if (!safeCompare(sig, expected)) return null;
-    const sess = sessions.get(sid);
-    if (!sess) return null;
-    if (Date.now() > sess.expiresAt) {
-        sessions.delete(sid);
+    try {
+        const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+        if (!data || Date.now() > (data.exp || 0)) return null;
+        return { sid: payload.slice(0, 16), user: data.user, guilds: data.guilds || [], expiresAt: data.exp };
+    } catch {
         return null;
     }
-    return { sid, ...sess };
 }
 
 async function resolveSession(req, forceRefresh = false) {
