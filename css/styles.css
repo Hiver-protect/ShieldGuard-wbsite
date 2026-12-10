@@ -5844,3 +5844,7 @@ body.mee6-sidebar-collapsed .mee6-sidebar .mee6-nav-item {
         padding: 18px 16px;
     }
 }
+
+body:not(.is-logged-in) .auth-only-nav {
+    display: none !important;
+}

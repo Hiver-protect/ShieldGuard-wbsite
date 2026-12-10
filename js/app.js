@@ -86,6 +86,7 @@
     // 🧭 NAVBAR & LIVE TELEMETRY
     // ==========================================
     function renderNavbarAuth() {
+        document.body.classList.toggle('is-logged-in', Boolean(session));
         const area = $('auth-area');
         $('lang-toggle').textContent = lang.toUpperCase();
         document.querySelectorAll('[data-i18n]').forEach(el => {
