@@ -1140,11 +1140,16 @@
 
         $('btn-logout')?.addEventListener('click', () => {
             API.logout();
+            localStorage.removeItem('sg_last_guild_id');
+            localStorage.removeItem('sg_pending_dash_tab');
             session = null;
+            activeGuildId = null;
+            activeGuildData = null;
             applyUserTheme({});
             renderNavbarAuth();
             toast(isEn ? 'Signed out cleanly.' : 'Déconnexion effectuée.');
             window.location.hash = '#home';
+            renderRoute();
         });
 
         let selectedAccent = profile?.accent || '#ED4245';
