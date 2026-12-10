@@ -1367,10 +1367,10 @@
             }
             if (document.visibilityState !== 'visible' || pendingChanges) return;
             try {
-                const prevHash = JSON.stringify(activeGuildData?.config || {}) + '|' + JSON.stringify(activeGuildData?.tickets || {});
+                const prevHash = JSON.stringify(activeGuildData?.config || {}) + '|' + JSON.stringify(activeGuildData?.tickets || {}) + '|' + JSON.stringify(activeGuildData?.music || {});
                 const fresh = await API.getGuildOverview(guildId);
                 if (fresh && fresh.guild) {
-                    const nextHash = JSON.stringify(fresh.config || {}) + '|' + JSON.stringify(fresh.tickets || {});
+                    const nextHash = JSON.stringify(fresh.config || {}) + '|' + JSON.stringify(fresh.tickets || {}) + '|' + JSON.stringify(fresh.music || {});
                     activeGuildData = fresh;
                     const syncEl = $('guild-sync-text');
                     if (syncEl) syncEl.textContent = lang === 'en' ? 'Live Sync' : 'Synchro Direct';
