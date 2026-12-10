@@ -1390,7 +1390,8 @@
                     { id: 'music', icon: '🎵', label: isEn ? 'Music Studio HD' : 'Studio Musique HD', desc: isEn ? '15 Master playlists (300 hits), Spotify/YT & DSP EQ' : '15 playlists (300 hits), Spotify/YT, radios & EQ DSP', badge: d.music?.connected ? 'LIVE' : '' },
                     { id: 'voicelogs', icon: '🔊', label: isEn ? 'Voice & Logs' : 'Vocaux & Logs', desc: isEn ? 'TempVoice hub & 6-stream audit logging' : 'Salons vocaux temporaires et logs 6 flux' },
                     { id: 'welcome', icon: '👋', label: isEn ? 'Welcome & Roles' : 'Bienvenue & Rôles', desc: isEn ? 'HD welcome/leave cards & auto-roles' : 'Cartes HD bienvenue/départ et auto-rôles' },
-                    { id: 'community', icon: '🏆', label: isEn ? 'Community' : 'Communauté', desc: isEn ? 'Starboard, birthdays, suggestions & auto-responder' : 'Starboard, anniversaires, suggestions et auto-réponses' }
+                    { id: 'community', icon: '🏆', label: isEn ? 'Community' : 'Communauté', desc: isEn ? 'Starboard, birthdays, suggestions & auto-responder' : 'Starboard, anniversaires, suggestions et auto-réponses' },
+                    { id: 'notifications', icon: '🔔', label: isEn ? 'Notifications' : 'Notifications', desc: isEn ? 'Advanced real-time Discord alerts & pings' : 'Alertes avancées, mentions & notifications temps réel', badge: d.notifications?.enabled ? 'ON' : '' }
                 ]
             },
             {
@@ -4292,6 +4293,80 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         // ------------------------------------------
         // TAB 1: OVERVIEW & SECURITY AUDIT
         // ------------------------------------------
+        if (activeTab === 'notifications') {
+            const n = d.notifications || { enabled: false, channelId: null, mentionRoleId: null, raidAlerts: true, nukeAlerts: true, banKickAlerts: true, boostAlerts: true, ticketAlerts: true, levelUpAlerts: false };
+            body.innerHTML = `
+                <div class="card" style="margin-bottom:16px">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">🔔 ${isEn ? 'Advanced Real-Time Notifications' : 'Notifications Avancées Temps Réel'}</h3>
+                            <div class="muted small">${isEn ? 'Configure instant Discord alerts, staff pings & event triggers.' : 'Configurez les alertes Discord instantanées, mentions staff et déclencheurs en direct.'}</div>
+                        </div>
+                        <span class="badge ${n.enabled ? 'badge-success' : 'badge-info'}">${n.enabled ? '🟢 ACTIF' : '⚪ INACTIF'}</span>
+                    </div>
+                    <label class="toggle-row" style="margin-bottom:14px">
+                        <span style="font-weight:700">⚡ ${isEn ? 'Enable Advanced Notifications System' : 'Activer le système de Notifications Avancées'}</span>
+                        <input type="checkbox" id="notif-enabled" ${n.enabled ? 'checked' : ''}>
+                    </label>
+                    <div class="two-col" style="gap:12px;margin-bottom:14px">
+                        <div class="form-group" style="margin:0">
+                            <label class="form-label">📺 ${isEn ? 'Notification Channel' : 'Salon de Notifications'}</label>
+                            <select id="notif-channel" class="select">
+                                <option value="">-- ${isEn ? 'Select a channel' : 'Choisir un salon'} --</option>
+                                ${(r.textChannels || []).map(ch => `<option value="${esc(ch.id)}" ${n.channelId === ch.id ? 'selected' : ''}>#${esc(ch.name)}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin:0">
+                            <label class="form-label">🏷️ ${isEn ? 'Role to Ping (optional)' : 'Rôle à Mentionner (optionnel)'}</label>
+                            <select id="notif-role" class="select">
+                                <option value="">-- ${isEn ? 'No ping' : 'Aucune mention'} --</option>
+                                ${(r.roles || []).map(rl => `<option value="${esc(rl.id)}" ${n.mentionRoleId === rl.id ? 'selected' : ''}>@${esc(rl.name)}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid-2" style="gap:10px;margin-bottom:16px">
+                        <label class="toggle-row" style="margin:0"><span>🚨 ${isEn ? 'Anti-Raid Alerts' : 'Alertes Anti-Raid'}</span><input type="checkbox" id="notif-raid" ${n.raidAlerts !== false ? 'checked' : ''}></label>
+                        <label class="toggle-row" style="margin:0"><span>☢️ ${isEn ? 'Anti-Nuke Alerts' : 'Alertes Anti-Nuke'}</span><input type="checkbox" id="notif-nuke" ${n.nukeAlerts !== false ? 'checked' : ''}></label>
+                        <label class="toggle-row" style="margin:0"><span>🔨 ${isEn ? 'Bans & Kicks' : 'Bans & Kicks'}</span><input type="checkbox" id="notif-bankick" ${n.banKickAlerts !== false ? 'checked' : ''}></label>
+                        <label class="toggle-row" style="margin:0"><span>💎 ${isEn ? 'Server Boosts' : 'Boosts Serveur'}</span><input type="checkbox" id="notif-boost" ${n.boostAlerts !== false ? 'checked' : ''}></label>
+                        <label class="toggle-row" style="margin:0"><span>🎫 ${isEn ? 'New Tickets' : 'Ouverture Tickets'}</span><input type="checkbox" id="notif-ticket" ${n.ticketAlerts !== false ? 'checked' : ''}></label>
+                        <label class="toggle-row" style="margin:0"><span>🏆 ${isEn ? 'Level-Up Alerts' : 'Passages de Niveau'}</span><input type="checkbox" id="notif-level" ${n.levelUpAlerts ? 'checked' : ''}></label>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap">
+                        <button type="button" class="btn btn-primary" id="btn-save-notif">💾 ${isEn ? 'Save Notifications' : 'Enregistrer'}</button>
+                        <button type="button" class="btn btn-secondary" id="btn-test-notif">🔔 ${isEn ? 'Send Test Notification' : 'Tester sur Discord'}</button>
+                    </div>
+                </div>
+            `;
+            $('btn-save-notif')?.addEventListener('click', async () => {
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'notifications', {
+                        enabled: Boolean($('notif-enabled')?.checked),
+                        channelId: $('notif-channel')?.value || null,
+                        mentionRoleId: $('notif-role')?.value || null,
+                        raidAlerts: Boolean($('notif-raid')?.checked),
+                        nukeAlerts: Boolean($('notif-nuke')?.checked),
+                        banKickAlerts: Boolean($('notif-bankick')?.checked),
+                        boostAlerts: Boolean($('notif-boost')?.checked),
+                        ticketAlerts: Boolean($('notif-ticket')?.checked),
+                        levelUpAlerts: Boolean($('notif-level')?.checked)
+                    });
+                    toast(isEn ? '🔔 Notifications saved!' : '🔔 Notifications avancées enregistrées !');
+                    renderDashTabBody();
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            $('btn-test-notif')?.addEventListener('click', async () => {
+                try {
+                    await API.saveGuildSection(activeGuildId, 'actions', {
+                        action: 'test_notification',
+                        channelId: $('notif-channel')?.value || null,
+                        mentionRoleId: $('notif-role')?.value || null
+                    });
+                    toast(isEn ? '🔔 Test notification sent to Discord!' : '🔔 Notification test envoyée sur Discord !');
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            return;
+        }
         if (activeTab === 'overview') {
             const score = d.audit?.score ?? 0;
             const circ = 2 * Math.PI * 52;
