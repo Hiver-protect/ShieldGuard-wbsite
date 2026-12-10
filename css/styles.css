@@ -5338,3 +5338,76 @@ body {
     color: #60A5FA !important;
     border-color: rgba(59, 130, 246, 0.4) !important;
 }
+
+
+/* ============================================================
+   ShieldGuard v9.0 — HORIZON INDIGO & VIOLET DASHBOARD THEME
+   ============================================================ */
+:root {
+    --bg-main: #111524;
+    --bg-elevated: #1A2033;
+    --border-subtle: rgba(129, 140, 248, 0.16);
+    --accent: #6366F1;
+    --accent-glow: rgba(99, 102, 241, 0.38);
+}
+
+body {
+    background: #111524 !important;
+}
+
+.navbar {
+    background: rgba(23, 28, 46, 0.88) !important;
+    border: 1px solid rgba(129, 140, 248, 0.18) !important;
+}
+
+.dashboard-sidebar {
+    background: #171C2E !important;
+    border: 1px solid rgba(129, 140, 248, 0.14) !important;
+}
+
+.sidebar-btn.active {
+    background: rgba(99, 102, 241, 0.16) !important;
+    border: 1px solid rgba(129, 140, 248, 0.35) !important;
+    color: #FFFFFF !important;
+    box-shadow: none !important;
+}
+
+.sidebar-btn.active::after {
+    left: auto !important;
+    right: 0 !important;
+    border-radius: 4px 0 0 4px !important;
+    background: #7C3AED !important;
+    box-shadow: 0 0 12px #7C3AED !important;
+}
+
+/* Vibrant Indigo-Violet Hero & Dashboard Banner */
+.dash-header, .status-hero-banner {
+    background: linear-gradient(120deg, #4F46E5 0%, #6D28D9 55%, #3730A3 100%) !important;
+    border: 1px solid rgba(167, 139, 250, 0.35) !important;
+    box-shadow: 0 20px 48px rgba(79, 70, 229, 0.28) !important;
+}
+
+.bento-card, .card, .prem-card, .cmd-card, .guild-card, .hero-kpi-grid .kpi-card, .profile-banner-card {
+    background: #1A2033 !important;
+    border: 1px solid rgba(129, 140, 248, 0.14) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 14px 34px rgba(5, 8, 18, 0.42) !important;
+}
+
+.bento-card:hover, .cmd-card:hover, .guild-card:hover, .hero-kpi-grid .kpi-card:hover {
+    border-color: rgba(129, 140, 248, 0.45) !important;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #6366F1 0%, #7C3AED 100%) !important;
+    border-color: rgba(167, 139, 250, 0.45) !important;
+    box-shadow: 0 8px 22px rgba(99, 102, 241, 0.35) !important;
+}
+
+.tk-seg-btn.active {
+    background: linear-gradient(135deg, #6366F1 0%, #7C3AED 100%) !important;
+}
+
+.sg-scroll-progress {
+    background: linear-gradient(90deg, #6366F1, #8B5CF6, #38BDF8) !important;
+}
