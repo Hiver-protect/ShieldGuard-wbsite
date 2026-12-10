@@ -63,7 +63,7 @@
         <div class="sidebar-section-group auth-only-nav" style="margin-top:10px">
             <div class="sidebar-section-header" style="cursor:default"><span>GESTION DU SERVEUR</span></div>
             <div class="sidebar-section-items">
-                <a href="#commands" class="mee6-nav-item" data-route="commands"><span>💬</span><span class="mee6-nav-label">Custom Commands</span></a>
+                <a href="#profile" class="mee6-nav-item" data-dash-jump="community"><span>💬</span><span class="mee6-nav-label">Custom Commands</span></a>
                 <a href="#profile" class="mee6-nav-item" data-dash-jump="security"><span>🛡️</span><span class="mee6-nav-label">Anti-Raid &amp; Mod</span></a>
                 <a href="#profile" class="mee6-nav-item" data-dash-jump="welcome"><span>🎭</span><span class="mee6-nav-label">Reaction Roles</span></a>
                 <a href="#profile" class="mee6-nav-item" data-dash-jump="tickets"><span>🎫</span><span class="mee6-nav-label">Ticketing</span></a>
@@ -237,6 +237,8 @@
                     if (dashBtn) {
                         e.preventDefault();
                         dashBtn.click();
+                        document.querySelectorAll('.mee6-nav-item').forEach(n => n.classList.remove('active'));
+                        el.classList.add('active');
                         return;
                     }
                     const lastGuild = localStorage.getItem('sg_last_guild_id');
