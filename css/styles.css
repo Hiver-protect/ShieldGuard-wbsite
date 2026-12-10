@@ -3,27 +3,27 @@
    ========================================================== */
 
 :root {
-    --bg: #05070C;
-    --bg-elevated: rgba(12, 16, 26, 0.82);
-    --bg-card: rgba(13, 17, 28, 0.66);
-    --bg-card-strong: rgba(14, 19, 32, 0.84);
-    --bg-card-solid: #0F1421;
+    --bg: #36393F;
+    --bg-elevated: #2F3136;
+    --bg-card: #2B2D31;
+    --bg-card-strong: #202225;
+    --bg-card-solid: #2F3136;
     --bg-hover: rgba(255, 255, 255, 0.06);
-    --border: rgba(255, 255, 255, 0.085);
-    --border-strong: rgba(255, 255, 255, 0.16);
-    --specular: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    --text: #F6F8FD;
-    --text-muted: #9AA8C2;
-    --text-dim: #667591;
-    --accent: #ED4245;
-    --accent-rgb: 237, 66, 69;
-    --success: #2ECC71;
-    --warning: #F1C40F;
+    --border: rgba(255, 255, 255, 0.07);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --specular: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --text: #F2F3F5;
+    --text-muted: #B5BAC1;
+    --text-dim: #949BA4;
+    --accent: #247BA0;
+    --accent-rgb: 36, 123, 160;
+    --success: #23A55A;
+    --warning: #F0B232;
     --info: #5865F2;
-    --danger: #ED4245;
-    --radius: 18px;
-    --radius-sm: 11px;
-    --shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
+    --danger: #DA373C;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
 }
