@@ -320,7 +320,7 @@ async function fetchDirectDiscordBotStats() {
 }
 
 async function pollUpstreamBot() {
-    const upstream = (process.env.BOT_API_URL || '').trim().replace(/\/+$/, '');
+    const upstream = (process.env.BOT_API_URL || 'http://2.25.123.95:25565').trim().replace(/\/+$/, '');
     if (!upstream) return;
     try {
         const res = await fetch(`${upstream}/api/stats`);
@@ -804,7 +804,7 @@ async function handleRequest(req, res) {
 
     // 5. COMMANDES
     if (req.method === 'GET' && pathname === '/api/commands') {
-        const upstream = (process.env.BOT_API_URL || '').trim().replace(/\/+$/, '');
+        const upstream = (process.env.BOT_API_URL || 'http://2.25.123.95:25565').trim().replace(/\/+$/, '');
         if (upstream) {
             try {
                 const r = await fetch(`${upstream}/api/commands`);
@@ -1200,7 +1200,7 @@ async function handleRequest(req, res) {
         const canManage = isLiveOwner || (sess.guilds || []).some(g => g.id === guildId && (g.owner || hasManagePerm(g.permissions || g.permissions_new)));
         if (!canManage) return sendJson(req, res, 403, { error: 'FORBIDDEN' });
 
-        const upstream = (process.env.BOT_API_URL || '').trim().replace(/\/+$/, '');
+        const upstream = (process.env.BOT_API_URL || 'http://2.25.123.95:25565').trim().replace(/\/+$/, '');
         if (upstream) {
             try {
                 const body = req.method === 'GET' ? undefined : JSON.stringify(await readJson(req));
