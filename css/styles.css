@@ -5868,3 +5868,50 @@ body.in-dashboard .dash-sidebar {
 body.in-dashboard .dash-layout {
     grid-template-columns: 1fr !important;
 }
+
+/* ==========================================================
+   COMPACT PRO SAAS / MEE6 SIZING (NO OVERSIZED PAGES)
+   ========================================================== */
+html {
+    font-size: 14px;
+}
+
+.mee6-sidebar {
+    width: 240px !important;
+    min-width: 240px !important;
+    padding: 12px 10px !important;
+}
+
+.mee6-nav-item {
+    padding: 6px 10px !important;
+    font-size: 0.84rem !important;
+    gap: 10px !important;
+}
+
+.sidebar-section-header {
+    padding: 6px 8px 3px !important;
+    margin-top: 2px !important;
+    font-size: 0.65rem !important;
+}
+
+.mee6-topbar {
+    height: 54px !important;
+    padding: 0 22px !important;
+}
+
+.mee6-content {
+    padding: 18px 24px !important;
+    max-width: 1240px !important;
+}
+
+.card, .kpi-card {
+    padding: 14px 16px !important;
+}
+
+.kpi-row, .bento-grid {
+    gap: 12px !important;
+}
+
+.metric-value {
+    font-size: 1.35rem !important;
+}
