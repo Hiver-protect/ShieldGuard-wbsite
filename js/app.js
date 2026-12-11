@@ -7387,7 +7387,6 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                                         <div class="muted small">👥 ${(g.memberCount || 0).toLocaleString()} ${isEn ? 'members' : 'membres'}</div>
                                     </div>
                                 </div>
-                                <a href="#dashboard/${esc(g.id)}" class="btn btn-primary btn-sm">⚙️ ${isEn ? 'Manage' : 'Gérer'}</a>
                             </div>
                         `).join('') : `<div class="card muted small">${isEn ? 'No active servers found.' : 'Aucun serveur actif trouvé.'}</div>`}
                     </div>
