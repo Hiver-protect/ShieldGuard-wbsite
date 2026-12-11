@@ -7365,7 +7365,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         if (route === 'premium') return renderPremium();
         if (route === 'top-servers') {
             const isEn = lang === 'en';
-            if (!session?.guilds?.length) {
+            if (!(session?.guilds || []).some(g => g.botPresent)) {
                 try { session = await API.getMe(); } catch {}
             }
             const botGuilds = (session?.guilds || []).filter(g => g.botPresent);
