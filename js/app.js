@@ -902,6 +902,7 @@
     async function renderProfile() {
         const isEn = lang === 'en';
         if (!session) {
+            document.body.classList.add('auth-fullscreen');
             const liveStats = API.getStats();
             const isOnline = Boolean(liveStats?.connected);
             $('app-root').innerHTML = `
@@ -909,6 +910,20 @@
                     <div class="sg-auth-bg" aria-hidden="true"></div>
                     <div class="sg-auth-glow sg-auth-glow-1" aria-hidden="true"></div>
                     <div class="sg-auth-glow sg-auth-glow-2" aria-hidden="true"></div>
+
+                    <header class="sg-auth-topbar">
+                        <a href="#home" class="sg-auth-topbrand">
+                            <img src="assets/logo.png" alt="ShieldGuard">
+                            <span>ShieldGuard</span>
+                        </a>
+                        <nav class="sg-auth-topnav">
+                            <a href="#home" class="active">${isEn ? 'Home' : 'Accueil'}</a>
+                            <a href="#commands">${isEn ? 'Commands' : 'Commandes'}</a>
+                            <a href="#status">${isEn ? 'Status' : 'Statut'}</a>
+                            <a href="#premium">Premium</a>
+                            <a href="#top-servers">${isEn ? 'Top Servers' : 'Top Serveurs'}</a>
+                        </nav>
+                    </header>
 
                     <div class="sg-auth-card">
                         <div class="sg-auth-brand">
@@ -7385,9 +7400,11 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
     async function router() {
         hideSaveBar();
         $('mobile-drawer')?.classList.add('hidden');
-        if (!session) return await renderProfile();
+        document.body.classList.remove('auth-fullscreen');
         const hash = (window.location.hash || '#home').replace(/^#/, '');
         const [route, param] = hash.split('/');
+        const publicRoutes = new Set(['commands', 'status', 'premium', 'top-servers']);
+        if (!session && !publicRoutes.has(route)) return await renderProfile();
 
         document.querySelectorAll('.nav-link[data-route], .mobile-link[data-route]').forEach(a => {
             const r = a.getAttribute('data-route');
