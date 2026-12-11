@@ -124,11 +124,42 @@
 
         if (session?.user) {
             area.innerHTML = `
-                <a href="#profile" class="user-chip" title="${esc(session.user.globalName)}">
-                    <img src="${esc(session.user.avatar)}" alt="">
-                    <span>${esc(session.user.globalName)}</span>
-                </a>
+                <div style="position:relative">
+                    <button type="button" class="user-chip" id="btn-user-menu" style="cursor:pointer;border:1px solid rgba(255,255,255,0.08)" title="${esc(session.user.globalName)}">
+                        <img src="${esc(session.user.avatar)}" alt="">
+                        <span>${esc(session.user.globalName)}</span>
+                        <span style="font-size:0.7rem;color:#9CA3AF">⌄</span>
+                    </button>
+                    <div id="user-dropdown-menu" class="hidden" style="position:absolute;right:0;top:calc(100% + 8px);min-width:170px;background:#15171C;border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:6px;z-index:70;box-shadow:0 12px 32px rgba(0,0,0,0.55)">
+                        <a href="#profile" class="mee6-nav-item" style="padding:8px 10px;font-size:0.84rem" onclick="document.getElementById('user-dropdown-menu')?.classList.add('hidden')">
+                            <span>👤</span><span>${lang === 'en' ? 'My Profile' : 'Mon Profil'}</span>
+                        </a>
+                        <button type="button" id="btn-nav-logout" class="mee6-nav-item" style="padding:8px 10px;font-size:0.84rem;color:#F87171">
+                            <span>🚪</span><span>${lang === 'en' ? 'Sign Out' : 'Déconnexion'}</span>
+                        </button>
+                    </div>
+                </div>
             `;
+            const uBtn = $('btn-user-menu');
+            const uMenu = $('user-dropdown-menu');
+            uBtn?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                uMenu?.classList.toggle('hidden');
+            });
+            document.addEventListener('click', () => uMenu?.classList.add('hidden'), { once: false });
+            $('btn-nav-logout')?.addEventListener('click', () => {
+                API.logout();
+                localStorage.removeItem('sg_last_guild_id');
+                localStorage.removeItem('sg_pending_dash_tab');
+                session = null;
+                activeGuildId = null;
+                activeGuildData = null;
+                applyUserTheme({});
+                renderNavbarAuth();
+                toast(lang === 'en' ? 'Signed out cleanly.' : 'Déconnexion effectuée.');
+                window.location.hash = '#home';
+                router();
+            });
         } else {
             area.innerHTML = `
                 <button class="btn btn-discord btn-sm" id="btn-login-nav">
