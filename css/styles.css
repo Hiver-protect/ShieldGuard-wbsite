@@ -6405,3 +6405,113 @@ body.mee6-sidebar-collapsed .mee6-nav-item {
 body.mee6-sidebar-collapsed .mee6-nav-item:hover {
     transform: none !important;
 }
+
+/* ==========================================================
+   SHIELDGUARD v10.5 — COHESIVE PREMIUM UI POLISH
+   ========================================================== */
+.btn {
+    border-radius: 9px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease !important;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #0EA5E9 0%, #6366F1 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 14px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+.btn-primary:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(99, 102, 241, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+}
+
+.btn-secondary {
+    background: #262A35 !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    color: #E2E8F0 !important;
+}
+
+.btn-secondary:hover {
+    background: #2F3443 !important;
+    border-color: rgba(56, 189, 248, 0.35) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-success {
+    background: #10B981 !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28) !important;
+}
+
+.btn-success:hover {
+    background: #059669 !important;
+    transform: translateY(-1px);
+}
+
+.btn-danger {
+    background: rgba(239, 68, 68, 0.14) !important;
+    border: 1px solid rgba(239, 68, 68, 0.32) !important;
+    color: #FCA5A5 !important;
+}
+
+.btn-danger:hover {
+    background: #EF4444 !important;
+    border-color: #EF4444 !important;
+    color: #FFFFFF !important;
+}
+
+.badge {
+    border-radius: 999px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.03em;
+}
+
+.badge-info {
+    background: rgba(56, 189, 248, 0.12) !important;
+    color: #38BDF8 !important;
+    border: 1px solid rgba(56, 189, 248, 0.24) !important;
+}
+
+.badge-success {
+    background: rgba(34, 197, 94, 0.12) !important;
+    color: #4ADE80 !important;
+    border: 1px solid rgba(34, 197, 94, 0.24) !important;
+}
+
+.badge-warning {
+    background: rgba(245, 158, 11, 0.12) !important;
+    color: #FBBF24 !important;
+    border: 1px solid rgba(245, 158, 11, 0.24) !important;
+}
+
+.badge-danger {
+    background: rgba(239, 68, 68, 0.12) !important;
+    color: #F87171 !important;
+    border: 1px solid rgba(239, 68, 68, 0.24) !important;
+}
+
+.card-header {
+    padding-bottom: 12px !important;
+    margin-bottom: 14px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+.mee6-sidebar::-webkit-scrollbar,
+.mee6-server-menu::-webkit-scrollbar {
+    width: 4px;
+}
+
+.mee6-sidebar::-webkit-scrollbar-thumb,
+.mee6-server-menu::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+}
+
+.mee6-sidebar:hover::-webkit-scrollbar-thumb {
+    background: rgba(56, 189, 248, 0.3);
+}
