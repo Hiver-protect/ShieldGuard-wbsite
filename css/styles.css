@@ -6102,3 +6102,214 @@ body.dash-tab-non-overview .dash-charts-grid {
         padding: 14px 14px !important;
     }
 }
+
+/* ==========================================================
+   ULTRA-CLEAN FULL-SCREEN SAAS LOGIN PAGE (SHIELDGUARD v10.0)
+   ========================================================== */
+.sg-auth-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: #0B0E14;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow: hidden;
+}
+
+.sg-auth-bg {
+    position: absolute;
+    inset: 0;
+    background: url('../assets/bg-shieldguard.jpg') center / cover no-repeat;
+    opacity: 0.16;
+    filter: blur(3px) saturate(1.1);
+    transform: scale(1.04);
+    pointer-events: none;
+}
+
+.sg-auth-glow {
+    position: absolute;
+    width: 520px;
+    height: 520px;
+    border-radius: 50%;
+    filter: blur(110px);
+    pointer-events: none;
+    opacity: 0.28;
+}
+
+.sg-auth-glow-1 {
+    top: -160px;
+    left: -120px;
+    background: #38BDF8;
+}
+
+.sg-auth-glow-2 {
+    bottom: -180px;
+    right: -120px;
+    background: #6366F1;
+}
+
+.sg-auth-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 440px;
+    background: rgba(24, 27, 36, 0.86);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 20px;
+    padding: 36px 32px 28px;
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    text-align: center;
+}
+
+.sg-auth-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.sg-auth-logo-wrap {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(56, 189, 248, 0.16), rgba(99, 102, 241, 0.12));
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 28px rgba(56, 189, 248, 0.18);
+}
+
+.sg-auth-logo-wrap img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+}
+
+.sg-auth-badge-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sg-auth-version {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #38BDF8;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    padding: 3px 9px;
+    border-radius: 999px;
+}
+
+.sg-auth-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #9CA3AF;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 3px 9px;
+    border-radius: 999px;
+}
+
+.sg-auth-status.online {
+    color: #4ADE80;
+    background: rgba(34, 197, 94, 0.1);
+    border-color: rgba(34, 197, 94, 0.25);
+}
+
+.sg-auth-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.sg-auth-title {
+    margin: 0 0 10px;
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: -0.02em;
+}
+
+.sg-auth-sub {
+    margin: 0 0 26px;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: #9CA3AF;
+}
+
+.sg-auth-discord-btn {
+    width: 100%;
+    height: 48px;
+    border-radius: 12px;
+    border: none;
+    background: #5865F2;
+    color: #FFFFFF;
+    font-family: var(--font-sans);
+    font-size: 0.96rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(88, 101, 242, 0.35);
+    transition: background 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+.sg-auth-discord-btn:hover {
+    background: #4752C4;
+    transform: translateY(-1px);
+    box-shadow: 0 14px 32px rgba(88, 101, 242, 0.48);
+}
+
+.sg-auth-discord-btn:active {
+    transform: scale(0.985);
+}
+
+.sg-auth-features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.sg-auth-feat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 6px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #CBD5E1;
+}
+
+.sg-auth-feat svg {
+    width: 16px;
+    height: 16px;
+    color: #38BDF8;
+}
+
+.sg-auth-footnote {
+    margin-top: 18px;
+    font-size: 0.74rem;
+    color: #6B7280;
+}

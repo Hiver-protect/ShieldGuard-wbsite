@@ -902,34 +902,61 @@
     async function renderProfile() {
         const isEn = lang === 'en';
         if (!session) {
+            const liveStats = API.getStats();
+            const isOnline = Boolean(liveStats?.connected);
             $('app-root').innerHTML = `
-                <div class="fade-up" style="position:fixed;inset:0;z-index:100;background:linear-gradient(145deg,rgba(7,11,25,0.82) 0%,rgba(16,23,51,0.78) 55%,rgba(6,9,20,0.88) 100%),url('assets/bg-shieldguard.jpg') center/cover no-repeat;display:flex;align-items:center;justify-content:center;padding:32px;overflow:hidden">
-                    <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(56,189,248,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,0.06) 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,transparent 15%,rgba(0,0,0,0.85) 100%);pointer-events:none"></div>
-                    <div style="position:relative;z-index:1;max-width:960px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:40px;flex-wrap:wrap">
-                        <div style="flex:1;min-width:280px">
-                            <div style="font-size:0.8rem;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#38BDF8;margin-bottom:12px">
-                                SHIELDGUARD v10.0 • ${isEn ? 'SECURE DISCORD LOGIN' : 'CONNEXION DISCORD SÉCURISÉE'}
+                <div class="sg-auth-screen fade-up">
+                    <div class="sg-auth-bg" aria-hidden="true"></div>
+                    <div class="sg-auth-glow sg-auth-glow-1" aria-hidden="true"></div>
+                    <div class="sg-auth-glow sg-auth-glow-2" aria-hidden="true"></div>
+
+                    <div class="sg-auth-card">
+                        <div class="sg-auth-brand">
+                            <div class="sg-auth-logo-wrap">
+                                <img src="assets/logo.png" alt="ShieldGuard">
                             </div>
-                            <h1 style="margin:0 0 14px;font-size:2.2rem;line-height:1.18;color:#FFFFFF;font-weight:800">
-                                ${isEn ? 'Connect your Discord to manage your servers in real time' : 'Connectez votre Discord et pilotez vos serveurs en temps réel'}
-                            </h1>
-                            <p style="margin:0 0 28px;color:#94A3B8;font-size:1rem;line-height:1.6;max-width:500px">
-                                ${isEn
-                                    ? 'Access your personal profile, Anti-Raid 24/7, Tickets Pro, Music HD and live server analytics in one click.'
-                                    : 'Accédez à votre profil, Anti-Raid 24/7, Tickets Pro, Musique HD et statistiques serveur en un clic.'}
-                            </p>
-                            <button class="btn btn-discord btn-lg" id="btn-open-auth-center" style="box-shadow:0 8px 28px rgba(88,101,242,0.45);padding:12px 24px;font-size:1rem">
-                                🔐 ${isEn ? 'Sign in with Discord' : 'Se connecter avec Discord'}
-                            </button>
+                            <div class="sg-auth-badge-row">
+                                <span class="sg-auth-version">ShieldGuard v10.0</span>
+                                <span class="sg-auth-status ${isOnline ? 'online' : ''}">
+                                    <span class="sg-auth-dot"></span>
+                                    ${isOnline ? (isEn ? 'Online 24/7' : 'En ligne 24/7') : (isEn ? 'Live Sync' : 'Synchro Live')}
+                                </span>
+                            </div>
                         </div>
-                        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px">
-                            <div style="width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,0.24) 0%,rgba(139,92,246,0.14) 55%,transparent 75%);border:2px solid rgba(56,189,248,0.45);display:flex;align-items:center;justify-content:center;box-shadow:0 0 48px rgba(56,189,248,0.28)">
-                                <img src="assets/logo.png" alt="ShieldGuard" style="width:124px;height:124px;object-fit:contain;filter:drop-shadow(0 8px 20px rgba(0,0,0,0.65))">
+
+                        <h1 class="sg-auth-title">${isEn ? 'Welcome back' : 'Connexion à votre espace'}</h1>
+                        <p class="sg-auth-sub">
+                            ${isEn
+                                ? 'Sign in with Discord to manage your servers, Anti-Raid 24/7, Tickets Pro and Music HD in real time.'
+                                : 'Connectez votre compte Discord pour piloter vos serveurs, l\'Anti-Raid 24/7, les Tickets Pro et la Musique HD en temps réel.'}
+                        </p>
+
+                        <button type="button" class="sg-auth-discord-btn" id="btn-open-auth-center">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+                            </svg>
+                            <span>${isEn ? 'Continue with Discord' : 'Continuer avec Discord'}</span>
+                        </button>
+
+                        <div class="sg-auth-features">
+                            <div class="sg-auth-feat">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                <span>Anti-Raid 24/7</span>
                             </div>
-                            <div style="margin-top:14px;font-weight:800;font-size:1.25rem;letter-spacing:0.04em;background:linear-gradient(90deg,#38BDF8,#8B5CF6);-webkit-background-clip:text;-webkit-text-fill-color:transparent">ShieldGuard</div>
+                            <div class="sg-auth-feat">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                                <span>Musique HD</span>
+                            </div>
+                            <div class="sg-auth-feat">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                                <span>Synchro Live</span>
+                            </div>
+                        </div>
+
+                        <div class="sg-auth-footnote">
+                            ${isEn ? 'Official Discord OAuth2 • No password stored' : 'Authentification officielle Discord OAuth2 • Aucun mot de passe stocké'}
                         </div>
                     </div>
-                    <div style="position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#38BDF8,#8B5CF6,#38BDF8)"></div>
                 </div>
             `;
             $('btn-open-auth-center')?.addEventListener('click', openConnectModal);
