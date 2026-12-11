@@ -7363,6 +7363,39 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         if (route === 'commands') return await renderCommands();
         if (route === 'status') return renderStatus();
         if (route === 'premium') return renderPremium();
+        if (route === 'top-servers') {
+            const isEn = lang === 'en';
+            const topList = (session?.guilds || [])
+                .filter(g => g.botPresent)
+                .sort((a, b) => (b.memberCount || 0) - (a.memberCount || 0));
+            $('app-root').innerHTML = `
+                <div class="fade-up" style="max-width:1040px;margin:0 auto">
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px">
+                        <div>
+                            <h1 style="margin:0 0 4px;font-size:1.4rem;font-weight:700">🏆 ${isEn ? 'Top Servers' : 'Top Serveurs'}</h1>
+                            <div class="muted small">${isEn ? 'Servers protected by ShieldGuard sorted by members' : 'Classement des serveurs équipés de ShieldGuard'}</div>
+                        </div>
+                        <span class="badge badge-info">${topList.length} ${isEn ? 'active servers' : 'serveurs actifs'}</span>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:10px">
+                        ${topList.length ? topList.map((g, idx) => `
+                            <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px">
+                                <div style="display:flex;align-items:center;gap:12px;min-width:0">
+                                    <span style="font-weight:800;font-size:1rem;width:28px;color:${idx === 0 ? '#FACC15' : idx === 1 ? '#CBD5E1' : idx === 2 ? '#FB923C' : '#6B7280'}">#${idx + 1}</span>
+                                    <img src="${esc(g.icon || 'assets/logo.png')}" alt="" style="width:38px;height:38px;border-radius:10px;object-fit:cover;flex-shrink:0">
+                                    <div style="min-width:0">
+                                        <div style="font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.name)}</div>
+                                        <div class="muted small">👥 ${(g.memberCount || 0).toLocaleString()} ${isEn ? 'members' : 'membres'}</div>
+                                    </div>
+                                </div>
+                                <a href="#dashboard/${esc(g.id)}" class="btn btn-primary btn-sm">⚙️ ${isEn ? 'Manage' : 'Gérer'}</a>
+                            </div>
+                        `).join('') : `<div class="card muted small">${isEn ? 'No active servers found.' : 'Aucun serveur actif trouvé.'}</div>`}
+                    </div>
+                </div>
+            `;
+            return;
+        }
         if (route === 'profile') return await renderProfile();
         if (route === 'dashboard' && param) return await renderDashboard(param);
         return renderHome();
