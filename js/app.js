@@ -5070,6 +5070,100 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         </div>
                     ` : ''}
                 </div>
+
+                <!-- ANTI-ALT PRO (DETECTION DOUBLE COMPTE & BAN EVASION) -->
+                ${(() => {
+                    const alt = state.antiAlt || { enabled: true, minAccountAgeDays: 7, alertThreshold: 55, action: 'log', quarantineRoleId: null, checkAvatar: true, checkSimilarName: true, checkBannedMatch: true, checkJoinCluster: true };
+                    const altStats = state.antiAltStats || { bannedFingerprints: 0, recentDetections: [] };
+                    return `
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h3 class="card-title">🕵️ ${isEn ? 'Alt Account & Ban Evasion Detection (Anti-Alt Pro)' : 'Détection Double Compte & Ban Evasion (Anti-Alt Pro)'}</h3>
+                                    <div class="muted small">${isEn ? 'Multi-signal risk scoring: account age, avatar hash, similar username, banned match & join clusters.' : 'Analyse multi-signaux /100 : âge du compte, avatar identique, pseudo proche, Ban Evasion & rafales d\'alts.'}</div>
+                                </div>
+                                <div style="display:flex;align-items:center;gap:10px">
+                                    <span class="badge ${alt.enabled ? 'badge-success' : ''}">${alt.enabled ? '🟢 ACTIF' : '⚪ OFF'}</span>
+                                    <button type="button" class="btn btn-primary btn-sm" id="btn-sec-alt-save">💾 ${isEn ? 'Save Anti-Alt' : 'Enregistrer'}</button>
+                                </div>
+                            </div>
+
+                            <div class="toggle-row" style="margin-bottom:14px">
+                                <div>
+                                    <strong>🕵️ ${isEn ? 'Enable Anti-Alt Pro Protection' : 'Activer la détection Double Compte (Anti-Alt Pro)'}</strong>
+                                    <div class="muted small">${isEn ? 'Automatically scores every new member and alerts staff with 1-click Ban/Kick/Quarantine buttons.' : 'Analyse chaque arrivée en temps réel et envoie une alerte staff avec boutons rapides (Ban / Kick / Quarantaine / Légitime).'}</div>
+                                </div>
+                                <label class="switch"><input type="checkbox" id="sec-alt-enabled" ${alt.enabled ? 'checked' : ''}><span class="slider"></span></label>
+                            </div>
+
+                            <div class="grid-2" style="gap:12px;margin-bottom:14px">
+                                <div class="form-group" style="margin:0">
+                                    <label class="form-label">⚡ ${isEn ? 'Automatic Action' : 'Action Automatique'}</label>
+                                    <select id="sec-alt-action" class="select">
+                                        <option value="log" ${alt.action === 'log' ? 'selected' : ''}>📋 ${isEn ? 'Staff Alert Only (Log + Buttons)' : 'Alerte Staff uniquement (Log + Boutons)'}</option>
+                                        <option value="quarantine" ${alt.action === 'quarantine' ? 'selected' : ''}>🔒 ${isEn ? 'Auto Quarantine (Role / 24h Timeout)' : 'Quarantaine Auto (Rôle / Timeout 24h)'}</option>
+                                        <option value="kick" ${alt.action === 'kick' ? 'selected' : ''}>👢 ${isEn ? 'Auto Kick' : 'Expulsion Auto (Kick)'}</option>
+                                        <option value="ban" ${alt.action === 'ban' ? 'selected' : ''}>🔨 ${isEn ? 'Auto Ban' : 'Bannissement Auto (Ban)'}</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="margin:0">
+                                    <label class="form-label">🔒 ${isEn ? 'Quarantine Role (optional)' : 'Rôle Quarantaine (optionnel)'}</label>
+                                    <select id="sec-alt-role" class="select">${roleOptions(r.roles, alt.quarantineRoleId)}</select>
+                                </div>
+                                <div class="form-group" style="margin:0">
+                                    <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                                        <label class="form-label" style="margin:0">🕒 ${isEn ? 'Min Account Age (days)' : 'Âge Minimum du Compte (jours)'}</label>
+                                        <span class="badge"><strong id="alt-age-val">${alt.minAccountAgeDays ?? 7}</strong> j</span>
+                                    </div>
+                                    <input type="range" id="sec-alt-age" min="0" max="90" value="${alt.minAccountAgeDays ?? 7}" style="width:100%">
+                                </div>
+                                <div class="form-group" style="margin:0">
+                                    <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                                        <label class="form-label" style="margin:0">🎯 ${isEn ? 'Risk Score Threshold' : 'Seuil de Risque Déclencheur'}</label>
+                                        <span class="badge badge-danger"><strong id="alt-th-val">${alt.alertThreshold ?? 55}</strong> / 100</span>
+                                    </div>
+                                    <input type="range" id="sec-alt-th" min="25" max="95" step="5" value="${alt.alertThreshold ?? 55}" style="width:100%">
+                                </div>
+                            </div>
+
+                            <div class="grid-2" style="gap:10px;margin-bottom:12px">
+                                <div class="toggle-row">
+                                    <div><strong>🚨 Ban Evasion</strong><div class="muted small">${isEn ? 'Match banned usernames & avatars' : 'Compare pseudos & avatars des bannis'} (${altStats.bannedFingerprints || 0})</div></div>
+                                    <label class="switch"><input type="checkbox" id="sec-alt-banmatch" ${alt.checkBannedMatch !== false ? 'checked' : ''}><span class="slider"></span></label>
+                                </div>
+                                <div class="toggle-row">
+                                    <div><strong>🪞 ${isEn ? 'Similar Member Match' : 'Double Compte Serveur'}</strong><div class="muted small">${isEn ? 'Detect lookalike names & identical avatars' : 'Détecte pseudos proches & avatars identiques'}</div></div>
+                                    <label class="switch"><input type="checkbox" id="sec-alt-simname" ${alt.checkSimilarName !== false ? 'checked' : ''}><span class="slider"></span></label>
+                                </div>
+                                <div class="toggle-row">
+                                    <div><strong>👤 ${isEn ? 'Default Avatar Check' : 'Avatar par Défaut'}</strong><div class="muted small">${isEn ? 'Flag accounts without profile picture' : 'Signale les comptes sans photo de profil'}</div></div>
+                                    <label class="switch"><input type="checkbox" id="sec-alt-avatar" ${alt.checkAvatar !== false ? 'checked' : ''}><span class="slider"></span></label>
+                                </div>
+                                <div class="toggle-row">
+                                    <div><strong>🧬 ${isEn ? 'Creation & Invite Clusters' : 'Clusters & Rafales d\'Alts'}</strong><div class="muted small">${isEn ? 'Detect batch-created alts joining together' : 'Repère les comptes créés en même temps'}</div></div>
+                                    <label class="switch"><input type="checkbox" id="sec-alt-cluster" ${alt.checkJoinCluster !== false ? 'checked' : ''}><span class="slider"></span></label>
+                                </div>
+                            </div>
+
+                            ${(altStats.recentDetections || []).length ? `
+                                <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+                                    <div style="font-weight:700;font-size:0.84rem;margin-bottom:8px">🚨 ${isEn ? 'Recent Alt Detections' : 'Dernières Détections Double Compte'} (${altStats.recentDetections.length})</div>
+                                    <div class="item-list">
+                                        ${altStats.recentDetections.slice(0, 5).map(det => `
+                                            <div class="item-row">
+                                                <div>
+                                                    <strong class="mono">${esc(det.username || det.userId)}</strong>
+                                                    <div class="muted small">${esc((det.reasons && det.reasons[0]) || 'Compte suspect détecté')}</div>
+                                                </div>
+                                                <span class="badge ${det.score >= 80 ? 'badge-danger' : 'badge-warning'}">${det.score}/100</span>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                })()}
             `;
 
             $('btn-sec-honeypot-auto')?.addEventListener('click', () => triggerAction('honeypot_auto_setup', isEn ? '🍯 Honeypot anti-bot trap deployed on Discord!' : '🍯 Salon piège Honeypot déployé sur Discord !'));
@@ -5099,9 +5193,45 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     honeypotChannel: $('sec-honeypot').value || null,
                     nightMode: nm === 'auto' ? 'auto' : (nm === 'true'),
                     warnTiers: $('sec-warns').value,
-                    lang: $('sec-lang').value
+                    lang: $('sec-lang').value,
+                    antiAlt: {
+                        enabled: Boolean($('sec-alt-enabled')?.checked),
+                        action: $('sec-alt-action')?.value || 'log',
+                        quarantineRoleId: $('sec-alt-role')?.value || null,
+                        minAccountAgeDays: parseInt($('sec-alt-age')?.value || '7', 10),
+                        alertThreshold: parseInt($('sec-alt-th')?.value || '55', 10),
+                        checkBannedMatch: Boolean($('sec-alt-banmatch')?.checked),
+                        checkSimilarName: Boolean($('sec-alt-simname')?.checked),
+                        checkAvatar: Boolean($('sec-alt-avatar')?.checked),
+                        checkJoinCluster: Boolean($('sec-alt-cluster')?.checked)
+                    }
                 });
             };
+
+            $('sec-alt-age')?.addEventListener('input', e => { if ($('alt-age-val')) $('alt-age-val').textContent = e.target.value; emitSecDraft(); });
+            $('sec-alt-th')?.addEventListener('input', e => { if ($('alt-th-val')) $('alt-th-val').textContent = e.target.value; emitSecDraft(); });
+            ['sec-alt-enabled', 'sec-alt-action', 'sec-alt-role', 'sec-alt-banmatch', 'sec-alt-simname', 'sec-alt-avatar', 'sec-alt-cluster'].forEach(id => {
+                $(id)?.addEventListener('change', emitSecDraft);
+            });
+            $('btn-sec-alt-save')?.addEventListener('click', async () => {
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'security', {
+                        antiAlt: {
+                            enabled: Boolean($('sec-alt-enabled')?.checked),
+                            action: $('sec-alt-action')?.value || 'log',
+                            quarantineRoleId: $('sec-alt-role')?.value || null,
+                            minAccountAgeDays: parseInt($('sec-alt-age')?.value || '7', 10),
+                            alertThreshold: parseInt($('sec-alt-th')?.value || '55', 10),
+                            checkBannedMatch: Boolean($('sec-alt-banmatch')?.checked),
+                            checkSimilarName: Boolean($('sec-alt-simname')?.checked),
+                            checkAvatar: Boolean($('sec-alt-avatar')?.checked),
+                            checkJoinCluster: Boolean($('sec-alt-cluster')?.checked)
+                        }
+                    });
+                    toast('🕵️ Configuration Anti-Alt Pro enregistrée !');
+                    renderDashTabBody();
+                } catch (err) { toast(err.message, 'error'); }
+            });
 
             body.querySelectorAll('[data-sec-night]').forEach(btn => {
                 btn.addEventListener('click', () => {
