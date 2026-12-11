@@ -96,14 +96,16 @@
             const cur = activeServers.find(g => g.id === (activeGuildId || localStorage.getItem('sg_last_guild_id'))) || activeServers[0];
             if (cur && pillName) pillName.textContent = cur.name;
             if (cur && pillIcon && cur.icon) pillIcon.src = cur.icon;
-            serverMenu.innerHTML = activeServers.length
+            const inviteHref = API.getStats()?.inviteUrl || CFG.DEFAULT_INVITE_URL;
+            const inviteLinkHtml = `<a href="${esc(inviteHref)}" target="_blank" rel="noopener" class="mee6-nav-item" style="padding:7px 9px;font-size:0.82rem;color:#38BDF8;border-top:1px solid rgba(255,255,255,0.08);margin-top:4px;padding-top:8px"><span>➕</span><span>${lang === 'en' ? 'Add Bot' : 'Ajouter le bot'}</span></a>`;
+            serverMenu.innerHTML = (activeServers.length
                 ? activeServers.map(g => `
                     <a href="#dashboard/${esc(g.id)}" class="mee6-nav-item" style="padding:7px 9px;font-size:0.82rem" onclick="document.getElementById('mee6-server-menu')?.classList.add('hidden')">
                         <img src="${esc(g.icon || 'assets/logo.png')}" alt="" style="width:20px;height:20px;border-radius:5px;flex-shrink:0;object-fit:cover">
                         <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.name)}</span>
                     </a>
                 `).join('')
-                : `<a href="#profile" class="mee6-nav-item" style="padding:7px 9px;font-size:0.82rem">➕ Inviter sur un serveur</a>`;
+                : '') + inviteLinkHtml;
         }
         const area = $('auth-area');
         $('lang-toggle').textContent = lang.toUpperCase();
