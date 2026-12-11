@@ -4282,23 +4282,46 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         // TAB: ACTIVITY JOURNAL + EXPORT / IMPORT
         // ------------------------------------------
         if (activeTab === 'activity') {
-            const acts = d.activity || [];
+            const acts = (d.activity || []).map(a => ({ ...a, _src: 'WEB' }));
+            const discordLogs = (d.recentLogs || []).map(l => ({
+                label: l.title || l.action || 'Event Discord',
+                action: l.category || 'DISCORD',
+                actor: l.actor || l.user || 'ShieldGuard',
+                at: l.at || Date.now(),
+                _src: 'LIVE'
+            }));
+            const mergedFeed = [...acts, ...discordLogs].sort((a, b) => (b.at || 0) - (a.at || 0));
+            const renderFeedRows = (q = '') => {
+                const low = q.trim().toLowerCase();
+                const list = low
+                    ? mergedFeed.filter(x => `${x.label} ${x.action || ''} ${x.actor || ''} ${x._src}`.toLowerCase().includes(low))
+                    : mergedFeed;
+                return list.length
+                    ? list.slice(0, 60).map(a => `
+                        <div class="item-row">
+                            <div style="min-width:0">
+                                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                                    <span class="badge ${a._src === 'LIVE' ? 'badge-success' : 'badge-info'}" style="font-size:0.62rem;padding:2px 6px">${a._src}</span>
+                                    <strong>${esc(a.label || a.section)}</strong>
+                                    ${a.action ? `<span class="mono small muted">(${esc(a.action)})</span>` : ''}
+                                </div>
+                                <div class="muted small" style="margin-top:2px">👤 ${esc(a.actor || 'Système')}</div>
+                            </div>
+                            <span class="muted mono" style="font-size:0.74rem;flex-shrink:0">${formatRelativeAgo(a.at)}</span>
+                        </div>`).join('')
+                    : `<p class="muted small">${isEn ? 'No matching events yet.' : 'Aucun événement correspondant pour le moment.'}</p>`;
+            };
             body.innerHTML = `
                 <div class="two-col">
                     <div class="card">
                         <div class="card-header">
-                            <h3 class="card-title">🧾 ${isEn ? 'Web activity journal' : 'Journal des actions web'}</h3>
-                            <span class="badge badge-info">${acts.length}</span>
+                            <h3 class="card-title">🧾 ${isEn ? 'Live Audit Feed (Web & Discord)' : 'Flux d\'Audit en Direct (Web & Discord)'}</h3>
+                            <span class="badge badge-success">● ${mergedFeed.length} LIVE</span>
                         </div>
-                        ${acts.length ? `<div class="item-list">${acts.map(a => `
-                            <div class="item-row">
-                                <div>
-                                    <strong>${esc(a.label || a.section)}</strong>${a.action ? ` <span class="mono small muted">(${esc(a.action)})</span>` : ''}
-                                    <div class="muted small">👤 ${esc(a.actor)}</div>
-                                </div>
-                                <span class="muted mono" style="font-size:0.74rem">${formatRelativeAgo(a.at)}</span>
-                            </div>`).join('')}</div>`
-                        : `<p class="muted small">${isEn ? 'No web actions yet. Every change you make here will be logged.' : 'Aucune action pour le moment. Chaque modification faite ici sera journalisée.'}</p>`}
+                        <div style="display:flex;gap:8px;margin-bottom:12px">
+                            <input type="text" id="audit-feed-search" class="input" placeholder="${isEn ? 'Filter by action, user, or source...' : 'Filtrer par action, membre ou source...'}" style="flex:1">
+                        </div>
+                        <div class="item-list" id="audit-feed-list" style="max-height:420px;overflow-y:auto">${renderFeedRows()}</div>
                     </div>
                     <div class="card">
                         <div class="card-header"><h3 class="card-title">📦 ${isEn ? 'Export / Import configuration' : 'Export / Import de configuration'}</h3></div>
@@ -4314,6 +4337,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     </div>
                 </div>
             `;
+            $('audit-feed-search')?.addEventListener('input', (e) => { const listEl = $('audit-feed-list'); if (listEl) listEl.innerHTML = renderFeedRows(e.target.value); });
             $('cfg-export')?.addEventListener('click', () => {
                 const payload = {
                     app: 'ShieldGuard', version: '7.0', exportedAt: new Date().toISOString(),
@@ -6673,7 +6697,13 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     </div>
                     <div class="form-group" style="margin-bottom:10px">
                         <label class="form-label">📝 Description</label>
-                        <input type="text" id="rp-desc" class="input" maxlength="400" value="Cliquez sur un bouton ci-dessous pour obtenir ou retirer le rôle instantanément !">
+                        <input type="text" id="rp-desc" class="input" maxlength="400" value="Cliquez sur un bouton ci-dessous pour obtenir ou retirer le rôle instantanément !" oninput="const t=document.getElementById('rp-prev-desc');if(t)t.textContent=this.value;">
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#15171C;border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:8px 12px;margin-bottom:10px"><button type="button" onclick="const c=document.getElementById('rp-color');if(c){c.value='#FFFFFF';c.dispatchEvent(new Event('input'));}const p=document.getElementById('rp-live-preview');if(p)p.style.borderLeftColor='#FFFFFF';" style="width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);background:#FFFFFF;cursor:pointer;padding:0"></button><button type="button" onclick="const c=document.getElementById('rp-color');if(c){c.value='#64748B';c.dispatchEvent(new Event('input'));}const p=document.getElementById('rp-live-preview');if(p)p.style.borderLeftColor='#64748B';" style="width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);background:#64748B;cursor:pointer;padding:0"></button><button type="button" onclick="const c=document.getElementById('rp-color');if(c){c.value='#F87171';c.dispatchEvent(new Event('input'));}const p=document.getElementById('rp-live-preview');if(p)p.style.borderLeftColor='#F87171';" style="width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);background:#F87171;cursor:pointer;padding:0"></button><button type="button" onclick="const c=document.getElementById('rp-color');if(c){c.value='#FB923C';c.dispatchEvent(new Event('input'));}const p=document.getElementById('rp-live-preview');if(p)p.style.borderLeftColor='#FB923C';" style="width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);background:#FB923C;cursor:pointer;padding:0"></button><button type="button" onclick="const c=document.getElementById('rp-color');if(c){c.value='#FACC15';c.dispatchEvent(new Event('input'));}const p=document.getElementById('rp-live-preview');if(p)p.style.borderLeftColor='#FACC15';" style="width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);background:#FACC15;cursor:pointer;padding:0"></button><button type="button" onclick="const c=document.getElementById('rp-color');if(c){c.value='#4ADE80';c.dispatchEvent(new Event('input'));}const p=document.getElementById('rp-live-preview');if(p)p.style.borderLeftColor='#4ADE80';" style="width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);background:#4ADE80;cursor:pointer;padding:0"></button><button type="button" onclick="const c=document.getElementById('rp-color');if(c){c.value='#38BDF8';c.dispatchEvent(new Event('input'));}const p=document.getElementById('rp-live-preview');if(p)p.style.borderLeftColor='#38BDF8';" style="width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);background:#38BDF8;cursor:pointer;padding:0"></button><button type="button" onclick="const c=document.getElementById('rp-color');if(c){c.value='#60A5FA';c.dispatchEvent(new Event('input'));}const p=document.getElementById('rp-live-preview');if(p)p.style.borderLeftColor='#60A5FA';" style="width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);background:#60A5FA;cursor:pointer;padding:0"></button><button type="button" onclick="const c=document.getElementById('rp-color');if(c){c.value='#A78BFA';c.dispatchEvent(new Event('input'));}const p=document.getElementById('rp-live-preview');if(p)p.style.borderLeftColor='#A78BFA';" style="width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);background:#A78BFA;cursor:pointer;padding:0"></button><span class="muted small" style="margin-left:auto">Palette MEE6</span></div>
+                    <div id="rp-live-preview" style="background:#15171C;border-left:4px solid #38BDF8;border-radius:8px;padding:12px 14px;margin-bottom:12px">
+                        <div style="font-size:0.72rem;color:#9CA3AF;margin-bottom:4px">👁️ Aperçu en direct • ShieldGuard APP</div>
+                        <div id="rp-prev-title" style="font-weight:700;color:#FFFFFF;font-size:0.94rem;margin-bottom:4px">Choisissez vos Rôles</div>
+                        <div id="rp-prev-desc" style="color:#CBD5E1;font-size:0.82rem;line-height:1.45">Cliquez sur un bouton ci-dessous pour obtenir ou retirer le rôle instantanément !</div>
                     </div>
                     <div class="form-group" style="margin-bottom:12px">
                         <label class="form-label">🎭 ${isEn ? 'Select up to 5 safe roles' : 'Sélectionnez jusqu\'à 5 rôles sûrs'}</label>
