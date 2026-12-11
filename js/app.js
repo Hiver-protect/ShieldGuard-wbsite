@@ -1615,7 +1615,7 @@
                         </button>
                     </div>
 
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:20px">
+                    <div class="dash-charts-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:20px">
                         <div style="background:#202225;border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:18px 20px">
                             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
                                 <span style="font-size:12px;font-weight:700;letter-spacing:.08em;color:#F2F3F5;text-transform:uppercase">${isEn ? 'Recent Commands' : 'Commandes Récentes'}</span>
@@ -1666,10 +1666,19 @@
             });
         });
 
+        const syncMee6DashTabUI = () => {
+            document.body.classList.toggle('dash-tab-non-overview', activeTab !== 'overview');
+            document.querySelectorAll('.mee6-nav-item').forEach(n => n.classList.remove('active'));
+            const sideEl = document.querySelector(`.mee6-nav-item[data-dash-jump="${activeTab}"]`);
+            if (sideEl) sideEl.classList.add('active');
+        };
+        syncMee6DashTabUI();
+
         const switchDashTab = (tabId) => {
             if (!tabId) return;
             hideSaveBar();
             activeTab = tabId;
+            syncMee6DashTabUI();
             document.querySelectorAll('.dash-sidebar [data-dash-tab]').forEach(b => {
                 b.classList.toggle('active', b.getAttribute('data-dash-tab') === activeTab);
             });

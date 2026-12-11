@@ -5935,3 +5935,88 @@ body:not(.is-logged-in) .mee6-content {
     justify-content: center;
     min-height: 100vh;
 }
+
+/* ==========================================================
+   SHIELDGUARD v10.0 — MEE6 PRO POLISH & CRISP SVG ICONS
+   ========================================================== */
+.mee6-primary-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.mee6-ico {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    color: #8B92A5;
+    transition: color 0.16s ease, transform 0.16s ease;
+}
+
+.mee6-nav-item {
+    position: relative;
+}
+
+.mee6-nav-item:hover .mee6-ico {
+    color: #E2E8F0;
+}
+
+.mee6-nav-item.active {
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.15) 0%, rgba(56, 189, 248, 0.04) 100%) !important;
+    color: #FFFFFF !important;
+}
+
+.mee6-nav-item.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: #38BDF8;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+}
+
+.mee6-nav-item.active .mee6-ico {
+    color: #38BDF8;
+}
+
+.mee6-search-bar {
+    background: #15171C !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    border-radius: 9px !important;
+    padding: 7px 12px !important;
+    max-width: 380px !important;
+    transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.mee6-search-bar:hover {
+    border-color: rgba(56, 189, 248, 0.35) !important;
+    background: #181B22 !important;
+}
+
+.mee6-kbd {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    color: #9CA3AF;
+}
+
+.sg-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.05) !important;
+    background: transparent !important;
+    padding: 16px 24px !important;
+    margin-top: auto;
+    font-size: 0.8rem;
+}
+
+body.dash-tab-non-overview .dash-bento-strip,
+body.dash-tab-non-overview .dash-charts-grid {
+    display: none !important;
+}
