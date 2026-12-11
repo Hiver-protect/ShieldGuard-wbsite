@@ -7368,8 +7368,9 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             if (!(session?.guilds || []).some(g => g.botPresent)) {
                 try { session = await API.getMe(); } catch {}
             }
+            const statsTop = API.getStats()?.topGuilds || API.getStats()?.guilds || [];
             const botGuilds = (session?.guilds || []).filter(g => g.botPresent);
-            const topList = (botGuilds.length ? botGuilds : (session?.guilds || []))
+            const topList = (statsTop.length ? statsTop : (botGuilds.length ? botGuilds : (session?.guilds || [])))
                 .slice()
                 .sort((a, b) => (b.memberCount || 0) - (a.memberCount || 0));
             $('app-root').innerHTML = `
