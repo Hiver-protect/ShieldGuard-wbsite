@@ -7319,6 +7319,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
     async function router() {
         hideSaveBar();
         $('mobile-drawer')?.classList.add('hidden');
+        if (!session) return await renderProfile();
         const hash = (window.location.hash || '#home').replace(/^#/, '');
         const [route, param] = hash.split('/');
 
