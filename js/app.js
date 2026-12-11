@@ -91,7 +91,8 @@
         const pillName = $('mee6-server-pill-name');
         const pillIcon = $('mee6-server-pill-icon');
         if (serverMenu && session?.guilds) {
-            const activeServers = session.guilds.filter(g => g.botPresent);
+            const botGuilds = session.guilds.filter(g => g.botPresent);
+            const activeServers = botGuilds.length ? botGuilds : session.guilds;
             const cur = activeServers.find(g => g.id === (activeGuildId || localStorage.getItem('sg_last_guild_id'))) || activeServers[0];
             if (cur && pillName) pillName.textContent = cur.name;
             if (cur && pillIcon && cur.icon) pillIcon.src = cur.icon;
