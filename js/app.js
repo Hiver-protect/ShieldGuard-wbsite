@@ -7369,7 +7369,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             }
             const statsTop = API.getStats()?.topGuilds || API.getStats()?.guilds || [];
             const botGuilds = (session?.guilds || []).filter(g => g.botPresent);
-            const topList = (statsTop.length ? statsTop : (botGuilds.length ? botGuilds : (session?.guilds || [])))
+            const topList = (statsTop.length ? statsTop : botGuilds)
                 .slice()
                 .sort((a, b) => (b.memberCount || 0) - (a.memberCount || 0));
             $('app-root').innerHTML = `
