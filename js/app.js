@@ -904,33 +904,33 @@
         const isEn = lang === 'en';
         if (!session) {
             $('app-root').innerHTML = `
-                <div class="fade-up" style="max-width:860px;margin:28px auto;padding:0 12px">
-                    <div style="position:relative;overflow:hidden;border-radius:18px;background:linear-gradient(145deg,#0B1124 0%,#141B38 55%,#090D1A 100%);border:1px solid rgba(56,189,248,0.28);box-shadow:0 24px 60px rgba(0,0,0,0.6),0 0 40px rgba(56,189,248,0.12);padding:38px 34px;display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap">
-                        <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(56,189,248,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,0.06) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(to bottom,transparent 20%,rgba(0,0,0,0.8) 100%);pointer-events:none"></div>
-                        <div style="position:relative;z-index:1;flex:1;min-width:260px">
-                            <div style="font-size:0.76rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#38BDF8;margin-bottom:10px">
+                <div class="fade-up" style="position:fixed;inset:0;z-index:100;background:linear-gradient(145deg,#070B19 0%,#101733 55%,#060914 100%);display:flex;align-items:center;justify-content:center;padding:32px;overflow:hidden">
+                    <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(56,189,248,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,0.06) 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,transparent 15%,rgba(0,0,0,0.85) 100%);pointer-events:none"></div>
+                    <div style="position:relative;z-index:1;max-width:960px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:40px;flex-wrap:wrap">
+                        <div style="flex:1;min-width:280px">
+                            <div style="font-size:0.8rem;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#38BDF8;margin-bottom:12px">
                                 SHIELDGUARD v10.0 • ${isEn ? 'SECURE DISCORD LOGIN' : 'CONNEXION DISCORD SÉCURISÉE'}
                             </div>
-                            <h1 style="margin:0 0 12px;font-size:1.75rem;line-height:1.2;color:#FFFFFF;font-weight:800">
+                            <h1 style="margin:0 0 14px;font-size:2.2rem;line-height:1.18;color:#FFFFFF;font-weight:800">
                                 ${isEn ? 'Connect your Discord to manage your servers in real time' : 'Connectez votre Discord et pilotez vos serveurs en temps réel'}
                             </h1>
-                            <p style="margin:0 0 24px;color:#94A3B8;font-size:0.92rem;line-height:1.55;max-width:460px">
+                            <p style="margin:0 0 28px;color:#94A3B8;font-size:1rem;line-height:1.6;max-width:500px">
                                 ${isEn
                                     ? 'Access your personal profile, Anti-Raid 24/7, Tickets Pro, Music HD and live server analytics in one click.'
                                     : 'Accédez à votre profil, Anti-Raid 24/7, Tickets Pro, Musique HD et statistiques serveur en un clic.'}
                             </p>
-                            <button class="btn btn-discord btn-lg" id="btn-open-auth-center" style="box-shadow:0 8px 24px rgba(88,101,242,0.4)">
+                            <button class="btn btn-discord btn-lg" id="btn-open-auth-center" style="box-shadow:0 8px 28px rgba(88,101,242,0.45);padding:12px 24px;font-size:1rem">
                                 🔐 ${isEn ? 'Sign in with Discord' : 'Se connecter avec Discord'}
                             </button>
                         </div>
-                        <div style="position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px">
-                            <div style="width:148px;height:148px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,0.22) 0%,rgba(139,92,246,0.12) 55%,transparent 75%);border:2px solid rgba(56,189,248,0.45);display:flex;align-items:center;justify-content:center;box-shadow:0 0 36px rgba(56,189,248,0.25)">
-                                <img src="assets/logo.png" alt="ShieldGuard" style="width:104px;height:104px;object-fit:contain;filter:drop-shadow(0 6px 16px rgba(0,0,0,0.6))">
+                        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px">
+                            <div style="width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,0.24) 0%,rgba(139,92,246,0.14) 55%,transparent 75%);border:2px solid rgba(56,189,248,0.45);display:flex;align-items:center;justify-content:center;box-shadow:0 0 48px rgba(56,189,248,0.28)">
+                                <img src="assets/logo.png" alt="ShieldGuard" style="width:124px;height:124px;object-fit:contain;filter:drop-shadow(0 8px 20px rgba(0,0,0,0.65))">
                             </div>
-                            <div style="margin-top:10px;font-weight:800;font-size:1.05rem;letter-spacing:0.04em;background:linear-gradient(90deg,#38BDF8,#8B5CF6);-webkit-background-clip:text;-webkit-text-fill-color:transparent">ShieldGuard</div>
+                            <div style="margin-top:14px;font-weight:800;font-size:1.25rem;letter-spacing:0.04em;background:linear-gradient(90deg,#38BDF8,#8B5CF6);-webkit-background-clip:text;-webkit-text-fill-color:transparent">ShieldGuard</div>
                         </div>
-                        <div style="position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#38BDF8,#8B5CF6,#38BDF8)"></div>
                     </div>
+                    <div style="position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#38BDF8,#8B5CF6,#38BDF8)"></div>
                 </div>
             `;
             $('btn-open-auth-center')?.addEventListener('click', openConnectModal);
