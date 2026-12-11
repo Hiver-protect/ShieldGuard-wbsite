@@ -7364,8 +7364,12 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         if (route === 'premium') return renderPremium();
         if (route === 'top-servers') {
             const isEn = lang === 'en';
-            const topList = (session?.guilds || [])
-                .filter(g => g.botPresent)
+            if (!session?.guilds?.length) {
+                try { session = await API.getMe(); } catch {}
+            }
+            const botGuilds = (session?.guilds || []).filter(g => g.botPresent);
+            const topList = (botGuilds.length ? botGuilds : (session?.guilds || []))
+                .slice()
                 .sort((a, b) => (b.memberCount || 0) - (a.memberCount || 0));
             $('app-root').innerHTML = `
                 <div class="fade-up" style="max-width:1040px;margin:0 auto">
