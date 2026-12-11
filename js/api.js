@@ -256,7 +256,7 @@ window.ShieldGuardAPI = (() => {
                     const r = await fetch(`${base}/api/stats`, { cache: 'no-store', signal: AbortSignal.timeout(5000) });
                     if (r.ok) {
                         const data = await r.json();
-                        if (data && typeof data === 'object') {
+                        if (data && typeof data === 'object' && data.botSynced !== false && (data.servers > 1 || data.members > 15)) {
                             backendOffline = false;
                             ingestRealStats({ ...data, apiOffline: false, apiErrorStatus: null }, 'poll');
                             return;
