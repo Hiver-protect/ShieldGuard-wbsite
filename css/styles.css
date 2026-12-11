@@ -5923,3 +5923,15 @@ html {
 .guilds-grid, .guild-grid, #guild-grid {
     display: none !important;
 }
+
+body:not(.is-logged-in) .mee6-sidebar,
+body:not(.is-logged-in) .mee6-topbar {
+    display: none !important;
+}
+
+body:not(.is-logged-in) .mee6-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+}
