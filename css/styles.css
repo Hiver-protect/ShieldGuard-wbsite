@@ -5919,3 +5919,7 @@ html {
 .showcase-shell {
     display: none !important;
 }
+
+.guilds-grid {
+    display: none !important;
+}
