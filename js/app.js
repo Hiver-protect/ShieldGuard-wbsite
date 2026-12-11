@@ -5929,7 +5929,11 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                                 <h3 class="card-title">📜 ${isEn ? '6-Stream Telemetry Logs' : 'Télémétrie & Logs 6 Flux'}</h3>
                                 <div class="muted small">${isEn ? 'Route & toggle each event category independently.' : 'Configurez et activez/coupez chaque flux individuellement.'}</div>
                             </div>
-                            <span class="badge badge-info">${configuredLogs}/6</span>
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                                <span class="badge badge-info">${configuredLogs}/6</span>
+                                <button type="button" class="btn btn-secondary btn-sm" id="btn-vl-autosetup-card">🚀 ${isEn ? 'Auto-Create 6 Channels' : 'Auto-Créer 6 Salons'}</button>
+                                <button type="button" class="btn btn-primary btn-sm" id="btn-vl-save-now">💾 ${isEn ? 'Save Logs' : 'Enregistrer'}</button>
+                            </div>
                         </div>
                         <div class="log-grid-6">
                             ${logCats.map(([key, label, sub]) => {
@@ -5987,6 +5991,30 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     logsDisabled
                 });
             };
+            $('btn-vl-autosetup-card')?.addEventListener('click', () => $('btn-vl-autosetup')?.click());
+            $('btn-vl-save-now')?.addEventListener('click', async () => {
+                const advancedLogs = {};
+                const logsDisabled = {};
+                body.querySelectorAll('[data-advlog]').forEach(sel => {
+                    advancedLogs[sel.getAttribute('data-advlog')] = sel.value || null;
+                });
+                body.querySelectorAll('[data-advlog-en]').forEach(cb => {
+                    logsDisabled[cb.getAttribute('data-advlog-en')] = !cb.checked;
+                });
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'voice-logs', {
+                        tempVoiceHub: $('vl-hub')?.value || null,
+                        tempVoiceCategory: $('vl-cat')?.value || null,
+                        tempVoicePanelChannel: $('vl-panel')?.value || null,
+                        logChannel: $('vl-mainlog')?.value || null,
+                        advancedLogs,
+                        logsDisabled
+                    });
+                    hideSaveBar();
+                    toast(isEn ? '✅ All 6 log channels saved & synced!' : '✅ Les 6 flux de logs sont enregistrés et synchronisés !');
+                    renderDashTabBody();
+                } catch (err) { toast(err.message, 'error'); }
+            });
             $('btn-vl-autosetup')?.addEventListener('click', async () => {
                 if (!confirm(isEn ? 'Create a private "📜 LOGS SHIELDGUARD" category with all 6 log channels on Discord?' : 'Créer automatiquement une catégorie privée "📜 LOGS SHIELDGUARD" avec les 6 salons de logs sur Discord ?')) return;
                 try {
