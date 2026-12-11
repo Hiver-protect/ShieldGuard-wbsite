@@ -5920,6 +5920,6 @@ html {
     display: none !important;
 }
 
-.guilds-grid {
+.guilds-grid, .guild-grid, #guild-grid {
     display: none !important;
 }
