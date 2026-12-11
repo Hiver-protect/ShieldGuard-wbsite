@@ -904,7 +904,7 @@
         const isEn = lang === 'en';
         if (!session) {
             $('app-root').innerHTML = `
-                <div class="fade-up" style="position:fixed;inset:0;z-index:100;background:linear-gradient(145deg,#070B19 0%,#101733 55%,#060914 100%);display:flex;align-items:center;justify-content:center;padding:32px;overflow:hidden">
+                <div class="fade-up" style="position:fixed;inset:0;z-index:100;background:linear-gradient(145deg,rgba(7,11,25,0.82) 0%,rgba(16,23,51,0.78) 55%,rgba(6,9,20,0.88) 100%),url('assets/bg-shieldguard.jpg') center/cover no-repeat;display:flex;align-items:center;justify-content:center;padding:32px;overflow:hidden">
                     <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(56,189,248,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,0.06) 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,transparent 15%,rgba(0,0,0,0.85) 100%);pointer-events:none"></div>
                     <div style="position:relative;z-index:1;max-width:960px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:40px;flex-wrap:wrap">
                         <div style="flex:1;min-width:280px">
