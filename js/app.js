@@ -4736,7 +4736,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         ${(n.socialFeeds || []).length ? (n.socialFeeds || []).map(f => {
                             const icons = { twitch: '🟣 Twitch', youtube: '🔴 YouTube', tiktok: '🎵 TikTok', kick: '🟢 Kick', steam: '🎮 Steam', website: '🌐 Site Web' };
                             const chName = (r.textChannels || []).find(c2 => c2.id === f.channelId)?.name;
-                            return `<div class="toggle-row" style="margin:0;justify-content:space-between"><div><strong>${icons[f.platform] || esc(f.platform)}</strong> • <span class="mono">${esc(f.target)}</span>${chName ? ` <span class="muted small">→ #${esc(chName)}</span>` : ''}</div><button type="button" class="btn btn-danger btn-sm" data-rm-soc="${esc(f.id)}">✕</button></div>`;
+                            return `<div class="toggle-row" style="margin:0;justify-content:space-between;gap:10px"><div><strong>${icons[f.platform] || esc(f.platform)}</strong> • <span class="mono">${esc(f.target)}</span>${chName ? ` <span class="muted small">→ #${esc(chName)}</span>` : ''}</div><div style="display:flex;gap:6px;flex-shrink:0"><button type="button" class="btn btn-secondary btn-sm" data-test-soc="${esc(f.id)}">🧪 Tester</button><button type="button" class="btn btn-danger btn-sm" data-rm-soc="${esc(f.id)}">✕</button></div></div>`;
                         }).join('') : `<div class="muted small">${isEn ? 'No social alerts configured yet.' : 'Aucune alerte Twitch, YouTube, TikTok, Steam ou Site Web configurée.'}</div>`}
                     </div>
                 </div>
@@ -4769,6 +4769,14 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     toast('📡 Notification sociale ajoutée !');
                     renderDashTabBody();
                 } catch (err) { toast(err.message, 'error'); }
+            });
+            body.querySelectorAll('[data-test-soc]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    try {
+                        await API.saveGuildSection(activeGuildId, 'actions', { action: 'social_notif_test', id: btn.getAttribute('data-test-soc') });
+                        toast('🧪 Alerte sociale de test envoyée sur Discord !');
+                    } catch (err) { toast(err.message, 'error'); }
+                });
             });
             body.querySelectorAll('[data-rm-soc]').forEach(btn => {
                 btn.addEventListener('click', async () => {
