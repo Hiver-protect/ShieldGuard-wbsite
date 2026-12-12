@@ -4426,7 +4426,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 }
                 e.target.value = '';
             });
-            if (d.subscription?.tier === 'premium' || d.subscription?.tier === 'vip') {
+            if (['premium', 'vip'].includes(session?.userSubscription?.tier) || ['premium', 'vip'].includes(session?.subscription?.tier) || ['premium', 'vip'].includes(d.subscription?.tier)) {
             const brandCard = document.createElement('div');
             brandCard.className = 'card';
             brandCard.style.marginTop = '18px';
@@ -5328,7 +5328,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             ['sec-alt-enabled', 'sec-alt-action', 'sec-alt-role', 'sec-alt-banmatch', 'sec-alt-simname', 'sec-alt-avatar', 'sec-alt-cluster'].forEach(id => {
                 $(id)?.addEventListener('change', emitSecDraft);
             });
-            if (d.subscription?.tier === 'premium' || d.subscription?.tier === 'vip') {
+            if (['premium', 'vip'].includes(session?.userSubscription?.tier) || ['premium', 'vip'].includes(session?.subscription?.tier) || ['premium', 'vip'].includes(d.subscription?.tier)) {
             const aiSecCard = document.createElement('div');
             aiSecCard.className = 'card';
             aiSecCard.style.marginTop = '18px';
@@ -5656,7 +5656,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 });
             };
             paintAutoMod();
-            if (d.subscription?.tier === 'premium' || d.subscription?.tier === 'vip') {
+            if (['premium', 'vip'].includes(session?.userSubscription?.tier) || ['premium', 'vip'].includes(session?.subscription?.tier) || ['premium', 'vip'].includes(d.subscription?.tier)) {
             const aiAmCard = document.createElement('div');
             aiAmCard.className = 'card';
             aiAmCard.style.marginTop = '18px';
