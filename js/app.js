@@ -9500,24 +9500,30 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         return paypalSdkPromise;
     }
 
-    async function openPayPalCheckoutModal(tier = 'premium', billingCycle = 'monthly', preselectedGuildId = null) {
+    async function openPayPalCheckoutModal(initTier = 'premium', billingCycle = 'monthly', preselectedGuildId = null) {
         const isEn = lang === 'en';
         if (!session?.user) {
-            toast(isEn ? '🔐 Please sign in with Discord first to select your server.' : '🔐 Connectez-vous avec Discord pour choisir le serveur à activer.');
+            toast(isEn ? '🔐 Please sign in with Discord first to select your server.' : '🔐 Connectez-vous avec Discord pour activer votre abonnement.');
             openConnectModal();
             return;
         }
         const botGuilds = (session.guilds || []).filter(g => g.botPresent || g.botInGuild);
         const allGuilds = botGuilds.length ? botGuilds : (session.guilds || []);
         let selectedGuild = preselectedGuildId || allGuilds[0]?.id || '';
+        let tier = initTier === 'vip' ? 'vip' : 'premium';
         let currentCycle = ['weekly', 'monthly', 'yearly', 'lifetime'].includes(billingCycle) ? billingCycle : 'monthly';
         let payTab = 'paypal'; // 'paypal' | 'key'
+        let appliedPromo = '';
 
         const prices = {
-            premium: { weekly: '3.00', monthly: '3.74', yearly: '33.74', lifetime: '89.99', label: '⚡ ShieldGuard Premium', accent: '#38BDF8' },
-            vip: { weekly: '4.49', monthly: '7.49', yearly: '67.49', lifetime: '179.99', label: '👑 ShieldGuard VIP Elite', accent: '#F5C443' }
+            premium: { weekly: 3.00, monthly: 3.74, yearly: 33.74, lifetime: 89.99, label: '⚡ ShieldGuard Premium', accent: '#38BDF8' },
+            vip: { weekly: 4.49, monthly: 7.49, yearly: 67.49, lifetime: 179.99, label: '👑 ShieldGuard VIP Elite', accent: '#F5C443' }
         };
-        const planMeta = prices[tier] || prices.premium;
+        const PROMO_CODES = {
+            SHIELD10: { pct: 10, cycles: ['weekly', 'monthly', 'yearly', 'lifetime'] },
+            VIP15: { pct: 15, cycles: ['monthly', 'yearly', 'lifetime'] },
+            FOUNDER20: { pct: 20, cycles: ['lifetime'] }
+        };
         const cachedBilling = API.getCachedStats?.()?.billing || {};
         const clientId = cachedBilling.paypalClientId || CFG.PAYPAL_CLIENT_ID || '';
         const ppEmail = cachedBilling.paypalEmail || CFG.PAYPAL_EMAIL || 'jdp8532@gmail.com';
@@ -9533,7 +9539,16 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
         const renderModalContent = async () => {
-            const amount = planMeta[currentCycle];
+            const planMeta = prices[tier] || prices.premium;
+            const baseNum = Number(planMeta[currentCycle] || 3.74);
+            const promoObj = PROMO_CODES[appliedPromo];
+            const discountPct = (promoObj && promoObj.cycles.includes(currentCycle)) ? promoObj.pct : 0;
+            const finalNum = Number((baseNum * (1 - discountPct / 100)).toFixed(2));
+            const amount = finalNum.toFixed(2);
+            const eurApprox = (finalNum * 0.92).toFixed(2);
+            const cadApprox = (finalNum * 1.38).toFixed(2);
+            const slotsCount = currentCycle === 'lifetime' ? (tier === 'vip' ? 25 : 5) : (tier === 'vip' ? 10 : 3);
+
             const periodTxt = currentCycle === 'lifetime'
                 ? (isEn ? '♾️ Lifetime (One-Time • Forever)' : '♾️ À Vie (Paiement Unique • Permanent)')
                 : (currentCycle === 'yearly'
@@ -9544,29 +9559,40 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             const fallbackDirectUrl = `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(ppEmail)}&item_name=${encodeURIComponent(`${planMeta.label} (${periodTxt})`)}&amount=${encodeURIComponent(amount)}&currency_code=USD`;
 
             modal.innerHTML = `
-                <div class="modal-card sg-checkout-card" style="max-width:490px;width:95%;border-color:${tier === 'vip' ? 'rgba(245,196,67,0.45)' : 'rgba(237,66,69,0.42)'}">
+                <div class="modal-card sg-checkout-card" style="max-width:510px;width:95%;max-height:92vh;overflow-y:auto;border-color:${tier === 'vip' ? 'rgba(245,196,67,0.52)' : 'rgba(56,189,248,0.45)'}">
                     <div class="modal-header" style="padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.08)">
                         <div>
                             <h3 style="margin:0;font-size:1.12rem;color:${tier === 'vip' ? '#FDE047' : '#fff'}">${esc(planMeta.label)}</h3>
-                            <div class="muted small">${isEn ? 'Secure Checkout & Instant Server Activation' : 'Paiement Sécurisé & Activation Instantanée'}</div>
+                            <div class="muted small">${isEn ? 'Secure Checkout • Instant Account Activation' : 'Paiement Sécurisé • Activation Compte Instantanée'}</div>
                         </div>
                         <button type="button" class="modal-close" id="close-paypal-modal">&times;</button>
                     </div>
-                    <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;padding-top:14px">
-                        <!-- 3-Step Trust Strip -->
-                        <div class="sg-trust-steps">
-                            <span><strong>1.</strong> ${isEn ? 'Server' : 'Serveur'}</span>
-                            <span>→</span>
-                            <span><strong>2.</strong> PayPal / Carte</span>
-                            <span>→</span>
-                            <span><strong>3.</strong> ⚡ ${isEn ? 'Instant' : 'Instantané'}</span>
+                    <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;padding-top:12px">
+                        <!-- Live Tier + Cycle Switcher -->
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                            <button type="button" class="pill ${tier === 'premium' ? 'active' : ''}" data-pp-tier="premium" style="justify-content:center;padding:7px">⚡ Premium</button>
+                            <button type="button" class="pill ${tier === 'vip' ? 'active' : ''}" data-pp-tier="vip" style="justify-content:center;padding:7px;${tier === 'vip' ? 'border-color:#F5C443;color:#FDE047' : ''}">👑 VIP Elite</button>
+                        </div>
+                        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">
+                            <button type="button" class="pill ${currentCycle === 'weekly' ? 'active' : ''}" data-pp-cycle="weekly" style="justify-content:center;padding:5px 4px;font-size:0.72rem">🔑 7j</button>
+                            <button type="button" class="pill ${currentCycle === 'monthly' ? 'active' : ''}" data-pp-cycle="monthly" style="justify-content:center;padding:5px 4px;font-size:0.72rem">${isEn ? 'Monthly' : 'Mensuel'}</button>
+                            <button type="button" class="pill ${currentCycle === 'yearly' ? 'active' : ''}" data-pp-cycle="yearly" style="justify-content:center;padding:5px 4px;font-size:0.72rem">${isEn ? 'Yearly' : 'Annuel'}</button>
+                            <button type="button" class="pill ${currentCycle === 'lifetime' ? 'active' : ''}" data-pp-cycle="lifetime" style="justify-content:center;padding:5px 4px;font-size:0.72rem;color:#FDE047">💎 ${isEn ? 'Lifetime' : 'À Vie'}</button>
                         </div>
 
-                        <!-- Compte bénéficiaire -->
-                        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.08);font-size:0.82rem">
-                            <span>👤 <strong>${isEn ? 'Account:' : 'Compte :'}</strong> ${esc(session.user.globalName || session.user.username)}</span>
-                            <span style="color:#4ADE80;font-weight:700">${tier === 'vip' ? (isEn ? '10 servers' : '10 serveurs') : (isEn ? '3 servers' : '3 serveurs')}</span>
+                        <!-- Account & Initial Server Slot -->
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.08);font-size:0.8rem">
+                            <span>👤 <strong>${esc(session.user.globalName || session.user.username)}</strong></span>
+                            <span style="color:#4ADE80;font-weight:800">${slotsCount} ${isEn ? 'servers included' : 'serveurs inclus'}</span>
                         </div>
+                        ${allGuilds.length ? `
+                            <div style="display:flex;align-items:center;gap:8px">
+                                <label class="muted small" style="white-space:nowrap">🏰 ${isEn ? '1st Slot:' : '1er Serveur :'}</label>
+                                <select id="pp-guild-select" class="select" style="flex:1;padding:6px 10px;font-size:0.78rem">
+                                    ${allGuilds.map(g => `<option value="${esc(g.id)}" ${selectedGuild === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}
+                                </select>
+                            </div>
+                        ` : ''}
 
                         <!-- Payment Method Tabs -->
                         <div class="pill-group" style="width:100%;display:grid;grid-template-columns:1fr 1fr">
@@ -9575,31 +9601,46 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         </div>
 
                         ${payTab === 'paypal' ? `
-                            <!-- Résumé montant -->
-                            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09)">
-                                <span class="muted small">${esc(periodTxt)}</span>
-                                <span class="mono" style="font-size:1.25rem;font-weight:800;color:${tier === 'vip' ? '#FDE047' : '#fff'}">${amount} USD</span>
+                            <!-- Promo Code Input -->
+                            <div style="display:flex;gap:6px;align-items:center">
+                                <input type="text" id="pp-promo-input" class="input mono" style="flex:1;padding:7px 10px;font-size:0.78rem;text-transform:uppercase" placeholder="🎟️ ${isEn ? 'Promo code (e.g. SHIELD10, FOUNDER20)' : 'Code promo (ex: SHIELD10, FOUNDER20)'}" value="${esc(appliedPromo)}">
+                                <button type="button" class="btn btn-secondary btn-sm" id="btn-pp-apply-promo">${isEn ? 'Apply' : 'Appliquer'}</button>
+                            </div>
+
+                            <!-- Résumé montant + multi-devises -->
+                            <div style="padding:11px 13px;border-radius:11px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09)">
+                                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                                    <div>
+                                        <div style="font-weight:700;font-size:0.82rem;color:#E2E8F0">${esc(periodTxt)}</div>
+                                        ${discountPct > 0 ? `<span class="badge badge-success" style="font-size:0.65rem;margin-top:3px">🎟️ ${esc(appliedPromo)} (-${discountPct}%)</span>` : ''}
+                                    </div>
+                                    <div style="text-align:right">
+                                        ${discountPct > 0 ? `<span class="muted small" style="text-decoration:line-through;margin-right:6px">$${baseNum.toFixed(2)}</span>` : ''}
+                                        <span class="mono" style="font-size:1.3rem;font-weight:900;color:${tier === 'vip' ? '#FDE047' : '#fff'}">${amount} USD</span>
+                                        <div class="muted" style="font-size:0.68rem">≈ ${eurApprox} € • ${cadApprox} $ CAD</div>
+                                    </div>
+                                </div>
                             </div>
 
                             <!-- Avertissement MP Discord Ouverts -->
-                            <div style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.38);font-size:0.79rem;line-height:1.45;color:#fde68a">
-                                <span style="font-size:1.05rem;flex-shrink:0">📩</span>
+                            <div style="display:flex;gap:9px;align-items:flex-start;padding:9px 11px;border-radius:10px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.34);font-size:0.76rem;line-height:1.4;color:#fde68a">
+                                <span style="font-size:1rem;flex-shrink:0">📩</span>
                                 <span>${isEn
-                                    ? '<strong>Important before paying:</strong> Make sure your <strong>Discord Direct Messages (DMs) are open</strong> so ShieldGuard can automatically send you your <strong>license key &amp; official receipt</strong>.'
-                                    : '<strong>Important avant le paiement :</strong> Assurez-vous d\'avoir vos <strong>MP Discord ouverts</strong> afin que le bot puisse vous envoyer automatiquement votre <strong>clé de licence et votre reçu officiel</strong>.'}</span>
+                                    ? '<strong>Keep Discord DMs open</strong> to receive your automatic official receipt &amp; activation confirmation.'
+                                    : '<strong>Gardez vos MP Discord ouverts</strong> pour recevoir automatiquement votre reçu officiel et la confirmation d\'activation.'}</span>
                             </div>
 
                             <div id="sg-paypal-buttons" style="min-height:52px;display:flex;flex-direction:column;justify-content:center">
                                 <div class="muted small" style="text-align:center">⏳ ${isEn ? 'Loading official PayPal Smart Buttons...' : 'Chargement des boutons sécurisés PayPal...'}</div>
                             </div>
 
-                            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);font-size:0.75rem" class="muted">
-                                <span>🔒 TLS • Sans prélèvement caché</span>
+                            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);font-size:0.74rem" class="muted">
+                                <span>🔒 TLS 256-bit • Sans prélèvement caché</span>
                                 <a href="${esc(fallbackDirectUrl)}" target="_blank" rel="noopener" style="color:#60a5fa;text-decoration:none">🔗 PayPal Direct →</a>
                             </div>
                         ` : `
                             <div style="display:flex;flex-direction:column;gap:10px">
-                                <p class="muted small" style="margin:0">${isEn ? 'Already have a ShieldGuard license key? Redeem it immediately on the selected server.' : 'Vous avez déjà une clé ShieldGuard ? Activez-la immédiatement sur le serveur sélectionné.'}</p>
+                                <p class="muted small" style="margin:0">${isEn ? 'Already have a ShieldGuard license key? Redeem it immediately on your account.' : 'Vous avez déjà une clé ShieldGuard ? Activez-la immédiatement sur votre compte.'}</p>
                                 <input type="text" id="pp-modal-key-input" class="input mono" placeholder="SG-PREM-XXXX-XXXX-XXXX ou SG-VIP-...">
                                 <button type="button" class="btn btn-primary btn-full" id="btn-pp-modal-redeem">🔑 ${isEn ? 'Activate Instantly' : 'Activer Instantanément'}</button>
                             </div>
@@ -9613,8 +9654,23 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             modal.querySelectorAll('[data-pp-tab]').forEach(b => {
                 b.addEventListener('click', () => { payTab = b.getAttribute('data-pp-tab'); renderModalContent(); });
             });
+            modal.querySelectorAll('[data-pp-tier]').forEach(b => {
+                b.addEventListener('click', () => { tier = b.getAttribute('data-pp-tier'); renderModalContent(); });
+            });
             modal.querySelectorAll('[data-pp-cycle]').forEach(b => {
                 b.addEventListener('click', () => { currentCycle = b.getAttribute('data-pp-cycle'); renderModalContent(); });
+            });
+            $('btn-pp-apply-promo')?.addEventListener('click', () => {
+                const code = ($('pp-promo-input')?.value || '').trim().toUpperCase();
+                if (!code) { appliedPromo = ''; renderModalContent(); return; }
+                const p = PROMO_CODES[code];
+                if (!p) return toast(isEn ? 'Invalid promo code.' : 'Code promo invalide.', 'error');
+                if (!p.cycles.includes(currentCycle)) {
+                    return toast(isEn ? `Code ${code} is valid for Lifetime only!` : `Le code ${code} est réservé à l'offre À Vie (Lifetime) !`, 'error');
+                }
+                appliedPromo = code;
+                toast(`🎟️ Code ${code} appliqué (-${p.pct}%) !`);
+                renderModalContent();
             });
 
             if (payTab === 'key') {
@@ -9669,9 +9725,10 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                                 },
                                 body: JSON.stringify({
                                     orderId: details.id || data.orderID,
-                                    guildId: '',
+                                    guildId: selectedGuild || '',
                                     tier,
                                     billing: currentCycle,
+                                    promoCode: appliedPromo || '',
                                     payerEmail: details?.payer?.email_address || ''
                                 })
                             });
@@ -9679,7 +9736,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             if (!capRes.ok) throw new Error(capJson.message || capJson.error || 'Erreur activation');
                             closeModal();
                             toast(isEn ? `🎉 ${planMeta.label} activated! Check your Discord DMs for your receipt.` : `🎉 ${planMeta.label} activé ! Votre reçu officiel a été envoyé en MP Discord.`);
-                            if (capJson.accountSubscription) session.accountSubscription = capJson.accountSubscription;
+                            if (capJson.accountSubscription) { session.accountSubscription = capJson.accountSubscription; renderNavbarAuth(); }
                             if (selectedGuild) { activeTab = 'premium_config'; window.location.hash = `#dashboard/${selectedGuild}`; } else { window.location.hash = '#profile'; }
                         } catch (err) {
                             toast(err.message, 'error');

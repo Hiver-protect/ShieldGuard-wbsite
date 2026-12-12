@@ -1086,7 +1086,15 @@ async function handleRequest(req, res) {
                 premium: { weekly: 3.00, monthly: 3.74, yearly: 33.74, lifetime: 89.99 },
                 vip: { weekly: 4.49, monthly: 7.49, yearly: 67.49, lifetime: 179.99 }
             };
-            const expectedAmount = expectedAmounts[tier][billingCycle];
+            const PROMO_CODES = {
+                SHIELD10: { pct: 10, cycles: ['weekly', 'monthly', 'yearly', 'lifetime'] },
+                VIP15: { pct: 15, cycles: ['monthly', 'yearly', 'lifetime'] },
+                FOUNDER20: { pct: 20, cycles: ['lifetime'] }
+            };
+            const promoCode = String(body.promoCode || '').trim().toUpperCase();
+            const promoObj = PROMO_CODES[promoCode];
+            const discountPct = (promoObj && promoObj.cycles.includes(billingCycle)) ? promoObj.pct : 0;
+            const expectedAmount = Number((expectedAmounts[tier][billingCycle] * (1 - discountPct / 100)).toFixed(2));
 
             if (ppSecret && ppClientId) {
                 const apiBase = (process.env.PAYPAL_MODE || 'live').toLowerCase() === 'sandbox' ? 'https://api-m.sandbox.paypal.com' : 'https://api-m.paypal.com';
@@ -1113,7 +1121,7 @@ async function handleRequest(req, res) {
             let allSubs = {};
             try { allSubs = fs.existsSync(USER_SUBS_PATH) ? JSON.parse(fs.readFileSync(USER_SUBS_PATH, 'utf8') || '{}') : {}; } catch {}
             const uid = String(sess.user.id);
-            const maxServers = tier === 'vip' ? 10 : 3;
+            const maxServers = days === 0 ? (tier === 'vip' ? 25 : 5) : (tier === 'vip' ? 10 : 3);
             const prev = allSubs[uid];
             const now = Date.now();
             const baseExp = (prev && prev.tier === tier && prev.expiresAt && prev.expiresAt > now) ? prev.expiresAt : now;
