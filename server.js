@@ -566,6 +566,31 @@ function applyOptimisticOverviewPatch(overview, section, body, actorName = null)
                 next.music.paused = false;
                 next.music.connected = true;
             }
+        } else if (body.action === 'music_play' && next.music && body.query) {
+            next.music.connected = true;
+            next.music.paused = false;
+            if (!next.music.current) {
+                next.music.current = { title: String(body.query).slice(0, 110), source: 'Chargement...', requestedBy: actorName || 'Dashboard' };
+            } else {
+                next.music.queue = Array.isArray(next.music.queue) ? next.music.queue : [];
+                next.music.queue.push({ title: String(body.query).slice(0, 110), source: 'File d\'attente', requestedBy: actorName || 'Dashboard' });
+            }
+        } else if (body.action === 'music_leave' && next.music) {
+            next.music.connected = false;
+            next.music.channelId = null;
+            next.music.channelName = null;
+            next.music.current = null;
+            next.music.queue = [];
+            next.music.paused = false;
+        } else if (body.action === 'music_filter' && next.music && body.filter) {
+            next.music.audioFilter = String(body.filter);
+        } else if (body.action === 'music_jump' && next.music && Array.isArray(next.music.queue)) {
+            const idx = Number(body.index);
+            if (!isNaN(idx) && idx >= 0 && idx < next.music.queue.length) {
+                const target = next.music.queue.splice(idx, 1)[0];
+                next.music.current = target;
+                next.music.paused = false;
+            }
         }
     }
 

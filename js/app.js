@@ -1447,29 +1447,32 @@
     let guildLivePollTimer = null;
 
     function startGuildLiveSync(guildId) {
-        if (guildLivePollTimer) { clearInterval(guildLivePollTimer); guildLivePollTimer = null; }
+        if (guildLivePollTimer) { clearTimeout(guildLivePollTimer); guildLivePollTimer = null; }
         if (!guildId) return;
-        guildLivePollTimer = setInterval(async () => {
+        const tick = async () => {
             if (currentRoute !== 'dashboard' || activeGuildId !== guildId) {
-                clearInterval(guildLivePollTimer);
                 guildLivePollTimer = null;
                 return;
             }
-            if (document.visibilityState !== 'visible' || pendingChanges) return;
-            try {
-                const prevHash = JSON.stringify(activeGuildData?.config || {}) + '|' + JSON.stringify(activeGuildData?.tickets || {}) + '|' + JSON.stringify(activeGuildData?.music || {});
-                const fresh = await API.getGuildOverview(guildId);
-                if (fresh && fresh.guild) {
-                    const nextHash = JSON.stringify(fresh.config || {}) + '|' + JSON.stringify(fresh.tickets || {}) + '|' + JSON.stringify(fresh.music || {});
-                    activeGuildData = fresh;
-                    const syncEl = $('guild-sync-text');
-                    if (syncEl) syncEl.textContent = lang === 'en' ? 'Live Sync' : 'Synchro Direct';
-                    if (prevHash !== nextHash) {
-                        renderDashTabBody();
+            const intervalMs = activeTab === 'music' ? 1800 : 3500;
+            if (document.visibilityState === 'visible' && !pendingChanges) {
+                try {
+                    const prevHash = JSON.stringify(activeGuildData?.config || {}) + '|' + JSON.stringify(activeGuildData?.tickets || {}) + '|' + JSON.stringify(activeGuildData?.music || {});
+                    const fresh = await API.getGuildOverview(guildId);
+                    if (fresh && fresh.guild) {
+                        const nextHash = JSON.stringify(fresh.config || {}) + '|' + JSON.stringify(fresh.tickets || {}) + '|' + JSON.stringify(fresh.music || {});
+                        activeGuildData = fresh;
+                        const syncEl = $('guild-sync-text');
+                        if (syncEl) syncEl.textContent = lang === 'en' ? 'Live Sync' : 'Synchro Direct';
+                        if (prevHash !== nextHash) {
+                            renderDashTabBody();
+                        }
                     }
-                }
-            } catch {}
-        }, 5000);
+                } catch {}
+            }
+            guildLivePollTimer = setTimeout(tick, intervalMs);
+        };
+        guildLivePollTimer = setTimeout(tick, activeTab === 'music' ? 1800 : 3500);
     }
 
     function renderDashboardFrame() {
