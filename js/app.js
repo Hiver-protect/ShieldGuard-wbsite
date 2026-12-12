@@ -2456,12 +2456,12 @@
             } else if (selectedTags.some(x => x.kind === 'logs')) {
                 chatPreviewHtml = `
                     <div class="discord-msg-head">
-                        <div class="discord-bot-avatar">SG</div>
+                        <img src="assets/logo.png" alt="ShieldGuard" style="width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0">
                         <div><strong>ShieldGuard</strong><span class="discord-bot-tag">APP</span> <span class="muted small">• Audit Logs</span></div>
                     </div>
                     <div class="discord-embed" style="border-left-color:#2ECC71">
                         <div class="discord-embed-title">📜 Flux de Logs Actif sur #${esc(selectedCh.name)}</div>
-                        <div class="discord-embed-desc">${selectedTags.map(x => `• **${esc(x.label)}**`).join('\n')}</div>
+                        <div class="discord-embed-desc">${selectedTags.map(x => `• <strong>${esc(x.label)}</strong>`).join('<br>')}</div>
                     </div>
                 `;
             } else {
@@ -2494,13 +2494,23 @@
                 return found ? `@${found.name}` : id;
             };
 
+            const renderVirtMd = (txt) => esc(String(txt || ''))
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/__(.+?)__/g, '<u>$1</u>')
+                .replace(/\*(.+?)\*/g, '<em>$1</em>')
+                .replace(/`([^`]+)`/g, '<code style="background:#1E1F22;padding:1px 5px;border-radius:4px;font-size:0.76rem">$1</code>');
+
+            const afkName = chNameById(c.afkVoiceChannelId);
+            const afkDisplay = afkName && !/^\d{17,20}$/.test(afkName) ? `💤 ${afkName}` : (c.afkVoiceChannelId ? '💤 Vocal AFK' : 'AFK libre');
+
             const savedCards = [
-                { icon: '🛡️', title: isEn ? 'Active Shields' : 'Boucliers Actifs', val: `${['antiRaid','antiNuke','protectServer','antiBot','antiLink','antiSpam','antiMention'].filter(k => c[k]).length}/7`, tab: 'security' },
+                { icon: '🛡️', title: isEn ? 'Active Shields' : 'Boucliers Actifs', val: `${['antiRaid','antiNuke','protectServer','antiBot','antiLink','antiSpam','antiMention'].filter(k => c[k]).length}/7 ${isEn ? 'active' : 'actifs'}`, tab: 'security' },
+                { icon: '🧬', title: 'Anti-Alt Pro', val: c.antiAlt?.enabled ? `🟢 ON (seuil ${c.antiAlt.quarantineScore || 65}/100)` : (isEn ? 'Disabled' : 'Désactivé'), tab: 'security' },
                 { icon: '🎫', title: 'Tickets Pro', val: t.panelChannelId ? `#${chNameById(t.panelChannelId)} (${t.categories?.length || 0} cat.)` : (isEn ? 'Not deployed' : 'Non déployé'), tab: 'tickets' },
                 { icon: '👋', title: isEn ? 'Welcome' : 'Bienvenue', val: w.channelId ? `#${chNameById(w.channelId)}` : (isEn ? 'Disabled' : 'Désactivé'), tab: 'welcome' },
                 { icon: '🔊', title: 'TempVoice Hub', val: c.tempVoiceHub ? `🔊 ${chNameById(c.tempVoiceHub)}` : (isEn ? 'Not set' : 'Non défini'), tab: 'voicelogs' },
                 { icon: '📜', title: isEn ? '6-Flow Logs' : 'Logs 6 Flux', val: `${Object.values(adv).filter(Boolean).length}/6 ${isEn ? 'channels' : 'salons'}`, tab: 'voicelogs' },
-                { icon: '💰', title: isEn ? 'Economy & AFK' : 'Économie & AFK', val: `${d.economy?.currencySymbol || '🪙'} ${(d.economy?.shop || []).length} items • ${c.afkVoiceChannelId ? `💤 ${chNameById(c.afkVoiceChannelId)}` : 'AFK libre'}`, tab: 'economy' },
+                { icon: '💰', title: isEn ? 'Economy & AFK' : 'Économie & AFK', val: `${d.economy?.currencySymbol || '🪙'} ${(d.economy?.shop || []).length} items • ${afkDisplay}`, tab: 'economy' },
                 { icon: '🤖', title: 'Auto-Responder', val: `${(d.autoResponder || []).length} trigger(s)`, tab: 'community' }
             ];
 
@@ -2548,6 +2558,7 @@
                             <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.guild.name)}</span>
                             <span style="opacity:0.6;font-size:0.75rem">${allChannels.length}</span>
                         </div>
+                        <input type="search" id="vch-filter" class="vdiscord-ch-search" placeholder="🔍 ${isEn ? 'Filter channels...' : 'Filtrer un salon...'}">
                         ${d.music?.connected ? `
                             <div style="margin:8px;padding:8px 10px;border-radius:8px;background:rgba(46,204,113,0.1);border:1px solid rgba(46,204,113,0.32);font-size:0.74rem;cursor:pointer" data-jump-tab="music">
                                 <div style="display:flex;align-items:center;gap:6px;color:#7CF5AC;font-weight:700"><span class="eq-bars"><span></span><span></span><span></span></span><span>🔊 ${esc(d.music.channelName || 'Vocal')}</span></div>
@@ -2559,14 +2570,14 @@
 
                     <div class="vdiscord-chat">
                         <div class="vdiscord-chat-head">
-                            <span>${selectedCh ? `${selectedCh.isVoice ? '🔊' : '#'} ${esc(selectedCh.name)}` : 'Discord'}</span>
+                            <span style="font-weight:800;color:#F2F3F5">${selectedCh ? `${selectedCh.isVoice ? '🔊' : '#'} ${esc(selectedCh.name)}` : 'Discord'}</span>
                             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
                                 ${selectedCh && !selectedCh.isVoice ? `
-                                    <button class="btn btn-ghost btn-sm" id="btn-vch-fetch" style="padding:4px 9px;font-size:0.74rem">📥 ${isEn ? 'Load' : 'Messages'}</button>
-                                    <button class="btn btn-ghost btn-sm" id="btn-vch-lock" style="padding:4px 8px;font-size:0.74rem" title="Verrouiller ce salon">🔒</button>
-                                    <button class="btn btn-ghost btn-sm" id="btn-vch-unlock" style="padding:4px 8px;font-size:0.74rem" title="Déverrouiller ce salon">🔓</button>
-                                    <button class="btn btn-ghost btn-sm" id="btn-vch-purge" style="padding:4px 8px;font-size:0.74rem" title="Supprimer les 10 derniers messages">🧹</button>
-                                    <select id="vch-slowmode" class="select" style="width:auto;padding:3px 7px;font-size:0.72rem">
+                                    <button type="button" class="vdiscord-tool-btn" id="btn-vch-fetch">📥 ${isEn ? 'Load' : 'Messages'}</button>
+                                    <button type="button" class="vdiscord-tool-btn" id="btn-vch-lock" title="Verrouiller">🔒 Lock</button>
+                                    <button type="button" class="vdiscord-tool-btn" id="btn-vch-unlock" title="Déverrouiller">🔓 Unlock</button>
+                                    <button type="button" class="vdiscord-tool-btn" id="btn-vch-purge" title="Purger 10 messages">🧹 10</button>
+                                    <select id="vch-slowmode" class="select" style="width:auto;padding:4px 22px 4px 8px;font-size:0.72rem;height:28px">
                                         <option value="">⏱️ Slow</option>
                                         <option value="0">0s</option>
                                         <option value="5">5s</option>
@@ -2585,18 +2596,18 @@
                                     <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px">
                                         ${realMsgs.map(m => `
                                             <div style="display:flex;gap:10px;align-items:flex-start">
-                                                <img src="${esc(m.avatar || 'https://cdn.discordapp.com/embed/avatars/0.png')}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0">
+                                                <img src="${esc(m.avatar || 'https://cdn.discordapp.com/embed/avatars/0.png')}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0">
                                                 <div style="flex:1;min-width:0">
                                                     <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
                                                         <strong style="font-size:0.86rem;color:#F2F3F5">${esc(m.author)}</strong>
-                                                        ${m.bot ? '<span style="background:#5865F2;color:#fff;font-size:0.58rem;font-weight:700;padding:1px 4px;border-radius:3px">APP</span>' : ''}
+                                                        ${m.bot ? '<span style="background:#5865F2;color:#fff;font-size:0.58rem;font-weight:700;padding:1px 5px;border-radius:4px">APP</span>' : ''}
                                                         <span style="font-size:0.7rem;color:#949BA4">${new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                                                     </div>
-                                                    ${m.content ? `<div style="font-size:0.86rem;color:#DBDEE1;white-space:pre-wrap;word-break:break-word">${esc(m.content)}</div>` : ''}
+                                                    ${m.content ? `<div style="font-size:0.85rem;color:#DBDEE1;white-space:pre-wrap;word-break:break-word;line-height:1.45">${renderVirtMd(m.content)}</div>` : ''}
                                                     ${(m.embeds || []).map(e => `
-                                                        <div class="discord-embed" style="border-left-color:${esc(e.color || '#ED4245')};margin-top:6px;padding:8px 10px">
-                                                            ${e.title ? `<div style="font-weight:700;font-size:0.84rem;color:#fff">${esc(e.title)}</div>` : ''}
-                                                            ${e.description ? `<div style="font-size:0.8rem;color:#DBDEE1;margin-top:2px;white-space:pre-wrap">${esc(e.description)}</div>` : ''}
+                                                        <div class="discord-embed" style="border-left-color:${esc(e.color || '#38BDF8')};margin-top:6px;padding:9px 12px">
+                                                            ${e.title ? `<div style="font-weight:800;font-size:0.85rem;color:#fff">${renderVirtMd(e.title)}</div>` : ''}
+                                                            ${e.description ? `<div style="font-size:0.8rem;color:#DBDEE1;margin-top:3px;white-space:pre-wrap;line-height:1.45">${renderVirtMd(e.description)}</div>` : ''}
                                                         </div>
                                                     `).join('')}
                                                     ${m.image ? `<img src="${esc(m.image)}" alt="" style="max-width:100%;max-height:220px;border-radius:8px;margin-top:6px;display:block">` : ''}
@@ -2624,11 +2635,11 @@
                             <button class="btn btn-ghost btn-sm" style="padding:2px 7px;font-size:0.7rem" data-jump-tab="members">${isEn ? 'Manage' : 'Gérer'}</button>
                         </div>
                         <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:16px">
-                            ${(d.members || []).slice(0, 10).map(m => `
-                                <div class="vdiscord-member-row" data-jump-tab="members" title="${esc(m.tag || m.username)}">
+                            ${(d.members || []).slice(0, 12).map(m => `
+                                <div class="vdiscord-member-row" data-jump-tab="members" title="@${esc(m.username || '')}">
                                     <img class="vdiscord-member-av" src="${esc(m.avatar)}" alt="">
-                                    <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;font-size:0.8rem">${esc(m.displayName || m.username)}</span>
-                                    ${m.quarantined ? '<span title="Quarantaine">☣️</span>' : (m.timedOut ? '<span title="Mute">🔇</span>' : (m.bot ? '<span class="badge badge-info" style="font-size:0.58rem;padding:1px 4px">BOT</span>' : ''))}
+                                    <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;font-size:0.8rem;font-weight:600">${esc(m.globalName || m.displayName || m.username)}</span>
+                                    ${m.isQuarantined ? '<span title="Quarantaine">🔒</span>' : (m.timedOutUntil ? '<span title="Mute">🔇</span>' : (m.bot ? '<span class="badge badge-info" style="font-size:0.58rem;padding:1px 4px">BOT</span>' : ''))}
                                 </div>
                             `).join('') || `<div class="muted small">${isEn ? 'Syncing members...' : 'Synchro des membres...'}</div>`}
                         </div>
@@ -2657,6 +2668,12 @@
                 </div>
             `;
 
+            $('vch-filter')?.addEventListener('input', (e) => {
+                const q = e.target.value.trim().toLowerCase();
+                body.querySelectorAll('.vdiscord-ch').forEach(el => {
+                    el.style.display = !q || el.textContent.toLowerCase().includes(q) ? '' : 'none';
+                });
+            });
             const sendQuickMsg = async () => {
                 const input = $('vch-quick-msg');
                 const message = input?.value.trim();

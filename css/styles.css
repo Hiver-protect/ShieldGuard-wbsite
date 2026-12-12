@@ -8237,3 +8237,94 @@ body.has-sg-banner .sg-auth-split {
     max-height: 90vh;
     overflow-y: auto;
 }
+
+/* ── APERÇU VIRTUEL DISCORD PRO (v12.9) ─────────────────────────────────── */
+.saved-summary-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+}
+@media (max-width: 1100px) { .saved-summary-grid { grid-template-columns: repeat(2, 1fr) !important; } }
+@media (max-width: 560px)  { .saved-summary-grid { grid-template-columns: 1fr !important; } }
+.saved-chip-card {
+    background: rgba(15, 20, 32, 0.72) !important;
+    border: 1px solid rgba(148, 163, 184, 0.14) !important;
+    border-radius: 12px !important;
+    padding: 12px 13px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: all 0.16s ease;
+}
+.saved-chip-card:hover {
+    border-color: rgba(56, 189, 248, 0.45) !important;
+    background: rgba(20, 27, 44, 0.9) !important;
+    transform: translateY(-1px);
+}
+.vdiscord-shell {
+    border: 1px solid rgba(56, 189, 248, 0.2) !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.52) !important;
+    min-height: 540px;
+}
+.vdiscord-ch-search {
+    width: calc(100% - 16px);
+    margin: 8px 8px 4px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    background: #1E1F22;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #DBDEE1;
+    font-size: 0.76rem;
+    outline: none;
+}
+.vdiscord-ch-search:focus { border-color: #38BDF8; }
+.vdiscord-chat-head {
+    background: #313338 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+    padding: 10px 14px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+}
+.vdiscord-tool-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #DBDEE1;
+    border-radius: 7px;
+    padding: 4px 9px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.vdiscord-tool-btn:hover {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: rgba(56, 189, 248, 0.45);
+    color: #fff;
+}
+.vdiscord-input-bar {
+    background: #313338 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+    padding: 10px 14px !important;
+    display: flex !important;
+    gap: 8px !important;
+    align-items: center !important;
+}
+.vdiscord-input {
+    flex: 1;
+    background: #383A40 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 10px !important;
+    padding: 9px 13px !important;
+    color: #F2F3F5 !important;
+    font-size: 0.84rem !important;
+    outline: none !important;
+}
+.vdiscord-input:focus { border-color: #38BDF8 !important; }
