@@ -108,18 +108,7 @@
         }
         const area = $('auth-area');
         $('lang-toggle').textContent = lang.toUpperCase();
-        document.querySelectorAll('[data-i18n]').forEach(el => {
-            const k = el.getAttribute('data-i18n');
-            const dict = {
-                'nav.home': lang === 'en' ? 'Home' : 'Accueil',
-                'nav.commands': lang === 'en' ? 'Commands' : 'Commandes',
-                'nav.status': lang === 'en' ? 'Status' : 'Statut',
-                'nav.dashboard': 'Dashboard',
-                'nav.support': 'Support',
-                'nav.search': lang === 'en' ? 'Search...' : 'Rechercher...'
-            };
-            if (dict[k]) el.textContent = dict[k];
-        });
+        if (typeof window._sgApplyI18n === 'function') window._sgApplyI18n();
 
         if (session?.user) {
             area.innerHTML = `
@@ -947,6 +936,7 @@
                             <a href="#commands">${isEn ? 'Commands' : 'Commandes'}</a>
                             <a href="#status">${isEn ? 'Status' : 'Statut'}</a>
                             <a href="#premium">👑 Premium</a>
+                            <button type="button" id="btn-auth-lang" class="btn btn-secondary btn-sm" style="padding:4px 10px;font-size:0.75rem">${isEn ? '🇬🇧 EN' : '🇫🇷 FR'}</button>
                         </nav>
                     </header>
 
@@ -1051,6 +1041,13 @@
                 </div>
             `;
             $('btn-open-auth-center')?.addEventListener('click', openConnectModal);
+            $('btn-auth-lang')?.addEventListener('click', () => {
+                lang = lang === 'fr' ? 'en' : 'fr';
+                localStorage.setItem('sg_lang', lang);
+                if (window._sgApplyI18n) window._sgApplyI18n();
+                renderNavbarAuth();
+                router();
+            });
             return;
         }
 
@@ -8076,11 +8073,138 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             if (e.target.id === 'connect-modal') closeConnectModal();
         });
 
+        const STATIC_I18N = {
+            fr: {
+                'banner.pill': '⚡ MIS À JOUR QUOTIDIENNEMENT',
+                'banner.text': 'Ce site web est amélioré chaque jour — il peut encore contenir quelques bugs temporaires.',
+                'banner.report': '💬 Signaler un bug',
+                'nav.home': 'Accueil',
+                'nav.commands': 'Commandes',
+                'nav.status': 'Statut Live',
+                'nav.support': 'Support',
+                'nav.search': 'Rechercher...',
+                'grp.general': 'GÉNÉRAL',
+                'grp.protection': 'PROTECTION',
+                'grp.modules': 'MODULES',
+                'grp.tools': 'OUTILS',
+                'mod.overview': "Vue d'Ensemble",
+                'mod.analytics': 'Analytique & Santé',
+                'mod.virtual': 'Aperçu Virtuel',
+                'mod.security': 'Sécurité & Guard',
+                'mod.members': 'Membres & Mod',
+                'mod.automod': 'Auto-Modération',
+                'mod.tickets': 'Tickets Pro',
+                'mod.economy': 'Économie & XP',
+                'mod.music': 'Studio Musique HD',
+                'mod.voicelogs': 'Vocaux & Logs',
+                'mod.welcome': 'Bienvenue & Rôles',
+                'mod.community': 'Communauté',
+                'mod.notifications': 'Notifications',
+                'mod.announce': 'Annonces',
+                'mod.activity': 'Journal & Export',
+                'nav_home': 'Accueil',
+                'nav_commands': 'Commandes',
+                'footer_tagline': '<strong>ShieldGuard v10.0</strong> • Suite Sécurité &amp; Musique Discord 24/7',
+                'footer_status': 'Statut Live',
+                'footer_premium': 'Premium & VIP',
+                'footer_support': 'Support Discord',
+                'save_unsaved': '⚠️ Modifications non enregistrées',
+                'save_discard': 'Réinitialiser',
+                'save_apply': '💾 Enregistrer en temps réel',
+                'modal_login_title': 'Connexion à ShieldGuard',
+                'modal_login_sub': 'Connectez votre compte Discord pour accéder à votre profil et gérer vos serveurs en temps réel.',
+                'modal_perk_1': 'Authentification officielle <strong>Discord OAuth2</strong>',
+                'modal_perk_2': 'Accès exclusif à <strong>vos serveurs administrables</strong>',
+                'modal_perk_3': 'Synchronisation <strong>instantanée</strong> avec votre bot',
+                'modal_login_btn': 'Se connecter avec Discord',
+                'cmdk_placeholder': 'Rechercher une page ou une commande (/ticket, /protect, /backup...)'
+            },
+            en: {
+                'banner.pill': '⚡ UPDATED DAILY',
+                'banner.text': 'This website is actively improved every day — some temporary bugs may occur.',
+                'banner.report': '💬 Report a bug',
+                'nav.home': 'Home',
+                'nav.commands': 'Commands',
+                'nav.status': 'Live Status',
+                'nav.support': 'Support',
+                'nav.search': 'Search...',
+                'grp.general': 'GENERAL',
+                'grp.protection': 'PROTECTION',
+                'grp.modules': 'MODULES',
+                'grp.tools': 'TOOLS',
+                'mod.overview': 'Overview',
+                'mod.analytics': 'Analytics & Health',
+                'mod.virtual': 'Virtual Preview',
+                'mod.security': 'Security & Guard',
+                'mod.members': 'Members & Mod',
+                'mod.automod': 'Auto-Moderation',
+                'mod.tickets': 'Tickets Pro',
+                'mod.economy': 'Economy & XP',
+                'mod.music': 'HD Music Studio',
+                'mod.voicelogs': 'Voice & Logs',
+                'mod.welcome': 'Welcome & Roles',
+                'mod.community': 'Community',
+                'mod.notifications': 'Notifications',
+                'mod.announce': 'Announcements',
+                'mod.activity': 'Audit & Export',
+                'nav_home': 'Home',
+                'nav_commands': 'Commands',
+                'footer_tagline': '<strong>ShieldGuard v10.0</strong> • 24/7 Discord Security &amp; HD Music Suite',
+                'footer_status': 'Live Status',
+                'footer_premium': 'Premium & VIP',
+                'footer_support': 'Discord Support',
+                'save_unsaved': '⚠️ Unsaved changes',
+                'save_discard': 'Discard',
+                'save_apply': '💾 Save in real time',
+                'modal_login_title': 'Sign in to ShieldGuard',
+                'modal_login_sub': 'Connect your Discord account to access your profile and manage your servers in real time.',
+                'modal_perk_1': 'Official <strong>Discord OAuth2</strong> authentication',
+                'modal_perk_2': 'Exclusive access to <strong>your manageable servers</strong>',
+                'modal_perk_3': '<strong>Instant</strong> real-time sync with your bot',
+                'modal_login_btn': 'Sign in with Discord',
+                'cmdk_placeholder': 'Search a page or command (/ticket, /protect, /backup...)'
+            }
+        };
+
+        const applyStaticI18n = () => {
+            const dict = STATIC_I18N[lang] || STATIC_I18N.fr;
+            document.documentElement.lang = lang;
+            document.title = lang === 'en'
+                ? 'ShieldGuard v10.0 — 24/7 Discord Security, HD Music & Real-Time Dashboard'
+                : 'ShieldGuard v10.0 — Sécurité Discord 24/7, Musique HD & Dashboard Temps Réel';
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const k = el.getAttribute('data-i18n');
+                if (k && dict[k]) el.textContent = dict[k];
+            });
+            document.querySelectorAll('[data-i18n-html]').forEach(el => {
+                const k = el.getAttribute('data-i18n-html');
+                if (k && dict[k]) el.innerHTML = dict[k];
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const k = el.getAttribute('data-i18n-placeholder');
+                if (k && dict[k]) el.setAttribute('placeholder', dict[k]);
+            });
+            const lt = $('lang-toggle');
+            if (lt) lt.textContent = lang === 'en' ? 'EN' : 'FR';
+            const cmdIn = $('cmdk-input');
+            if (cmdIn) cmdIn.placeholder = lang === 'en'
+                ? 'Search a page, module or command (/ticket, /antialt, /nuke...)'
+                : 'Rechercher une page, module ou commande (/ticket, /antialt, /nuke...)';
+            const pillName = $('mee6-server-pill-name');
+            if (pillName && (pillName.textContent === 'Mes Serveurs' || pillName.textContent === 'My Servers')) {
+                pillName.textContent = lang === 'en' ? 'My Servers' : 'Mes Serveurs';
+            }
+        };
+        window._sgApplyI18n = applyStaticI18n;
+        applyStaticI18n();
+
         $('lang-toggle')?.addEventListener('click', () => {
             lang = lang === 'fr' ? 'en' : 'fr';
             localStorage.setItem('sg_lang', lang);
+            applyStaticI18n();
             renderNavbarAuth();
             router();
+            toast(lang === 'en' ? '🇬🇧 Language switched to English!' : '🇫🇷 Langue passée en Français !');
         });
 
         $('btn-oauth-login')?.addEventListener('click', async () => {
