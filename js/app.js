@@ -5700,6 +5700,20 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             <!-- SUB-TAB: DESIGN & THEMES -->
                             <div style="${tkSubTab === 'design' ? '' : 'display:none'}">
                                 <div class="form-group">
+                                    <label class="form-label">🚀 ${isEn ? 'Discord Panel Style' : 'Style de Rendu Discord'}</label>
+                                    <div class="tk-mode-cards">
+                                        <button type="button" class="tk-mode-card ${(t.panelLayout === 'v2' || t.useComponentsV2) ? 'active' : ''}" data-tk-layout="v2">
+                                            <div style="font-weight:800;font-size:0.86rem">✨ Components V2 Pro</div>
+                                            <div class="muted small" style="margin-top:2px">${isEn ? 'Modern Discord Container, accent bar & integrated controls' : 'Container moderne (comme le panel Statut) + boutons intégrés'}</div>
+                                        </button>
+                                        <button type="button" class="tk-mode-card ${!(t.panelLayout === 'v2' || t.useComponentsV2) ? 'active' : ''}" data-tk-layout="classic">
+                                            <div style="font-weight:800;font-size:0.86rem">📄 Embed Classique</div>
+                                            <div class="muted small" style="margin-top:2px">${isEn ? 'Traditional Discord embed layout' : 'Embed Discord traditionnel standard'}</div>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
                                     <label class="form-label">✨ ${isEn ? '10 Visual Pro Themes (1-Click)' : '10 Thèmes Visuels Pro (1 Clic)'}</label>
                                     <div class="tk-theme-grid">
                                         ${Object.entries(TK_THEMES).map(([k, th]) => `
@@ -5868,6 +5882,17 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         window._sgTkPrevMode = tkPreviewMode;
                         paintPreviewToggle();
                         renderDiscordTicketPreview();
+                    });
+                });
+
+                body.querySelectorAll('[data-tk-layout]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const layout = btn.getAttribute('data-tk-layout');
+                        t.panelLayout = layout;
+                        t.useComponentsV2 = layout === 'v2';
+                        body.querySelectorAll('[data-tk-layout]').forEach(b => b.classList.toggle('active', b === btn));
+                        syncDraft();
+                        toast(layout === 'v2' ? '✨ Style Discord Components V2 Pro activé ! Cliquez Synchroniser sur Discord.' : '📄 Style Embed Classique sélectionné.');
                     });
                 });
 
