@@ -1865,13 +1865,176 @@
             const members = d.members || [];
             let memQuery = '';
             let memFilter = 'all';
+            let memSort = 'default';
+            const selectedIds = new Set();
+
+            const isSuspectAlt = (m) => {
+                if (m.bot) return false;
+                const ageDays = m.createdAt ? (Date.now() - m.createdAt) / 86400000 : 999;
+                const defaultAv = String(m.avatar || '').includes('/embed/avatars/');
+                const randomDigits = /_\d{4,6}$/.test(String(m.username || ''));
+                return ageDays < 14 || (defaultAv && randomDigits);
+            };
+            const fmtAge = (ts) => {
+                if (!ts) return '—';
+                const days = Math.max(0, Math.floor((Date.now() - ts) / 86400000));
+                if (days < 1) return isEn ? '<1d' : '<1j';
+                if (days < 30) return days + (isEn ? 'd' : 'j');
+                if (days < 365) return Math.floor(days / 30) + 'm';
+                return (days / 365).toFixed(1) + (isEn ? 'y' : 'a');
+            };
+
+            const safeRolesList = (r.roles || []).filter(ro => !ro.dangerous);
+            const totalHumans = members.filter(m => !m.bot).length;
+            const totalBots = members.filter(m => m.bot).length;
+            const totalSuspects = members.filter(isSuspectAlt).length;
+            const totalQuar = members.filter(m => m.isQuarantined).length;
+            const totalMuted = members.filter(m => m.timedOutUntil).length;
+            const totalWarned = members.filter(m => (m.warnsCount || 0) > 0).length;
+
+            const openMemberInspector = (m) => {
+                document.getElementById('sg-mem-inspector')?.remove();
+                const wrap = document.createElement('div');
+                wrap.id = 'sg-mem-inspector';
+                wrap.className = 'mem-inspect-modal';
+                const suspect = isSuspectAlt(m);
+                wrap.innerHTML = `
+                    <div class="mem-inspect-card">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px">
+                            <div style="display:flex;gap:12px;align-items:center">
+                                <img src="${esc(m.avatar)}" style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:2.5px solid ${suspect ? '#F59E0B' : '#38BDF8'}" alt="">
+                                <div>
+                                    <div style="font-weight:900;font-size:1.05rem;color:#fff">${esc(m.globalName)}</div>
+                                    <div class="muted small mono">@${esc(m.username)} • ID: ${esc(m.id)}</div>
+                                    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px">
+                                        ${m.bot ? '<span class="badge badge-info">BOT</span>' : ''}
+                                        ${suspect ? '<span class="badge badge-warning">⚠️ ALT / SUSPECT</span>' : ''}
+                                        ${m.isQuarantined ? '<span class="badge badge-danger">🔒 QUARANTAINE</span>' : ''}
+                                        ${m.timedOutUntil ? '<span class="badge badge-warning">🔇 MUTE</span>' : ''}
+                                        ${m.warnsCount > 0 ? `<span class="badge badge-warning">⚠️ ${m.warnsCount} warn(s)</span>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-ghost btn-sm" id="insp-close">✕</button>
+                        </div>
+
+                        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px">
+                            <div class="rk-stat-tile"><div class="muted" style="font-size:0.62rem">${isEn ? 'ACCOUNT' : 'COMPTE'}</div><strong>🗓️ ${fmtAge(m.createdAt)}</strong></div>
+                            <div class="rk-stat-tile"><div class="muted" style="font-size:0.62rem">${isEn ? 'JOINED' : 'ARRIVÉE'}</div><strong>📥 ${fmtAge(m.joinedAt)}</strong></div>
+                            <div class="rk-stat-tile"><div class="muted" style="font-size:0.62rem">NIVEAU</div><strong>🏆 Lv.${m.level || 0}</strong></div>
+                            <div class="rk-stat-tile"><div class="muted" style="font-size:0.62rem">${isEn ? 'BALANCE' : 'SOLDE'}</div><strong>${esc(d.economy?.currencySymbol || '🪙')} ${Number(m.balance || 0).toLocaleString()}</strong></div>
+                        </div>
+
+                        <!-- Staff Direct DM -->
+                        <div class="rk-section-box" style="margin-bottom:10px">
+                            <div class="rk-section-head"><span>✉️ ${isEn ? 'Send Official Staff DM' : 'Envoyer un MP Officiel du Staff'}</span></div>
+                            <div style="display:flex;gap:8px">
+                                <input type="text" id="insp-dm-txt" class="input" placeholder="${isEn ? 'Message to send via ShieldGuard DM...' : 'Message à envoyer en MP via ShieldGuard...'}">
+                                <button type="button" class="btn btn-primary btn-sm" id="insp-dm-send">📨 ${isEn ? 'Send' : 'Envoyer'}</button>
+                            </div>
+                        </div>
+
+                        <!-- Custom Nickname & Role -->
+                        <div class="rk-section-box" style="margin-bottom:10px">
+                            <div class="rk-section-head"><span>🏷️ ${isEn ? 'Nickname & Role Management' : 'Pseudo & Gestion des Rôles'}</span></div>
+                            <div style="display:flex;gap:8px;margin-bottom:8px">
+                                <input type="text" id="insp-nick-txt" class="input" placeholder="${isEn ? 'New nickname (empty = reset)' : 'Nouveau pseudo (vide = reset)'}" value="${esc(m.nickname || '')}">
+                                <button type="button" class="btn btn-secondary btn-sm" id="insp-nick-save">✏️ ${isEn ? 'Save' : 'Appliquer'}</button>
+                            </div>
+                            <div style="display:flex;gap:8px">
+                                <select id="insp-role-sel" class="select" style="flex:1">
+                                    <option value="">${isEn ? '— Select role —' : '— Choisir un rôle —'}</option>
+                                    ${safeRolesList.map(ro => `<option value="${esc(ro.id)}">@${esc(ro.name)}</option>`).join('')}
+                                </select>
+                                <button type="button" class="btn btn-success btn-sm" id="insp-role-add">➕ ${isEn ? 'Add' : 'Ajouter'}</button>
+                                <button type="button" class="btn btn-danger btn-sm" id="insp-role-rem">➖ ${isEn ? 'Remove' : 'Retirer'}</button>
+                            </div>
+                        </div>
+
+                        <!-- Precision Sanctions -->
+                        <div class="rk-section-box" style="margin-bottom:0">
+                            <div class="rk-section-head"><span>🛡️ ${isEn ? 'Precision Moderation' : 'Sanctions de Précision'}</span></div>
+                            <input type="text" id="insp-reason" class="input" style="margin-bottom:8px" placeholder="${isEn ? 'Reason (optional)...' : 'Raison de la sanction (optionnel)...'}">
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+                                <select id="insp-mute-min" class="select" style="width:auto">
+                                    <option value="5">🔇 Mute 5m</option>
+                                    <option value="10" selected>🔇 Mute 10m</option>
+                                    <option value="60">🔇 Mute 1h</option>
+                                    <option value="1440">🔇 Mute 24h</option>
+                                    <option value="10080">🔇 Mute 7j</option>
+                                </select>
+                                <button type="button" class="btn btn-secondary btn-sm" id="insp-mute-go">🔇 ${isEn ? 'Apply Mute' : 'Muter'}</button>
+                                ${m.timedOutUntil ? `<button type="button" class="btn btn-success btn-sm" id="insp-unmute-go">🔊 ${isEn ? 'Unmute' : 'Démuter'}</button>` : ''}
+                                <button type="button" class="btn btn-secondary btn-sm" id="insp-warn-go">⚠️ Warn</button>
+                                ${m.warnsCount > 0 ? `<button type="button" class="btn btn-ghost btn-sm" id="insp-clear-warns">🧹 Clear Warns</button>` : ''}
+                            </div>
+                            <div style="display:flex;gap:6px;flex-wrap:wrap">
+                                ${m.isQuarantined
+                                    ? `<button type="button" class="btn btn-success btn-sm" id="insp-rel-q">🔓 ${isEn ? 'Release Quarantine' : 'Libérer Quarantaine'}</button>`
+                                    : `<button type="button" class="btn btn-secondary btn-sm" id="insp-add-q">🔒 ${isEn ? 'Quarantine' : 'Quarantaine'}</button>`}
+                                <button type="button" class="btn btn-danger btn-sm" id="insp-kick-go">👢 Kick</button>
+                                <button type="button" class="btn btn-danger btn-sm" id="insp-ban-go">🔨 Ban</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(wrap);
+                const close = () => wrap.remove();
+                wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
+                wrap.querySelector('#insp-close')?.addEventListener('click', close);
+
+                const runInsp = async (payload, msg) => {
+                    try {
+                        activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', payload);
+                        toast(msg);
+                        close();
+                        renderDashTabBody();
+                    } catch (err) { toast(err.message, 'error'); }
+                };
+                wrap.querySelector('#insp-dm-send')?.addEventListener('click', () => {
+                    const txt = wrap.querySelector('#insp-dm-txt')?.value.trim();
+                    if (!txt) return toast(isEn ? 'Enter a message.' : 'Écrivez un message.', 'error');
+                    runInsp({ action: 'member_dm', userId: m.id, message: txt }, isEn ? '📨 Staff DM sent!' : '📨 MP Staff envoyé sur Discord !');
+                });
+                wrap.querySelector('#insp-nick-save')?.addEventListener('click', () => {
+                    runInsp({ action: 'member_nick', userId: m.id, nickname: wrap.querySelector('#insp-nick-txt')?.value || '' }, '✏️ Pseudo mis à jour !');
+                });
+                wrap.querySelector('#insp-role-add')?.addEventListener('click', () => {
+                    const roleId = wrap.querySelector('#insp-role-sel')?.value;
+                    if (!roleId) return;
+                    runInsp({ action: 'member_add_role', userId: m.id, roleId }, '🏷️ Rôle ajouté !');
+                });
+                wrap.querySelector('#insp-role-rem')?.addEventListener('click', () => {
+                    const roleId = wrap.querySelector('#insp-role-sel')?.value;
+                    if (!roleId) return;
+                    runInsp({ action: 'member_remove_role', userId: m.id, roleId }, '🏷️ Rôle retiré !');
+                });
+                wrap.querySelector('#insp-mute-go')?.addEventListener('click', () => {
+                    runInsp({ action: 'member_timeout', userId: m.id, minutes: Number(wrap.querySelector('#insp-mute-min')?.value || 10), reason: wrap.querySelector('#insp-reason')?.value.trim() }, '🔇 Membre muté sur Discord !');
+                });
+                wrap.querySelector('#insp-unmute-go')?.addEventListener('click', () => runInsp({ action: 'member_untimeout', userId: m.id }, '🔊 Membre démuté !'));
+                wrap.querySelector('#insp-warn-go')?.addEventListener('click', () => runInsp({ action: 'member_warn', userId: m.id, reason: wrap.querySelector('#insp-reason')?.value.trim() || 'Avertissement Staff' }, '⚠️ Avertissement envoyé !'));
+                wrap.querySelector('#insp-clear-warns')?.addEventListener('click', () => runInsp({ action: 'member_clear_warns', userId: m.id }, '🧹 Warns effacés !'));
+                wrap.querySelector('#insp-add-q')?.addEventListener('click', () => runInsp({ action: 'member_quarantine', userId: m.id, reason: wrap.querySelector('#insp-reason')?.value.trim() }, '🔒 Mis en quarantaine !'));
+                wrap.querySelector('#insp-rel-q')?.addEventListener('click', () => runInsp({ action: 'release_quarantine', userId: m.id }, '🔓 Libéré de quarantaine !'));
+                wrap.querySelector('#insp-kick-go')?.addEventListener('click', () => {
+                    if (!confirm(`Confirmer le Kick de ${m.globalName} ?`)) return;
+                    runInsp({ action: 'member_kick', userId: m.id, reason: wrap.querySelector('#insp-reason')?.value.trim() }, '👢 Membre expulsé !');
+                });
+                wrap.querySelector('#insp-ban-go')?.addEventListener('click', () => {
+                    if (!confirm(`Confirmer le Ban de ${m.globalName} ?`)) return;
+                    runInsp({ action: 'member_ban', userId: m.id, reason: wrap.querySelector('#insp-reason')?.value.trim() }, '🔨 Membre banni !');
+                });
+            };
 
             const paintMembers = () => {
-                const filtered = members.filter(m => {
+                let filtered = members.filter(m => {
                     if (memFilter === 'humans' && m.bot) return false;
                     if (memFilter === 'bots' && !m.bot) return false;
+                    if (memFilter === 'suspects' && !isSuspectAlt(m)) return false;
                     if (memFilter === 'quarantine' && !m.isQuarantined) return false;
                     if (memFilter === 'muted' && !m.timedOutUntil) return false;
+                    if (memFilter === 'warned' && !(m.warnsCount > 0)) return false;
                     if (memQuery) {
                         const q = memQuery.toLowerCase();
                         return (m.globalName || '').toLowerCase().includes(q)
@@ -1881,62 +2044,140 @@
                     return true;
                 });
 
+                if (memSort === 'level') filtered = [...filtered].sort((a, b) => (b.level || 0) - (a.level || 0));
+                else if (memSort === 'coins') filtered = [...filtered].sort((a, b) => (b.balance || 0) - (a.balance || 0));
+                else if (memSort === 'warns') filtered = [...filtered].sort((a, b) => (b.warnsCount || 0) - (a.warnsCount || 0));
+                else if (memSort === 'joined') filtered = [...filtered].sort((a, b) => (b.joinedAt || 0) - (a.joinedAt || 0));
+                else if (memSort === 'newest') filtered = [...filtered].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                else if (memSort === 'az') filtered = [...filtered].sort((a, b) => (a.globalName || '').localeCompare(b.globalName || ''));
+
+                const selCount = selectedIds.size;
+
                 body.innerHTML = `
+                    <!-- KPI TELEMETRY STRIP -->
+                    <div class="mem-kpi-grid">
+                        <div class="mem-kpi-tile ${memFilter === 'all' ? 'active' : ''}" data-mfilter="all"><div class="mem-kpi-lbl">👥 ${isEn ? 'Total' : 'Total'}</div><div class="mem-kpi-val">${members.length}</div></div>
+                        <div class="mem-kpi-tile ${memFilter === 'humans' ? 'active' : ''}" data-mfilter="humans"><div class="mem-kpi-lbl">👤 ${isEn ? 'Humans' : 'Humains'}</div><div class="mem-kpi-val" style="color:#38BDF8">${totalHumans}</div></div>
+                        <div class="mem-kpi-tile ${memFilter === 'bots' ? 'active' : ''}" data-mfilter="bots"><div class="mem-kpi-lbl">🤖 Bots</div><div class="mem-kpi-val" style="color:#A855F7">${totalBots}</div></div>
+                        <div class="mem-kpi-tile ${memFilter === 'suspects' ? 'active' : ''}" data-mfilter="suspects"><div class="mem-kpi-lbl">⚠️ ${isEn ? 'Suspects / Alts' : 'Suspects / Alts'}</div><div class="mem-kpi-val" style="color:#F59E0B">${totalSuspects}</div></div>
+                        <div class="mem-kpi-tile ${memFilter === 'quarantine' ? 'active' : ''}" data-mfilter="quarantine"><div class="mem-kpi-lbl">🔒 ${isEn ? 'Quarantine' : 'Quarantaine'}</div><div class="mem-kpi-val" style="color:#EF4444">${totalQuar}</div></div>
+                        <div class="mem-kpi-tile ${memFilter === 'muted' ? 'active' : ''}" data-mfilter="muted"><div class="mem-kpi-lbl">🔇 ${isEn ? 'Muted' : 'Mutés'}</div><div class="mem-kpi-val" style="color:#F97316">${totalMuted}</div></div>
+                    </div>
+
                     <div class="card">
-                        <div class="card-header">
+                        <div class="card-header" style="flex-wrap:wrap;gap:10px">
                             <div>
-                                <h3 class="card-title">👥 ${isEn ? 'Members & Live Moderation' : 'Gestion des Membres & Modération Live'} (${members.length})</h3>
-                                <div class="muted small">${isEn ? 'Mute, Quarantine, assign roles, kick or ban directly in real time on Discord.' : 'Mute, Quarantaine, attribuer un rôle, kick ou ban en temps réel sur Discord.'}</div>
+                                <h3 class="card-title">👥 ${isEn ? 'Members & Live Moderation Center' : 'Centre de Modération Live & Membres'} (${filtered.length}/${members.length})</h3>
+                                <div class="muted small">${isEn ? 'Multi-select purge, Alt detection, Staff DMs, custom mutes, roles & live inspector.' : 'Sélection multiple anti-raid, détection Alts, MP Staff, mutes précis, rôles & inspecteur live.'}</div>
+                            </div>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                                <button type="button" class="btn btn-secondary btn-sm" id="btn-mem-sel-all">☑️ ${isEn ? 'Select filtered' : 'Tout sélectionner'} (${filtered.length})</button>
+                                <button type="button" class="btn btn-secondary btn-sm" id="btn-mem-unban">🔓 ${isEn ? 'Unban ID' : 'Débannir ID'}</button>
                             </div>
                         </div>
 
-                        <div class="filter-bar" style="margin-bottom:16px">
+                        <div class="filter-bar" style="margin-bottom:14px;gap:8px">
                             <div class="pill-group">
-                                <button class="pill ${memFilter === 'all' ? 'active' : ''}" data-mfilter="all">${isEn ? 'All' : 'Tous'} (${members.length})</button>
-                                <button class="pill ${memFilter === 'humans' ? 'active' : ''}" data-mfilter="humans">👤 ${isEn ? 'Humans' : 'Humains'}</button>
-                                <button class="pill ${memFilter === 'bots' ? 'active' : ''}" data-mfilter="bots">🤖 Bots</button>
-                                <button class="pill ${memFilter === 'quarantine' ? 'active' : ''}" data-mfilter="quarantine">🔒 ${isEn ? 'Quarantine' : 'Quarantaine'}</button>
+                                <button class="pill ${memFilter === 'all' ? 'active' : ''}" data-mfilter="all">${isEn ? 'All' : 'Tous'}</button>
+                                <button class="pill ${memFilter === 'suspects' ? 'active' : ''}" data-mfilter="suspects">⚠️ Suspects (${totalSuspects})</button>
+                                <button class="pill ${memFilter === 'warned' ? 'active' : ''}" data-mfilter="warned">🚨 Warns (${totalWarned})</button>
+                                <button class="pill ${memFilter === 'quarantine' ? 'active' : ''}" data-mfilter="quarantine">🔒 Quarantaine</button>
                                 <button class="pill ${memFilter === 'muted' ? 'active' : ''}" data-mfilter="muted">🔇 Mute</button>
                             </div>
-                            <input type="search" id="mem-search" class="input" style="max-width:220px;padding:8px 12px" value="${esc(memQuery)}" placeholder="${isEn ? 'Search member or ID...' : 'Rechercher un membre ou ID...'}">
-                            <button type="button" class="btn btn-secondary btn-sm" id="btn-mem-unban">🔓 ${isEn ? 'Unban ID' : 'Débannir ID'}</button>
+                            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                                <select id="mem-sort" class="select" style="width:auto;padding:7px 28px 7px 10px;font-size:0.78rem">
+                                    <option value="default" ${memSort === 'default' ? 'selected' : ''}>↕️ ${isEn ? 'Default order' : 'Tri par défaut'}</option>
+                                    <option value="level" ${memSort === 'level' ? 'selected' : ''}>🏆 ${isEn ? 'Highest Level' : 'Niveau (Haut → Bas)'}</option>
+                                    <option value="coins" ${memSort === 'coins' ? 'selected' : ''}>🪙 ${isEn ? 'Richest' : 'Richesse (Haut → Bas)'}</option>
+                                    <option value="warns" ${memSort === 'warns' ? 'selected' : ''}>⚠️ ${isEn ? 'Most Warns' : 'Plus de Warns'}</option>
+                                    <option value="joined" ${memSort === 'joined' ? 'selected' : ''}>📥 ${isEn ? 'Recently Joined' : 'Arrivée récente'}</option>
+                                    <option value="newest" ${memSort === 'newest' ? 'selected' : ''}>🆕 ${isEn ? 'Newest Account' : 'Compte le plus récent'}</option>
+                                    <option value="az" ${memSort === 'az' ? 'selected' : ''}>🔤 A → Z</option>
+                                </select>
+                                <input type="search" id="mem-search" class="input" style="max-width:210px;padding:7px 12px" value="${esc(memQuery)}" placeholder="${isEn ? 'Search name or ID...' : 'Rechercher nom ou ID...'}">
+                            </div>
                         </div>
 
+                        ${selCount > 0 ? `
+                            <div class="mem-bulk-bar">
+                                <strong style="font-size:0.84rem">⚡ ${selCount} ${isEn ? 'member(s) selected' : 'membre(s) sélectionné(s)'}</strong>
+                                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                                    <select id="bulk-role-sel" class="select" style="width:auto;max-width:140px;padding:4px 8px;font-size:0.74rem">
+                                        <option value="">+ ${isEn ? 'Bulk Role' : 'Rôle groupé'}</option>
+                                        ${safeRolesList.slice(0, 20).map(ro => `<option value="${esc(ro.id)}">@${esc(ro.name)}</option>`).join('')}
+                                    </select>
+                                    <button type="button" class="btn btn-secondary btn-sm" data-bulk-op="timeout">🔇 Mute 10m</button>
+                                    <button type="button" class="btn btn-secondary btn-sm" data-bulk-op="quarantine">🔒 Quarantaine</button>
+                                    <button type="button" class="btn btn-danger btn-sm" data-bulk-op="kick">👢 Kick (${selCount})</button>
+                                    <button type="button" class="btn btn-danger btn-sm" data-bulk-op="ban">🔨 Ban + Purge (${selCount})</button>
+                                    <button type="button" class="btn btn-ghost btn-sm" id="btn-bulk-clear">✕</button>
+                                </div>
+                            </div>
+                        ` : ''}
+
                         <div class="item-list">
-                            ${filtered.length ? filtered.map(m => `
-                                <div class="member-row">
-                                    <div class="member-info">
-                                        <img class="member-avatar" src="${esc(m.avatar)}" alt="">
+                            ${filtered.length ? filtered.map(m => {
+                                const suspect = isSuspectAlt(m);
+                                const isSel = selectedIds.has(m.id);
+                                return `
+                                <div class="mem-row-pro ${isSel ? 'selected' : ''} ${suspect ? 'suspect' : ''}">
+                                    <div class="member-info" style="flex:1;min-width:240px">
+                                        <input type="checkbox" class="mem-chk" data-mchk="${esc(m.id)}" ${isSel ? 'checked' : ''}>
+                                        <img class="member-avatar" src="${esc(m.avatar)}" alt="" style="${suspect ? 'border:2px solid #F59E0B' : ''}">
                                         <div style="min-width:0">
                                             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                                                <strong>${esc(m.globalName)}</strong>
+                                                <strong style="cursor:pointer" data-minspect="${esc(m.id)}">${esc(m.globalName)}</strong>
                                                 ${m.bot ? '<span class="badge badge-info">BOT</span>' : ''}
+                                                ${suspect ? '<span class="badge badge-warning" title="Compte récent ou avatar par défaut + chiffres">⚠️ ALT ?</span>' : ''}
                                                 ${m.isQuarantined ? '<span class="badge badge-danger">🔒 QUARANTAINE</span>' : ''}
                                                 ${m.timedOutUntil ? '<span class="badge badge-warning">🔇 MUTE</span>' : ''}
-                                                ${m.warnsCount > 0 ? `<span class="badge badge-warning">⚠️ ${m.warnsCount} warn(s)</span>` : ''}
+                                                ${m.warnsCount > 0 ? `<span class="badge badge-warning">⚠️ ${m.warnsCount}</span>` : ''}
+                                                <button type="button" class="mem-id-copy" data-copy-id="${esc(m.id)}" title="Copier ID">${esc(m.id)}</button>
                                             </div>
-                                            <div class="muted small mono">@${esc(m.username)} • Lv.${m.level || 0} • 🎙️ ${m.voiceMinutes || 0}m • ${esc(d.economy?.currencySymbol || '🪙')} ${Number(m.balance || 0).toLocaleString()} • 📨 ${m.invites || 0}</div>
+                                            <div class="muted small mono">@${esc(m.username)} • 🗓️ ${fmtAge(m.createdAt)} • Lv.${m.level || 0} • 🎙️ ${m.voiceMinutes || 0}m • ${esc(d.economy?.currencySymbol || '🪙')} ${Number(m.balance || 0).toLocaleString()} • 📨 ${m.invites || 0}</div>
                                         </div>
                                     </div>
                                     <div class="member-actions">
-                                        <select class="select" data-mrole-uid="${esc(m.id)}" style="width:auto;max-width:130px;padding:4px 8px;font-size:0.74rem">
-                                            <option value="">+ ${isEn ? 'Role' : 'Rôle'}</option>
-                                            ${(r.roles || []).filter(ro => !ro.dangerous).slice(0, 20).map(ro => `<option value="${esc(ro.id)}">@${esc(ro.name)}</option>`).join('')}
-                                        </select>
+                                        <button type="button" class="btn btn-primary btn-sm" data-minspect="${esc(m.id)}" title="${isEn ? 'Inspect / DM / Roles / Sanctions' : 'Inspecter / MP / Rôles / Sanctions'}">🔍 ${isEn ? 'Inspect' : 'Gérer'}</button>
                                         ${m.timedOutUntil
                                             ? `<button class="btn btn-success btn-sm" data-mact="member_untimeout" data-uid="${esc(m.id)}">🔊 ${isEn ? 'Unmute' : 'Démute'}</button>`
-                                            : `<button class="btn btn-secondary btn-sm" data-mact="member_timeout" data-uid="${esc(m.id)}">🔇 Mute 10m</button>`}
+                                            : `<select class="select" data-mmute-uid="${esc(m.id)}" style="width:auto;padding:4px 22px 4px 8px;font-size:0.74rem">
+                                                <option value="">🔇 Mute...</option>
+                                                <option value="5">🔇 5 min</option>
+                                                <option value="10">🔇 10 min</option>
+                                                <option value="60">🔇 1 heure</option>
+                                                <option value="1440">🔇 24 heures</option>
+                                                <option value="10080">🔇 7 jours</option>
+                                            </select>`}
                                         ${m.isQuarantined
-                                            ? `<button class="btn btn-success btn-sm" data-mact="release_quarantine" data-uid="${esc(m.id)}">🔓 ${isEn ? 'Release' : 'Libérer'}</button>`
-                                            : `<button class="btn btn-secondary btn-sm" data-mact="member_quarantine" data-uid="${esc(m.id)}">🔒 ${isEn ? 'Quarantine' : 'Quarantaine'}</button>`}
-                                        <button class="btn btn-secondary btn-sm" data-mwarn-uid="${esc(m.id)}" title="${isEn ? 'Warn member' : 'Avertir'}">⚠️ Warn</button>
-                                        ${m.warnsCount > 0 ? `<button class="btn btn-ghost btn-sm" data-mact="member_clear_warns" data-uid="${esc(m.id)}" title="${isEn ? 'Clear warnings' : 'Effacer les warns'}">🧹</button>` : ''}
-                                        <button class="btn btn-secondary btn-sm" data-mnick-uid="${esc(m.id)}" title="${isEn ? 'Change nickname' : 'Renommer'}">✏️</button>
-                                        <button class="btn btn-danger btn-sm" data-mact="member_kick" data-uid="${esc(m.id)}">👢 Kick</button>
-                                        <button class="btn btn-danger btn-sm" data-mact="member_ban" data-uid="${esc(m.id)}">🔨 Ban</button>
+                                            ? `<button class="btn btn-success btn-sm" data-mact="release_quarantine" data-uid="${esc(m.id)}">🔓</button>`
+                                            : `<button class="btn btn-secondary btn-sm" data-mact="member_quarantine" data-uid="${esc(m.id)}" title="${isEn ? 'Quarantine' : 'Quarantaine'}">🔒</button>`}
+                                        <button class="btn btn-danger btn-sm" data-mact="member_kick" data-uid="${esc(m.id)}" title="Kick">👢</button>
+                                        <button class="btn btn-danger btn-sm" data-mact="member_ban" data-uid="${esc(m.id)}" title="Ban">🔨</button>
                                     </div>
-                                </div>
-                            `).join('') : `<p class="muted small" style="text-align:center;padding:24px">${isEn ? 'No matching members.' : 'Aucun membre trouvé.'}</p>`}
+                                </div>`;
+                            }).join('') : `<p class="muted small" style="text-align:center;padding:24px">${isEn ? 'No matching members.' : 'Aucun membre trouvé.'}</p>`}
+                        </div>
+                    </div>
+
+                    <!-- CHANNEL QUICK MODERATION CONSOLE -->
+                    <div class="card" style="margin-top:18px">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">⚡ ${isEn ? 'Channel Quick Moderation Console (/lock, /slowmode, /clear, /nuke)' : 'Console d\'Actions Rapides Salon (/lock, /slowmode, /clear, /nuke)'}</h3>
+                                <div class="muted small">${isEn ? 'Lock, unlock, set slowmode, bulk-clear or nuke any text channel directly from the dashboard.' : 'Verrouillez, déverrouillez, appliquez un slowmode, purgez ou réinitialisez (/nuke) n\'importe quel salon en 1 clic.'}</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                            <select id="mod-ch-target" class="select" style="flex:1;min-width:210px">${channelOptions(r.textChannels, null)}</select>
+                            <button type="button" class="btn btn-secondary btn-sm" data-ch-op="lock">🔒 Lock</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-ch-op="unlock">🔓 Unlock</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-ch-op="slowmode" data-ch-sec="5">🐢 5s</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-ch-op="slowmode" data-ch-sec="15">🐢 15s</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-ch-op="slowmode" data-ch-sec="0">⚡ Slow OFF</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-ch-op="clear" data-ch-amt="25">🧹 Clear 25</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-ch-op="clear" data-ch-amt="100">🧹 Clear 100</button>
+                            <button type="button" class="btn btn-danger btn-sm" data-ch-op="nuke">☢️ Nuke</button>
                         </div>
                     </div>
                 `;
@@ -1944,11 +2185,81 @@
                 body.querySelectorAll('[data-mfilter]').forEach(btn => {
                     btn.addEventListener('click', () => { memFilter = btn.getAttribute('data-mfilter'); paintMembers(); });
                 });
+                $('mem-sort')?.addEventListener('change', (e) => { memSort = e.target.value; paintMembers(); });
                 $('mem-search')?.addEventListener('input', (e) => {
                     memQuery = e.target.value;
                     paintMembers();
                     const inp = $('mem-search');
                     if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+                });
+                body.querySelectorAll('[data-mchk]').forEach(chk => {
+                    chk.addEventListener('change', () => {
+                        const id = chk.getAttribute('data-mchk');
+                        if (chk.checked) selectedIds.add(id); else selectedIds.delete(id);
+                        paintMembers();
+                    });
+                });
+                $('btn-mem-sel-all')?.addEventListener('click', () => {
+                    const allChecked = filtered.length > 0 && filtered.every(m => selectedIds.has(m.id));
+                    if (allChecked) filtered.forEach(m => selectedIds.delete(m.id));
+                    else filtered.forEach(m => selectedIds.add(m.id));
+                    paintMembers();
+                });
+                $('btn-bulk-clear')?.addEventListener('click', () => { selectedIds.clear(); paintMembers(); });
+                body.querySelectorAll('[data-bulk-op]').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const op = btn.getAttribute('data-bulk-op');
+                        const ids = [...selectedIds];
+                        if (!ids.length) return;
+                        if ((op === 'ban' || op === 'kick') && !confirm(`Confirmer ${op.toUpperCase()} sur ${ids.length} membre(s) ?`)) return;
+                        try {
+                            activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', {
+                                action: 'members_bulk_action',
+                                userIds: ids,
+                                op,
+                                minutes: 10,
+                                purgeMessages: op === 'ban'
+                            });
+                            selectedIds.clear();
+                            toast(`⚡ Action groupée "${op.toUpperCase()}" appliquée à ${ids.length} membre(s) !`);
+                            renderDashTabBody();
+                        } catch (err) { toast(err.message, 'error'); }
+                    });
+                });
+                $('bulk-role-sel')?.addEventListener('change', async (e) => {
+                    const roleId = e.target.value;
+                    const ids = [...selectedIds];
+                    if (!roleId || !ids.length) return;
+                    try {
+                        activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'members_bulk_action', userIds: ids, op: 'add_role', roleId });
+                        selectedIds.clear();
+                        toast(`🏷️ Rôle attribué à ${ids.length} membre(s) !`);
+                        renderDashTabBody();
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+                body.querySelectorAll('[data-copy-id]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        navigator.clipboard?.writeText(btn.getAttribute('data-copy-id')).catch(() => {});
+                        toast('📋 ID Discord copié !');
+                    });
+                });
+                body.querySelectorAll('[data-minspect]').forEach(el => {
+                    el.addEventListener('click', () => {
+                        const m = members.find(x => x.id === el.getAttribute('data-minspect'));
+                        if (m) openMemberInspector(m);
+                    });
+                });
+                body.querySelectorAll('[data-mmute-uid]').forEach(sel => {
+                    sel.addEventListener('change', async () => {
+                        const mins = Number(sel.value);
+                        const userId = sel.getAttribute('data-mmute-uid');
+                        if (!mins) return;
+                        try {
+                            activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'member_timeout', userId, minutes: mins });
+                            toast(`🔇 Membre muté (${mins}m) sur Discord !`);
+                            renderDashTabBody();
+                        } catch (err) { toast(err.message, 'error'); sel.value = ''; }
+                    });
                 });
                 body.querySelectorAll('[data-mact]').forEach(btn => {
                     btn.addEventListener('click', async () => {
@@ -1958,7 +2269,7 @@
                         try {
                             activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action, userId, minutes: 10 });
                             toast(isEn ? '✅ Action synced to Discord!' : '✅ Action synchronisée vers Discord !');
-                            paintMembers();
+                            renderDashTabBody();
                         } catch (err) { toast(err.message, 'error'); }
                     });
                 });
@@ -1970,82 +2281,27 @@
                         toast(`🔓 Débannissement envoyé pour ${userId.trim()} !`);
                     } catch (err) { toast(err.message, 'error'); }
                 });
-                body.querySelectorAll('[data-mwarn-uid]').forEach(btn => {
+                body.querySelectorAll('[data-ch-op]').forEach(btn => {
                     btn.addEventListener('click', async () => {
-                        const userId = btn.getAttribute('data-mwarn-uid');
-                        const reason = prompt(isEn ? 'Warning reason:' : 'Raison de l\'avertissement :', isEn ? 'Rule violation' : 'Non-respect des règles');
-                        if (reason === null) return;
+                        const channelId = $('mod-ch-target')?.value;
+                        if (!channelId) return toast(isEn ? 'Choose a text channel first!' : 'Choisissez un salon textuel d\'abord !', 'error');
+                        const op = btn.getAttribute('data-ch-op');
+                        if (op === 'nuke' && !confirm('☢️ Cloner et réinitialiser entièrement ce salon (/nuke) ? Tous les messages actuels seront effacés !')) return;
                         try {
-                            await API.saveGuildSection(activeGuildId, 'actions', { action: 'member_warn', userId, reason });
-                            toast(isEn ? '⚠️ Warning sent to member on Discord!' : '⚠️ Avertissement envoyé au membre sur Discord !');
-                        } catch (err) { toast(err.message, 'error'); }
-                    });
-                });
-                body.querySelectorAll('[data-mnick-uid]').forEach(btn => {
-                    btn.addEventListener('click', async () => {
-                        const userId = btn.getAttribute('data-mnick-uid');
-                        const nickname = prompt(isEn ? 'New server nickname (leave empty to reset):' : 'Nouveau pseudo sur le serveur (laisser vide pour réinitialiser) :');
-                        if (nickname === null) return;
-                        try {
-                            await API.saveGuildSection(activeGuildId, 'actions', { action: 'member_nick', userId, nickname });
-                            toast(isEn ? '✏️ Nickname updated live on Discord!' : '✏️ Pseudo mis à jour en temps réel sur Discord !');
-                        } catch (err) { toast(err.message, 'error'); }
-                    });
-                });
-                body.querySelectorAll('[data-mrole-uid]').forEach(sel => {
-                    sel.addEventListener('change', async () => {
-                        const roleId = sel.value;
-                        const userId = sel.getAttribute('data-mrole-uid');
-                        if (!roleId) return;
-                        try {
-                            await API.saveGuildSection(activeGuildId, 'actions', { action: 'member_add_role', userId, roleId });
-                            toast(isEn ? '🏷️ Role assigned live on Discord!' : '🏷️ Rôle attribué en temps réel sur Discord !');
-                            sel.value = '';
+                            await API.saveGuildSection(activeGuildId, 'actions', {
+                                action: 'channel_quick_action',
+                                channelId,
+                                op,
+                                seconds: btn.getAttribute('data-ch-sec'),
+                                amount: btn.getAttribute('data-ch-amt')
+                            });
+                            toast(`⚡ Action "${op.toUpperCase()}" exécutée sur Discord !`);
                         } catch (err) { toast(err.message, 'error'); }
                     });
                 });
             };
 
             paintMembers();
-            const chConsole = document.createElement('div');
-            chConsole.className = 'card';
-            chConsole.style.marginTop = '18px';
-            chConsole.innerHTML = `
-                <div class="card-header">
-                    <div>
-                        <h3 class="card-title">⚡ ${isEn ? 'Channel Quick Moderation Console (/lock, /slowmode, /clear, /nuke)' : 'Console d\'Actions Rapides Salon (/lock, /slowmode, /clear, /nuke)'}</h3>
-                        <div class="muted small">${isEn ? 'Lock, unlock, set slowmode, bulk-clear or nuke any text channel directly from the dashboard.' : 'Verrouillez, déverrouillez, appliquez un slowmode, purgez ou réinitialisez (/nuke) n\'importe quel salon en 1 clic.'}</div>
-                    </div>
-                </div>
-                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-                    <select id="mod-ch-target" class="select" style="flex:1;min-width:220px">${channelOptions(r.textChannels, null)}</select>
-                    <button type="button" class="btn btn-secondary btn-sm" data-ch-op="lock">🔒 Lock</button>
-                    <button type="button" class="btn btn-secondary btn-sm" data-ch-op="unlock">🔓 Unlock</button>
-                    <button type="button" class="btn btn-secondary btn-sm" data-ch-op="slowmode" data-ch-sec="5">🐢 Slow 5s</button>
-                    <button type="button" class="btn btn-secondary btn-sm" data-ch-op="slowmode" data-ch-sec="0">⚡ Slow OFF</button>
-                    <button type="button" class="btn btn-secondary btn-sm" data-ch-op="clear" data-ch-amt="50">🧹 Clear 50</button>
-                    <button type="button" class="btn btn-danger btn-sm" data-ch-op="nuke">☢️ Nuke</button>
-                </div>
-            `;
-            body.appendChild(chConsole);
-            chConsole.querySelectorAll('[data-ch-op]').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    const channelId = $('mod-ch-target')?.value;
-                    if (!channelId) return toast('Choisissez un salon textuel d\'abord !', 'error');
-                    const op = btn.getAttribute('data-ch-op');
-                    if (op === 'nuke' && !confirm('☢️ Cloner et réinitialiser entièrement ce salon (/nuke) ? Tous les messages actuels seront effacés !')) return;
-                    try {
-                        await API.saveGuildSection(activeGuildId, 'actions', {
-                            action: 'channel_quick_action',
-                            channelId,
-                            op,
-                            seconds: btn.getAttribute('data-ch-sec'),
-                            amount: btn.getAttribute('data-ch-amt')
-                        });
-                        toast(`⚡ Action "${op.toUpperCase()}" exécutée sur Discord !`);
-                    } catch (err) { toast(err.message, 'error'); }
-                });
-            });
             return;
         }
 
