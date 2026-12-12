@@ -8727,3 +8727,87 @@ body.has-sg-banner .sg-auth-split {
     transition: border-color 0.15s ease;
 }
 .st-engine-node:hover { border-color: rgba(16, 185, 129, 0.42); }
+
+/* ── PAGE D'ACCUEIL FLAGSHIP v10.0 (v13.6) ──────────────────────────────── */
+.home-hero-banner {
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    padding: 32px 30px;
+    margin-bottom: 22px;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(14, 17, 24, 0.92));
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.home-hero-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0.22;
+    filter: blur(4px) saturate(1.2);
+    pointer-events: none;
+}
+.home-hero-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 22px;
+}
+.home-bento-9 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+@media (max-width: 980px) { .home-bento-9 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 620px) { .home-bento-9 { grid-template-columns: 1fr; } }
+.home-mod-card {
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 18px 19px;
+    border-radius: 15px;
+    background: rgba(15, 20, 32, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-top: 2.5px solid var(--hm-col, #38BDF8);
+    transition: all 0.18s ease;
+    cursor: pointer;
+}
+.home-mod-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(56, 189, 248, 0.42);
+    border-top-color: var(--hm-col, #38BDF8);
+    background: rgba(20, 27, 44, 0.94);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.44);
+}
+.home-steps-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 28px;
+}
+@media (max-width: 780px) { .home-steps-3 { grid-template-columns: 1fr; } }
+.home-step-card {
+    background: rgba(15, 20, 32, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 14px;
+    padding: 18px;
+}
+.home-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #38BDF8;
+    font-weight: 900;
+    font-size: 0.78rem;
+    margin-bottom: 10px;
+}

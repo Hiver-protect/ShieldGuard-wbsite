@@ -311,84 +311,118 @@
         const inviteUrl = s.inviteUrl || CFG.DEFAULT_INVITE_URL;
 
         const features = [
-            { tag: 'SECURITY', icon: '🛡️', title: isEn ? 'Anti-Raid, Anti-Nuke & Quarantine' : 'Anti-Raid, Anti-Nuke & Quarantaine', desc: isEn ? '24/7 real-time defense, automatic role-saving quarantine, ServerGuard channel/role rollback and Honeypot trap.' : 'Défense 24/7 en direct, quarantaine avec sauvegarde des rôles, rollback ServerGuard salons/rôles et piège Honeypot.' },
-            { tag: 'TICKETS PRO', icon: '🎫', title: isEn ? 'Tickets Pro Studio V3 & Simulator' : 'Tickets Pro Studio V3 & Simulateur', desc: isEn ? '6 visual themes, live interactive Discord simulator, up to 10 custom categories, Dropdown or Colored Buttons & transcripts.' : '6 thèmes visuels pro, simulateur Discord interactif, 10 catégories custom, Menu ou Boutons colorés et archives.' },
-            { tag: 'ECONOMY & XP', icon: '💰', title: isEn ? 'Economy, Role Shop & PNG Rank Card' : 'Économie, Boutique & Carte Rang PNG', desc: isEn ? 'Custom currency, Daily streaks, Role Shop, Voice XP per minute, AFK Voice exclusion & 10-style HD Rank Cards.' : 'Devise custom, Daily, Boutique de Rôles, XP Vocal/min, Salon AFK exclu & Cartes Rang PNG HD 10 styles.' },
-            { tag: 'MUSIC HD', icon: '🎵', title: isEn ? 'YouTube/Spotify HD, 15 Master Playlists & Radios' : 'Studio Musique HD, 15 Playlists & Radios', desc: isEn ? '15 verified playlists (300 real hits), full Spotify/YouTube playlist import, Top 10 live radios, 48kHz 1.0x real-time audio.' : '15 playlists vérifiées (300 vrais hits), import complet playlists Spotify/YouTube, Top 10 radios live, son HD 48kHz 1.0x.' },
-            { tag: 'VOICE & LOGS', icon: '🔊', title: isEn ? 'Private TempVoice & 6-Flow Logs' : 'Vocaux Privés & Logs 6 Flux Live', desc: isEn ? 'Join-to-Create private voice rooms with 10 controls + 6 dedicated audit log streams, live console & Invite Tracker.' : 'Salons vocaux privés auto 10 boutons + 6 flux de logs dédiés, console d\'audit live et suivi d\'invitations.' },
-            { tag: 'ALL-IN-ONE', icon: '⚡', title: isEn ? 'Virtual Discord Client & 1-Click Setup' : 'Client Discord Virtuel & Setup 1-Clic', desc: isEn ? 'Read & send real Discord messages live, deploy /stats counters & /rolepanel buttons, backup & restore in 1 click.' : 'Messages Discord réels en direct, compteurs /stats, panneaux /rolepanel, backups et Setup Complet en 1 clic.' }
+            { tab: 'security', col: '#EF4444', tag: 'SECURITY', icon: '🛡️', title: isEn ? 'Anti-Raid, Anti-Nuke & Anti-Alt Pro' : 'Anti-Raid, Anti-Nuke & Anti-Alt Pro', desc: isEn ? '24/7 defense, Ban Evasion 0-100 scoring, Anti-Scam Crypto/Nitro, Quarantine & instant ServerGuard rollback.' : 'Défense 24/7, score Anti-Alt 0-100, Anti-Scam Crypto/Nitro, Quarantaine & rollback ServerGuard instantané.' },
+            { tab: 'tickets', col: '#F59E0B', tag: 'COMPONENTS V2', icon: '🎫', title: isEn ? 'Tickets Pro Studio (6 V2 Templates)' : 'Tickets Pro Studio (6 Modèles V2)', desc: isEn ? '6 distinct Discord Components V2 templates, 10 themes, live simulator, anti-spam lock & transcripts.' : '6 modèles Discord Components V2 distincts, 10 thèmes, simulateur interactif, anti-spam & archives.' },
+            { tab: 'music', col: '#38BDF8', tag: 'AUDIO 48KHZ', icon: '🎵', title: isEn ? 'HD Music Studio, 15 Playlists & Radios' : 'Studio Musique HD 48kHz & Radios', desc: isEn ? '15 Master Playlists (300 hits), Spotify/YouTube import, Top 10 live radios & pure 48kHz 24/7 audio.' : '15 Playlists Master (300 hits), import Spotify/YouTube, Top 10 radios live & audio pur 48kHz 24/7.' },
+            { tab: 'economy', col: '#10B981', tag: 'ECONOMY & XP', icon: '💰', title: isEn ? 'Economy, Role Shop & 10-Style Rank Card' : 'Économie, Boutique & Carte Rang PNG', desc: isEn ? 'Custom currency, Role Shop, Voice XP, Booster bonus, AFK exclusion & 10 HD 1024×340 Rank Card styles.' : 'Devise custom, Boutique Rôles, XP Vocal, bonus Boosters, exclusion AFK & 10 styles de Cartes PNG HD.' },
+            { tab: 'announce', col: '#A855F7', tag: 'V2 STUDIO', icon: '📢', title: isEn ? 'V2 Announcements, 6-Choice Polls & Giveaways' : 'Annonces V2, Sondages & Giveaways', desc: isEn ? '6 templates, Markdown bar, link buttons, 6-choice interactive polls & Booster ×2 weighted giveaways.' : '6 modèles 1-clic, barre Markdown, boutons liens, sondages 6 choix interactifs & giveaways Booster ×2.' },
+            { tab: 'members', col: '#F97316', tag: 'LIVE MOD', icon: '👥', title: isEn ? 'Live Mod Center, Bulk Purge & Staff DMs' : 'Modération Live, Purge Alts & MP Staff', desc: isEn ? 'Multi-select raid purge, Suspect Alt filter, custom mutes, member inspector & /nuke channel console.' : 'Purge multi-sélection anti-raid, filtre Alts suspects, mutes précis, inspecteur & console /nuke.' },
+            { tab: 'voicelogs', col: '#0EA5E9', tag: 'VOICE & LOGS', icon: '🔊', title: isEn ? 'Private TempVoice & 6-Flow Audit Logs' : 'Vocaux Privés & Logs 6 Flux Live', desc: isEn ? 'Join-to-Create private voice rooms (10 buttons) + 6 dedicated log channels & InviteLogger Pro.' : 'Salons vocaux privés auto (10 boutons) + 6 salons de logs dédiés & InviteLogger Pro.' },
+            { tab: 'virtual', col: '#6366F1', tag: 'LIVE DISCORD', icon: '🖥️', title: isEn ? 'Virtual Discord Client & 1-Click Setup' : 'Aperçu Virtuel Discord & Setup 1-Clic', desc: isEn ? 'Read & send real Discord messages live, search channels, manage roles & run full /setup in 1 click.' : 'Messages Discord réels en direct, recherche de salons, gestion des rôles & /setup complet en 1 clic.' },
+            { tab: 'analytics', col: '#14B8A6', tag: 'MYSQL & SLA', icon: '📊', title: isEn ? 'Health Audit & Hybrid MySQL Persistence' : 'Analytique Santé & Persistance MySQL', desc: isEn ? 'Live 0-100% server health gauge, 12-system readiness matrix & automatic MySQL cloud sync.' : 'Jauge santé serveur 0-100 %, matrice 12 systèmes & synchronisation automatique MySQL.' }
         ];
 
         const srvCount = (s.connected && typeof s.servers === 'number') ? s.servers.toLocaleString() : '—';
         const memCount = (s.connected && typeof s.members === 'number') ? s.members.toLocaleString() : '—';
-        const cmdCount = Number(s.commands || 52);
+        const cmdCount = Number(s.commands || 54);
         const pingVal = (s.connected && typeof s.ping === 'number') ? `${s.ping} ms` : '—';
+        const heroBannerBg = s.botBanner ? `background-image:url('${esc(s.botBanner)}')` : '';
 
         $('app-root').innerHTML = `
-            <div class="fade-up" style="max-width:1160px;margin:0 auto">
-                <div class="card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;margin-bottom:22px;padding:24px 28px">
-                    <div style="display:flex;align-items:center;gap:16px;min-width:0">
-                        <img src="assets/logo.png" alt="ShieldGuard" style="width:52px;height:52px;border-radius:14px;flex-shrink:0">
-                        <div>
-                            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
-                                <span style="font-weight:800;font-size:1.35rem;color:#fff">ShieldGuard</span>
-                                <span class="badge badge-info">v10.0</span>
-                                <span class="badge ${s.connected ? 'badge-success' : 'badge-warning'}">${s.connected ? '🟢 LIVE' : '⏳ SYNC'}</span>
+            <div class="fade-up" style="max-width:1180px;margin:0 auto">
+                <!-- IMMERSIVE FLAGSHIP HERO -->
+                <div class="home-hero-banner">
+                    ${heroBannerBg ? `<div class="home-hero-bg" style="${heroBannerBg}"></div>` : ''}
+                    <div class="home-hero-inner">
+                        <div style="display:flex;align-items:center;gap:18px;min-width:0;flex:1">
+                            <img src="assets/logo.png" alt="ShieldGuard" style="width:66px;height:66px;border-radius:18px;flex-shrink:0;border:2px solid rgba(56,189,248,0.45);box-shadow:0 12px 30px rgba(56,189,248,0.28)">
+                            <div>
+                                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+                                    <span class="badge badge-info">ShieldGuard v10.0</span>
+                                    <span class="badge ${s.connected ? 'badge-success' : 'badge-warning'}">${s.connected ? `🟢 LIVE • ${pingVal}` : '⏳ SYNC'}</span>
+                                    <span class="badge badge-info">${cmdCount} ${isEn ? 'Commands' : 'Commandes'} FR/EN</span>
+                                </div>
+                                <h1 style="margin:0 0 6px;font-size:1.75rem;font-weight:900;color:#fff;line-height:1.2">${isEn ? 'All-in-One Discord Security, Studio & Real-Time Dashboard' : 'Le Bouclier & Studio Tout-en-Un pour votre Serveur Discord'}</h1>
+                                <p class="muted small" style="margin:0;max-width:620px;line-height:1.55">
+                                    ${isEn
+                                        ? 'Anti-Raid 24/7, Anti-Alt Pro, Tickets Components V2, 48kHz HD Music, Economy, Announcements V2 & 1.2s Live Web Dashboard.'
+                                        : 'Anti-Raid 24/7, Anti-Alt Pro, Tickets Components V2, Musique HD 48kHz, Économie, Annonces V2 & Dashboard Web synchronisé en 1.2s.'}
+                                </p>
                             </div>
-                            <p class="muted small" style="margin:0;max-width:600px">
-                                ${isEn
-                                    ? 'All-in-One Discord Security, Tickets Pro, Music HD & Real-Time Web Dashboard.'
-                                    : 'Sécurité Anti-Raid 24/7, Tickets Pro, Musique HD & Dashboard Web synchronisé en temps réel.'}
-                            </p>
                         </div>
-                    </div>
-                    <div style="display:flex;gap:10px;flex-wrap:wrap">
-                        <button class="btn btn-primary" id="hero-open-dash">
-                            📊 ${session ? (isEn ? 'Open Dashboard' : 'Ouvrir le Dashboard') : (isEn ? 'Manage Servers' : 'Gérer mes Serveurs')}
-                        </button>
-                        <a href="${esc(inviteUrl)}" target="_blank" rel="noopener" class="btn btn-discord" id="hero-invite-btn">
-                            ➕ ${isEn ? 'Add to Discord' : 'Inviter le Bot'}
-                        </a>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap">
+                            <button class="btn btn-primary" id="hero-open-dash">
+                                ⚡ ${session ? (isEn ? 'Open Dashboard' : 'Ouvrir le Dashboard') : (isEn ? 'Manage Servers' : 'Gérer mes Serveurs')}
+                            </button>
+                            <a href="${esc(inviteUrl)}" target="_blank" rel="noopener" class="btn btn-discord" id="hero-invite-btn">
+                                ➕ ${isEn ? 'Add to Discord' : 'Inviter le Bot'}
+                            </a>
+                            <a href="#commands" class="btn btn-secondary">
+                                📦 ${cmdCount} ${isEn ? 'Commands' : 'Commandes'}
+                            </a>
+                        </div>
                     </div>
                 </div>
 
-                <div class="kpi-row" style="margin-bottom:22px">
-                    <div class="card">
-                        <div class="metric-label">🏰 ${isEn ? 'Servers' : 'Serveurs'}</div>
+                <!-- 4 COLOR-ACCENTED KPI CARDS -->
+                <div class="kpi-row" style="margin-bottom:24px">
+                    <div class="st-kpi-card" style="--st-col:#38BDF8">
+                        <div class="metric-label">🏰 ${isEn ? 'Connected Servers' : 'Serveurs Connectés'}</div>
                         <div id="stat-servers" class="metric-value">${srvCount}</div>
                     </div>
-                    <div class="card">
-                        <div class="metric-label">👥 ${isEn ? 'Members' : 'Membres'}</div>
+                    <div class="st-kpi-card" style="--st-col:#A855F7">
+                        <div class="metric-label">👥 ${isEn ? 'Protected Members' : 'Membres Protégés'}</div>
                         <div id="stat-members" class="metric-value">${memCount}</div>
                     </div>
-                    <div class="card">
-                        <div class="metric-label">⚡ ${isEn ? 'Commands' : 'Commandes'}</div>
+                    <div class="st-kpi-card" style="--st-col:#F59E0B">
+                        <div class="metric-label">⚡ ${isEn ? 'Slash Commands' : 'Commandes Slash'}</div>
                         <div id="stat-commands" class="metric-value">${cmdCount}</div>
                     </div>
-                    <div class="card">
-                        <div class="metric-label">📡 ${isEn ? 'Latency' : 'Latence WS'}</div>
+                    <div class="st-kpi-card" style="--st-col:#10B981">
+                        <div class="metric-label">📡 ${isEn ? 'Live Latency' : 'Latence WS Live'}</div>
                         <div id="stat-ping" class="metric-value" style="color:#4ADE80">${pingVal}</div>
                     </div>
                 </div>
 
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-                    <h2 style="margin:0;font-size:1.05rem;font-weight:700;color:#fff">${isEn ? 'Core Modules & Categories' : 'Catégories & Modules'}</h2>
-                    <a href="#commands" class="muted small" style="text-decoration:none">${isEn ? 'View all commands →' : 'Voir les commandes →'}</a>
+                <!-- 9 COLOR-CODED MODULE CARDS (3x3 BALANCED GRID) -->
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+                    <h2 style="margin:0;font-size:1.1rem;font-weight:800;color:#fff">🧩 ${isEn ? '9 Complete Modules & Studios' : 'Les 9 Modules & Studios Complets'}</h2>
+                    <a href="#commands" class="muted small" style="text-decoration:none;color:#38BDF8;font-weight:700">${isEn ? 'Explore all commands →' : 'Explorer toutes les commandes →'}</a>
                 </div>
-                <div class="bento-grid">
+                <div class="home-bento-9">
                     ${features.map(f => `
-                        <a href="#profile" class="card" style="text-decoration:none;display:flex;flex-direction:column;gap:8px;padding:18px;transition:border-color 0.15s ease">
+                        <a href="#profile" class="home-mod-card" style="--hm-col:${f.col}" data-home-jump="${f.tab}">
                             <div style="display:flex;justify-content:space-between;align-items:center">
-                                <span style="font-size:1.35rem">${f.icon}</span>
-                                <span class="badge badge-info" style="font-size:0.64rem">${f.tag}</span>
+                                <span style="font-size:1.4rem">${f.icon}</span>
+                                <span class="badge badge-info" style="font-size:0.64rem;border-color:${f.col}55;color:${f.col};background:${f.col}18">${f.tag}</span>
                             </div>
-                            <h3 style="margin:0;font-size:0.95rem;color:#fff">${esc(f.title)}</h3>
-                            <p class="muted small" style="margin:0;line-height:1.5">${esc(f.desc)}</p>
+                            <h3 style="margin:0;font-size:0.96rem;font-weight:800;color:#fff">${esc(f.title)}</h3>
+                            <p class="muted small" style="margin:0;line-height:1.5;flex:1">${esc(f.desc)}</p>
+                            <div style="font-size:0.74rem;font-weight:700;color:#38BDF8;margin-top:4px">${isEn ? 'Configure →' : 'Configurer →'}</div>
                         </a>
                     `).join('')}
                 </div>
 
-                <!-- Centerpiece Interactive Virtual Discord Preview -->
+                <!-- 3-STEP QUICKSTART -->
+                <div class="home-steps-3">
+                    <div class="home-step-card">
+                        <div class="home-step-num">01</div>
+                        <div style="font-weight:800;color:#fff;margin-bottom:4px">${isEn ? 'Invite ShieldGuard' : 'Invitez ShieldGuard'}</div>
+                        <div class="muted small" style="line-height:1.5">${isEn ? 'Add the bot to your Discord server in 1 click with zero manual configuration.' : 'Ajoutez le bot sur votre serveur Discord en 1 clic, sans aucune configuration complexe.'}</div>
+                    </div>
+                    <div class="home-step-card">
+                        <div class="home-step-num">02</div>
+                        <div style="font-weight:800;color:#fff;margin-bottom:4px">${isEn ? 'Run /setup (1-Click)' : 'Lancez /setup (1 Clic)'}</div>
+                        <div class="muted small" style="line-height:1.5">${isEn ? 'Automatically deploys Anti-Raid, 6 Log channels, Quarantine & Tickets V2.' : 'Déploie automatiquement Anti-Raid, Logs 6 Flux, Quarantaine & Tickets V2.'}</div>
+                    </div>
+                    <div class="home-step-card">
+                        <div class="home-step-num">03</div>
+                        <div style="font-weight:800;color:#fff;margin-bottom:4px">${isEn ? 'Control Live (1.2s Sync)' : 'Pilotez en Direct (1.2s)'}</div>
+                        <div class="muted small" style="line-height:1.5">${isEn ? 'Customize Music, Rank Cards, Polls, Giveaways & Moderation live from this Dashboard.' : 'Pilotez Musique, Cartes Rang, Sondages, Giveaways & Modération depuis ce Dashboard.'}</div>
+                    </div>
+                </div>
+
+                                <!-- Centerpiece Interactive Virtual Discord Preview -->
                 <section class="showcase-shell fade-up" style="margin-top:36px">
                     <div class="showcase-tabs" id="showcase-tabs">
                         <div style="font-size:0.7rem;font-weight:800;color:var(--text-dim);letter-spacing:0.08em;text-transform:uppercase;padding:4px 8px 6px">
@@ -458,7 +492,7 @@
                         <div class="brand" style="margin-bottom:10px">
                             <div class="brand-logo brand-logo-img" style="width:34px;height:34px"><img src="assets/logo.png" alt="ShieldGuard"></div>
                             <span class="brand-name">ShieldGuard</span>
-                            <span class="brand-badge">v7.0</span>
+                            <span class="brand-badge">v10.0</span>
                         </div>
                         <p class="muted small" style="margin:0;line-height:1.6;max-width:300px">
                             ${isEn ? 'Next-generation Discord protection, Pro Ticketing, HD Music, Economy & Real-Time Web Dashboard.' : 'Protection Discord nouvelle génération, Tickets Pro, Musique HD, Économie & Dashboard Web Temps Réel.'}
@@ -487,7 +521,7 @@
                 </div>
                 <div class="footer-bottom">
                     <span>© ${new Date().getFullYear()} ShieldGuard Core Security. ${isEn ? 'All rights reserved.' : 'Tous droits réservés.'}</span>
-                    <span class="mono">ShieldGuard v7.0 • ${cmdCount} Commands • 24/7</span>
+                    <span class="mono">ShieldGuard v10.0 • ${cmdCount} Commands • 24/7</span>
                 </div>
             </footer>
         `;
@@ -568,7 +602,7 @@
                     <h3 style="margin:0 0 14px;font-size:1.22rem">${esc(v.title)}</h3>
                     <div class="discord-preview" style="background:#313338;border:1px solid rgba(255,255,255,0.06)">
                         <div class="discord-msg-head">
-                            <div class="discord-bot-avatar">SG</div>
+                            <img src="assets/logo.png" alt="ShieldGuard" style="width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0">
                             <div><strong>ShieldGuard</strong><span class="discord-bot-tag">APP</span></div>
                         </div>
                         <div class="discord-embed" style="border-left-color:${v.embedColor}">
@@ -621,6 +655,19 @@
             });
         });
 
+        document.querySelectorAll('[data-home-jump]').forEach(el => {
+            el.addEventListener('click', (e) => {
+                const target = el.getAttribute('data-home-jump');
+                if (!target) return;
+                e.preventDefault();
+                activeTab = target;
+                if (activeGuildId) window.location.hash = `#dashboard/${activeGuildId}`;
+                else if (session?.guilds?.length) {
+                    const first = session.guilds.find(g => g.botInGuild);
+                    window.location.hash = first ? `#dashboard/${first.id}` : '#profile';
+                } else openConnectModal();
+            });
+        });
         $('hero-open-dash')?.addEventListener('click', () => {
             if (session) window.location.hash = '#profile';
             else openConnectModal();
