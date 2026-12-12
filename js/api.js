@@ -142,12 +142,24 @@ window.ShieldGuardAPI = (() => {
         if (tok) headers.Authorization = `Bearer ${tok}`;
         if (dTok) headers['X-Discord-Token'] = dTok;
 
+        const method = String(options.method || 'GET').toUpperCase();
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), options.timeoutMs || 15000);
         try {
             const res = await fetch(`${base}${path}`, { ...options, headers, signal: ctrl.signal });
             const data = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(data.message || data.error || `HTTP ${res.status}`);
+            if (res.status >= 500 && method === 'GET' && !options._retried) {
+                clearTimeout(timer);
+                await new Promise(r => setTimeout(r, 700));
+                return apiFetch(path, { ...options, _retried: true });
+            }
+            if (!res.ok) {
+                const rawErr = String(data.message || data.error || `HTTP ${res.status}`);
+                if (rawErr === 'INTERNAL_SERVER_ERROR' || rawErr === 'INTERNAL_ERROR') {
+                    throw new Error('Le serveur redémarre ou synchronise, réessayez dans quelques secondes.');
+                }
+                throw new Error(rawErr);
+            }
             return data;
         } catch (err) {
             if (err.name === 'AbortError') throw new Error('Le serveur met trop de temps à répondre (réveil Render en cours, réessayez).');

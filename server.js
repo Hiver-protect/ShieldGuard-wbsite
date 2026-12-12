@@ -1342,10 +1342,13 @@ async function handleRequest(req, res) {
         const canManage = isLiveOwner || (sess.guilds || []).some(g => g.id === guildId && (g.owner || hasManagePerm(g.permissions || g.permissions_new)));
         if (!canManage) return sendJson(req, res, 403, { error: 'FORBIDDEN' });
 
+        const parsedBody = req.method === 'GET' ? null : await readJson(req);
         const upstream = (process.env.BOT_API_URL || 'http://2.25.123.95:25565').trim().replace(/\/+$/, '');
         if (upstream) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 7000);
             try {
-                const body = req.method === 'GET' ? undefined : JSON.stringify(await readJson(req));
+                const body = req.method === 'GET' ? undefined : JSON.stringify(parsedBody || {});
                 const upRes = await fetch(`${upstream}${pathname}`, {
                     method: req.method,
                     headers: {
@@ -1356,11 +1359,19 @@ async function handleRequest(req, res) {
                         ...(req.headers.authorization ? { Authorization: req.headers.authorization } : {}),
                         ...(req.headers['x-discord-token'] ? { 'X-Discord-Token': req.headers['x-discord-token'] } : {})
                     },
-                    body
+                    body,
+                    signal: ctrl.signal
                 });
                 const upData = await upRes.json().catch(() => ({}));
-                return sendJson(req, res, upRes.status, upData);
-            } catch {}
+                if (upRes.status < 500 || !liveG) {
+                    return sendJson(req, res, upRes.status, upData);
+                }
+                console.warn(`[PROXY] Upstream ${upRes.status} sur ${pathname}, bascule sur le cache live.`);
+            } catch (err) {
+                console.warn(`[PROXY] Upstream indisponible sur ${pathname}: ${err?.name || err?.message || 'err'}`);
+            } finally {
+                clearTimeout(timer);
+            }
         }
 
         if (!liveG) return sendJson(req, res, 404, { error: 'BOT_NOT_IN_GUILD', inviteUrl: getInviteUrl(guildId) });
@@ -1371,7 +1382,7 @@ async function handleRequest(req, res) {
             return sendJson(req, res, 200, { ...ov, syncStatus: hasPending ? 'syncing' : 'synced', lastBotSyncAt: liveBotStats?.timestamp || Date.now() });
         }
 
-        const body = await readJson(req);
+        const body = parsedBody || {};
         if (section === 'actions' && ['register_license_key', 'owner_grant_plan', 'sync_user_plan', 'activate_paypal_plan'].includes(body?.action)) {
             if (!isFounderSession(sess)) return sendJson(req, res, 403, { error: 'FOUNDER_ONLY' });
         }
