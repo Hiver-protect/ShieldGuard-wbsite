@@ -5619,18 +5619,58 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                                         <span class="discord-bot-tag">APP</span>
                                         <span style="color:#949ba4;font-size:0.72rem;margin-left:6px">${isEn ? 'Today at 22:00' : 'Aujourd\'hui à 22:00'}</span>
                                     </div>
-                                    <div class="discord-embed" style="border-left-color:${esc(t.panelColor || '#ED4245')};margin-top:0">
-                                        <div class="discord-embed-author">${esc(d.guild.name.toUpperCase())} • ESPACE SUPPORT</div>
-                                        <div class="discord-embed-title">${esc(titleRendered)}</div>
-                                        <div class="discord-embed-desc" style="white-space:pre-wrap">${esc(desc)}</div>
-                                        ${t.categories.length ? `<div class="discord-embed-field">
-                                            <div class="discord-embed-field-name">📂 ${isEn ? 'Available Categories' : 'Catégories Disponibles'}</div>
-                                            <div class="discord-embed-field-val">${catsHtml}</div>
-                                        </div>` : ''}
-                                        ${t.panelBanner ? `<img class="discord-embed-banner" src="${esc(t.panelBanner)}" alt="">` : ''}
-                                        <div class="discord-embed-footer">${esc(t.panelFooter || 'ShieldGuard Tickets • Billetterie Sécurisée 24/7')}</div>
-                                    </div>
-                                    <div style="margin-top:10px">${compHtml}</div>
+                                    ${(() => {
+                                        const tpl = t.panelTemplate || (t.panelLayout === 'v2' || t.useComponentsV2 ? 'v2_dashboard' : 'classic_embed');
+                                        const col = esc(t.panelColor || '#38BDF8');
+                                        const footerTxt = esc(t.panelFooter || 'ShieldGuard Tickets v10.0 • Billetterie Sécurisée 24/7');
+                                        const bannerImg = t.panelBanner ? `<img class="discord-embed-banner" src="${esc(t.panelBanner)}" alt="" style="margin-top:10px;border-radius:10px">` : '';
+                                        if (tpl === 'classic_embed') {
+                                            return `
+                                                <div class="discord-embed" style="border-left-color:${col};margin-top:0">
+                                                    <div class="discord-embed-author">${esc(d.guild.name.toUpperCase())} • ESPACE SUPPORT</div>
+                                                    <div class="discord-embed-title">${esc(titleRendered)}</div>
+                                                    <div class="discord-embed-desc" style="white-space:pre-wrap">${esc(desc)}</div>
+                                                    ${t.categories.length ? `<div class="discord-embed-field">
+                                                        <div class="discord-embed-field-name">📂 ${isEn ? 'Available Categories' : 'Catégories Disponibles'}</div>
+                                                        <div class="discord-embed-field-val">${catsHtml}</div>
+                                                    </div>` : ''}
+                                                    ${bannerImg}
+                                                    <div class="discord-embed-footer">${footerTxt}</div>
+                                                </div>
+                                                <div style="margin-top:10px">${compHtml}</div>
+                                            `;
+                                        }
+                                        // 5 Modèles Discord Components V2 (Container unifié avec contrôles intégrés !)
+                                        let topBar = `<span style="color:#4ADE80">● Support en ligne</span> &nbsp;•&nbsp; 📂 ${t.categories.length} catégories &nbsp;•&nbsp; 🔒 Privé & Archivé`;
+                                        let bodyBlock = `<div style="margin:10px 0;font-size:0.84rem;color:#DBDEE1;white-space:pre-wrap">${esc(desc)}</div><div style="padding-top:10px;border-top:1px solid rgba(255,255,255,0.08)"><div style="font-weight:800;font-size:0.84rem;color:#fff;margin-bottom:6px">📂 Catégories Disponibles</div><div style="font-size:0.8rem;color:#B5BAC1;line-height:1.55">${catsHtml}</div></div>`;
+                                        if (tpl === 'rp_dispatch') {
+                                            topBar = `<span style="color:#4ADE80">● DISPATCH RP ACTIF</span> &nbsp;•&nbsp; ⏱️ Réponse &lt; 5 min &nbsp;•&nbsp; 🚔 ${t.categories.length} Services`;
+                                            const rpRows = t.categories.map((c, i) => `<div><code style="background:#1E1F22;padding:1px 5px;border-radius:4px;color:#38BDF8">[0${i+1}]</code> ${esc(c.emoji || '🎫')} <strong style="color:#fff">${esc(c.label)}</strong> — <span style="color:#949BA4">${esc(c.description || 'Service RP')}</span></div>`).join('');
+                                            bodyBlock = `<div style="margin:8px 0;font-size:0.82rem;color:#DBDEE1;white-space:pre-wrap">${esc(desc)}</div><div style="padding-top:8px;border-top:1px solid rgba(255,255,255,0.08)"><div style="font-weight:800;font-size:0.82rem;color:#fff;margin-bottom:6px">📋 Services & Départements</div><div style="display:flex;flex-direction:column;gap:5px;font-size:0.79rem">${rpRows}</div><div style="margin-top:8px;padding:7px 10px;border-radius:6px;background:rgba(245,158,11,0.1);border-left:3px solid #F59E0B;font-size:0.75rem;color:#FDE68A">⚠️ Protocole RP : Préparez votre ID, vos clips/preuves et respectez le règlement.</div></div>`;
+                                        } else if (tpl === 'shop_store') {
+                                            topBar = `<span style="color:#4ADE80">✅ Livraison Rapide</span> &nbsp;•&nbsp; 🔒 Paiement Vérifié &nbsp;•&nbsp; 🛡️ Garantie Staff`;
+                                            const shopRows = t.categories.map(c => `<div style="padding:6px 9px;border-radius:7px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06)">✦ ${esc(c.emoji || '💎')} <strong style="color:#fff">${esc(c.label)}</strong><div style="font-size:0.74rem;color:#949BA4">${esc(c.description || 'Service Boutique VIP')}</div></div>`).join('');
+                                            bodyBlock = `<div style="margin:8px 0;font-size:0.82rem;color:#DBDEE1;white-space:pre-wrap">${esc(desc)}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">${shopRows}</div>`;
+                                        } else if (tpl === 'esport_arena') {
+                                            topBar = `⚔️ <strong style="color:#C084FC">ARENA HUB</strong> &nbsp;•&nbsp; 🎯 Staff Gaming En Ligne &nbsp;•&nbsp; ⚡ Express`;
+                                            const espRows = t.categories.map(c => `<div>▸ ${esc(c.emoji || '🎮')} <strong style="color:#fff">${esc(c.label.toUpperCase())}</strong> <span style="color:#949BA4">— ${esc(c.description || '')}</span></div>`).join('');
+                                            bodyBlock = `<div style="margin:8px 0;font-size:0.82rem;color:#DBDEE1;white-space:pre-wrap">${esc(desc)}</div><div style="padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);font-size:0.79rem;line-height:1.6">${espRows}</div>`;
+                                        } else if (tpl === 'minimal_pro') {
+                                            topBar = '';
+                                            const pills = t.categories.map(c => `<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,0.06);font-size:0.75rem;color:#E2E8F0">${esc(c.emoji || '🎫')} ${esc(c.label)}</span>`).join(' ');
+                                            bodyBlock = `<div style="margin:6px 0 10px;font-size:0.83rem;color:#CBD5E1;white-space:pre-wrap">${esc(desc)}</div><div style="display:flex;flex-wrap:wrap;gap:6px">${pills}</div>`;
+                                        }
+                                        return `
+                                            <div style="background:#23252A;border:1px solid rgba(255,255,255,0.08);border-left:4px solid ${col};border-radius:10px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,0.32)">
+                                                <div style="font-size:1.05rem;font-weight:800;color:#fff;margin-bottom:4px">${esc(titleRendered)}</div>
+                                                ${topBar ? `<div style="font-size:0.74rem;color:#949BA4;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.07)">${topBar}</div>` : ''}
+                                                ${bodyBlock}
+                                                ${bannerImg}
+                                                <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.07)">${compHtml}</div>
+                                                <div style="margin-top:8px;font-size:0.68rem;color:#80848E">🛡️ ${footerTxt} • Components V2</div>
+                                            </div>
+                                        `;
+                                    })()}
                                 </div>
                             </div>
                         </div>
@@ -5661,16 +5701,16 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             };
 
             const TK_THEMES = {
-                crimson:  { name: 'Crimson Pro',  sub: 'Menu • Rouge',   grad: 'linear-gradient(90deg,#ED4245,#FF7B7E)', color: '#ED4245', title: '🎫 Centre de Support • {server}', desc: 'Besoin d\'aide ? Sélectionnez une catégorie ci-dessous pour ouvrir un ticket privé avec {support}.', style: 'menu' },
-                neon:     { name: 'Discord Neon', sub: 'Boutons • Bleu', grad: 'linear-gradient(90deg,#5865F2,#8EA1FF)', color: '#5865F2', title: '⚡ Support & Assistance • {server}', desc: 'Notre équipe {support} vous répond rapidement en privé. Choisissez votre motif ci-dessous !', style: 'buttons' },
-                clean:    { name: 'Emerald Clean',sub: 'Menu • Vert',    grad: 'linear-gradient(90deg,#2ECC71,#6EE7B7)', color: '#2ECC71', title: '💬 Ouvrir un Ticket • {server}', desc: 'Cliquez ci-dessous pour contacter {support}. Merci de décrire votre demande clairement.', style: 'menu' },
-                vip:      { name: 'Gold VIP',     sub: 'Boutons • Or',   grad: 'linear-gradient(90deg,#F59E0B,#FDE047)', color: '#F59E0B', title: '👑 Support VIP & Partenariats • {server}', desc: 'Assistance prioritaire avec {support}. Sélectionnez votre catégorie pour démarrer.', style: 'buttons' },
-                cyber:    { name: 'Cyber Cyan',   sub: 'Menu • Cyan',    grad: 'linear-gradient(90deg,#06B6D4,#3B82F6)', color: '#06B6D4', title: '🛰️ Desk Support 24/7 • {server}', desc: 'Ouvrez un salon privé sécurisé avec {support}. Temps de réponse optimisé.', style: 'menu' },
-                obsidian: { name: 'Obsidian Pro', sub: 'Boutons • Noir', grad: 'linear-gradient(90deg,#64748B,#CBD5E1)', color: '#94A3B8', title: '🛡️ Assistance Privée • {server}', desc: 'Sélectionnez le service concerné pour être mis en relation avec {support}.', style: 'buttons' },
-                gaming:   { name: 'Gaming Arena', sub: 'Boutons • Violet', grad: 'linear-gradient(90deg,#7C3AED,#EC4899)', color: '#7C3AED', title: '🎮 Support Gaming & Tournois • {server}', desc: 'Un souci en partie ou recrutement ? Contactez {support} ci-dessous.', style: 'buttons' },
-                rp:       { name: 'FiveM / RP',   sub: 'Menu • Indigo',    grad: 'linear-gradient(90deg,#4F46E5,#06B6D4)', color: '#4F46E5', title: '🚓 Desk RP & Whitelist • {server}', desc: 'Remboursement, dossier RP ou plainte ? Ouvrez un ticket avec {support}.', style: 'menu' },
-                shop:     { name: 'Boutique VIP', sub: 'Boutons • Vert',   grad: 'linear-gradient(90deg,#10B981,#3B82F6)', color: '#10B981', title: '🛒 Support Commandes & Boutique • {server}', desc: 'Problème de livraison ou paiement ? Notre équipe {support} vous aide.', style: 'buttons' },
-                anime:    { name: 'Sakura Rose',  sub: 'Menu • Rose',      grad: 'linear-gradient(90deg,#F43F5E,#FB7185)', color: '#F43F5E', title: '🌸 Espace Communauté • {server}', desc: 'Besoin d\'aide ou partenariat ? Choisissez une catégorie avec {support}.', style: 'menu' }
+                cyber:    { name: 'Dashboard V2 Pro', sub: 'Container V2 • Cyan',      grad: 'linear-gradient(90deg,#38BDF8,#2563EB)', color: '#38BDF8', title: '🛰️ Centre de Support • {server}', desc: 'Ouvrez un salon privé sécurisé avec {support}. Temps de réponse optimisé 24/7.', style: 'menu', template: 'v2_dashboard' },
+                rp:       { name: 'FiveM / RP Dispatch', sub: 'Dispatch V2 • Indigo',  grad: 'linear-gradient(90deg,#4F46E5,#06B6D4)', color: '#4F46E5', title: 'Central RP & Douanes • {server}', desc: 'Remboursement, dossier RP, staff ou plainte ? Choisissez votre département ci-dessous.', style: 'menu', template: 'rp_dispatch' },
+                shop:     { name: 'Boutique & VIP',   sub: 'Storefront V2 • Émeraude', grad: 'linear-gradient(90deg,#10B981,#38BDF8)', color: '#10B981', title: 'Espace Boutique & VIP • {server}', desc: 'Commande, livraison, grade VIP ou paiement ? Notre équipe {support} vous assiste.', style: 'buttons', template: 'shop_store' },
+                gaming:   { name: 'Esport Arena',     sub: 'Arena V2 • Violet',        grad: 'linear-gradient(90deg,#8B5CF6,#EC4899)', color: '#8B5CF6', title: 'Arena Support Hub • {server}', desc: 'Tournoi, recrutement roster ou partenariat ? Sélectionnez votre catégorie.', style: 'buttons', template: 'esport_arena' },
+                obsidian: { name: 'Minimaliste Pro',  sub: 'Épuré V2 • Slate',         grad: 'linear-gradient(90deg,#64748B,#E2E8F0)', color: '#94A3B8', title: '🛡️ Assistance • {server}', desc: 'Sélectionnez simplement votre besoin pour contacter {support} en privé.', style: 'buttons', template: 'minimal_pro' },
+                clean:    { name: 'Emerald Status',   sub: 'Container V2 • Vert',      grad: 'linear-gradient(90deg,#22C55E,#6EE7B7)', color: '#22C55E', title: '💬 Support en Direct • {server}', desc: 'Notre équipe {support} est disponible. Choisissez votre catégorie ci-dessous.', style: 'menu', template: 'v2_dashboard' },
+                vip:      { name: 'Gold Prestige',    sub: 'Storefront V2 • Or',       grad: 'linear-gradient(90deg,#F59E0B,#FDE047)', color: '#F59E0B', title: 'Conciergerie VIP • {server}', desc: 'Assistance prioritaire et partenariats avec {support}.', style: 'buttons', template: 'shop_store' },
+                neon:     { name: 'Discord Neon',     sub: 'Arena V2 • Blurple',       grad: 'linear-gradient(90deg,#5865F2,#8EA1FF)', color: '#5865F2', title: 'Support Communauté • {server}', desc: 'Besoin d\'aide rapide ? Contactez {support} en 1 clic ci-dessous !', style: 'buttons', template: 'esport_arena' },
+                crimson:  { name: 'Crimson Classic',  sub: 'Embed Classique • Rouge',  grad: 'linear-gradient(90deg,#ED4245,#FF7B7E)', color: '#ED4245', title: '🎫 Centre de Support • {server}', desc: 'Sélectionnez une catégorie ci-dessous pour ouvrir un ticket privé avec {support}.', style: 'menu', template: 'classic_embed' },
+                anime:    { name: 'Sakura Minimal',   sub: 'Épuré V2 • Rose',          grad: 'linear-gradient(90deg,#F43F5E,#FB7185)', color: '#F43F5E', title: '🌸 Espace Communauté • {server}', desc: 'Besoin d\'aide ou partenariat ? Choisissez une catégorie avec {support}.', style: 'menu', template: 'minimal_pro' }
             };
 
             const paintTicketsTab = () => {
@@ -5700,16 +5740,19 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             <!-- SUB-TAB: DESIGN & THEMES -->
                             <div style="${tkSubTab === 'design' ? '' : 'display:none'}">
                                 <div class="form-group">
-                                    <label class="form-label">🚀 ${isEn ? 'Discord Panel Style' : 'Style de Rendu Discord'}</label>
-                                    <div class="tk-mode-cards">
-                                        <button type="button" class="tk-mode-card ${(t.panelLayout === 'v2' || t.useComponentsV2) ? 'active' : ''}" data-tk-layout="v2">
-                                            <div style="font-weight:800;font-size:0.86rem">✨ Components V2 Pro</div>
-                                            <div class="muted small" style="margin-top:2px">${isEn ? 'Modern Discord Container, accent bar & integrated controls' : 'Container moderne (comme le panel Statut) + boutons intégrés'}</div>
-                                        </button>
-                                        <button type="button" class="tk-mode-card ${!(t.panelLayout === 'v2' || t.useComponentsV2) ? 'active' : ''}" data-tk-layout="classic">
-                                            <div style="font-weight:800;font-size:0.86rem">📄 Embed Classique</div>
-                                            <div class="muted small" style="margin-top:2px">${isEn ? 'Traditional Discord embed layout' : 'Embed Discord traditionnel standard'}</div>
-                                        </button>
+                                    <label class="form-label">🧩 ${isEn ? '6 Distinct Panel Templates' : '6 Modèles Visuels Distincts (Structure Discord)'}</label>
+                                    <div class="wstyle-grid">
+                                        ${[
+                                            ['v2_dashboard', '✨', 'Dashboard V2'],
+                                            ['rp_dispatch',  '🚔', 'FiveM / RP'],
+                                            ['shop_store',   '💎', 'Boutique VIP'],
+                                            ['esport_arena', '🎮', 'Esport Arena'],
+                                            ['minimal_pro',  '🧊', 'Minimaliste'],
+                                            ['classic_embed','📄', 'Embed Classic']
+                                        ].map(([id, ico, lbl]) => {
+                                            const curTpl = t.panelTemplate || (t.panelLayout === 'v2' || t.useComponentsV2 ? 'v2_dashboard' : 'classic_embed');
+                                            return `<button type="button" class="wstyle-btn ${curTpl === id ? 'active' : ''}" data-tk-template="${id}">${ico} ${lbl}</button>`;
+                                        }).join('')}
                                     </div>
                                 </div>
 
@@ -5885,14 +5928,14 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     });
                 });
 
-                body.querySelectorAll('[data-tk-layout]').forEach(btn => {
+                body.querySelectorAll('[data-tk-template]').forEach(btn => {
                     btn.addEventListener('click', () => {
-                        const layout = btn.getAttribute('data-tk-layout');
-                        t.panelLayout = layout;
-                        t.useComponentsV2 = layout === 'v2';
-                        body.querySelectorAll('[data-tk-layout]').forEach(b => b.classList.toggle('active', b === btn));
+                        const tpl = btn.getAttribute('data-tk-template');
+                        t.panelTemplate = tpl;
+                        t.panelLayout = tpl === 'classic_embed' ? 'classic' : 'v2';
+                        t.useComponentsV2 = tpl !== 'classic_embed';
+                        body.querySelectorAll('[data-tk-template]').forEach(b => b.classList.toggle('active', b === btn));
                         syncDraft();
-                        toast(layout === 'v2' ? '✨ Style Discord Components V2 Pro activé ! Cliquez Synchroniser sur Discord.' : '📄 Style Embed Classique sélectionné.');
                     });
                 });
 
@@ -5925,8 +5968,14 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         if ($('tk-desc')) $('tk-desc').value = p.desc;
                         if ($('tk-style')) $('tk-style').value = p.style;
                         t.panelStyle = p.style;
+                        if (p.template) {
+                            t.panelTemplate = p.template;
+                            t.panelLayout = p.template === 'classic_embed' ? 'classic' : 'v2';
+                            t.useComponentsV2 = p.template !== 'classic_embed';
+                            body.querySelectorAll('[data-tk-template]').forEach(b => b.classList.toggle('active', b.getAttribute('data-tk-template') === p.template));
+                        }
                         syncDraft();
-                        toast(`✨ Thème "${p.name}" appliqué !`);
+                        toast(`✨ Modèle "${p.name}" appliqué !`);
                     });
                 });
 
