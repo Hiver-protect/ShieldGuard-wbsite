@@ -8457,3 +8457,66 @@ body.has-sg-banner .sg-auth-split {
     gap: 8px;
     margin: 12px 0;
 }
+
+/* ── PAGE PREMIUM & VIP LUXURY POLISH (v13.2) ───────────────────────────── */
+.prem-hero {
+    padding-top: 26px !important;
+}
+.prem-card {
+    display: flex !important;
+    flex-direction: column !important;
+    position: relative;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.prem-card:hover {
+    transform: translateY(-4px);
+}
+.prem-card .prem-perks {
+    flex: 1;
+}
+.prem-card.is-premium {
+    border-color: rgba(56, 189, 248, 0.55) !important;
+    box-shadow: 0 20px 52px rgba(56, 189, 248, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+.prem-card.is-vip {
+    border-color: rgba(245, 196, 67, 0.58) !important;
+    box-shadow: 0 20px 52px rgba(245, 196, 67, 0.12), inset 0 1px 0 rgba(253, 224, 71, 0.18) !important;
+}
+.prem-pop-ribbon {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, #0284C7, #38BDF8);
+    color: #fff;
+    font-size: 0.66rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    padding: 3px 12px;
+    border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(56, 189, 248, 0.45);
+    white-space: nowrap;
+}
+.btn-vip-gold {
+    background: linear-gradient(135deg, #F59E0B, #FDE047) !important;
+    color: #090D16 !important;
+    font-weight: 900 !important;
+    border: none !important;
+    box-shadow: 0 10px 26px rgba(245, 196, 67, 0.32) !important;
+}
+.btn-vip-gold:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+}
+.prem-redeem-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 18px;
+    margin: 0 auto 24px;
+    border-radius: 14px;
+    background: rgba(15, 20, 32, 0.8);
+    border: 1px solid rgba(56, 189, 248, 0.24);
+}

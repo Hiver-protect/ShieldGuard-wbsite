@@ -8949,6 +8949,21 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         </div>
                     </section>
 
+                    <!-- ACCOUNT STATUS & INLINE LICENSE KEY REDEEM -->
+                    <div class="prem-redeem-bar">
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                            ${session?.user ? `<img src="${esc(session.user.avatar)}" alt="" style="width:32px;height:32px;border-radius:50%;border:2px solid #38BDF8">` : '<span style="font-size:1.3rem">👑</span>'}
+                            <div>
+                                <div style="font-weight:800;font-size:0.86rem;color:#fff">${session?.user ? esc(session.user.globalName || session.user.username) : (isEn ? 'Account-Linked Subscription' : 'Abonnement lié à votre Compte Discord')}</div>
+                                <div class="muted small">${isEn ? '1 subscription automatically unlocks all your Discord servers.' : '1 seul abonnement débloque automatiquement tous vos serveurs Discord.'}</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                            <input type="text" id="prem-page-key" class="input mono" style="width:220px;padding:7px 10px;font-size:0.78rem" placeholder="SG-PREM-... / SG-VIP-...">
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-prem-page-redeem">🔑 ${isEn ? 'Activate Key' : 'Activer Clé'}</button>
+                        </div>
+                    </div>
+
                     <!-- 3 ARCHITECTURAL PRICING CARDS -->
                     <section class="prem-grid">
                         <!-- FREE -->
@@ -8975,6 +8990,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
 
                         <!-- PREMIUM -->
                         <div class="prem-card is-premium">
+                            <div class="prem-pop-ribbon">⭐ ${isEn ? 'MOST POPULAR' : 'LE PLUS POPULAIRE'}</div>
                             <div class="prem-tier-head">
                                 <strong style="font-size:1.08rem">⚡ Premium</strong>
                                 <span class="badge badge-success">🔥 -25% (3 MOIS)</span>
@@ -9017,7 +9033,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                                 <li><span>🔗</span><span>API REST Privée & Webhooks (Tebex, FiveM, Roblox)</span></li>
                                 <li><span>🎙️</span><span>Récapitulatif Vocal Auto + Support VIP Prioritaire 24/7</span></li>
                             </ul>
-                            <button type="button" class="btn btn-secondary btn-full" data-open-paypal="vip" style="border-color:rgba(245,196,67,0.55);color:#FDE047">👑 ${isEn ? 'Pay VIP with PayPal / Card' : 'Payer VIP avec PayPal / Carte'} (${vPrice})</button>
+                            <button type="button" class="btn btn-vip-gold btn-full" data-open-paypal="vip">👑 ${isEn ? 'Unlock VIP Elite' : 'Activer VIP Elite'} (${vPrice})</button>
                         </div>
                     </section>
 
@@ -9025,7 +9041,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     <div class="section-head" style="margin-bottom:18px">
                         <div>
                             <h2 style="margin:0 0 4px">🚀 ${isEn ? '10 Exclusive Features Coming to Premium & VIP' : '10 Fonctions Exclusives Débloquées sur votre Compte Premium & VIP'}</h2>
-                            <div class="muted small">${isEn ? 'Next-generation capabilities currently in development — not included in the free tier.' : 'Des technologies avancées en cours de finalisation, réservées aux offres Premium & VIP.'}</div>
+                            <div class="muted small">${isEn ? 'Unlocked instantly across all your Discord servers the second your account is upgraded.' : 'Débloquées instantanément sur votre compte Discord dès l\'activation (sur tous vos serveurs).'}</div>
                         </div>
                     </div>
                     <section class="prem-feat-grid">
@@ -9057,7 +9073,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             </thead>
                             <tbody>
                                 ${[
-                                    [isEn ? 'Servers Included' : 'Serveurs inclus', '1', '3', '10'],
+                                    [isEn ? 'Account-Linked Servers' : 'Serveurs liés au Compte', isEn ? 'Unlimited (Base)' : 'Illimité (Base)', isEn ? '3 Premium Servers' : '3 serveurs Premium', isEn ? '10 VIP Servers' : '10 serveurs VIP'],
                                     [isEn ? 'AI Auto-Moderation (Toxicity & Scam)' : 'Auto-Modération IA (Toxicité & Arnaques)', '—', '✅', '✅'],
                                     [isEn ? 'Audio Quality & Live DSP Filters' : 'Qualité Audio & Filtres DSP (BassBoost/8D)', 'Standard', '320 kbps + DSP', '320 kbps + Prioritaire'],
                                     [isEn ? 'Custom Playlists Limit' : 'Playlists Custom par serveur', '15', 'Illimitées', 'Illimitées'],
@@ -9134,7 +9150,19 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     openPayPalCheckoutModal('premium', 'weekly', activeGuildId);
                 });
             });
-            $('btn-vip-waitlist')?.addEventListener('click', () => {
+            $('btn-prem-page-redeem')?.addEventListener('click', async () => {
+                const key = ($('prem-page-key')?.value || '').trim();
+                if (!key) return toast(isEn ? 'Enter your license key (SG-PREM-... or SG-VIP-...)' : 'Entrez votre clé de licence (SG-PREM-... ou SG-VIP-...)', 'error');
+                if (!session?.user) { openConnectModal(); return; }
+                const targetGuild = activeGuildId || session.guilds?.find(g => g.botInGuild)?.id || session.guilds?.[0]?.id;
+                if (!targetGuild) return toast(isEn ? 'Add ShieldGuard to a server first.' : 'Ajoutez ShieldGuard sur un serveur d\'abord.', 'error');
+                try {
+                    await API.saveGuildSection(targetGuild, 'actions', { action: 'premium_redeem_key', key });
+                    toast(isEn ? '🎉 License activated on your account!' : '🎉 Licence activée sur votre compte Discord !');
+                    if ($('prem-page-key')) $('prem-page-key').value = '';
+                } catch (err) { toast(err.message, 'error'); }
+            });
+                        $('btn-vip-waitlist')?.addEventListener('click', () => {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             });
         };
