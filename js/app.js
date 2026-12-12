@@ -3857,7 +3857,7 @@
             const ann = {
                 channelId: '', mentionRoleId: '', authorName: '', title: '', titleUrl: '',
                 message: '', color: '#38BDF8', thumbnail: '', image: '',
-                footerText: '', showTimestamp: true, fields: [], buttons: []
+                footerText: '', showTimestamp: true, useComponentsV2: true, fields: [], buttons: []
             };
             let annSub = window._sgAnnSub || 'embed';
             const safeMentionRoles = (r.roles || []).filter(ro => !ro.managed);
@@ -3968,7 +3968,10 @@
                                     <h3 class="card-title">📢 ${isEn ? 'Pro Embed & Announcement Studio' : 'Studio d\'Annonce & Embed Pro'}</h3>
                                     <div class="muted small">${isEn ? '1-click templates, Markdown, fields, role mentions & link buttons.' : 'Modèles 1-clic, Markdown, champs personnalisés, mentions & boutons liens.'}</div>
                                 </div>
-                                <button type="button" class="btn btn-ghost btn-sm" id="an-clear-all" title="${isEn ? 'Reset form' : 'Tout vider'}">🧹 ${isEn ? 'Clear' : 'Vider'}</button>
+                                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                                    <button type="button" class="btn btn-secondary btn-sm" id="an-save-draft" title="${isEn ? 'Save as reusable template' : 'Sauvegarder comme modèle'}">💾 ${isEn ? 'Save Draft' : 'Sauver Modèle'}</button>
+                                    <button type="button" class="btn btn-ghost btn-sm" id="an-clear-all" title="${isEn ? 'Reset form' : 'Tout vider'}">🧹 ${isEn ? 'Clear' : 'Vider'}</button>
+                                </div>
                             </div>
 
                             <!-- 6 TEMPLATES 1-CLIC -->
@@ -3982,6 +3985,16 @@
                                         </button>
                                     `).join('')}
                                 </div>
+                            </div>
+
+                            <!-- SAVED CUSTOM DRAFTS + DISCORD STYLE MODE -->
+                            <div class="rk-section-box">
+                                <div class="rk-section-head"><span>⚡ ${isEn ? 'Discord Render Style' : 'Style de Rendu Discord'}</span></div>
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+                                    <button type="button" class="pill active" id="an-mode-v2" style="justify-content:center;padding:8px">✨ Components V2 Pro</button>
+                                    <button type="button" class="pill" id="an-mode-embed" style="justify-content:center;padding:8px">📋 ${isEn ? 'Classic Embed' : 'Embed Classique'}</button>
+                                </div>
+                                <div id="an-drafts-wrap" style="display:flex;flex-wrap:wrap;gap:6px"></div>
                             </div>
 
                             <!-- TARGET CHANNEL & MENTION -->
@@ -4133,61 +4146,113 @@
                     </div>
                 </div>
 
-                <!-- SUB-TAB 2: LIVE POLL STUDIO -->
+                <!-- SUB-TAB 2: LIVE POLL STUDIO PRO -->
                 <div data-ann-pane="poll" style="${annSub === 'poll' ? '' : 'display:none'}">
                     <div class="tk-studio-grid">
                         <div class="card">
                             <div class="card-header">
                                 <div>
-                                    <h3 class="card-title">📊 ${isEn ? 'Live Discord Poll Creator' : 'Studio Sondage Live Discord'}</h3>
-                                    <div class="muted small">${isEn ? 'Auto-adds numbered voting reactions & optional auto-close timer.' : 'Ajoute automatiquement les réactions de vote et la clôture auto.'}</div>
+                                    <h3 class="card-title">📊 ${isEn ? 'Pro Interactive Poll Studio' : 'Studio Sondage Interactif Pro'}</h3>
+                                    <div class="muted small">${isEn ? '2 to 6 interactive voting buttons with live progress bars & auto-close.' : '2 à 6 boutons de vote interactifs avec barres de progression & clôture auto.'}</div>
                                 </div>
                                 <span class="badge badge-success">LIVE</span>
                             </div>
-                            <div class="two-col" style="gap:10px">
-                                <div class="form-group">
-                                    <label class="form-label">📍 ${isEn ? 'Channel' : 'Salon cible'}</label>
-                                    <select id="poll-chan" class="select">${channelOptions(r.textChannels, '')}</select>
+
+                            <div class="rk-section-box">
+                                <div class="rk-section-head"><span>📍 ${isEn ? 'Channel, Duration & Mention' : 'Salon, Durée & Mention'}</span></div>
+                                <div class="two-col" style="gap:10px;margin-bottom:8px">
+                                    <div class="form-group" style="margin:0">
+                                        <label class="form-label">${isEn ? 'Channel' : 'Salon cible'}</label>
+                                        <select id="poll-chan" class="select">${channelOptions(r.textChannels, '')}</select>
+                                    </div>
+                                    <div class="form-group" style="margin:0">
+                                        <label class="form-label">⏱️ ${isEn ? 'Auto-Close Duration' : 'Durée Automatique'}</label>
+                                        <select id="poll-mins" class="select">
+                                            <option value="0">${isEn ? '♾️ Unlimited' : '♾️ Illimité'}</option>
+                                            <option value="15">⏱️ 15 min</option>
+                                            <option value="60" selected>⏱️ 1 ${isEn ? 'hour' : 'heure'}</option>
+                                            <option value="360">⏱️ 6 ${isEn ? 'hours' : 'heures'}</option>
+                                            <option value="1440">⏱️ 24 ${isEn ? 'hours' : 'heures'}</option>
+                                            <option value="10080">⏱️ 7 ${isEn ? 'days' : 'jours'}</option>
+                                        </select>
+                                    </div>
                                 </div>
-                                <div class="form-group">
-                                    <label class="form-label">⏱️ ${isEn ? 'Auto-Close Duration' : 'Durée Automatique'}</label>
-                                    <select id="poll-mins" class="select">
-                                        <option value="0">${isEn ? '♾️ Unlimited' : '♾️ Illimité'}</option>
-                                        <option value="15">⏱️ 15 min</option>
-                                        <option value="60" selected>⏱️ 1 ${isEn ? 'hour' : 'heure'}</option>
-                                        <option value="360">⏱️ 6 ${isEn ? 'hours' : 'heures'}</option>
-                                        <option value="1440">⏱️ 24 ${isEn ? 'hours' : 'heures'}</option>
-                                        <option value="10080">⏱️ 7 ${isEn ? 'days' : 'jours'}</option>
-                                    </select>
+                                <div class="two-col" style="gap:10px">
+                                    <div class="form-group" style="margin:0">
+                                        <label class="form-label">🔔 ${isEn ? 'Mention Role (optional)' : 'Mentionner un Rôle (optionnel)'}</label>
+                                        <select id="poll-mention" class="select">
+                                            <option value="">${isEn ? '— No mention —' : '— Aucune mention —'}</option>
+                                            <option value="here">@here</option>
+                                            ${safeMentionRoles.map(ro => `<option value="${esc(ro.id)}">@${esc(ro.name)}</option>`).join('')}
+                                        </select>
+                                    </div>
+                                    <div class="form-group" style="margin:0">
+                                        <label class="form-label">🌈 ${isEn ? 'Accent Color' : 'Couleur d\'Accent'}</label>
+                                        <div class="rk-color-pill">
+                                            <input type="color" id="poll-color" value="#38BDF8">
+                                            <input type="text" id="poll-color-hex" class="rk-color-hex" maxlength="7" value="#38BDF8">
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="form-group">
-                                <label class="form-label">❓ ${isEn ? 'Question' : 'Question du sondage'}</label>
-                                <input type="text" id="poll-q" class="input" maxlength="250" placeholder="${isEn ? 'Which event should we host this weekend?' : 'Quel événement voulez-vous ce week-end ?'}">
+
+                            <div class="rk-section-box">
+                                <div class="rk-section-head"><span>❓ ${isEn ? 'Question & Choices (2 to 6)' : 'Question & Choix (2 à 6)'}</span></div>
+                                <div class="form-group" style="margin-bottom:8px">
+                                    <label class="form-label">${isEn ? 'Poll Question' : 'Question du sondage'}</label>
+                                    <input type="text" id="poll-q" class="input" maxlength="250" placeholder="${isEn ? 'Which event should we host this weekend?' : 'Quel événement voulez-vous ce week-end ?'}">
+                                </div>
+                                <div class="form-group" style="margin-bottom:10px">
+                                    <label class="form-label">📝 ${isEn ? 'Description (optional)' : 'Description (optionnel)'}</label>
+                                    <input type="text" id="poll-desc" class="input" maxlength="400" placeholder="${isEn ? 'Vote using the buttons below!' : 'Votez en cliquant sur les boutons ci-dessous !'}">
+                                </div>
+                                <div class="two-col" style="gap:8px">
+                                    <input type="text" id="poll-o1" class="input" maxlength="100" placeholder="1️⃣ ${isEn ? 'Choice 1 (required)' : 'Choix 1 (requis)'}">
+                                    <input type="text" id="poll-o2" class="input" maxlength="100" placeholder="2️⃣ ${isEn ? 'Choice 2 (required)' : 'Choix 2 (requis)'}">
+                                    <input type="text" id="poll-o3" class="input" maxlength="100" placeholder="3️⃣ ${isEn ? 'Choice 3 (optional)' : 'Choix 3 (optionnel)'}">
+                                    <input type="text" id="poll-o4" class="input" maxlength="100" placeholder="4️⃣ ${isEn ? 'Choice 4 (optional)' : 'Choix 4 (optionnel)'}">
+                                    <input type="text" id="poll-o5" class="input" maxlength="100" placeholder="5️⃣ ${isEn ? 'Choice 5 (optional)' : 'Choix 5 (optionnel)'}">
+                                    <input type="text" id="poll-o6" class="input" maxlength="100" placeholder="6️⃣ ${isEn ? 'Choice 6 (optional)' : 'Choix 6 (optionnel)'}">
+                                </div>
                             </div>
-                            <div class="two-col" style="gap:10px;margin-bottom:14px">
-                                <input type="text" id="poll-o1" class="input" maxlength="100" placeholder="1️⃣ ${isEn ? 'Choice 1 (required)' : 'Choix 1 (requis)'}">
-                                <input type="text" id="poll-o2" class="input" maxlength="100" placeholder="2️⃣ ${isEn ? 'Choice 2 (required)' : 'Choix 2 (requis)'}">
-                                <input type="text" id="poll-o3" class="input" maxlength="100" placeholder="3️⃣ ${isEn ? 'Choice 3 (optional)' : 'Choix 3 (optionnel)'}">
-                                <input type="text" id="poll-o4" class="input" maxlength="100" placeholder="4️⃣ ${isEn ? 'Choice 4 (optional)' : 'Choix 4 (optionnel)'}">
-                            </div>
-                            <button class="btn btn-primary btn-full" id="btn-poll-send">📊 ${isEn ? 'Publish Poll to Discord' : 'Publier le Sondage sur Discord'}</button>
+
+                            <button class="btn btn-primary btn-full" id="btn-poll-send">📊 ${isEn ? 'Publish Interactive Poll to Discord' : 'Publier le Sondage Interactif sur Discord'}</button>
+
+                            ${(d.polls || []).length ? `
+                                <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border)">
+                                    <div style="font-weight:700;font-size:0.86rem;margin-bottom:10px">📊 ${isEn ? 'Active & Recent Polls' : 'Sondages Actifs & Récents'} (${d.polls.length})</div>
+                                    <div class="item-list">
+                                        ${d.polls.map(pl => `
+                                            <div class="item-row">
+                                                <div>
+                                                    <strong>📊 ${esc(pl.question)}</strong>
+                                                    <span class="badge ${pl.ended ? 'badge-info' : 'badge-success'}" style="margin-left:6px;font-size:0.64rem">${pl.ended ? (isEn ? 'CLOSED' : 'CLÔTURÉ') : (isEn ? 'OPEN' : 'OUVERT')}</span>
+                                                    <div class="muted small mono">${esc(pl.id)} • 🗳️ ${Object.keys(pl.votes || {}).length} ${isEn ? 'votes' : 'votes'} • ${(pl.options || []).length} ${isEn ? 'choices' : 'choix'}</div>
+                                                </div>
+                                                ${!pl.ended ? `<button type="button" class="btn btn-danger btn-sm" data-poll-end="${esc(pl.id)}">🔒 ${isEn ? 'Close' : 'Clôturer'}</button>` : ''}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
                         </div>
 
                         <div class="card tk-preview-sticky">
-                            <div class="card-header"><h3 class="card-title">👁️ ${isEn ? 'Live Poll Preview' : 'Aperçu du Sondage'}</h3><span class="badge badge-info">LIVE</span></div>
+                            <div class="card-header"><h3 class="card-title">👁️ ${isEn ? 'Live Discord Poll Preview' : 'Aperçu Discord du Sondage'}</h3><span class="badge badge-info">1:1 LIVE</span></div>
                             <div class="rk-discord-stage">
-                                <div class="rk-discord-bar"><span id="poll-prev-ch" style="font-weight:700;color:#F2F3F5"># sondages</span></div>
+                                <div class="rk-discord-bar"><span id="poll-prev-ch" style="font-weight:700;color:#F2F3F5"># sondages</span><span style="font-size:0.7rem;color:#23A55A;font-weight:700">● INTERACTIF</span></div>
                                 <div class="rk-discord-body">
                                     <img class="rk-discord-bot-av" src="assets/logo.png" alt="ShieldGuard">
                                     <div style="flex:1;min-width:0">
-                                        <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><strong style="color:#fff;font-size:0.86rem">ShieldGuard</strong><span style="background:#5865F2;color:#fff;font-size:0.62rem;font-weight:800;padding:1px 5px;border-radius:4px">APP</span></div>
-                                        <div class="an-dc-embed" style="border-left-color:#38BDF8">
-                                            <div id="poll-prev-q" style="font-weight:800;color:#fff;font-size:0.94rem;margin-bottom:8px"></div>
-                                            <div id="poll-prev-opts" style="display:flex;flex-direction:column;gap:6px;font-size:0.82rem;color:#DBDEE1"></div>
-                                            <div id="poll-prev-foot" style="margin-top:10px;font-size:0.7rem;color:#949BA4"></div>
+                                        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><strong style="color:#fff;font-size:0.86rem">ShieldGuard</strong><span style="background:#5865F2;color:#fff;font-size:0.62rem;font-weight:800;padding:1px 5px;border-radius:4px">APP</span></div>
+                                        <div id="poll-prev-mention" class="hidden"></div>
+                                        <div class="an-dc-embed" id="poll-prev-embed" style="border-left-color:#38BDF8">
+                                            <div id="poll-prev-q" style="font-weight:800;color:#fff;font-size:0.94rem;margin-bottom:6px"></div>
+                                            <div id="poll-prev-desc" class="hidden" style="font-size:0.8rem;color:#B5BAC1;margin-bottom:8px"></div>
+                                            <div id="poll-prev-opts" style="display:flex;flex-direction:column;gap:8px;font-size:0.8rem;color:#DBDEE1"></div>
+                                            <div id="poll-prev-foot" style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);font-size:0.7rem;color:#949BA4"></div>
                                         </div>
-                                        <div id="poll-prev-reacts" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+                                        <div id="poll-prev-btns" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
                                     </div>
                                 </div>
                             </div>
@@ -4195,47 +4260,87 @@
                     </div>
                 </div>
 
-                <!-- SUB-TAB 3: LIVE GIVEAWAY STUDIO -->
+                <!-- SUB-TAB 3: LIVE GIVEAWAY STUDIO PRO -->
                 <div data-ann-pane="giveaway" style="${annSub === 'giveaway' ? '' : 'display:none'}">
                     <div class="tk-studio-grid">
                         <div class="card">
                             <div class="card-header">
                                 <div>
-                                    <h3 class="card-title">🎉 ${isEn ? 'Live Giveaway Launcher' : 'Studio Giveaway en Direct'}</h3>
-                                    <div class="muted small">${isEn ? 'Styled giveaway embed with automatic winner draw & role requirement.' : 'Embed giveaway stylé avec tirage auto et condition de rôle.'}</div>
+                                    <h3 class="card-title">🎉 ${isEn ? 'Pro Giveaway Launcher' : 'Studio Giveaway Pro en Direct'}</h3>
+                                    <div class="muted small">${isEn ? 'Interactive join button, Booster ×2 luck bonus, banner & auto-draw.' : 'Bouton Participer interactif, bonus Boosters ×2, bannière & tirage auto.'}</div>
                                 </div>
                                 <span class="badge badge-success">LIVE</span>
                             </div>
-                            <div class="two-col" style="gap:10px">
-                                <div class="form-group">
-                                    <label class="form-label">📍 ${isEn ? 'Channel' : 'Salon cible'}</label>
-                                    <select id="gw-chan" class="select">${channelOptions(r.textChannels, '')}</select>
-                                </div>
-                                <div class="form-group">
-                                    <label class="form-label">🎁 ${isEn ? 'Prize' : 'Récompense'}</label>
-                                    <input type="text" id="gw-prize" class="input" maxlength="180" placeholder="${isEn ? 'Discord Nitro 1 Month' : 'Discord Nitro 1 Mois'}">
-                                </div>
-                            </div>
-                            <div class="two-col" style="gap:10px">
-                                <div class="form-group">
-                                    <label class="form-label">⏰ ${isEn ? 'Duration (minutes)' : 'Durée (minutes)'}</label>
-                                    <input type="number" id="gw-mins" class="input" min="1" max="10080" value="60">
-                                    <div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap">
-                                        ${[[15,'15m'],[60,'1h'],[720,'12h'],[1440,'24h'],[10080,'7j']].map(([m,lbl]) => `<button type="button" class="pill" data-gw-preset="${m}" style="padding:3px 8px;font-size:0.72rem">${lbl}</button>`).join('')}
+
+                            <div class="rk-section-box">
+                                <div class="rk-section-head"><span>🎁 ${isEn ? 'Prize & Channel' : 'Récompense & Salon'}</span></div>
+                                <div class="two-col" style="gap:10px;margin-bottom:8px">
+                                    <div class="form-group" style="margin:0">
+                                        <label class="form-label">📍 ${isEn ? 'Channel' : 'Salon cible'}</label>
+                                        <select id="gw-chan" class="select">${channelOptions(r.textChannels, '')}</select>
+                                    </div>
+                                    <div class="form-group" style="margin:0">
+                                        <label class="form-label">🎁 ${isEn ? 'Prize' : 'Récompense'}</label>
+                                        <input type="text" id="gw-prize" class="input" maxlength="180" placeholder="${isEn ? 'Discord Nitro 1 Month' : 'Discord Nitro 1 Mois'}">
                                     </div>
                                 </div>
-                                <div class="form-group">
-                                    <label class="form-label">🏆 ${isEn ? 'Winners' : 'Nombre de gagnants'}</label>
-                                    <input type="number" id="gw-win" class="input" min="1" max="10" value="1">
+                                <div class="form-group" style="margin:0">
+                                    <label class="form-label">📝 ${isEn ? 'Description / Conditions (optional)' : 'Description / Conditions (optionnel)'}</label>
+                                    <input type="text" id="gw-desc" class="input" maxlength="400" placeholder="${isEn ? 'Good luck everyone! Winner announced automatically.' : 'Bonne chance à tous ! Gagnant tiré automatiquement.'}">
                                 </div>
                             </div>
-                            <div class="form-group">
-                                <label class="form-label">🎭 ${isEn ? 'Required Role to Enter (optional)' : 'Rôle Requis pour Participer (optionnel)'}</label>
-                                <select id="gw-role" class="select">
-                                    <option value="">${isEn ? '— Open to everyone —' : '— Ouvert à tous les membres —'}</option>
-                                    ${safeMentionRoles.map(ro => `<option value="${esc(ro.id)}">@${esc(ro.name)}</option>`).join('')}
-                                </select>
+
+                            <div class="rk-section-box">
+                                <div class="rk-section-head"><span>⏰ ${isEn ? 'Duration, Winners & Rules' : 'Durée, Gagnants & Conditions'}</span></div>
+                                <div class="two-col" style="gap:10px;margin-bottom:10px">
+                                    <div class="form-group" style="margin:0">
+                                        <label class="form-label">⏰ ${isEn ? 'Duration (minutes)' : 'Durée (minutes)'}</label>
+                                        <input type="number" id="gw-mins" class="input" min="1" max="10080" value="60">
+                                        <div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap">
+                                            ${[[15,'15m'],[60,'1h'],[720,'12h'],[1440,'24h'],[10080,'7j']].map(([m,lbl]) => `<button type="button" class="pill" data-gw-preset="${m}" style="padding:3px 8px;font-size:0.72rem">${lbl}</button>`).join('')}
+                                        </div>
+                                    </div>
+                                    <div class="form-group" style="margin:0">
+                                        <label class="form-label">🏆 ${isEn ? 'Winners' : 'Nombre de gagnants'}</label>
+                                        <input type="number" id="gw-win" class="input" min="1" max="10" value="1">
+                                    </div>
+                                </div>
+                                <div class="two-col" style="gap:10px;margin-bottom:10px">
+                                    <div class="form-group" style="margin:0">
+                                        <label class="form-label">🎭 ${isEn ? 'Required Role (optional)' : 'Rôle Requis (optionnel)'}</label>
+                                        <select id="gw-role" class="select">
+                                            <option value="">${isEn ? '— Open to everyone —' : '— Ouvert à tous —'}</option>
+                                            ${safeMentionRoles.map(ro => `<option value="${esc(ro.id)}">@${esc(ro.name)}</option>`).join('')}
+                                        </select>
+                                    </div>
+                                    <div class="form-group" style="margin:0">
+                                        <label class="form-label">🔔 ${isEn ? 'Mention Role (optional)' : 'Mentionner un Rôle (optionnel)'}</label>
+                                        <select id="gw-mention" class="select">
+                                            <option value="">${isEn ? '— No mention —' : '— Aucune mention —'}</option>
+                                            <option value="here">@here</option>
+                                            ${safeMentionRoles.map(ro => `<option value="${esc(ro.id)}">@${esc(ro.name)}</option>`).join('')}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="two-col" style="gap:10px;margin-bottom:10px">
+                                    <div class="form-group" style="margin:0">
+                                        <label class="form-label">🌈 ${isEn ? 'Accent Color' : 'Couleur d\'Accent'}</label>
+                                        <div class="rk-color-pill">
+                                            <input type="color" id="gw-color" value="#F59E0B">
+                                            <input type="text" id="gw-color-hex" class="rk-color-hex" maxlength="7" value="#F59E0B">
+                                        </div>
+                                    </div>
+                                    <div class="form-group" style="margin:0">
+                                        <label class="form-label">🖼️ ${isEn ? 'Banner Image URL (optional)' : 'Bannière Image URL (optionnel)'}</label>
+                                        <input type="url" id="gw-img" class="input" placeholder="https://...">
+                                    </div>
+                                </div>
+                                <label class="toggle-row" style="margin:0">
+                                    <span style="font-size:0.8rem;font-weight:700">💎 ${isEn ? 'Server Boosters ×2 Luck Bonus' : 'Bonus ×2 Chances pour les Server Boosters'}</span>
+                                    <input type="checkbox" id="gw-booster" checked>
+                                </label>
                             </div>
+
                             <button class="btn btn-primary btn-full" id="btn-gw-send">🎉 ${isEn ? 'Start Giveaway on Discord' : 'Lancer le Giveaway sur Discord'}</button>
 
                             ${(d.giveaways || []).length ? `
@@ -4262,19 +4367,22 @@
                         </div>
 
                         <div class="card tk-preview-sticky">
-                            <div class="card-header"><h3 class="card-title">👁️ ${isEn ? 'Live Giveaway Preview' : 'Aperçu du Giveaway'}</h3><span class="badge badge-warning">🎉 LIVE</span></div>
+                            <div class="card-header"><h3 class="card-title">👁️ ${isEn ? 'Live Giveaway Preview' : 'Aperçu Discord du Giveaway'}</h3><span class="badge badge-warning">🎉 1:1 LIVE</span></div>
                             <div class="rk-discord-stage">
-                                <div class="rk-discord-bar"><span id="gw-prev-ch" style="font-weight:700;color:#F2F3F5"># giveaways</span></div>
+                                <div class="rk-discord-bar"><span id="gw-prev-ch" style="font-weight:700;color:#F2F3F5"># giveaways</span><span style="font-size:0.7rem;color:#F59E0B;font-weight:700">● TIRAGE AUTO</span></div>
                                 <div class="rk-discord-body">
                                     <img class="rk-discord-bot-av" src="assets/logo.png" alt="ShieldGuard">
                                     <div style="flex:1;min-width:0">
-                                        <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><strong style="color:#fff;font-size:0.86rem">ShieldGuard</strong><span style="background:#5865F2;color:#fff;font-size:0.62rem;font-weight:800;padding:1px 5px;border-radius:4px">APP</span></div>
-                                        <div class="an-dc-embed" style="border-left-color:#F59E0B">
+                                        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><strong style="color:#fff;font-size:0.86rem">ShieldGuard</strong><span style="background:#5865F2;color:#fff;font-size:0.62rem;font-weight:800;padding:1px 5px;border-radius:4px">APP</span></div>
+                                        <div id="gw-prev-mention" class="hidden"></div>
+                                        <div class="an-dc-embed" id="gw-prev-embed" style="border-left-color:#F59E0B">
                                             <div style="font-weight:800;color:#FDE047;font-size:0.96rem;margin-bottom:6px" id="gw-prev-prize">🎉 Discord Nitro 1 Mois</div>
-                                            <div id="gw-prev-meta" style="font-size:0.8rem;color:#DBDEE1;line-height:1.5"></div>
+                                            <div id="gw-prev-desc" class="hidden" style="font-size:0.8rem;color:#DBDEE1;margin-bottom:8px"></div>
+                                            <div id="gw-prev-meta" style="font-size:0.8rem;color:#DBDEE1;line-height:1.55"></div>
+                                            <img id="gw-prev-img" class="discord-embed-banner hidden" alt="" style="margin-top:10px;border-radius:8px;max-height:180px;width:100%;object-fit:cover">
                                             <div style="margin-top:10px;font-size:0.7rem;color:#949BA4">ShieldGuard Giveaways • ${esc(d.guild.name)}</div>
                                         </div>
-                                        <div style="margin-top:8px"><span class="an-dc-react">🎉 1</span></div>
+                                        <div style="margin-top:8px"><span class="an-dc-primary-btn">🎉 ${isEn ? 'Join Giveaway (1)' : 'Participer (1)'}</span></div>
                                     </div>
                                 </div>
                             </div>
@@ -4504,64 +4612,187 @@
                 } catch (err) { toast(err.message, 'error'); }
             });
 
-            // Poll Live Preview & Send
+            // Mode V2 Pro vs Classic Embed + Custom Drafts
+            const DRAFTS_KEY = 'sg_ann_drafts_' + activeGuildId;
+            const loadDrafts = () => { try { return JSON.parse(localStorage.getItem(DRAFTS_KEY) || '[]'); } catch { return []; } };
+            const saveDrafts = (arr) => { try { localStorage.setItem(DRAFTS_KEY, JSON.stringify(arr.slice(0, 6))); } catch {} };
+            const renderDrafts = () => {
+                const wrap = $('an-drafts-wrap');
+                if (!wrap) return;
+                const list = loadDrafts();
+                if (!list.length) { wrap.innerHTML = ''; return; }
+                wrap.innerHTML = list.map((dr, i) => `<span class="an-draft-chip" data-load-draft="${i}">📄 ${esc(dr.name)} <button type="button" data-del-draft="${i}">×</button></span>`).join('');
+                wrap.querySelectorAll('[data-load-draft]').forEach(el => el.addEventListener('click', (e) => {
+                    if (e.target.hasAttribute('data-del-draft')) return;
+                    const dr = loadDrafts()[Number(el.dataset.loadDraft)];
+                    if (!dr) return;
+                    if ($('an-author')) $('an-author').value = dr.authorName || '';
+                    if ($('an-title')) $('an-title').value = dr.title || '';
+                    if ($('an-title-url')) $('an-title-url').value = dr.titleUrl || '';
+                    if ($('an-msg')) $('an-msg').value = dr.message || '';
+                    if ($('an-color')) $('an-color').value = dr.color || '#38BDF8';
+                    if ($('an-color-txt')) $('an-color-txt').value = dr.color || '#38BDF8';
+                    if ($('an-thumb')) $('an-thumb').value = dr.thumbnail || '';
+                    if ($('an-img')) $('an-img').value = dr.image || '';
+                    if ($('an-footer')) $('an-footer').value = dr.footerText || '';
+                    ann.fields = (dr.fields || []).map(f => ({ ...f }));
+                    ann.buttons = (dr.buttons || []).map(b => ({ ...b }));
+                    renderFieldsEditor(); renderButtonsEditor(); paintAnn();
+                    toast(`📄 ${isEn ? 'Draft loaded!' : 'Modèle chargé !'}`);
+                }));
+                wrap.querySelectorAll('[data-del-draft]').forEach(btn => btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const list2 = loadDrafts();
+                    list2.splice(Number(btn.dataset.delDraft), 1);
+                    saveDrafts(list2);
+                    renderDrafts();
+                }));
+            };
+            renderDrafts();
+
+            $('an-save-draft')?.addEventListener('click', () => {
+                const name = (ann.title || ann.authorName || 'Modèle').slice(0, 26);
+                const list = loadDrafts();
+                list.unshift({ name, ...ann });
+                saveDrafts(list);
+                renderDrafts();
+                toast(`💾 ${isEn ? 'Saved to your templates!' : 'Sauvegardé dans vos modèles !'}`);
+            });
+            const syncRenderStyle = () => {
+                $('an-mode-v2')?.classList.toggle('active', ann.useComponentsV2);
+                $('an-mode-embed')?.classList.toggle('active', !ann.useComponentsV2);
+                const emb = $('an-prev-embed');
+                if (emb) {
+                    emb.className = ann.useComponentsV2 ? 'an-dc-v2' : 'an-dc-embed';
+                    emb.style.borderLeftColor = ann.color;
+                }
+            };
+            $('an-mode-v2')?.addEventListener('click', () => { ann.useComponentsV2 = true; syncRenderStyle(); });
+            $('an-mode-embed')?.addEventListener('click', () => { ann.useComponentsV2 = false; syncRenderStyle(); });
+            syncRenderStyle();
+
+            // Poll Live Preview & Send (up to 6 options, progress bars & interactive buttons)
             const paintPoll = () => {
                 const ch = (r.textChannels || []).find(x => x.id === $('poll-chan')?.value);
                 if ($('poll-prev-ch')) $('poll-prev-ch').textContent = `# ${ch ? ch.name : 'sondages'}`;
+                const pCol = $('poll-color')?.value || '#38BDF8';
+                if ($('poll-color-hex') && document.activeElement !== $('poll-color-hex')) $('poll-color-hex').value = pCol.toUpperCase();
+                if ($('poll-prev-embed')) $('poll-prev-embed').style.borderLeftColor = pCol;
+
+                const mVal = $('poll-mention')?.value || '';
+                const mEl = $('poll-prev-mention');
+                if (mEl) {
+                    if (mVal === 'here') { mEl.innerHTML = '<span class="an-dc-mention">@here</span>'; mEl.classList.remove('hidden'); }
+                    else if (mVal) {
+                        const rObj = safeMentionRoles.find(x => x.id === mVal);
+                        mEl.innerHTML = `<span class="an-dc-mention">@${esc(rObj ? rObj.name : 'Role')}</span>`;
+                        mEl.classList.remove('hidden');
+                    } else mEl.classList.add('hidden');
+                }
+
                 const q = ($('poll-q')?.value || '').trim() || (isEn ? 'Which event should we host this weekend?' : 'Quel événement voulez-vous ce week-end ?');
-                const opts = ['poll-o1', 'poll-o2', 'poll-o3', 'poll-o4'].map(id => ($ (id)?.value || '').trim()).filter(Boolean);
+                const desc = ($('poll-desc')?.value || '').trim();
+                const opts = ['poll-o1', 'poll-o2', 'poll-o3', 'poll-o4', 'poll-o5', 'poll-o6'].map(id => ($(id)?.value || '').trim()).filter(Boolean);
                 const dispOpts = opts.length ? opts : [isEn ? 'Gaming Tournament' : 'Tournoi Gaming', isEn ? 'Movie Night' : 'Soirée Cinéma'];
-                const nums = ['1️⃣', '2️⃣', '3️⃣', '4️⃣'];
+                const nums = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣'];
+                const samplePcts = [55, 30, 15, 0, 0, 0];
+
                 if ($('poll-prev-q')) $('poll-prev-q').textContent = '📊 ' + q;
-                if ($('poll-prev-opts')) $('poll-prev-opts').innerHTML = dispOpts.map((o, i) => `<div>${nums[i]} <strong>${esc(o)}</strong></div>`).join('');
-                if ($('poll-prev-reacts')) $('poll-prev-reacts').innerHTML = dispOpts.map((_, i) => `<span class="an-dc-react">${nums[i]} 1</span>`).join('');
+                const dEl = $('poll-prev-desc');
+                if (dEl) { if (desc) { dEl.textContent = desc; dEl.classList.remove('hidden'); } else dEl.classList.add('hidden'); }
+                if ($('poll-prev-opts')) $('poll-prev-opts').innerHTML = dispOpts.map((o, i) => {
+                    const pct = i < 2 ? samplePcts[i] : 0;
+                    const filled = Math.round(pct / 10);
+                    const bar = '▰'.repeat(filled) + '▱'.repeat(10 - filled);
+                    return `<div><div>${nums[i]} <strong>${esc(o)}</strong></div><div style="margin-top:2px"><span class="an-poll-bar">${bar}</span><strong>${pct}%</strong></div></div>`;
+                }).join('');
+                if ($('poll-prev-btns')) $('poll-prev-btns').innerHTML = dispOpts.map((o, i) => `<span class="an-dc-primary-btn">${nums[i]} ${esc(o.slice(0, 22))}</span>`).join('');
                 const mins = Number($('poll-mins')?.value || 0);
                 if ($('poll-prev-foot')) $('poll-prev-foot').textContent = mins > 0
-                    ? (isEn ? `Auto-closes in ${mins} min • ShieldGuard Poll` : `Clôture auto dans ${mins} min • Sondage ShieldGuard`)
-                    : (isEn ? 'No time limit • ShieldGuard Poll' : 'Sans limite de temps • Sondage ShieldGuard');
+                    ? (isEn ? `⏳ Auto-closes in ${mins} min • ShieldGuard Polls` : `⏳ Clôture auto dans ${mins} min • ShieldGuard Polls`)
+                    : (isEn ? '🟢 Open Poll • ShieldGuard Polls' : '🟢 Sondage Ouvert • ShieldGuard Polls');
             };
-            ['poll-chan', 'poll-mins', 'poll-q', 'poll-o1', 'poll-o2', 'poll-o3', 'poll-o4'].forEach(id => {
+            ['poll-chan', 'poll-mins', 'poll-mention', 'poll-color', 'poll-q', 'poll-desc', 'poll-o1', 'poll-o2', 'poll-o3', 'poll-o4', 'poll-o5', 'poll-o6'].forEach(id => {
                 $(id)?.addEventListener('input', paintPoll);
                 $(id)?.addEventListener('change', paintPoll);
             });
+            $('poll-color-hex')?.addEventListener('input', (e) => { if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value.trim()) && $('poll-color')) { $('poll-color').value = e.target.value.trim(); paintPoll(); } });
             paintPoll();
 
             $('btn-poll-send')?.addEventListener('click', async () => {
                 const channelId = $('poll-chan')?.value;
                 const question = $('poll-q')?.value.trim();
-                const options = ['poll-o1', 'poll-o2', 'poll-o3', 'poll-o4'].map(id => $(id)?.value.trim()).filter(Boolean);
+                const description = $('poll-desc')?.value.trim() || '';
+                const color = $('poll-color')?.value || '#38BDF8';
+                const mentionRoleId = $('poll-mention')?.value || null;
+                const options = ['poll-o1', 'poll-o2', 'poll-o3', 'poll-o4', 'poll-o5', 'poll-o6'].map(id => $(id)?.value.trim()).filter(Boolean);
                 const minutes = Number($('poll-mins')?.value || 0);
                 if (!channelId) return toast(isEn ? 'Choose a channel.' : 'Choisissez un salon.', 'error');
                 if (!question || options.length < 2) return toast(isEn ? 'Enter a question and at least 2 choices.' : 'Entrez une question et au moins 2 choix.', 'error');
                 try {
-                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'create_poll', channelId, question, options, minutes });
-                    toast(isEn ? '📊 Poll published to Discord!' : '📊 Sondage publié en direct sur Discord !');
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'create_poll', channelId, question, description, color, mentionRoleId, options, minutes });
+                    toast(isEn ? '📊 Interactive poll published to Discord!' : '📊 Sondage interactif publié sur Discord !');
                     $('poll-q').value = '';
-                    ['poll-o1', 'poll-o2', 'poll-o3', 'poll-o4'].forEach(id => { if ($(id)) $(id).value = ''; });
+                    if ($('poll-desc')) $('poll-desc').value = '';
+                    ['poll-o1', 'poll-o2', 'poll-o3', 'poll-o4', 'poll-o5', 'poll-o6'].forEach(id => { if ($(id)) $(id).value = ''; });
                     paintPoll();
                 } catch (err) { toast(err.message, 'error'); }
+            });
+            body.querySelectorAll('[data-poll-end]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const pollId = btn.getAttribute('data-poll-end');
+                    try {
+                        activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'poll_end', pollId });
+                        toast(`🔒 ${isEn ? 'Poll closed on Discord!' : 'Sondage clôturé sur Discord !'}`);
+                        renderDashTabBody();
+                    } catch (err) { toast(err.message, 'error'); }
+                });
             });
 
             // Giveaway Live Preview & Send
             const paintGw = () => {
                 const ch = (r.textChannels || []).find(x => x.id === $('gw-chan')?.value);
                 if ($('gw-prev-ch')) $('gw-prev-ch').textContent = `# ${ch ? ch.name : 'giveaways'}`;
+                const gCol = $('gw-color')?.value || '#F59E0B';
+                if ($('gw-color-hex') && document.activeElement !== $('gw-color-hex')) $('gw-color-hex').value = gCol.toUpperCase();
+                if ($('gw-prev-embed')) $('gw-prev-embed').style.borderLeftColor = gCol;
+
+                const mVal = $('gw-mention')?.value || '';
+                const mEl = $('gw-prev-mention');
+                if (mEl) {
+                    if (mVal === 'here') { mEl.innerHTML = '<span class="an-dc-mention">@here</span>'; mEl.classList.remove('hidden'); }
+                    else if (mVal) {
+                        const rObj = safeMentionRoles.find(x => x.id === mVal);
+                        mEl.innerHTML = `<span class="an-dc-mention">@${esc(rObj ? rObj.name : 'Role')}</span>`;
+                        mEl.classList.remove('hidden');
+                    } else mEl.classList.add('hidden');
+                }
+
                 const prize = ($('gw-prize')?.value || '').trim() || (isEn ? 'Discord Nitro 1 Month' : 'Discord Nitro 1 Mois');
+                const desc = ($('gw-desc')?.value || '').trim();
                 const mins = Math.max(1, Number($('gw-mins')?.value || 60));
                 const wins = Math.max(1, Number($('gw-win')?.value || 1));
                 const roleId = $('gw-role')?.value || '';
+                const booster = $('gw-booster')?.checked;
+                const imgUrl = ($('gw-img')?.value || '').trim();
                 const rObj = safeMentionRoles.find(x => x.id === roleId);
+
                 if ($('gw-prev-prize')) $('gw-prev-prize').textContent = '🎉 ' + prize;
+                const dEl = $('gw-prev-desc');
+                if (dEl) { if (desc) { dEl.textContent = desc; dEl.classList.remove('hidden'); } else dEl.classList.add('hidden'); }
+                const iEl = $('gw-prev-img');
+                if (iEl) { if (imgUrl && /^https?:\/\//i.test(imgUrl)) { iEl.src = imgUrl; iEl.classList.remove('hidden'); } else iEl.classList.add('hidden'); }
                 if ($('gw-prev-meta')) $('gw-prev-meta').innerHTML =
                     `<div>🏆 ${isEn ? 'Winners' : 'Gagnants'} : <strong>${wins}</strong></div>` +
                     `<div>⏰ ${isEn ? 'Duration' : 'Durée'} : <strong>${mins} min</strong></div>` +
-                    (rObj ? `<div>🎭 ${isEn ? 'Required Role' : 'Rôle requis'} : <span class="an-dc-mention" style="margin:0">@${esc(rObj.name)}</span></div>` : '') +
-                    `<div style="margin-top:6px;color:#B5BAC1">${isEn ? 'React with 🎉 to enter!' : 'Réagissez avec 🎉 pour participer !'}</div>`;
+                    (rObj ? `<div>🔒 ${isEn ? 'Required Role' : 'Rôle requis'} : <span class="an-dc-mention" style="margin:0">@${esc(rObj.name)}</span></div>` : '') +
+                    (booster ? `<div>💎 ${isEn ? 'Server Boosters' : 'Boosters Serveur'} : <strong style="color:#F472B6">×2 ${isEn ? 'Luck Bonus' : 'Chances Bonus'}</strong></div>` : '');
             };
-            ['gw-chan', 'gw-prize', 'gw-mins', 'gw-win', 'gw-role'].forEach(id => {
+            ['gw-chan', 'gw-prize', 'gw-desc', 'gw-mins', 'gw-win', 'gw-role', 'gw-mention', 'gw-color', 'gw-img', 'gw-booster'].forEach(id => {
                 $(id)?.addEventListener('input', paintGw);
                 $(id)?.addEventListener('change', paintGw);
             });
+            $('gw-color-hex')?.addEventListener('input', (e) => { if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value.trim()) && $('gw-color')) { $('gw-color').value = e.target.value.trim(); paintGw(); } });
             body.querySelectorAll('[data-gw-preset]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     if ($('gw-mins')) $('gw-mins').value = btn.getAttribute('data-gw-preset');
@@ -4573,13 +4804,18 @@
             $('btn-gw-send')?.addEventListener('click', async () => {
                 const channelId = $('gw-chan')?.value;
                 const prize = $('gw-prize')?.value.trim();
+                const description = $('gw-desc')?.value.trim() || '';
                 const minutes = Number($('gw-mins')?.value || 60);
                 const winners = Number($('gw-win')?.value || 1);
                 const requiredRoleId = $('gw-role')?.value || null;
+                const mentionRoleId = $('gw-mention')?.value || null;
+                const color = $('gw-color')?.value || '#F59E0B';
+                const image = ($('gw-img')?.value || '').trim();
+                const boosterBonus = Boolean($('gw-booster')?.checked);
                 if (!channelId) return toast(isEn ? 'Choose a channel.' : 'Choisissez un salon.', 'error');
                 if (!prize) return toast(isEn ? 'Enter a prize.' : 'Entrez une récompense.', 'error');
                 try {
-                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'create_giveaway', channelId, prize, minutes, winners, requiredRoleId });
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'create_giveaway', channelId, prize, description, minutes, winners, requiredRoleId, mentionRoleId, color, image, boosterBonus });
                     toast(isEn ? `🎉 Giveaway "${prize}" launched on Discord!` : `🎉 Giveaway "${prize}" lancé en direct sur Discord !`);
                     $('gw-prize').value = '';
                     paintGw();

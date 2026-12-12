@@ -8063,3 +8063,61 @@ body.has-sg-banner .sg-auth-split {
     font-size: 0.76rem;
     font-weight: 700;
 }
+
+/* ── DISCORD V2 CONTAINER & INTERACTIVE BUTTONS PREVIEW (v12.6) ─────────── */
+.an-dc-v2 {
+    background: linear-gradient(180deg, #2B2D31 0%, #232428 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-left: 4px solid #38BDF8;
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+}
+.an-dc-v2-sep {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.09);
+    margin: 10px 0;
+}
+.an-dc-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #5865F2;
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 6px 13px;
+    border-radius: 5px;
+    border: none;
+    cursor: default;
+}
+.an-poll-bar {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    color: #38BDF8;
+    background: #1E1F22;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-right: 6px;
+}
+.an-draft-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    color: #E2E8F0;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.an-draft-chip button {
+    background: none;
+    border: none;
+    color: #FCA5A5;
+    cursor: pointer;
+    font-weight: 900;
+    padding: 0 2px;
+}
