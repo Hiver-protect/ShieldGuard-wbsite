@@ -4039,7 +4039,7 @@
                                         <button type="button" class="an-md-btn" data-md-wrap="**|**"><strong>B</strong></button>
                                         <button type="button" class="an-md-btn" data-md-wrap="*|*"><em>I</em></button>
                                         <button type="button" class="an-md-btn" data-md-wrap="__|__"><u>U</u></button>
-                                        <button type="button" class="an-md-btn" data-md-wrap="`|`">&lt;/&gt;</button>
+                                        <button type="button" class="an-md-btn" data-md-wrap="CODE">&lt;/&gt;</button>
                                         <button type="button" class="an-md-btn" data-md-wrap="> |">❝ ${isEn ? 'Quote' : 'Citation'}</button>
                                         <button type="button" class="an-md-btn" data-md-wrap="• |">• ${isEn ? 'Bullet' : 'Puce'}</button>
                                     </div>
@@ -4556,7 +4556,8 @@
                 btn.addEventListener('click', () => {
                     const ta = $('an-msg');
                     if (!ta) return;
-                    const [pre, post] = btn.getAttribute('data-md-wrap').split('|');
+                    const rawWrap = btn.getAttribute('data-md-wrap');
+                    const [pre, post] = rawWrap === 'CODE' ? ['`', '`'] : rawWrap.split('|');
                     const start = ta.selectionStart || 0;
                     const end = ta.selectionEnd || 0;
                     const sel = ta.value.slice(start, end) || (isEn ? 'text' : 'texte');
