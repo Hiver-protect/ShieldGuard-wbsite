@@ -10778,66 +10778,216 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             const isEn = lang === 'en';
             const sections = [
                 {
-                    col: '#38BDF8', icon: '⚡',
-                    title: isEn ? '1. 60-Second Quick Setup & Role Hierarchy' : '1. Démarrage en 60s & Hiérarchie des Rôles',
-                    desc: isEn
-                        ? 'Invite ShieldGuard, place its role at the very top in Server Settings → Roles, then deploy everything with a single command.'
-                        : 'Invitez ShieldGuard, placez son rôle tout en haut dans Paramètres du serveur → Rôles, puis déployez tout en une seule commande.',
+                    step: isEn ? 'STEP 01' : 'ÉTAPE 01',
+                    col: '#38BDF8',
+                    icon: '⚡',
+                    title: isEn ? '60-Second Quick Setup & Role Hierarchy' : 'Démarrage en 60s & Hiérarchie des Rôles',
+                    intro: isEn
+                        ? 'Deploy all essential shields, logs, welcome cards & economy channels automatically in one clean command.'
+                        : 'Déployez automatiquement tous les boucliers essentiels, les logs, la bienvenue et l\'économie en une seule commande.',
+                    points: isEn ? [
+                        'Place the ShieldGuard role at the very top in Server Settings → Roles so Anti-Nuke & sanctions work everywhere.',
+                        'Run /setup once to initialize Logs 6-Flow, Quarantine, Captcha & Welcome defaults.',
+                        'Open /setting onglet:... anytime to adjust thresholds or trigger a 1.2s live Web Sync.'
+                    ] : [
+                        'Placez le rôle ShieldGuard tout en haut dans Paramètres du serveur → Rôles pour activer 100 % des sanctions.',
+                        'Exécutez /setup pour créer automatiquement les Logs 6 Flux, la Quarantaine, la Bienvenue et l\'Économie.',
+                        'Ouvrez /setting pour ajuster chaque module sur Discord ou en direct depuis le Dashboard Web.'
+                    ],
                     cmds: ['/setup', '/setting', '/dashboard', '/logs']
                 },
                 {
-                    col: '#EF4444', icon: '🛡️',
-                    title: isEn ? '2. Anti-Raid Pro, CyberDefense DLP & Captcha V2' : '2. Anti-Raid Pro, CyberDéfense DLP & Captcha V2',
-                    desc: isEn
-                        ? 'Enable Clone-Wave protection, 30+ IP-Logger & secret-leak DLP blocking, Honeypot trap and Components V2 HD PNG Captcha.'
-                        : 'Activez la détection de clones, le filtrage DLP anti-tokens/malwares, le Pot de Miel Honeypot et le portail Captcha PNG HD.',
+                    step: isEn ? 'STEP 02' : 'ÉTAPE 02',
+                    col: '#EF4444',
+                    icon: '🛡️',
+                    title: isEn ? 'Anti-Raid Pro, CyberDefense DLP & Captcha V2' : 'Anti-Raid Pro, CyberDéfense DLP & Captcha V2',
+                    intro: isEn
+                        ? 'Multi-vector 24/7 defense against raids, clone botnets, secret leaks, malware files & IP-loggers.'
+                        : 'Défense multi-vecteurs 24/7 contre les raids, clones botnets, fuites de tokens/clés, malwares & IP-loggers.',
+                    points: isEn ? [
+                        'CyberDefense DLP auto-deletes leaked Discord Tokens, Webhooks & API keys, plus .exe/.scr/.ps1 & RLO files.',
+                        'Anti-Raid Pro detects clone-prefix waves, coordinated chat raids & pauses Invites + DMs automatically.',
+                        'Deploy the Components V2 Captcha Gateway: auto-locks @everyone read-only with HD PNG + Quick Math.'
+                    ] : [
+                        'CyberDéfense DLP supprime instantanément Tokens Discord, Webhooks, clés API, .exe/.scr/.ps1 et fichiers RLO.',
+                        'Anti-Raid Pro bloque vagues de clones, raids chat coordonnés et met en pause Invitations + MPs.',
+                        'Déployez le portail Captcha V2 : verrouillage auto du salon (@everyone lecture seule) + Captcha PNG HD & Calcul.'
+                    ],
                     cmds: ['/antiraid', '/antialt', '/honeypot', '/protect', '/scan', '/panic']
                 },
                 {
-                    col: '#F59E0B', icon: '🎫',
-                    title: isEn ? '3. Tickets Pro V2, 48kHz Music & Economy' : '3. Tickets Pro V2, Musique HD 48kHz & Économie',
-                    desc: isEn
-                        ? 'Launch styled Components V2 ticket panels, 15 Master playlists & 10 live radios 24/7, XP Rank Cards and custom Role Shop.'
-                        : 'Déployez des panels Tickets V2, 15 playlists & 10 radios live 24/7, les Cartes de Rang PNG 10 styles et la Boutique de Rôles.',
+                    step: isEn ? 'STEP 03' : 'ÉTAPE 03',
+                    col: '#F59E0B',
+                    icon: '🎫',
+                    title: isEn ? 'Tickets Pro V2, 48kHz Music & Economy' : 'Tickets Pro V2, Musique HD 48kHz & Économie',
+                    intro: isEn
+                        ? 'Turn your server into an interactive community hub with V2 ticket panels, lossless audio & XP cards.'
+                        : 'Transformez votre serveur en hub communautaire avec Tickets V2, audio HD 48kHz & cartes de rang PNG.',
+                    points: isEn ? [
+                        'Choose among 6 distinct Discord Components V2 ticket templates & 10 visual themes from the Web Studio.',
+                        'Stream 15 Master Playlists (300 hits), Spotify/YouTube links & 10 Live 24/7 Radios in pure 48kHz.',
+                        'Reward active text/voice members with 10 HD PNG Rank Card styles & a custom Role Shop.'
+                    ] : [
+                        'Choisissez parmi 6 modèles Tickets Components V2 & 10 thèmes visuels dans le Studio Tickets.',
+                        'Diffusez 15 Playlists Master (300 hits), vos liens Spotify/YouTube & 10 Radios Live 24/7 en 48kHz pur.',
+                        'Récompensez les membres texte/vocal avec 10 styles de Cartes de Rang PNG HD et une Boutique de Rôles.'
+                    ],
                     cmds: ['/ticket', '/music', '/level', '/economy', '/shop', '/giveaway']
                 },
                 {
-                    col: '#10B981', icon: '💎',
-                    title: isEn ? '4. Backups, Official Staff Badge & Hybrid MySQL' : '4. Sauvegardes, Badge Staff Officiel & MySQL Hybride',
-                    desc: isEn
-                        ? 'Create full server snapshots anytime, customize live from this Web Dashboard (1.2s bidirectional sync) and enjoy auto Staff ShieldGuard role badges.'
-                        : 'Créez des sauvegardes complètes à tout moment, pilotez en direct depuis le Dashboard Web (synchro 1.2s) et profitez du rôle Staff ShieldGuard.',
+                    step: isEn ? 'STEP 04' : 'ÉTAPE 04',
+                    col: '#10B981',
+                    icon: '💎',
+                    title: isEn ? 'Backups, Official Staff Badge & Hybrid MySQL' : 'Backups, Badge Staff Officiel & MySQL Hybride',
+                    intro: isEn
+                        ? 'Protect your structure with full snapshots, role panels, voice counters & cloud persistence.'
+                        : 'Protégez votre architecture avec sauvegardes complètes, self-roles, compteurs vocaux & synchro MySQL.',
+                    points: isEn ? [
+                        'Take up to 15 full snapshots (roles, categories, channels, overwrites) and restore in 1 click.',
+                        'Deploy self-assignable Role Panels (/rolepanel) & live Voice Stats Counters (/stats).',
+                        'ShieldGuard automatically creates the hoisted "🛡️ Staff ShieldGuard" badge (0 dangerous perms).'
+                    ] : [
+                        'Créez jusqu\'à 15 sauvegardes complètes (rôles, catégories, salons, permissions) restaurables en 1 clic.',
+                        'Déployez des panneaux de rôles interactifs (/rolepanel) et des compteurs vocaux en direct (/stats).',
+                        'Le rôle officiel "🛡️ Staff ShieldGuard" (0 permission dangereuse) est créé et attribué automatiquement.'
+                    ],
                     cmds: ['/backup', '/quarantine', '/rolepanel', '/invites', '/stats', '/premium']
                 }
             ];
+
+            const tips = [
+                { col: '#F5C443', icon: '👑', title: isEn ? 'Top Role Priority' : 'Rôle tout en haut', text: isEn ? 'Always keep ShieldGuard above moderated roles.' : 'Placez ShieldGuard au-dessus des rôles modérés.' },
+                { col: '#EF4444', icon: '🆘', title: isEn ? '1-Click Panic Mode' : 'Mode Panique 1-Clic', text: isEn ? 'Use /panic or CyberDefense tab during active attacks.' : 'Utilisez /panic ou CyberDéfense en cas d\'attaque.' },
+                { col: '#38BDF8', icon: '🛡️', title: isEn ? 'Zero-Perm Staff Badge' : 'Badge Staff 0 Perm', text: isEn ? 'Official Staff role is cosmetic only for maximum safety.' : 'Le rôle Staff ShieldGuard est 100 % cosmétique.' },
+                { col: '#10B981', icon: '🔄', title: isEn ? '1.2s Real-Time Sync' : 'Synchro Direct 1.2s', text: isEn ? 'Every Discord & Web edit syncs both ways + MySQL.' : 'Discord ↔ Site Web ↔ MySQL synchronisés en direct.' }
+            ];
+
+            const faqs = [
+                {
+                    q: isEn ? 'Why is role hierarchy important for Anti-Nuke & Captcha?' : 'Pourquoi la hiérarchie des rôles est-elle indispensable ?',
+                    a: isEn
+                        ? 'Discord forbids bots from assigning roles or sanctioning members whose highest role is above the bot. Moving ShieldGuard to the top guarantees Anti-Nuke, Captcha, Auto-Roles and Quarantine always succeed.'
+                        : 'Discord interdit à un bot d\'attribuer un rôle ou sanctionner un membre placé au-dessus de lui. Placer le rôle ShieldGuard tout en haut garantit le bon fonctionnement du Captcha, de l\'Anti-Nuke et de la Quarantaine.'
+                },
+                {
+                    q: isEn ? 'Does the Staff ShieldGuard role give admin permissions?' : 'Le rôle automatique « 🛡️ Staff ShieldGuard » donne-t-il des permissions ?',
+                    a: isEn
+                        ? 'Never. It is created with 0 permissions (pure cosmetic hoisted badge) so official ShieldGuard staff are clearly identifiable without any security risk to your server.'
+                        : 'Non, jamais. Il est créé avec strictement 0 permission (badge visuel uniquement) afin d\'identifier le staff officiel ShieldGuard en toute sécurité.'
+                },
+                {
+                    q: isEn ? 'How do Premium, VIP Elite & Lifetime subscriptions work?' : 'Comment fonctionnent les abonnements Premium, VIP & À Vie ?',
+                    a: isEn
+                        ? 'Subscriptions are linked directly to your Discord Account. Assign your unlocked server slots (3 Premium, 10 VIP, 5 Premium Lifetime, 25 VIP Lifetime) from the Premium & VIP page anytime.'
+                        : 'L\'abonnement est lié directement à votre compte Discord. Vous activez librement vos emplacements de serveurs (3 Premium, 10 VIP, 5 Premium À Vie, 25 VIP À Vie) depuis l\'onglet Premium & VIP.'
+                },
+                {
+                    q: isEn ? 'How do I restore a deleted channel or server snapshot?' : 'Comment restaurer un salon supprimé ou une sauvegarde complète ?',
+                    a: isEn
+                        ? 'If ServerGuard (/protect) is active, deleted channels/categories are recreated automatically in under 2 seconds. You can also restore any full snapshot from Backups & Guard or /backup restore.'
+                        : 'Si ServerGuard (/protect) est activé, les salons et catégories supprimés sont recréés automatiquement en moins de 2 secondes. Sinon, restaurez un snapshot complet depuis Backups & Guard ou /backup.'
+                }
+            ];
+
             $('app-root').innerHTML = `
-                <div class="fade-up" style="max-width:1040px;margin:0 auto">
-                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:22px">
-                        <div>
-                            <h1 style="margin:0 0 4px;font-size:1.55rem;font-weight:900;color:#fff">📘 ${isEn ? 'ShieldGuard v10.0 Quick Start & Setup Guides' : 'Guides & Démarrage Rapide ShieldGuard v10.0'}</h1>
-                            <div class="muted small">${isEn ? 'Click any slash command chip to copy it instantly.' : 'Cliquez sur n\'importe quelle commande ci-dessous pour la copier instantanément.'}</div>
+                <div class="fade-up" style="max-width:1180px;margin:0 auto">
+                    <section class="sg-guides-hero">
+                        <div class="sg-guides-hero-top">
+                            <div style="max-width:680px">
+                                <span class="badge badge-info" style="margin-bottom:10px;display:inline-flex">📘 ${isEn ? 'OFFICIAL DOCUMENTATION • v10.0' : 'DOCUMENTATION OFFICIELLE • v10.0'}</span>
+                                <h1 style="margin:0 0 8px;font-size:1.7rem;font-weight:900;color:#fff;line-height:1.2">
+                                    ${isEn ? 'Quick Start Guides & Architecture' : 'Guides & Démarrage Rapide ShieldGuard v10.0'}
+                                </h1>
+                                <p class="muted small" style="margin:0;line-height:1.55">
+                                    ${isEn
+                                        ? 'Follow these 4 steps to secure your server in under 60 seconds. Click any slash command badge to copy it to your clipboard.'
+                                        : 'Suivez ces 4 étapes pour sécuriser et configurer votre serveur en moins de 60 secondes. Cliquez sur n\'importe quelle commande pour la copier.'}
+                                </p>
+                            </div>
+                            <div style="display:flex;gap:10px;flex-wrap:wrap">
+                                <a href="#commands" class="btn btn-primary btn-sm">📦 ${isEn ? 'All 54 Commands' : 'Les 54 Commandes'}</a>
+                                <a href="#changelog" class="btn btn-secondary btn-sm">📜 ${isEn ? 'Changelog' : 'Nouveautés v10'}</a>
+                                <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">💬 Support</a>
+                            </div>
                         </div>
-                        <a href="#commands" class="btn btn-primary btn-sm">📦 ${isEn ? 'All 54 Commands' : 'Les 54 Commandes'}</a>
-                    </div>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">
+                        <div class="sg-guides-search-row">
+                            <input type="text" id="sg-guides-search" class="input" style="max-width:360px" placeholder="${isEn ? '🔍 Search a guide, feature or /command...' : '🔍 Filtrer un guide, un module ou une /commande...'}">
+                            <span class="muted small" id="sg-guides-count">${sections.length} ${isEn ? 'complete guides' : 'guides complets'} • ${faqs.length} FAQ</span>
+                        </div>
+                    </section>
+
+                    <section class="sg-guides-grid" id="sg-guides-grid">
                         ${sections.map(sec => `
-                            <div class="card" style="border-top:2px solid ${sec.col};display:flex;flex-direction:column;gap:10px">
-                                <h2 style="margin:0;font-size:1.05rem;font-weight:800;color:#fff">${sec.icon} ${esc(sec.title)}</h2>
-                                <p class="muted small" style="margin:0;line-height:1.55;flex:1">${esc(sec.desc)}</p>
-                                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">
-                                    ${sec.cmds.map(cmd => `<button type="button" class="badge badge-info sg-copy-cmd" data-cmd="${esc(cmd)}" style="cursor:pointer;font-family:var(--font-mono);border:1px solid ${sec.col}44;color:${sec.col};background:${sec.col}16">${esc(cmd)} 📋</button>`).join('')}
+                            <article class="sg-guide-card" style="--gd-col:${sec.col}" data-search="${esc((sec.title + ' ' + sec.intro + ' ' + sec.points.join(' ') + ' ' + sec.cmds.join(' ')).toLowerCase())}">
+                                <div class="sg-guide-head">
+                                    <div class="sg-guide-ico">${sec.icon}</div>
+                                    <div style="min-width:0">
+                                        <div class="sg-guide-step">${sec.step}</div>
+                                        <h2 style="margin:0;font-size:1.05rem;font-weight:800;color:#fff">${esc(sec.title)}</h2>
+                                    </div>
                                 </div>
+                                <p class="muted small" style="margin:0;line-height:1.5">${esc(sec.intro)}</p>
+                                <ul class="sg-guide-steps">
+                                    ${sec.points.map((pt, i) => `<li><span class="sg-num">${i + 1}</span><span>${esc(pt)}</span></li>`).join('')}
+                                </ul>
+                                <div class="sg-guide-chips">
+                                    ${sec.cmds.map(cmd => `<button type="button" class="sg-cmd-chip" data-cmd="${esc(cmd)}"><span>${esc(cmd)}</span><span style="opacity:0.75">📋</span></button>`).join('')}
+                                </div>
+                            </article>
+                        `).join('')}
+                    </section>
+
+                    <section class="sg-guides-tips">
+                        ${tips.map(tp => `
+                            <div class="sg-tip-card" style="--tip-col:${tp.col}">
+                                <div style="font-weight:800;font-size:0.88rem;color:#fff;margin-bottom:4px">${tp.icon} ${esc(tp.title)}</div>
+                                <div class="muted small" style="line-height:1.45">${esc(tp.text)}</div>
                             </div>
                         `).join('')}
-                    </div>
+                    </section>
+
+                    <section style="margin-bottom:12px">
+                        <h3 style="margin:0 0 12px;font-size:1.05rem;font-weight:800;color:#fff">❓ ${isEn ? 'Frequently Asked Questions' : 'Questions Fréquentes (FAQ)'}</h3>
+                        <div class="sg-faq-grid" id="sg-faq-grid">
+                            ${faqs.map((fq, idx) => `
+                                <details class="sg-faq-item" ${idx === 0 ? 'open' : ''} data-search="${esc((fq.q + ' ' + fq.a).toLowerCase())}">
+                                    <summary>${esc(fq.q)}</summary>
+                                    <div class="sg-faq-body">${esc(fq.a)}</div>
+                                </details>
+                            `).join('')}
+                        </div>
+                    </section>
                 </div>
             `;
-            $('app-root').querySelectorAll('.sg-copy-cmd').forEach(btn => {
+
+            $('app-root').querySelectorAll('.sg-cmd-chip').forEach(btn => {
                 btn.addEventListener('click', async () => {
                     const cmd = btn.getAttribute('data-cmd');
                     try { await navigator.clipboard.writeText(cmd); } catch {}
+                    btn.classList.add('is-copied');
+                    const prevHtml = btn.innerHTML;
+                    btn.innerHTML = `<span>${esc(cmd)}</span><span>✅</span>`;
+                    setTimeout(() => { btn.classList.remove('is-copied'); btn.innerHTML = prevHtml; }, 1400);
                     toast(isEn ? `📋 Copied ${cmd}!` : `📋 Commande ${cmd} copiée !`);
                 });
+            });
+
+            $('sg-guides-search')?.addEventListener('input', (e) => {
+                const q = String(e.target.value || '').trim().toLowerCase();
+                let visCards = 0;
+                $('sg-guides-grid')?.querySelectorAll('.sg-guide-card').forEach(card => {
+                    const ok = !q || (card.getAttribute('data-search') || '').includes(q);
+                    card.style.display = ok ? '' : 'none';
+                    if (ok) visCards++;
+                });
+                let visFaq = 0;
+                $('sg-faq-grid')?.querySelectorAll('.sg-faq-item').forEach(item => {
+                    const ok = !q || (item.getAttribute('data-search') || '').includes(q);
+                    item.style.display = ok ? '' : 'none';
+                    if (ok) visFaq++;
+                });
+                const cnt = $('sg-guides-count');
+                if (cnt) cnt.textContent = `${visCards} ${isEn ? 'guides' : 'guides'} • ${visFaq} FAQ`;
             });
             return;
         }

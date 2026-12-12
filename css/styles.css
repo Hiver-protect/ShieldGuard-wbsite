@@ -7594,8 +7594,9 @@ body.has-sg-banner .mee6-topbar,
 body.has-sg-banner .sg-auth-topbar {
     top: 36px !important;
 }
-body.has-sg-banner .mee6-main {
-    padding-top: 36px;
+body.has-sg-banner .mee6-main,
+body.has-sg-banner .mee6-main-wrap {
+    padding-top: 36px !important;
 }
 body.has-sg-banner .sg-auth-split {
     padding-top: 126px !important;
@@ -9538,4 +9539,213 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         radial-gradient(ellipse 70% 90% at 50% 0%, rgba(56, 189, 248, 0.14), transparent 70%),
         linear-gradient(165deg, rgba(15, 21, 35, 0.94), rgba(9, 13, 22, 0.98)) !important;
     box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* ── GUIDES & SETUP FLAGSHIP PAGE v15.4 ─────────────────────────────────── */
+.sg-guides-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 28px 30px;
+    border-radius: 22px;
+    margin-bottom: 24px;
+    background:
+        radial-gradient(ellipse 75% 95% at 18% 0%, rgba(56, 189, 248, 0.16), transparent 65%),
+        radial-gradient(ellipse 55% 75% at 92% 100%, rgba(168, 85, 247, 0.14), transparent 65%),
+        linear-gradient(155deg, rgba(14, 20, 34, 0.95), rgba(9, 13, 22, 0.98));
+    border: 1px solid rgba(56, 189, 248, 0.26);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.sg-guides-hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+.sg-guides-search-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.sg-guides-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+.sg-guide-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 22px 24px;
+    border-radius: 18px;
+    background: linear-gradient(160deg, rgba(15, 21, 35, 0.92), rgba(9, 13, 22, 0.97));
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-top: 2px solid var(--gd-col, #38BDF8);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.sg-guide-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--gd-col, #38BDF8);
+    box-shadow: 0 20px 46px rgba(0, 0, 0, 0.5), 0 0 26px rgba(56, 189, 248, 0.12);
+}
+.sg-guide-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.sg-guide-ico {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-size: 1.35rem;
+    flex-shrink: 0;
+    background: color-mix(in srgb, var(--gd-col, #38BDF8) 16%, transparent);
+    border: 1px solid color-mix(in srgb, var(--gd-col, #38BDF8) 42%, transparent);
+}
+.sg-guide-step {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    color: var(--gd-col, #38BDF8);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+}
+.sg-guide-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+.sg-guide-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 0.84rem;
+    color: #CBD5E1;
+    line-height: 1.5;
+}
+.sg-guide-steps li span.sg-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    display: inline-grid;
+    place-items: center;
+    font-size: 0.68rem;
+    font-weight: 800;
+    font-family: var(--font-mono);
+    flex-shrink: 0;
+    margin-top: 2px;
+    background: color-mix(in srgb, var(--gd-col, #38BDF8) 18%, transparent);
+    color: var(--gd-col, #38BDF8);
+}
+.sg-guide-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.sg-cmd-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 9px;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: #E2E8F0;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+.sg-cmd-chip:hover {
+    transform: translateY(-1px);
+    color: #fff;
+    border-color: var(--gd-col, #38BDF8);
+    background: color-mix(in srgb, var(--gd-col, #38BDF8) 20%, rgba(15, 20, 32, 0.9));
+}
+.sg-cmd-chip.is-copied {
+    border-color: #10B981;
+    background: rgba(16, 185, 129, 0.2);
+    color: #6EE7B7;
+}
+.sg-guides-tips {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+.sg-tip-card {
+    padding: 16px 18px;
+    border-radius: 15px;
+    background: rgba(13, 18, 30, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-left: 3px solid var(--tip-col, #38BDF8);
+}
+.sg-faq-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+.sg-faq-item {
+    border-radius: 14px;
+    background: rgba(13, 18, 30, 0.86);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    padding: 14px 18px;
+    transition: border-color 0.16s ease;
+}
+.sg-faq-item[open] {
+    border-color: rgba(56, 189, 248, 0.36);
+}
+.sg-faq-item summary {
+    cursor: pointer;
+    list-style: none;
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: #F8FAFC;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.sg-faq-item summary::-webkit-details-marker { display: none; }
+.sg-faq-item summary::after {
+    content: "⌄";
+    color: #38BDF8;
+    font-size: 1rem;
+    transition: transform 0.2s ease;
+}
+.sg-faq-item[open] summary::after {
+    transform: rotate(180deg);
+}
+.sg-faq-body {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 0.83rem;
+    color: #94A3B8;
+    line-height: 1.55;
+}
+@media (max-width: 1024px) {
+    .sg-guides-tips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+    .sg-guides-grid, .sg-faq-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+    .sg-guides-tips { grid-template-columns: 1fr; }
 }
