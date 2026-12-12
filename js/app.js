@@ -7424,14 +7424,14 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         </div>
                     </section>
 
-                    <!-- EARLY VIP WAITLIST BANNER -->
+                    <!-- LIVE VIP OPEN BANNER -->
                     <section class="prem-waitlist-banner">
                         <div style="max-width:580px">
-                            <div style="font-weight:800;font-size:1.15rem;color:#fff;margin-bottom:4px">🔔 ${isEn ? 'Get -30% Early VIP Access at Launch!' : 'Recevez -30% Early VIP dès l\'ouverture !'}</div>
-                            <div class="muted small">${isEn ? 'Reserve your spot on the VIP waitlist and join our official Discord Support server to be notified first.' : 'Réservez votre place sur la liste d\'attente VIP et rejoignez le serveur Support pour obtenir le badge Early VIP dès le lancement.'}</div>
+                            <div style="font-weight:800;font-size:1.15rem;color:#fff;margin-bottom:4px">👑 ${isEn ? 'ShieldGuard VIP is LIVE — Instant 24/7 Activation!' : 'ShieldGuard VIP est OUVERT — Activation Instantanée 24/7 !'}</div>
+                            <div class="muted small">${isEn ? 'Unlock all Pro & Ultimate features right now on your Discord server with automatic activation and priority staff support.' : 'Débloquez toutes les fonctionnalités Pro & Ultimate dès maintenant sur votre serveur Discord avec activation automatique et support prioritaire.'}</div>
                         </div>
                         <div style="display:flex;gap:10px;flex-wrap:wrap">
-                            <button type="button" class="btn btn-primary" id="btn-vip-waitlist">${isWaitlisted ? '✅ Inscrit sur la liste VIP !' : (isEn ? '🔔 Join VIP Waitlist' : '🔔 S\'inscrire à la Liste VIP')}</button>
+                            <button type="button" class="btn btn-primary" id="btn-vip-waitlist">👑 ${isEn ? 'Choose a VIP Plan' : 'Activer ShieldGuard VIP'}</button>
                             <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="btn btn-secondary">💬 ${isEn ? 'Support Server' : 'Serveur Support'}</a>
                         </div>
                     </section>
@@ -7457,10 +7457,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 });
             });
             $('btn-vip-waitlist')?.addEventListener('click', () => {
-                localStorage.setItem('sg_vip_waitlist', '1');
-                const btn = $('btn-vip-waitlist');
-                if (btn) btn.textContent = '✅ Inscrit sur la liste VIP !';
-                toast('👑 Vous êtes inscrit sur la liste d\'attente VIP (-30% au lancement) !');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
             });
         };
 
