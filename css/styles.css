@@ -9124,3 +9124,66 @@ body.has-sg-banner .sg-auth-split {
 .mee6-sidebar.collapsed .sidebar-live-footer {
     display: none !important;
 }
+
+/* ── BANNIÈRE GLOBALE AURORA SHIMMER (v14.6) ────────────────────────────── */
+.sg-global-banner {
+    background: linear-gradient(90deg, #090E1A 0%, #0F1B33 30%, #171230 65%, #090E1A 100%) !important;
+    background-size: 220% 100% !important;
+    animation: sgBannerAurora 14s ease infinite !important;
+    border-bottom: none !important;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45) !important;
+}
+.sg-global-banner::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.65) 35%, rgba(168, 85, 247, 0.6) 65%, transparent 100%);
+    pointer-events: none;
+}
+@keyframes sgBannerAurora {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+.sg-banner-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.18)) !important;
+    border: 1px solid rgba(56, 189, 248, 0.45) !important;
+    color: #E0F2FE !important;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.18);
+}
+.sg-banner-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #38BDF8;
+    box-shadow: 0 0 8px #38BDF8;
+    animation: stPulse 2s infinite;
+}
+.sg-banner-link {
+    background: rgba(56, 189, 248, 0.12) !important;
+    border: 1px solid rgba(56, 189, 248, 0.35) !important;
+    color: #7DD3FC !important;
+    transition: all 0.15s ease !important;
+}
+.sg-banner-link:hover {
+    background: rgba(56, 189, 248, 0.25) !important;
+    border-color: #38BDF8 !important;
+    color: #fff !important;
+    transform: translateY(-1px);
+}
+.sg-banner-link-ver {
+    background: rgba(16, 185, 129, 0.12) !important;
+    border-color: rgba(16, 185, 129, 0.38) !important;
+    color: #6EE7B7 !important;
+}
+.sg-banner-link-ver:hover {
+    background: rgba(16, 185, 129, 0.24) !important;
+    border-color: #10B981 !important;
+    color: #fff !important;
+}
