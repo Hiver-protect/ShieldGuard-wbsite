@@ -699,6 +699,19 @@
                     </div>
                 </div>
 
+                <div class="card" id="sg-live-status-card" style="margin-bottom:20px">
+                    <div class="card-header" style="flex-wrap:wrap;gap:10px">
+                        <div>
+                            <h3 class="card-title">📡 ${isEn ? 'Live Discord Status Card (PNG Real-Time)' : 'Carte Statut Discord en Temps Réel (PNG Live)'}</h3>
+                            <div class="muted small">${isEn ? 'Synced live every 30s with Discord channel #1577049234497216539' : 'Synchronisée en direct toutes les 30s avec le salon Discord #1577049234497216539'}</div>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-status-png">🔄 ${isEn ? 'Refresh Image' : 'Actualiser l\'image'}</button>
+                    </div>
+                    <div style="border-radius:14px;overflow:hidden;border:1px solid rgba(56,189,248,0.2);background:#0B101B;box-shadow:0 16px 40px rgba(0,0,0,0.45)">
+                        <img id="sg-live-status-png" src="${(window.CONFIG?.API_URL || '').replace(/\/+$/, '')}/api/status-image.png?t=${Date.now()}" alt="ShieldGuard Statut Temps Réel" style="width:100%;height:auto;display:block" onerror="document.getElementById('sg-live-status-card').style.display='none'">
+                    </div>
+                </div>
+
                 <div class="card" style="margin-bottom:20px">
                     <div class="card-header">
                         <h3 class="card-title">📈 ${isEn ? 'Real-Time Latency & Resources' : 'Latence & Ressources en Temps Réel'}</h3>
@@ -729,6 +742,20 @@
                 </div>
             </div>
         `;
+
+        const refreshStatusPng = () => {
+            const img = $('sg-live-status-png');
+            const card = $('sg-live-status-card');
+            if (!img) return;
+            const base = (window.CONFIG?.API_URL || '').replace(/\/+$/, '');
+            img.onload = () => { if (card) card.style.display = ''; };
+            img.src = `${base}/api/status-image.png?t=${Date.now()}`;
+        };
+        $('btn-refresh-status-png')?.addEventListener('click', refreshStatusPng);
+        if (window._sgStatusPngTimer) clearInterval(window._sgStatusPngTimer);
+        window._sgStatusPngTimer = setInterval(() => {
+            if (currentRoute === 'status' && document.visibilityState === 'visible') refreshStatusPng();
+        }, 30000);
 
         $('btn-apply-custom-api')?.addEventListener('click', () => {
             const val = ($('sg-custom-api-input')?.value || '').trim().replace(/\/+$/, '');

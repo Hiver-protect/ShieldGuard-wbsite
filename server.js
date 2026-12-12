@@ -35,6 +35,8 @@ const oauthStates = new Map();
 let liveBotStats = null;        // Poussé par le bot Pterodactyl (delta sync ultra-léger)
 let liveBotCommands = [];       // Commandes slash réelles poussées en direct par le bot
 let liveMusicCatalog = [];      // Catalogue des playlists partagé une seule fois
+let latestStatusImageBuf = null; // Image PNG temps réel du salon Statut Discord (1577049234497216539)
+let latestStatusImageAt = 0;
 let liveBotGuilds = new Map();  // guildId -> résumé + overview
 let guildHashes = new Map();    // guildId -> hash pour détecter les modifs faites sur Discord
 let pendingCommands = [];       // Queue Web -> Bot exécutée en temps réel
@@ -712,6 +714,20 @@ async function handleRequest(req, res) {
     }
 
     // 2. SYNCHRO BIDIRECTIONNELLE TEMPS RÉEL (Bot Pterodactyl <-> Site Web Render)
+    if (req.method === 'GET' && pathname === '/api/status-image.png') {
+        if (!latestStatusImageBuf) {
+            res.writeHead(404, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' });
+            return res.end('Status image warming up');
+        }
+        res.writeHead(200, {
+            'Content-Type': 'image/png',
+            'Content-Length': latestStatusImageBuf.length,
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'X-Updated-At': String(latestStatusImageAt)
+        });
+        return res.end(latestStatusImageBuf);
+    }
+
     if (req.method === 'POST' && pathname === '/api/push-stats') {
         const expectedSecret = (process.env.SYNC_SECRET || '').trim();
         const providedSecret = (req.headers['x-sync-secret'] || '').trim();
@@ -740,6 +756,12 @@ async function handleRequest(req, res) {
                 }
                 if (Array.isArray(body.musicPlaylistsCatalog) && body.musicPlaylistsCatalog.length > 0) {
                     liveMusicCatalog = body.musicPlaylistsCatalog;
+                }
+                if (typeof body.statusImageB64 === 'string' && body.statusImageB64.length > 500) {
+                    try {
+                        latestStatusImageBuf = Buffer.from(body.statusImageB64, 'base64');
+                        latestStatusImageAt = Date.now();
+                    } catch {}
                 }
                 if (Array.isArray(body.guildSummaries)) {
                     for (const g of body.guildSummaries) {
