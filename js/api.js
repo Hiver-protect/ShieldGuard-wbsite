@@ -7,6 +7,36 @@ window.ShieldGuardAPI = (() => {
     const LS_TOKEN = 'sg_auth_token';
     const LS_DISCORD_TOKEN = 'sg_discord_access_token';
     const LS_PROFILE_LOCAL = 'sg_user_profile_prefs';
+    const SS_ME_CACHE = 'sg_me_cache_v1';
+    const LS_STATS_CACHE = 'sg_stats_cache_v1';
+
+    function readCachedStats() {
+        try {
+            const raw = JSON.parse(localStorage.getItem(LS_STATS_CACHE) || 'null');
+            if (raw && raw.ts && (Date.now() - raw.ts) < 30 * 60 * 1000 && raw.data) return raw.data;
+        } catch {}
+        return null;
+    }
+    function writeCachedStats(data) {
+        try {
+            if (!data || !data.servers) return;
+            localStorage.setItem(LS_STATS_CACHE, JSON.stringify({ ts: Date.now(), data }));
+        } catch {}
+    }
+    function getCachedMe() {
+        try {
+            if (!getToken() && !getDiscordToken()) return null;
+            const raw = JSON.parse(sessionStorage.getItem(SS_ME_CACHE) || 'null');
+            if (raw && raw.ts && (Date.now() - raw.ts) < 10 * 60 * 1000 && raw.data?.user) return raw.data;
+        } catch {}
+        return null;
+    }
+    function setCachedMe(data) {
+        try {
+            if (data?.user) sessionStorage.setItem(SS_ME_CACHE, JSON.stringify({ ts: Date.now(), data }));
+            else sessionStorage.removeItem(SS_ME_CACHE);
+        } catch {}
+    }
 
     let eventSource = null;
     let pollTimer = null;
@@ -23,6 +53,7 @@ window.ShieldGuardAPI = (() => {
         botName: 'ShieldGuard',
         botId: window.SHIELDGUARD_CONFIG.DISCORD_CLIENT_ID || null,
         avatar: null,
+        banner: null,
         servers: null,
         members: null,
         channels: null,
@@ -43,7 +74,8 @@ window.ShieldGuardAPI = (() => {
         botSynced: false,
         source: null,
         lastSyncAt: null,
-        pingHistory: []
+        pingHistory: [],
+        ...(readCachedStats() || {})
     };
 
     function getApiUrl() {
@@ -73,6 +105,7 @@ window.ShieldGuardAPI = (() => {
         }
         setToken('');
         setDiscordToken('');
+        setCachedMe(null);
     }
 
     /**
@@ -183,6 +216,7 @@ window.ShieldGuardAPI = (() => {
 
     function emitStats(next) {
         currentStats = next;
+        writeCachedStats(currentStats);
         for (const cb of statsListeners) {
             try { cb(currentStats); } catch {}
         }
@@ -397,9 +431,12 @@ window.ShieldGuardAPI = (() => {
         // 1. Session serveur Render (/api/auth/me)
         if ((getToken() || getDiscordToken()) && getApiUrl()) {
             try {
-                return await apiFetch('/api/auth/me');
+                const me = await apiFetch('/api/auth/me');
+                if (me?.user) setCachedMe(me);
+                return me;
             } catch {
                 if (getToken()) setToken('');
+                setCachedMe(null);
             }
         }
 
@@ -516,6 +553,7 @@ window.ShieldGuardAPI = (() => {
         onGuildUpdated,
         getStats: () => currentStats,
         getRecentBotUpdates,
+        getCachedMe,
         getMe,
         updateProfile,
         getGuildOverview,

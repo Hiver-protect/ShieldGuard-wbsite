@@ -7803,15 +7803,42 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         API.onStats(updateLiveTelemetryUI);
         API.connectRealtime();
 
-        session = await API.getMe();
-        if (session?.profile) {
-            if (session.profile.lang) {
+        // Rendu INSTANTANÉ (<50ms) grâce au cache sessionStorage, puis rafraîchissement temps réel en arrière-plan
+        const cachedSession = API.getCachedMe ? API.getCachedMe() : null;
+        if (cachedSession) {
+            session = cachedSession;
+            if (session.profile?.lang) {
                 lang = session.profile.lang;
                 localStorage.setItem('sg_lang', lang);
             }
-            applyUserTheme(session.profile);
+            if (session.profile) applyUserTheme(session.profile);
+            renderNavbarAuth();
+        } else {
+            renderNavbarAuth();
         }
-        renderNavbarAuth();
+
+        // Rafraîchit la session Discord en arrière-plan sans jamais bloquer l'affichage initial !
+        const hasAuthTok = Boolean(API.getToken() || localStorage.getItem('sg_discord_access_token'));
+        if (hasAuthTok) {
+            API.getMe().then((freshMe) => {
+                const prevUid = session?.user?.id || null;
+                const nextUid = freshMe?.user?.id || null;
+                const prevGCount = (session?.guilds || []).length;
+                const nextGCount = (freshMe?.guilds || []).length;
+                session = freshMe;
+                if (session?.profile) {
+                    if (session.profile.lang) {
+                        lang = session.profile.lang;
+                        localStorage.setItem('sg_lang', lang);
+                    }
+                    applyUserTheme(session.profile);
+                }
+                renderNavbarAuth();
+                if (prevUid !== nextUid || prevGCount !== nextGCount) {
+                    router();
+                }
+            }).catch(() => {});
+        }
 
         // Mobile drawer & Ctrl+K
         $('mobile-menu-btn')?.addEventListener('click', () => {
@@ -7940,13 +7967,22 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             toast(`${next.ico} Thème ${next.lbl} activé !`);
         });
 
-        // Effet Spotlight Curseur réaliste sur toutes les cartes (Apple / visionOS Glass)
+        // Effet Spotlight Curseur fluide 60fps (throttlé rAF pour zéro lag CPU)
+        let _spotRaf = 0;
+        let _spotEvt = null;
         document.addEventListener('pointermove', (e) => {
-            const card = e.target?.closest?.('.card, .pillar-card, .guild-card, .cmd-card, .bento-card, .dash-bento-tile, .kpi-card, .prem-card, .prem-feat-card');
-            if (!card) return;
-            const rect = card.getBoundingClientRect();
-            card.style.setProperty('--mx', `${Math.round(e.clientX - rect.left)}px`);
-            card.style.setProperty('--my', `${Math.round(e.clientY - rect.top)}px`);
+            _spotEvt = e;
+            if (_spotRaf) return;
+            _spotRaf = requestAnimationFrame(() => {
+                _spotRaf = 0;
+                const ev = _spotEvt;
+                if (!ev) return;
+                const card = ev.target?.closest?.('.card, .pillar-card, .guild-card, .cmd-card, .bento-card, .dash-bento-tile, .kpi-card, .prem-card, .prem-feat-card');
+                if (!card) return;
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty('--mx', `${Math.round(ev.clientX - rect.left)}px`);
+                card.style.setProperty('--my', `${Math.round(ev.clientY - rect.top)}px`);
+            });
         }, { passive: true });
 
         // Scroll-to-Top flottant
