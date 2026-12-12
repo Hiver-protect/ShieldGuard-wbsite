@@ -7515,7 +7515,7 @@ body {
     right: 0;
     z-index: 9999;
     min-height: 36px;
-    padding: 6px 40px 6px 14px;
+    padding: 7px 16px;
     display: flex;
     align-items: center;
     justify-content: center;
