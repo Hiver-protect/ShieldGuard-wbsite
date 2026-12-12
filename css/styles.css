@@ -8328,3 +8328,70 @@ body.has-sg-banner .sg-auth-split {
     outline: none !important;
 }
 .vdiscord-input:focus { border-color: #38BDF8 !important; }
+
+/* ── ANALYTIQUE & SANTÉ SERVEUR PRO (v13.0) ─────────────────────────────── */
+.anl-hero-grid {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 18px;
+    align-items: center;
+    margin-bottom: 16px;
+}
+@media (max-width: 820px) { .anl-hero-grid { grid-template-columns: 1fr; } }
+.anl-gauge-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    border-radius: 16px;
+    background: rgba(15, 20, 32, 0.78);
+    border: 1px solid rgba(56, 189, 248, 0.24);
+}
+.anl-matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+@media (max-width: 1080px) { .anl-matrix-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 720px)  { .anl-matrix-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 460px)  { .anl-matrix-grid { grid-template-columns: 1fr; } }
+.anl-mod-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(15, 20, 32, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    color: #F1F5F9 !important;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.16s ease;
+}
+.anl-mod-btn:hover {
+    border-color: rgba(56, 189, 248, 0.55);
+    background: rgba(24, 34, 54, 0.92);
+    transform: translateY(-1px);
+}
+.anl-mod-btn.is-on {
+    border-color: rgba(16, 185, 129, 0.42);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(15, 20, 32, 0.82));
+}
+.anl-rec-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(15, 20, 32, 0.7);
+    border: 1px solid rgba(245, 158, 11, 0.24);
+    font-size: 0.8rem;
+    color: #E2E8F0;
+}

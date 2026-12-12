@@ -5759,9 +5759,18 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         if (activeTab === 'analytics') {
             const members = d.members || [];
             const botCount = members.filter(m => m.bot).length;
+            const humanMembers = members.filter(m => !m.bot);
             const humanCount = Math.max(0, (d.guild.memberCount || members.length) - botCount);
             const totalM = Math.max(1, humanCount + botCount);
             const humanPct = Math.round((humanCount / totalM) * 100);
+            const suspectCount = humanMembers.filter(m => {
+                const ageDays = m.createdAt ? (Date.now() - m.createdAt) / 86400000 : 999;
+                const defAv = String(m.avatar || '').includes('/embed/avatars/');
+                return ageDays < 14 || (defAv && /_\d{4,6}$/.test(String(m.username || '')));
+            }).length;
+            const healthyHumans = Math.max(0, humanMembers.length - suspectCount);
+            const healthyPct = humanMembers.length ? Math.round((healthyHumans / humanMembers.length) * 100) : 100;
+
             const txtCh = (r.textChannels || []).length;
             const vocCh = (r.voiceChannels || []).length;
             const catCh = (r.categories || []).length;
@@ -5773,72 +5782,133 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             const modulesMatrix = [
                 ['🛡️ Anti-Raid 24/7', Boolean(c.antiRaid), 'security'],
                 ['💣 Anti-Nuke & Guard', Boolean(c.antiNuke || c.protectServer), 'security'],
+                ['🧬 Anti-Alt Pro', Boolean(c.antiAlt?.enabled), 'security'],
                 ['👻 Anti-GhostPing', Boolean(c.antiGhostPing), 'security'],
                 ['🍯 Honeypot Anti-Bot', Boolean(c.honeypotChannel), 'security'],
                 ['📜 Logs 6 Flux', Boolean(c.logChannel || (c.advancedLogs && Object.values(c.advancedLogs).some(Boolean))), 'voicelogs'],
-                ['🎫 Tickets Pro Studio', Boolean(d.tickets?.categoryId), 'tickets'],
+                ['🎫 Tickets Pro Studio', Boolean(d.tickets?.categoryId || d.tickets?.panelChannelId), 'tickets'],
+                ['🔔 Notifications Live', Boolean(d.notifications?.enabled), 'notifications'],
                 ['💰 Économie & Shop', Boolean(d.economy?.enabled), 'economy'],
                 ['🎙️ XP Vocal & Niveaux', Boolean(c.levelsEnabled !== false && c.voiceXpEnabled !== false), 'economy'],
                 ['👋 Bienvenue HD', Boolean(d.welcome?.channelId), 'welcome'],
                 ['🔊 Vocaux Privés', Boolean(c.tempVoiceHub), 'voicelogs']
             ];
             const enabledModules = modulesMatrix.filter(x => x[1]).length;
+            const readinessPct = Math.round((enabledModules / modulesMatrix.length) * 100);
+            const scoreColor = readinessPct >= 75 ? '#10B981' : (readinessPct >= 45 ? '#F59E0B' : '#EF4444');
+            const dashOffset = Math.round(283 - (283 * readinessPct) / 100);
+
+            const recs = modulesMatrix
+                .filter(x => !x[1])
+                .slice(0, 3)
+                .map(([lbl, , tab]) => ({
+                    lbl,
+                    tab,
+                    tip: isEn ? `Enable ${lbl} to strengthen your server score.` : `Activez ${lbl} pour renforcer la sécurité & l'expérience serveur.`
+                }));
+
             const topLvl = d.topLevels || [];
             const topEco = d.topEconomy || [];
             const sym = d.economy?.currencySymbol || '🪙';
+            const avatarFor = (uid) => members.find(m => m.id === uid)?.avatar || 'https://cdn.discordapp.com/embed/avatars/0.png';
+            const medals = ['🥇', '🥈', '🥉', '#4', '#5'];
+            const dbInfo = liveStats?.database || null;
 
             body.innerHTML = `
+                <!-- HERO HEALTH GAUGE + SMART RECOMMENDATIONS -->
+                <div class="card">
+                    <div class="anl-hero-grid" style="margin-bottom:0">
+                        <div class="anl-gauge-box">
+                            <svg width="118" height="118" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8"/>
+                                <circle cx="50" cy="50" r="45" fill="none" stroke="${scoreColor}" stroke-width="8" stroke-linecap="round"
+                                    stroke-dasharray="283" stroke-dashoffset="${dashOffset}" transform="rotate(-90 50 50)"/>
+                                <text x="50" y="48" text-anchor="middle" fill="#fff" font-size="22" font-weight="900">${readinessPct}%</text>
+                                <text x="50" y="65" text-anchor="middle" fill="#94A3B8" font-size="8.5" font-weight="700">${isEn ? 'HEALTH SCORE' : 'SANTÉ SERVEUR'}</text>
+                            </svg>
+                            <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
+                                <span class="badge ${readinessPct >= 75 ? 'badge-success' : 'badge-warning'}">${enabledModules}/${modulesMatrix.length} ${isEn ? 'Active' : 'Actifs'}</span>
+                                ${dbInfo?.connected ? `<span class="badge badge-info">🗄️ MySQL ${dbInfo.latencyMs || 1}ms</span>` : ''}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+                                <div>
+                                    <h3 class="card-title" style="margin:0">🛡️ ${isEn ? 'Smart Security & Optimization Audit' : 'Audit Intelligent & Recommandations'}</h3>
+                                    <div class="muted small">${isEn ? 'Real-time diagnosis of your Discord server configuration & member safety.' : 'Diagnostic en temps réel de la sécurité et de la santé de votre serveur Discord.'}</div>
+                                </div>
+                                ${suspectCount > 0 ? `<button type="button" class="btn btn-secondary btn-sm" data-an-jump="members">⚠️ ${suspectCount} ${isEn ? 'Suspect Alt(s)' : 'Compte(s) Suspect(s)'}</button>` : `<span class="badge badge-success">✅ ${isEn ? 'Clean Community' : 'Communauté Saine'}</span>`}
+                            </div>
+                            ${recs.length ? `
+                                <div style="display:flex;flex-direction:column;gap:8px">
+                                    ${recs.map(rc => `
+                                        <div class="anl-rec-row">
+                                            <span>💡 <strong>${rc.lbl}</strong> — <span class="muted">${rc.tip}</span></span>
+                                            <button type="button" class="btn btn-primary btn-sm" data-an-jump="${rc.tab}" style="white-space:nowrap">${isEn ? 'Configure' : 'Configurer'} →</button>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : `<div class="anl-rec-row" style="border-color:rgba(16,185,129,0.4)"><span>🎉 <strong>${isEn ? '100% Optimal!' : 'Configuration Optimale 100% !'}</strong> ${isEn ? 'All 12 ShieldGuard systems are active on your server.' : 'Tous les 12 systèmes ShieldGuard sont actifs sur votre serveur.'}</span></div>`}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 KPI TELEMETRY CARDS -->
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
                     <div class="kpi-card" style="padding:18px">
                         <div class="muted small">👥 ${isEn ? 'Humans vs Bots' : 'Humains vs Bots'}</div>
                         <div class="mono" style="font-size:1.45rem;font-weight:800;color:#fff;margin:6px 0">${humanCount.toLocaleString()} <span class="muted small" style="font-size:0.8rem">/ ${botCount} bots</span></div>
-                        <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden"><div style="width:${humanPct}%;height:100%;background:linear-gradient(90deg,#10B981,#3B82F6)"></div></div>
+                        <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden"><div style="width:${humanPct}%;height:100%;background:linear-gradient(90deg,#10B981,#38BDF8)"></div></div>
                     </div>
                     <div class="kpi-card" style="padding:18px">
                         <div class="muted small">💎 ${isEn ? 'Server Boosts' : 'Boosts Nitro'}</div>
                         <div class="mono" style="font-size:1.45rem;font-weight:800;color:#C084FC;margin:6px 0">${d.guild.boostCount || 0} <span class="muted small" style="font-size:0.8rem">Tier ${d.guild.boostTier || 0}</span></div>
-                        <div class="muted small">${isEn ? 'Active community perks' : 'Niveau actuel du serveur'}</div>
+                        <div class="muted small">${isEn ? 'Active Nitro server level' : 'Niveau Nitro actuel du serveur'}</div>
                     </div>
                     <div class="kpi-card" style="padding:18px">
                         <div class="muted small">🧩 ${isEn ? 'Active ShieldGuard Modules' : 'Modules ShieldGuard Actifs'}</div>
                         <div class="mono" style="font-size:1.45rem;font-weight:800;color:#4ADE80;margin:6px 0">${enabledModules} <span class="muted small" style="font-size:0.8rem">/ ${modulesMatrix.length}</span></div>
-                        <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden"><div style="width:${Math.round((enabledModules / modulesMatrix.length) * 100)}%;height:100%;background:var(--accent)"></div></div>
+                        <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden"><div style="width:${readinessPct}%;height:100%;background:${scoreColor}"></div></div>
                     </div>
                     <div class="kpi-card" style="padding:18px">
-                        <div class="muted small">🏗️ ${isEn ? 'Structure' : 'Structure Serveur'}</div>
+                        <div class="muted small">🏗️ ${isEn ? 'Structure & Backups' : 'Structure & Backups'}</div>
                         <div class="mono" style="font-size:1.45rem;font-weight:800;color:#fff;margin:6px 0">${txtCh + vocCh} <span class="muted small" style="font-size:0.8rem">salons • ${staffRoles + safeRolesCnt} rôles</span></div>
-                        <div class="muted small">${catCh} ${isEn ? 'categories' : 'catégories'} • ${(d.backups || []).length} backups</div>
+                        <div class="muted small">${catCh} ${isEn ? 'categories' : 'catégories'} • ${(d.backups || []).length} backup(s)</div>
                     </div>
                 </div>
 
+                <!-- 12-SYSTEM ACTIVATION MATRIX (FIXED LEGIBILITY + 4x3 BALANCED GRID) -->
                 <div class="card">
                     <div class="card-header">
                         <div>
-                            <h3 class="card-title">🧩 ${isEn ? '10-System Server Readiness Matrix' : 'Matrice d\'Activation des 10 Systèmes'}</h3>
-                            <div class="muted small">${isEn ? 'Click any system to jump directly to its configuration studio.' : 'Cliquez sur n\'importe quel module pour le configurer instantanément.'}</div>
+                            <h3 class="card-title">🧩 ${isEn ? '12-System Server Readiness Matrix' : 'Matrice d\'Activation des 12 Systèmes'}</h3>
+                            <div class="muted small">${isEn ? 'Click any module to jump directly to its studio.' : 'Cliquez sur n\'importe quel module pour le configurer instantanément.'}</div>
                         </div>
-                        <span class="badge ${enabledModules >= 7 ? 'badge-success' : 'badge-warning'}">${Math.round((enabledModules / modulesMatrix.length) * 100)}% ${isEn ? 'Ready' : 'Configuré'}</span>
+                        <span class="badge ${readinessPct >= 75 ? 'badge-success' : 'badge-warning'}">${readinessPct}% ${isEn ? 'Ready' : 'Configuré'}</span>
                     </div>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px">
+                    <div class="anl-matrix-grid">
                         ${modulesMatrix.map(([lbl, ok, tab]) => `
-                            <button type="button" class="item-row" data-an-jump="${tab}" style="cursor:pointer;width:100%;text-align:left;padding:11px 13px">
-                                <span style="font-weight:600;font-size:0.82rem">${lbl}</span>
-                                <span class="badge ${ok ? 'badge-success' : 'badge-info'}" style="font-size:0.65rem">${ok ? 'ON' : 'OFF'}</span>
+                            <button type="button" class="anl-mod-btn ${ok ? 'is-on' : ''}" data-an-jump="${tab}">
+                                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${lbl}</span>
+                                <span class="badge ${ok ? 'badge-success' : 'badge-info'}" style="font-size:0.65rem;flex-shrink:0">${ok ? 'ON' : 'OFF'}</span>
                             </button>
                         `).join('')}
                     </div>
                 </div>
 
+                <!-- BREAKDOWN & COMMUNITY PODIUM -->
                 <div class="two-col">
                     <div class="card">
-                        <div class="card-header"><h3 class="card-title">🏗️ ${isEn ? 'Channels & Roles Breakdown' : 'Répartition Salons & Rôles'}</h3></div>
+                        <div class="card-header"><h3 class="card-title">🏗️ ${isEn ? 'Server Structure & Member Health' : 'Structure Serveur & Santé Membres'}</h3></div>
                         <div style="display:flex;flex-direction:column;gap:12px">
                             ${[
-                                ['💬 Salons Texte', txtCh, Math.round((txtCh / totalCh) * 100), '#3B82F6'],
+                                ['💬 Salons Texte', txtCh, Math.round((txtCh / totalCh) * 100), '#38BDF8'],
                                 ['🔊 Salons Vocaux', vocCh, Math.round((vocCh / totalCh) * 100), '#10B981'],
                                 ['📁 Catégories', catCh, Math.round((catCh / totalCh) * 100), '#A855F7'],
                                 ['🛡️ Rôles Staff / Admin', staffRoles, Math.round((staffRoles / totalRoles) * 100), '#F43F5E'],
-                                ['🏷️ Rôles Membres', safeRolesCnt, Math.round((safeRolesCnt / totalRoles) * 100), '#F59E0B']
+                                ['🏷️ Rôles Membres', safeRolesCnt, Math.round((safeRolesCnt / totalRoles) * 100), '#F59E0B'],
+                                ['✅ Comptes Sains (>14j)', healthyHumans, healthyPct, '#22C55E']
                             ].map(([label, val, pct, col]) => `
                                 <div>
                                     <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:5px">
@@ -5857,16 +5927,24 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         <div class="card-header"><h3 class="card-title">🏆 ${isEn ? 'Top Active Community Members' : 'Podium Activité Communauté'}</h3></div>
                         ${topLvl.length ? `<div class="item-list">${topLvl.slice(0, 5).map((u, i) => `
                             <div class="item-row">
-                                <span><strong>#${i + 1}</strong> ${esc(u.username || u.userId)}</span>
+                                <span style="display:flex;align-items:center;gap:8px">
+                                    <strong style="min-width:22px">${medals[i] || ('#' + (i + 1))}</strong>
+                                    <img src="${esc(avatarFor(u.userId))}" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover">
+                                    <strong>${esc(u.username || u.userId)}</strong>
+                                </span>
                                 <span class="mono small"><strong>Niv.${u.level || 0}</strong> • 🎙️ ${u.voiceMinutes || 0}m • ${(u.totalXp || 0).toLocaleString()} XP</span>
                             </div>
                         `).join('')}</div>` : `<p class="muted small">${isEn ? 'Activity leaderboard populates live as members chat & talk in voice.' : 'Le podium se remplit automatiquement dès que les membres discutent en texte ou vocal.'}</p>`}
                         ${topEco.length ? `
-                            <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
-                                <div class="muted small" style="margin-bottom:8px;font-weight:700">${esc(sym)} Top Richesse</div>
+                            <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+                                <div class="muted small" style="margin-bottom:8px;font-weight:800">${esc(sym)} Top Richesse</div>
                                 <div class="item-list">${topEco.slice(0, 3).map((e, i) => `
-                                    <div class="item-row" style="padding:7px 10px">
-                                        <span><strong>#${i + 1}</strong> ${esc(e.username || e.userId)}</span>
+                                    <div class="item-row" style="padding:8px 10px">
+                                        <span style="display:flex;align-items:center;gap:8px">
+                                            <strong style="min-width:22px">${medals[i]}</strong>
+                                            <img src="${esc(avatarFor(e.userId))}" alt="" style="width:24px;height:24px;border-radius:50%;object-fit:cover">
+                                            <span>${esc(e.username || e.userId)}</span>
+                                        </span>
                                         <span class="mono small"><strong>${Number(e.netWorth || 0).toLocaleString()}</strong> ${esc(sym)}</span>
                                     </div>
                                 `).join('')}</div>
