@@ -4426,6 +4426,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 }
                 e.target.value = '';
             });
+            if (d.subscription?.tier === 'premium' || d.subscription?.tier === 'vip') {
             const brandCard = document.createElement('div');
             brandCard.className = 'card';
             brandCard.style.marginTop = '18px';
@@ -4485,6 +4486,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     toast('🎨 Personnalisation & Systèmes Avancés enregistrés !');
                 } catch (err) { toast(err.message, 'error'); }
             });
+            }
             return;
         }
 
@@ -5326,6 +5328,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             ['sec-alt-enabled', 'sec-alt-action', 'sec-alt-role', 'sec-alt-banmatch', 'sec-alt-simname', 'sec-alt-avatar', 'sec-alt-cluster'].forEach(id => {
                 $(id)?.addEventListener('change', emitSecDraft);
             });
+            if (d.subscription?.tier === 'premium' || d.subscription?.tier === 'vip') {
             const aiSecCard = document.createElement('div');
             aiSecCard.className = 'card';
             aiSecCard.style.marginTop = '18px';
@@ -5375,6 +5378,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     toast('🧠 Protection IA & Backups Cloud enregistrés !');
                 } catch (err) { toast(err.message, 'error'); }
             });
+            }
 
             $('btn-sec-alt-save')?.addEventListener('click', async () => {
                 try {
@@ -5652,6 +5656,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 });
             };
             paintAutoMod();
+            if (d.subscription?.tier === 'premium' || d.subscription?.tier === 'vip') {
             const aiAmCard = document.createElement('div');
             aiAmCard.className = 'card';
             aiAmCard.style.marginTop = '18px';
@@ -5697,6 +5702,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     toast('🤖 Auto-Modération IA enregistrée !');
                 } catch (err) { toast(err.message, 'error'); }
             });
+            }
             return;
         }
 
