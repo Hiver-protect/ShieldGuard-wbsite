@@ -5989,6 +5989,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     btn.addEventListener('click', () => {
                         const p = TK_THEMES[btn.getAttribute('data-tk-preset')];
                         if (!p) return;
+                        body.querySelectorAll('[data-tk-preset]').forEach(b => b.classList.toggle('active', b === btn));
                         if ($('tk-color')) $('tk-color').value = p.color;
                         if ($('tk-color-pick')) $('tk-color-pick').value = p.color;
                         if ($('tk-title')) $('tk-title').value = p.title;
@@ -6030,6 +6031,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
 
                 $('btn-sync-ticket')?.addEventListener('click', async () => {
                     try {
+                        syncDraft();
                         activeGuildData = await API.saveGuildSection(activeGuildId, 'tickets', { ...t, syncLive: true });
                         hideSaveBar();
                         toast(isEn ? '🚀 Ticket Panel synced live on Discord!' : '🚀 Panneau Tickets synchronisé en direct sur Discord !');
