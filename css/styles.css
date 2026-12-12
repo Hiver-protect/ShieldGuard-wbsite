@@ -8520,3 +8520,35 @@ body.has-sg-banner .sg-auth-split {
     background: rgba(15, 20, 32, 0.8);
     border: 1px solid rgba(56, 189, 248, 0.24);
 }
+
+/* ── STUDIO MUSIQUE HD PRO POLISH (v13.3) ───────────────────────────────── */
+#mu-vol {
+    accent-color: #38BDF8 !important;
+}
+.music-stage {
+    border: 1px solid rgba(56, 189, 248, 0.28) !important;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+.playlist-grid, .radio-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+}
+@media (max-width: 1080px) {
+    .playlist-grid, .radio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 640px) {
+    .playlist-grid, .radio-grid { grid-template-columns: 1fr !important; }
+}
+.pl-card, .radio-card {
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+.pl-card:hover, .radio-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(56, 189, 248, 0.48) !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
+}
+.mu-q-row:hover {
+    border-color: rgba(56, 189, 248, 0.42) !important;
+    background: rgba(56, 189, 248, 0.08) !important;
+}

@@ -3740,6 +3740,12 @@
                     </button>`;
             };
 
+            const cleanTrackTitle = (rawT) => String(rawT || '')
+                .replace(/\.(mp3|wav|flac|m4a|ogg)\b/gi, '')
+                .replace(/\s+[—–-]\s+(User\s*\d+|Musiclover|Gen\d+|Arnaldo\s*F|Felix\s*Deblois|Skatches\s*Bao|Rebbecca\s*Leonard|A\.B\s*Music|Sylvanito|toupti|Rubi|Jean-Sébastien\s*Labelle)$/i, '')
+                .replace(/\s{2,}/g, ' ')
+                .trim();
+
             body.innerHTML = `
                 <!-- HERO NOW PLAYING STAGE -->
                 <div class="music-stage">
@@ -3759,7 +3765,7 @@
                             </span>
                             ${m.current?.source ? `<span class="badge badge-info">${esc(m.current.source)}</span>` : ''}
                         </div>
-                        <h3 class="music-stage-title">${m.current ? esc(m.current.title) : (isEn ? 'Ready to Stream 24/7' : 'Prêt à Diffuser en 24/7')}</h3>
+                        <h3 class="music-stage-title">${m.current ? esc(cleanTrackTitle(m.current.title)) : (isEn ? 'Ready to Stream 24/7' : 'Prêt à Diffuser en 24/7')}</h3>
                         ${m.current?.nowPlaying ? `<div class="music-stage-icy">🎶 ${esc(m.current.nowPlaying)}</div>` : ''}
                         <div class="music-stage-sub">
                             <span>${m.current ? `${isEn ? 'Requested by' : 'Lancé par'} <strong>${esc(m.current.requestedBy || 'Dashboard')}</strong>` : (isEn ? 'Select a voice channel and pick a YouTube/Spotify playlist or live radio below.' : 'Choisissez un salon vocal et lancez une playlist YouTube/Spotify ou une radio live ci-dessous.')}</span>
@@ -3873,14 +3879,15 @@
                             </div>
                             <div style="display:flex;align-items:center;gap:6px">
                                 <span class="badge badge-info">${m.queue?.length || 0} ${isEn ? 'tracks' : 'titres'}</span>
+                                ${(m.queue || []).length > 1 ? `<button type="button" class="btn btn-ghost btn-sm" id="btn-mu-q-shuffle" style="padding:2px 7px;font-size:0.7rem" title="${isEn ? 'Shuffle' : 'Mélanger'}">🔀</button>` : ''}
                                 ${(m.queue || []).length ? `<button type="button" class="btn btn-ghost btn-sm" id="btn-mu-q-clear" style="padding:2px 7px;font-size:0.7rem">🗑️ ${isEn ? 'Clear' : 'Vider'}</button>` : ''}
                             </div>
                         </div>
                         ${(m.queue || []).length ? `<div class="item-list" style="max-height:220px;overflow-y:auto;padding-right:4px">${m.queue.map((t, i) => `
-                            <div class="item-row" style="padding:8px 10px">
-                                <button type="button" data-mu-q-jump="${i}" title="${isEn ? 'Play now' : 'Lire maintenant'}" style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0">
+                            <div class="item-row mu-q-row" style="padding:8px 10px">
+                                <button type="button" data-mu-q-jump="${i}" title="${isEn ? 'Click to play now' : 'Cliquer pour lire immédiatement'}" style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0">
                                     <span class="badge badge-info" style="font-size:0.68rem;min-width:28px;justify-content:center">#${i + 1}</span>
-                                    <span style="font-weight:600;font-size:0.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.title)}</span>
+                                    <span style="font-weight:600;font-size:0.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(cleanTrackTitle(t.title))}</span>
                                 </button>
                                 <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
                                     <span class="badge badge-info" style="font-size:0.66rem">${esc(t.source)}</span>
@@ -4065,6 +4072,21 @@
             });
             $('btn-mu-pause')?.addEventListener('click', () => sendMusic({ action: m.paused ? 'music_resume' : 'music_pause' }, m.paused ? '▶️ Reprise !' : '⏸️ Pause !'));
             $('btn-mu-skip')?.addEventListener('click', () => sendMusic({ action: 'music_skip' }, '⏭️ Titre suivant !'));
+            if (window._sgMuProgTimer) { clearInterval(window._sgMuProgTimer); window._sgMuProgTimer = null; }
+            if (isActivelyPlaying && m.current && !/Radio/i.test(m.current.source || '') && m.startedAt) {
+                const durSec = Number(m.current.durationSec || 0);
+                window._sgMuProgTimer = setInterval(() => {
+                    if (activeTab !== 'music') { clearInterval(window._sgMuProgTimer); return; }
+                    const elT = $('mu-prog-elapsed');
+                    const elB = $('mu-prog-bar');
+                    if (!elT || !elB) return;
+                    const sec = Math.max(0, Math.floor((Date.now() - m.startedAt - (m.pausedTotalMs || 0)) / 1000));
+                    const shown = durSec > 0 ? Math.min(sec, durSec) : sec;
+                    elT.textContent = `${String(Math.floor(shown / 60)).padStart(2, '0')}:${String(shown % 60).padStart(2, '0')}`;
+                    if (durSec > 0) elB.style.width = Math.min(100, Math.round((shown / durSec) * 100)) + '%';
+                }, 1000);
+            }
+            $('btn-mu-q-shuffle')?.addEventListener('click', () => $('btn-mu-shuffle')?.click());
             $('btn-mu-shuffle')?.addEventListener('click', () => sendMusic({ action: 'music_shuffle' }, '🔀 File mélangée !'));
             $('btn-mu-loop')?.addEventListener('click', () => sendMusic({ action: 'music_cycle_loop' }, '🔁 Mode boucle mis à jour !'));
             $('btn-mu-q-clear')?.addEventListener('click', () => sendMusic({ action: 'music_clear_queue' }, '🗑️ File d\'attente vidée !'));
