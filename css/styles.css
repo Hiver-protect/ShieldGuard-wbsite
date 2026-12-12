@@ -8395,3 +8395,65 @@ body.has-sg-banner .sg-auth-split {
     font-size: 0.8rem;
     color: #E2E8F0;
 }
+
+/* ── EXPLORATEUR COMMANDES SLASH PRO (v13.1) ────────────────────────────── */
+.cmd-card-pro {
+    position: relative;
+    background: rgba(15, 20, 32, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-top: 2.5px solid var(--cmd-accent, #38BDF8);
+    border-radius: 14px;
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.18s ease;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+.cmd-card-pro:hover {
+    transform: translateY(-2px);
+    border-color: rgba(56, 189, 248, 0.35);
+    border-top-color: var(--cmd-accent, #38BDF8);
+    background: rgba(20, 27, 44, 0.92);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+}
+.cmd-cat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+.cmd-sub-pill {
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    color: #CBD5E1;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    transition: all 0.14s ease;
+}
+.cmd-sub-pill:hover {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: #38BDF8;
+    color: #fff;
+}
+.cmd-dc-preview {
+    background: #313338;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.84rem;
+    color: #F2F3F5;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0;
+}

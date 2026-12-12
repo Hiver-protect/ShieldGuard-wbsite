@@ -758,77 +758,175 @@
         const commands = await API.getCommands();
         const totalSubs = commands.reduce((acc, c) => acc + (c.subs?.length || 0), 0);
         const countCat = (id) => commands.filter(c => c.cat === id).length;
+        const CAT_META = {
+            security:  { col: '#EF4444', bg: 'rgba(239,68,68,0.14)',   label: isEn ? '🛡️ Security' : '🛡️ Sécurité', staff: true },
+            tickets:   { col: '#F59E0B', bg: 'rgba(245,158,11,0.14)',  label: '🎫 Tickets', staff: true },
+            voice:     { col: '#38BDF8', bg: 'rgba(56,189,248,0.14)',  label: isEn ? '🔊 Voice & Music' : '🔊 Vocaux & Musique', staff: false },
+            community: { col: '#10B981', bg: 'rgba(16,185,129,0.14)',  label: isEn ? '🏆 Community' : '🏆 Communauté', staff: false },
+            mod:       { col: '#F97316', bg: 'rgba(249,115,22,0.14)',  label: '⚖️ Mod', staff: true },
+            config:    { col: '#A855F7', bg: 'rgba(168,85,247,0.14)',  label: '⚙️ Config', staff: true }
+        };
+        const POPULAR_CMDS = new Set(['antiraid', 'antialt', 'ticket', 'music', 'economy', 'level', 'backup', 'setup', 'automod', 'logs', 'announce', 'giveaway', 'poll', 'voice']);
+        const CMD_DASH_TAB = {
+            security: 'security', antiraid: 'security', antialt: 'security', protect: 'security', honeypot: 'security', scan: 'security', quarantine: 'security', invites: 'security',
+            automod: 'automod', ticket: 'tickets',
+            economy: 'economy', shop: 'economy', level: 'economy',
+            music: 'music', join: 'music',
+            voice: 'voicelogs', logs: 'voicelogs',
+            autoroles: 'welcome', setting: 'welcome',
+            autoresponder: 'community', starboard: 'community', birthday: 'community', suggest: 'community', rolepanel: 'community',
+            announce: 'announce', embed: 'announce', say: 'announce', poll: 'announce', giveaway: 'announce',
+            moderation: 'members', nick: 'members', addrole: 'members', removerole: 'members', nuke: 'members', clear: 'members', lock: 'members', unlock: 'members', slowmode: 'members',
+            setup: 'overview', backup: 'overview', stats: 'overview', panic: 'overview'
+        };
+        let cmdAccess = 'all'; // 'all' | 'popular' | 'staff' | 'public'
+
         const cats = [
             { id: 'all', label: isEn ? `All (${commands.length})` : `Tout (${commands.length})` },
             { id: 'security', label: `${isEn ? '🛡️ Security' : '🛡️ Sécurité'} (${countCat('security')})` },
             { id: 'tickets', label: `🎫 Tickets (${countCat('tickets')})` },
             { id: 'voice', label: `${isEn ? '🔊 Voice & Music' : '🔊 Vocaux & Musique'} (${countCat('voice')})` },
             { id: 'community', label: `${isEn ? '🏆 Community & Eco' : '🏆 Communauté & Éco'} (${countCat('community')})` },
-            { id: 'mod', label: `${isEn ? '⚖️ Mod' : '⚖️ Mod'} (${countCat('mod')})` },
+            { id: 'mod', label: `⚖️ Mod (${countCat('mod')})` },
             { id: 'config', label: `⚙️ Config (${countCat('config')})` }
         ];
 
-        const renderCardsHtml = () => {
-            const filtered = commands.filter(c => {
-                if (cmdFilter !== 'all' && c.cat !== cmdFilter) return false;
-                if (cmdQuery) {
-                    const q = cmdQuery.toLowerCase();
-                    return c.name.includes(q)
-                        || (c.fr || '').toLowerCase().includes(q)
-                        || (c.en || '').toLowerCase().includes(q)
-                        || (c.subs || []).some(s => s.includes(q));
-                }
-                return true;
+        const openCmdModal = (cmd) => {
+            document.getElementById('sg-cmd-modal')?.remove();
+            const meta = CAT_META[cmd.cat] || { col: '#38BDF8', bg: 'rgba(56,189,248,0.14)', label: '⚡ Bot', staff: false };
+            const dashTarget = CMD_DASH_TAB[cmd.name] || null;
+            const wrap = document.createElement('div');
+            wrap.id = 'sg-cmd-modal';
+            wrap.className = 'mem-inspect-modal';
+            wrap.innerHTML = `
+                <div class="mem-inspect-card" style="border-top:3px solid ${meta.col}">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+                        <div>
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                                <span style="font-size:1.25rem;font-weight:900;color:#fff;font-family:var(--font-mono)">/${esc(cmd.name)}</span>
+                                <span class="cmd-cat-chip" style="color:${meta.col};background:${meta.bg}">${meta.label}</span>
+                                <span class="badge ${meta.staff ? 'badge-warning' : 'badge-success'}" style="font-size:0.65rem">${meta.staff ? (isEn ? '🛡️ Staff / Admin' : '🛡️ Staff / Admin') : (isEn ? '👤 Everyone' : '👤 Public')}</span>
+                            </div>
+                            <p class="muted small" style="margin:8px 0 0;line-height:1.5">${esc(isEn ? cmd.en : cmd.fr)}</p>
+                        </div>
+                        <button type="button" class="btn btn-ghost btn-sm" id="cmdm-close">✕</button>
+                    </div>
+
+                    <div class="cmd-dc-preview">
+                        <img src="assets/logo.png" alt="" style="width:22px;height:22px;border-radius:50%">
+                        <span style="color:#38BDF8;font-weight:800">/${esc(cmd.name)}</span>
+                        ${cmd.subs?.length ? `<span style="background:rgba(88,101,242,0.28);color:#C9CDFB;padding:2px 7px;border-radius:5px;font-size:0.76rem">${esc(cmd.subs[0])}</span>` : ''}
+                        <button type="button" class="btn btn-secondary btn-sm" style="margin-left:auto" data-modal-copy="/${esc(cmd.name)}${cmd.subs?.length ? ' ' + esc(cmd.subs[0]) : ''}">📋 ${isEn ? 'Copy' : 'Copier'}</button>
+                    </div>
+
+                    ${cmd.subs?.length ? `
+                        <div style="margin-bottom:14px">
+                            <div class="muted small" style="font-weight:700;margin-bottom:8px">⚡ ${isEn ? `All ${cmd.subs.length} Subcommands (Click to copy)` : `Les ${cmd.subs.length} Sous-commandes (Clic = copier)`}</div>
+                            <div style="display:flex;flex-wrap:wrap;gap:6px">
+                                ${cmd.subs.map(s => `<button type="button" class="cmd-sub-pill" data-modal-copy="/${esc(cmd.name)} ${esc(s)}">/${esc(cmd.name)} ${esc(s)}</button>`).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08)">
+                        <button type="button" class="btn btn-secondary btn-sm" data-modal-copy="/${esc(cmd.name)}">📋 ${isEn ? 'Copy' : 'Copier'} /${esc(cmd.name)}</button>
+                        ${dashTarget ? `<button type="button" class="btn btn-primary btn-sm" id="cmdm-open-panel">⚡ ${isEn ? 'Open in Dashboard →' : 'Configurer dans le Panel →'}</button>` : ''}
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(wrap);
+            const close = () => wrap.remove();
+            wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
+            wrap.querySelector('#cmdm-close')?.addEventListener('click', close);
+            wrap.querySelectorAll('[data-modal-copy]').forEach(b => b.addEventListener('click', () => {
+                const txt = b.getAttribute('data-modal-copy');
+                navigator.clipboard?.writeText(txt).catch(() => {});
+                toast(isEn ? `📋 Copied ${txt}` : `📋 Copié : ${txt}`);
+            }));
+            wrap.querySelector('#cmdm-open-panel')?.addEventListener('click', () => {
+                close();
+                activeTab = dashTarget;
+                if (activeGuildId) window.location.hash = `#dashboard/${activeGuildId}`;
+                else if (session?.guilds?.length) {
+                    const firstActive = session.guilds.find(g => g.botInGuild);
+                    window.location.hash = firstActive ? `#dashboard/${firstActive.id}` : '#profile';
+                } else openConnectModal();
             });
-            const CMD_DASH_TAB = {
-                security: 'security', antiraid: 'security', protect: 'security', honeypot: 'security', scan: 'security', quarantine: 'security',
-                automod: 'automod', ticket: 'tickets',
-                economy: 'economy', shop: 'economy', level: 'economy',
-                music: 'music', join: 'music',
-                voice: 'voicelogs', logs: 'voicelogs',
-                autoroles: 'welcome', setting: 'welcome',
-                autoresponder: 'community', starboard: 'community', birthday: 'community', suggest: 'community', rolepanel: 'community',
-                announce: 'announce', embed: 'announce', say: 'announce', poll: 'announce', giveaway: 'announce',
-                moderation: 'members', nick: 'members', addrole: 'members', removerole: 'members',
-                setup: 'overview', backup: 'overview', stats: 'overview', panic: 'overview', lock: 'overview', unlock: 'overview', clear: 'overview', slowmode: 'overview', invites: 'overview'
-            };
+        };
+
+        const getFiltered = () => commands.filter(c => {
+            if (cmdFilter !== 'all' && c.cat !== cmdFilter) return false;
+            const meta = CAT_META[c.cat] || { staff: false };
+            if (cmdAccess === 'popular' && !POPULAR_CMDS.has(c.name)) return false;
+            if (cmdAccess === 'staff' && !meta.staff) return false;
+            if (cmdAccess === 'public' && meta.staff) return false;
+            if (cmdQuery) {
+                const q = cmdQuery.toLowerCase().replace(/^\//, '');
+                return c.name.includes(q)
+                    || (c.fr || '').toLowerCase().includes(q)
+                    || (c.en || '').toLowerCase().includes(q)
+                    || (c.subs || []).some(s => s.includes(q));
+            }
+            return true;
+        });
+
+        const renderCardsHtml = () => {
+            const filtered = getFiltered();
+            const countEl = $('cmd-match-count');
+            if (countEl) countEl.textContent = `${filtered.length} / ${commands.length}`;
             return filtered.length ? filtered.map(c => {
                 const dashTarget = CMD_DASH_TAB[c.name] || null;
+                const meta = CAT_META[c.cat] || { col: '#38BDF8', bg: 'rgba(56,189,248,0.14)', label: '⚡ Bot', staff: false };
                 return `
-                <div class="cmd-card">
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-                        <span class="cmd-name">/${esc(c.name)}</span>
-                        <div style="display:flex;gap:6px;align-items:center">
-                            ${c.subs?.length ? `<span class="badge badge-info">${c.subs.length} sub</span>` : ''}
-                            <button class="copy-btn" data-copy-cmd="/${esc(c.name)}" title="${isEn ? 'Copy command' : 'Copier'}">📋</button>
+                <div class="cmd-card-pro" style="--cmd-accent:${meta.col}">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+                        <span class="cmd-name" data-cmd-preview="${esc(c.name)}" style="cursor:pointer">/${esc(c.name)}</span>
+                        <div style="display:flex;gap:5px;align-items:center">
+                            ${c.subs?.length ? `<span class="badge badge-info" style="font-size:0.66rem">${c.subs.length} sub</span>` : ''}
+                            <button type="button" class="copy-btn" data-cmd-preview="${esc(c.name)}" title="${isEn ? 'Preview & Details' : 'Aperçu & Détails'}">📖</button>
+                            <button type="button" class="copy-btn" data-copy-cmd="/${esc(c.name)}" title="${isEn ? 'Copy command' : 'Copier'}">📋</button>
                         </div>
                     </div>
-                    <p class="muted small" style="margin:8px 0 0;line-height:1.5">${esc(isEn ? c.en : c.fr)}</p>
-                    ${c.subs?.length ? `<div class="sub-tags">${c.subs.map(s => `<button type="button" class="sub-tag" data-copy-cmd="/${esc(c.name)} ${esc(s)}" style="cursor:pointer;border:1px solid var(--border);font-family:var(--font-mono)">${esc(s)}</button>`).join('')}</div>` : ''}
-                    ${dashTarget ? `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.05);display:flex;justify-content:flex-end"><a href="#profile" class="muted small" style="text-decoration:none;color:#60a5fa;font-weight:600;font-size:0.74rem" data-cmd-open-tab="${dashTarget}">⚡ ${isEn ? 'Configure in Dashboard →' : 'Gérer dans le Panel →'}</a></div>` : ''}
+                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+                        <span class="cmd-cat-chip" style="color:${meta.col};background:${meta.bg}">${meta.label}</span>
+                        <span class="muted" style="font-size:0.68rem;font-weight:700">${meta.staff ? '🔒 Staff' : '🌐 Public'}</span>
+                    </div>
+                    <p class="muted small" style="margin:2px 0 0;line-height:1.5;flex:1">${esc(isEn ? c.en : c.fr)}</p>
+                    ${c.subs?.length ? `<div class="sub-tags" style="margin-top:10px">${c.subs.slice(0, 8).map(s => `<button type="button" class="cmd-sub-pill" data-copy-cmd="/${esc(c.name)} ${esc(s)}" title="${isEn ? 'Click to copy' : 'Clic pour copier'}">${esc(s)}</button>`).join('')}${c.subs.length > 8 ? `<button type="button" class="cmd-sub-pill" data-cmd-preview="${esc(c.name)}" style="color:#38BDF8">+${c.subs.length - 8}</button>` : ''}</div>` : ''}
+                    ${dashTarget ? `<div style="margin-top:12px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);display:flex;justify-content:flex-end"><a href="#profile" class="muted small" style="text-decoration:none;color:#38BDF8;font-weight:700;font-size:0.74rem" data-cmd-open-tab="${dashTarget}">⚡ ${isEn ? 'Configure in Dashboard →' : 'Gérer dans le Panel →'}</a></div>` : ''}
                 </div>`;
-            }).join('') : `<div class="card" style="grid-column:1/-1;text-align:center;padding:32px"><p class="muted" style="margin:0">${isEn ? 'No matching command found.' : 'Aucune commande trouvée pour cette recherche.'}</p></div>`;
+            }).join('') : `<div class="card" style="grid-column:1/-1;text-align:center;padding:36px"><p class="muted" style="margin:0">${isEn ? 'No matching command found.' : 'Aucune commande trouvée pour cette recherche.'}</p></div>`;
         };
 
         $('app-root').innerHTML = `
             <div class="container">
-                <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:24px">
+                <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:20px">
                     <div>
                         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
                             <h1 style="margin:0;font-size:2rem">📦 ${isEn ? 'Slash Commands Explorer' : 'Explorateur des Commandes Slash'}</h1>
                             <span class="badge badge-success">🟢 ${isEn ? 'LIVE BOT SYNC' : 'SYNCHRO BOT EN DIRECT'}</span>
                             <span class="badge badge-info">${commands.length} cmd • ${totalSubs} sub</span>
                         </div>
-                        <p class="muted" style="margin:0">${isEn ? `All ${commands.length} live bilingual ShieldGuard v7.0 commands synced directly from Discord. Click any command or subcommand to copy.` : `Les ${commands.length} commandes bilingues ShieldGuard v7.0 synchronisées en direct depuis votre bot. Cliquez pour copier en 1 clic.`}</p>
+                        <p class="muted" style="margin:0">${isEn ? `All ${commands.length} live bilingual ShieldGuard v10.0 commands synced directly from Discord. Click any command or subcommand to copy or preview.` : `Les ${commands.length} commandes bilingues ShieldGuard v10.0 synchronisées en direct depuis votre bot. Cliquez pour copier ou prévisualiser.`}</p>
                     </div>
-                    <button class="btn btn-secondary btn-sm" id="btn-cmd-refresh">🔄 ${isEn ? 'Refresh Live' : 'Actualiser en direct'}</button>
+                    <div style="display:flex;gap:8px;align-items:center">
+                        <span class="badge badge-info" id="cmd-match-count">${commands.length} / ${commands.length}</span>
+                        <button class="btn btn-secondary btn-sm" id="btn-cmd-refresh">🔄 ${isEn ? 'Refresh Live' : 'Actualiser en direct'}</button>
+                    </div>
                 </div>
 
-                <div class="filter-bar">
+                <div class="filter-bar" style="margin-bottom:10px">
                     <div class="pill-group">
                         ${cats.map(c => `<button class="pill ${cmdFilter === c.id ? 'active' : ''}" data-cmd-cat="${c.id}">${c.label}</button>`).join('')}
                     </div>
-                    <input type="search" id="cmd-search" class="input" style="max-width:290px" value="${esc(cmdQuery)}" placeholder="🔎 ${isEn ? 'Search a command...' : 'Rechercher une commande...'}">
+                    <input type="search" id="cmd-search" class="input" style="max-width:290px" value="${esc(cmdQuery)}" placeholder="🔎 ${isEn ? 'Search a command (/antialt, music...)' : 'Rechercher (/antialt, music, ticket...)'}">
+                </div>
+
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px">
+                    <button type="button" class="pill active" data-cmd-access="all">✨ ${isEn ? 'All Access' : 'Tous les accès'}</button>
+                    <button type="button" class="pill" data-cmd-access="popular">⭐ ${isEn ? 'Popular' : 'Populaires'}</button>
+                    <button type="button" class="pill" data-cmd-access="staff">🔒 ${isEn ? 'Staff / Admin' : 'Staff / Admin'}</button>
+                    <button type="button" class="pill" data-cmd-access="public">🌐 ${isEn ? 'Public' : 'Public'}</button>
                 </div>
 
                 <div class="cmd-grid fade-up" id="cmd-grid-live">
@@ -839,10 +937,19 @@
 
         const bindCopyButtons = () => {
             document.querySelectorAll('#cmd-grid-live [data-copy-cmd]').forEach(btn => {
-                btn.addEventListener('click', () => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
                     const text = btn.getAttribute('data-copy-cmd');
                     navigator.clipboard?.writeText(text).catch(() => {});
                     toast(isEn ? `📋 Copied ${text}` : `📋 Copié : ${text}`);
+                });
+            });
+            document.querySelectorAll('#cmd-grid-live [data-cmd-preview]').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const nm = el.getAttribute('data-cmd-preview');
+                    const found = commands.find(x => x.name === nm);
+                    if (found) openCmdModal(found);
                 });
             });
             document.querySelectorAll('#cmd-grid-live [data-cmd-open-tab]').forEach(link => {
@@ -878,6 +985,13 @@
             btn.addEventListener('click', () => {
                 cmdFilter = btn.getAttribute('data-cmd-cat');
                 document.querySelectorAll('[data-cmd-cat]').forEach(b => b.classList.toggle('active', b === btn));
+                repaintCmdGrid();
+            });
+        });
+        document.querySelectorAll('[data-cmd-access]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                cmdAccess = btn.getAttribute('data-cmd-access');
+                document.querySelectorAll('[data-cmd-access]').forEach(b => b.classList.toggle('active', b === btn));
                 repaintCmdGrid();
             });
         });
