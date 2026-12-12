@@ -134,22 +134,59 @@
                         ${tierPillHtml}
                         <span style="font-size:0.7rem;color:#9CA3AF">⌄</span>
                     </button>
-                    <div id="user-dropdown-menu" class="hidden" style="position:absolute;right:0;top:calc(100% + 8px);min-width:225px;background:#111622;border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:8px;z-index:70;box-shadow:0 16px 38px rgba(0,0,0,0.62)">
-                        <div style="padding:8px 10px;margin-bottom:6px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07)">
-                            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:2px">
-                                <strong style="font-size:0.78rem;color:${uTier === 'vip' ? '#FDE047' : (uTier === 'premium' ? '#38BDF8' : '#E2E8F0')}">${isFounder ? '💎 Fondateur Owner' : (uTier === 'vip' ? '👑 VIP Elite' : (uTier === 'premium' ? '⚡ Premium' : '🛡️ Starter'))}</strong>
-                                <span style="font-size:0.64rem;color:#4ADE80;font-weight:800">${uTier === 'starter' ? 'GRATUIT' : '● ACTIF'}</span>
+                    <div id="user-dropdown-menu" class="sg-user-dd hidden">
+                        <div class="sg-user-dd-head">
+                            <img src="${esc(session.user.avatar)}" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid ${isFounder || uTier === 'vip' ? '#FDE047' : (uTier === 'premium' ? '#38BDF8' : 'rgba(255,255,255,0.2)')};flex-shrink:0">
+                            <div style="min-width:0;flex:1">
+                                <div style="font-weight:800;font-size:0.86rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(session.user.globalName)}</div>
+                                <div style="display:flex;align-items:center;gap:6px">
+                                    <span class="muted mono" style="font-size:0.68rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@${esc(session.user.username)}</span>
+                                    <button type="button" id="btn-dd-copy-id" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#94A3B8;font-size:0.6rem;padding:1px 5px;border-radius:4px;cursor:pointer" title="Copier ID">📋 ID</button>
+                                </div>
                             </div>
-                            <div class="muted" style="font-size:0.7rem">${expTxt}${slotTxt}</div>
                         </div>
-                        <a href="#profile" class="mee6-nav-item" style="padding:8px 10px;font-size:0.84rem" onclick="document.getElementById('user-dropdown-menu')?.classList.add('hidden')">
-                            <span>👤</span><span>${lang === 'en' ? 'My Profile & Servers' : 'Mon Profil & Serveurs'}</span>
+
+                        <div class="sg-user-dd-plan ${isFounder ? 'is-founder' : (uTier === 'vip' ? 'is-vip' : (uTier === 'premium' ? 'is-prem' : ''))}">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px">
+                                <strong style="font-size:0.8rem;color:${isFounder || uTier === 'vip' ? '#FDE047' : (uTier === 'premium' ? '#38BDF8' : '#E2E8F0')}">${isFounder ? '💎 Fondateur Owner' : (uTier === 'vip' ? '👑 VIP Elite' : (uTier === 'premium' ? '⚡ Premium' : '🛡️ Starter'))}</strong>
+                                <span style="font-size:0.64rem;color:#4ADE80;font-weight:800">${uTier === 'starter' ? (lang === 'en' ? 'FREE' : 'GRATUIT') : '● ACTIF'}</span>
+                            </div>
+                            <div class="muted" style="font-size:0.71rem">${expTxt}${slotTxt}</div>
+                            <div class="muted" style="font-size:0.68rem;margin-top:2px">🏰 ${(session.guilds || []).filter(g => g.botInGuild || g.botPresent).length} ${lang === 'en' ? 'active servers' : 'serveurs actifs'}</div>
+                        </div>
+
+                        <a href="#profile" class="sg-user-dd-item" onclick="document.getElementById('user-dropdown-menu')?.classList.add('hidden')">
+                            <span>👤 ${lang === 'en' ? 'My Profile & Servers' : 'Mon Profil & Serveurs'}</span>
+                            <span class="muted" style="font-size:0.72rem">→</span>
                         </a>
-                        <a href="#premium" class="mee6-nav-item" style="padding:8px 10px;font-size:0.84rem;color:#FDE047" onclick="document.getElementById('user-dropdown-menu')?.classList.add('hidden')">
-                            <span>👑</span><span>${uTier === 'starter' ? (lang === 'en' ? 'Upgrade to VIP' : 'Passer Premium / VIP') : (lang === 'en' ? 'Manage Subscription' : 'Gérer mon Abonnement')}</span>
+                        <a href="#premium" class="sg-user-dd-item" style="color:#FDE047" onclick="document.getElementById('user-dropdown-menu')?.classList.add('hidden')">
+                            <span>👑 ${uTier === 'starter' ? (lang === 'en' ? 'Upgrade to VIP' : 'Passer Premium / VIP') : (lang === 'en' ? 'Manage Subscription' : 'Gérer mon Abonnement')}</span>
+                            <span style="font-size:0.68rem;opacity:0.8">${isFounder ? '♾️' : '→'}</span>
                         </a>
-                        <button type="button" id="btn-nav-logout" class="mee6-nav-item" style="padding:8px 10px;font-size:0.84rem;color:#F87171">
-                            <span>🚪</span><span>${lang === 'en' ? 'Sign Out' : 'Déconnexion'}</span>
+                        ${isFounder ? `
+                            <button type="button" id="btn-dd-owner-panel" class="sg-user-dd-item" style="color:#7DD3FC">
+                                <span>🛡️ ${lang === 'en' ? 'Owner Keys & Licenses' : 'Panel Owner (Clés & VIP)'}</span>
+                                <span class="badge badge-info" style="font-size:0.58rem;padding:1px 5px">ADMIN</span>
+                            </button>
+                        ` : ''}
+
+                        <div class="sg-user-dd-sep"></div>
+
+                        <a href="#commands" class="sg-user-dd-item" onclick="document.getElementById('user-dropdown-menu')?.classList.add('hidden')">
+                            <span>📦 ${lang === 'en' ? 'Slash Commands (54)' : 'Commandes Slash (54)'}</span>
+                        </a>
+                        <a href="#status" class="sg-user-dd-item" onclick="document.getElementById('user-dropdown-menu')?.classList.add('hidden')">
+                            <span>📡 ${lang === 'en' ? 'Live Bot Status' : 'Statut & Latence Live'}</span>
+                        </a>
+                        <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="sg-user-dd-item" onclick="document.getElementById('user-dropdown-menu')?.classList.add('hidden')">
+                            <span>💬 ${lang === 'en' ? 'Discord Support' : 'Support Discord'}</span>
+                            <span class="muted" style="font-size:0.7rem">↗</span>
+                        </a>
+
+                        <div class="sg-user-dd-sep"></div>
+
+                        <button type="button" id="btn-nav-logout" class="sg-user-dd-item danger">
+                            <span>🚪 ${lang === 'en' ? 'Sign Out' : 'Déconnexion'}</span>
                         </button>
                     </div>
                 </div>
@@ -161,6 +198,18 @@
                 uMenu?.classList.toggle('hidden');
             });
             document.addEventListener('click', () => uMenu?.classList.add('hidden'), { once: false });
+            $('btn-dd-copy-id')?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                navigator.clipboard?.writeText(String(session.user.id)).catch(() => {});
+                toast('📋 ID Discord copié : ' + session.user.id);
+            });
+            $('btn-dd-owner-panel')?.addEventListener('click', () => {
+                uMenu?.classList.add('hidden');
+                window.location.hash = '#profile';
+                setTimeout(() => {
+                    document.getElementById('owner-keys-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 350);
+            });
             $('btn-nav-logout')?.addEventListener('click', () => {
                 API.logout();
                 localStorage.removeItem('sg_last_guild_id');
