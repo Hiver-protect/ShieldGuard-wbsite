@@ -91,18 +91,25 @@
         const pillName = $('mee6-server-pill-name');
         const pillIcon = $('mee6-server-pill-icon');
         if (serverMenu && session?.guilds) {
-            const activeServers = session.guilds.filter(g => g.botPresent);
+            const activeServers = session.guilds.filter(g => g.botPresent || g.botInGuild);
             const cur = activeServers.find(g => g.id === (activeGuildId || localStorage.getItem('sg_last_guild_id'))) || activeServers[0];
             if (cur && pillName) pillName.textContent = cur.name;
+            else if (pillName) pillName.textContent = lang === 'en' ? 'My Servers' : 'Mes Serveurs';
             if (cur && pillIcon && cur.icon) pillIcon.src = cur.icon;
             const accSub = session.accountSubscription || {};
             const isOwnerAcc = Boolean(accSub.isFounder || session.user?.isOwner || String(session.user?.id) === '741434579570655332');
             const assignedSlots = new Set(Array.isArray(accSub.assignedGuilds) ? accSub.assignedGuilds : []);
             const inviteHref = API.getStats()?.inviteUrl || CFG.DEFAULT_INVITE_URL;
+            const inviteableServers = activeServers.length === 0 ? session.guilds.slice(0, 6) : [];
             const footHtml = `
                 <div class="srv-dd-foot">
+                    ${activeServers.length === 0 ? `
+                        <button type="button" id="btn-srv-dd-refresh" class="srv-dd-item" style="color:#4ADE80;width:100%;text-align:left;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.28)">
+                            <span>🔄</span><span>${lang === 'en' ? 'Refresh My Servers' : 'Actualiser mes serveurs'}</span>
+                        </button>
+                    ` : ''}
                     <a href="#profile" class="srv-dd-item" style="color:#94A3B8" onclick="document.getElementById('mee6-server-menu')?.classList.add('hidden')">
-                        <span>🗂️</span><span>${lang === 'en' ? 'All My Servers' : 'Tous mes serveurs'} (${activeServers.length})</span>
+                        <span>🗂️</span><span>${lang === 'en' ? 'All My Servers' : 'Tous mes serveurs'} (${activeServers.length || session.guilds.length})</span>
                     </a>
                     <a href="${esc(inviteHref)}" target="_blank" rel="noopener" class="srv-dd-item" style="color:#38BDF8">
                         <span>➕</span><span>${lang === 'en' ? 'Add Bot to a Server' : 'Ajouter sur un serveur'}</span>
@@ -114,7 +121,7 @@
                 </div>
                 ${activeServers.length > 4 ? `<input type="search" id="srv-dd-filter" class="srv-dd-search" placeholder="🔍 ${lang === 'en' ? 'Search server...' : 'Filtrer un serveur...'}">` : ''}
                 <div id="srv-dd-list" style="display:flex;flex-direction:column;gap:2px">
-                    ${activeServers.map(g => {
+                    ${activeServers.length > 0 ? activeServers.map(g => {
                         const isCur = cur && g.id === cur.id;
                         const hasVip = isOwnerAcc || assignedSlots.has(g.id);
                         return `
@@ -124,10 +131,37 @@
                             ${hasVip ? '<span title="VIP / Premium" style="font-size:0.7rem">👑</span>' : ''}
                             ${isCur ? '<span style="color:#38BDF8;font-size:0.72rem;font-weight:900">✓</span>' : ''}
                         </a>`;
-                    }).join('')}
+                    }).join('') : `
+                        <div class="muted" style="font-size:0.74rem;padding:6px 8px;line-height:1.4">
+                            ${session.guilds.length === 0
+                                ? (lang === 'en' ? 'Syncing your Discord servers...' : 'Synchronisation de vos serveurs Discord...')
+                                : (lang === 'en' ? 'Click Refresh below or open All My Servers.' : 'Cliquez sur Actualiser ci-dessous ou ouvrez Tous mes serveurs.')}
+                        </div>
+                        ${inviteableServers.map(g => `
+                            <a href="${esc(g.inviteUrl || inviteHref)}" target="_blank" rel="noopener" class="srv-dd-item" style="opacity:0.85">
+                                <img src="${esc(g.icon || 'assets/logo.png')}" alt="" class="srv-dd-av">
+                                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1">${esc(g.name)}</span>
+                                <span style="font-size:0.68rem;color:#38BDF8">+</span>
+                            </a>
+                        `).join('')}
+                    `}
                 </div>
                 ${footHtml}
             `;
+            $('btn-srv-dd-refresh')?.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                const rBtn = $('btn-srv-dd-refresh');
+                if (rBtn) rBtn.style.opacity = '0.6';
+                try {
+                    const fresh = await API.getMe(true);
+                    if (fresh?.user) {
+                        session = fresh;
+                        renderNavbarAuth();
+                        router();
+                        toast(lang === 'en' ? '✅ Server list updated!' : '✅ Liste des serveurs actualisée !');
+                    }
+                } catch {}
+            });
             const srvFilter = $('srv-dd-filter');
             if (srvFilter) {
                 srvFilter.addEventListener('click', (e) => e.stopPropagation());
@@ -230,7 +264,10 @@
                 e.stopPropagation();
                 uMenu?.classList.toggle('hidden');
             });
-            document.addEventListener('click', () => uMenu?.classList.add('hidden'), { once: false });
+            if (!window._sgUserMenuCloseBound) {
+                window._sgUserMenuCloseBound = true;
+                document.addEventListener('click', () => $('user-dropdown-menu')?.classList.add('hidden'));
+            }
             $('btn-dd-copy-id')?.addEventListener('click', (e) => {
                 e.stopPropagation();
                 navigator.clipboard?.writeText(String(session.user.id)).catch(() => {});
@@ -306,6 +343,25 @@
     }
 
     function updateLiveTelemetryUI(stats) {
+        if (Array.isArray(stats?.activeGuilds) && stats.activeGuilds.length > 0 && Array.isArray(session?.guilds) && session.guilds.length > 0) {
+            const activeMap = new Map(stats.activeGuilds.map(ag => [ag.id, ag]));
+            let promoted = false;
+            session.guilds = session.guilds.map(g => {
+                const live = activeMap.get(g.id);
+                if (live && !g.botPresent) {
+                    promoted = true;
+                    return {
+                        ...g,
+                        botPresent: true,
+                        botInGuild: true,
+                        memberCount: g.memberCount ?? live.memberCount ?? null,
+                        securityScore: g.securityScore ?? live.securityScore ?? null
+                    };
+                }
+                return g;
+            });
+            if (promoted) renderNavbarAuth();
+        }
         const isEn = lang === 'en';
         const pill = $('live-status-pill');
         const txt = $('live-pill-text');
@@ -892,7 +948,7 @@
                 activeTab = target;
                 if (activeGuildId) window.location.hash = `#dashboard/${activeGuildId}`;
                 else if (session?.guilds?.length) {
-                    const first = session.guilds.find(g => g.botInGuild);
+                    const first = session.guilds.find(g => g.botPresent || g.botInGuild);
                     window.location.hash = first ? `#dashboard/${first.id}` : '#profile';
                 } else openConnectModal();
             });
@@ -1236,7 +1292,7 @@
                 activeTab = dashTarget;
                 if (activeGuildId) window.location.hash = `#dashboard/${activeGuildId}`;
                 else if (session?.guilds?.length) {
-                    const firstActive = session.guilds.find(g => g.botInGuild);
+                    const firstActive = session.guilds.find(g => g.botPresent || g.botInGuild);
                     window.location.hash = firstActive ? `#dashboard/${firstActive.id}` : '#profile';
                 } else openConnectModal();
             });
@@ -1349,7 +1405,7 @@
                     if (activeGuildId) {
                         window.location.hash = `#dashboard/${activeGuildId}`;
                     } else if (session?.guilds?.length) {
-                        const firstActive = session.guilds.find(g => g.botInGuild);
+                        const firstActive = session.guilds.find(g => g.botPresent || g.botInGuild);
                         window.location.hash = firstActive ? `#dashboard/${firstActive.id}` : '#profile';
                     } else {
                         openConnectModal();
@@ -2296,25 +2352,11 @@
         };
         syncMee6DashTabUI();
 
-        document.querySelectorAll('[data-dash-tab-quick]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const target = btn.getAttribute('data-dash-tab-quick');
-                if (target) switchDashTab(target);
-            });
-        });
-
         const switchDashTab = (tabId) => {
             if (!tabId) return;
             hideSaveBar();
             activeTab = tabId;
             syncMee6DashTabUI();
-
-        document.querySelectorAll('[data-dash-tab-quick]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const target = btn.getAttribute('data-dash-tab-quick');
-                if (target) switchDashTab(target);
-            });
-        });
             document.querySelectorAll('.dash-sidebar [data-dash-tab]').forEach(b => {
                 b.classList.toggle('active', b.getAttribute('data-dash-tab') === activeTab);
             });
@@ -2334,6 +2376,13 @@
             }
         };
         window._sgSwitchDashTab = switchDashTab;
+
+        document.querySelectorAll('[data-dash-tab-quick]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.getAttribute('data-dash-tab-quick');
+                if (target) switchDashTab(target);
+            });
+        });
 
         document.querySelectorAll('[data-dash-tab]').forEach(btn => {
             btn.addEventListener('click', () => switchDashTab(btn.getAttribute('data-dash-tab')));
@@ -10225,7 +10274,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
 
                     ${(() => {
                         const acc = session?.accountSubscription;
-                        const myBotGuilds = (session?.guilds || []).filter(g => g.botInGuild);
+                        const myBotGuilds = (session?.guilds || []).filter(g => g.botPresent || g.botInGuild);
                         if (!acc || acc.tier === 'starter' || !myBotGuilds.length) return '';
                         const assigned = Array.isArray(acc.assignedGuilds) ? acc.assignedGuilds : [];
                         const maxS = acc.maxServers || (acc.tier === 'vip' ? 10 : 3);
@@ -10528,7 +10577,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 const key = ($('prem-page-key')?.value || '').trim();
                 if (!key) return toast(isEn ? 'Enter your license key (SG-PREM-... or SG-VIP-...)' : 'Entrez votre clé de licence (SG-PREM-... ou SG-VIP-...)', 'error');
                 if (!session?.user) { openConnectModal(); return; }
-                const targetGuild = activeGuildId || session.guilds?.find(g => g.botInGuild)?.id || session.guilds?.[0]?.id;
+                const targetGuild = activeGuildId || session.guilds?.find(g => g.botPresent || g.botInGuild)?.id || session.guilds?.[0]?.id;
                 if (!targetGuild) return toast(isEn ? 'Add ShieldGuard to a server first.' : 'Ajoutez ShieldGuard sur un serveur d\'abord.', 'error');
                 try {
                     await API.saveGuildSection(targetGuild, 'actions', { action: 'premium_redeem_key', key });
@@ -11289,6 +11338,8 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 const nextUid = freshMe?.user?.id || null;
                 const prevGCount = (session?.guilds || []).length;
                 const nextGCount = (freshMe?.guilds || []).length;
+                const prevActiveCount = (session?.guilds || []).filter(g => g.botPresent || g.botInGuild).length;
+                const nextActiveCount = (freshMe?.guilds || []).filter(g => g.botPresent || g.botInGuild).length;
                 session = freshMe;
                 if (session?.profile) {
                     if (session.profile.lang) {
@@ -11298,7 +11349,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     applyUserTheme(session.profile);
                 }
                 renderNavbarAuth();
-                if (prevUid !== nextUid || prevGCount !== nextGCount) {
+                if (prevUid !== nextUid || prevGCount !== nextGCount || prevActiveCount !== nextActiveCount) {
                     router();
                 }
             }).catch(() => {});

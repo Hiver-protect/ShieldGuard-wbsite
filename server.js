@@ -202,13 +202,18 @@ async function resolveSession(req, forceRefresh = false) {
     if (!forceRefresh && cached && Date.now() < cached.expiresAt && cached.guilds.length > 0) return cached;
 
     try {
-        const [uRes, gRes] = await Promise.all([
-            fetch('https://discord.com/api/v10/users/@me', { headers: { Authorization: `Bearer ${dTok}` } }),
-            fetch('https://discord.com/api/v10/users/@me/guilds', { headers: { Authorization: `Bearer ${dTok}` } })
-        ]);
+        const headers = { Authorization: `Bearer ${dTok}` };
+        const uRes = await fetch('https://discord.com/api/v10/users/@me', { headers });
         if (!uRes.ok) {
             if (cached && cached.guilds.length > 0) return cached;
             return null;
+        }
+        let gRes = await fetch('https://discord.com/api/v10/users/@me/guilds', { headers });
+        if (gRes.status === 429) {
+            const retrySec = Number(gRes.headers.get('retry-after') || 1);
+            const waitMs = Math.max(250, Math.min(1200, Math.ceil(retrySec * 1000)));
+            await new Promise(r => setTimeout(r, waitMs));
+            gRes = await fetch('https://discord.com/api/v10/users/@me/guilds', { headers });
         }
         const user = await uRes.json();
         const fetchedGuilds = gRes.ok ? await gRes.json() : null;
@@ -219,12 +224,12 @@ async function resolveSession(req, forceRefresh = false) {
             sid: null,
             user,
             guilds,
-            expiresAt: Date.now() + (guilds.length > 0 ? 15 * 60 * 1000 : 10 * 1000)
+            expiresAt: Date.now() + (guilds.length > 0 ? 15 * 60 * 1000 : 3000)
         };
-        discordTokenCache.set(dTok, entry);
+        if (guilds.length > 0 || !cached) discordTokenCache.set(dTok, entry);
         return entry;
     } catch {
-        return null;
+        return cached || null;
     }
 }
 
@@ -325,17 +330,39 @@ async function fetchDirectDiscordBotStats() {
     } catch {}
 }
 
-async function pollUpstreamBot() {
+let hydratePromise = null;
+async function hydrateFromUpstreamBot() {
+    if (hydratePromise) return hydratePromise;
     const upstream = (process.env.BOT_API_URL || 'http://2.25.123.95:25565').trim().replace(/\/+$/, '');
-    if (!upstream) return;
-    try {
-        const res = await fetch(`${upstream}/api/stats`);
-        if (res.ok) {
+    if (!upstream) return null;
+    hydratePromise = (async () => {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3500);
+        try {
+            const res = await fetch(`${upstream}/api/stats`, { signal: ctrl.signal, cache: 'no-store' });
+            if (!res.ok) return null;
             const data = await res.json();
-            liveBotStats = { ...data, source: 'bot-push', timestamp: Date.now() };
+            if (data && typeof data === 'object') {
+                liveBotStats = { ...data, source: 'bot-push', timestamp: Date.now() };
+                if (Array.isArray(data.activeGuilds)) {
+                    for (const g of data.activeGuilds) {
+                        if (g?.id && !liveBotGuilds.has(g.id)) {
+                            liveBotGuilds.set(g.id, { ...g });
+                        }
+                    }
+                }
+            }
+            return liveBotStats;
+        } catch {
+            return null;
+        } finally {
+            clearTimeout(timer);
+            hydratePromise = null;
         }
-    } catch {}
+    })();
+    return hydratePromise;
 }
+const pollUpstreamBot = hydrateFromUpstreamBot;
 
 function buildPublicStatsPayload() {
     const now = Date.now();
@@ -906,8 +933,9 @@ async function handleRequest(req, res) {
         }
     }
 
-    // 3. GET STATS LIVE (100% VRAIES DONNÉES)
+    // 3. GET STATS LIVE (100% VRAIES DONNÉES + Hydratation à froid Vercel)
     if (req.method === 'GET' && pathname === '/api/stats') {
+        if (!liveBotStats || liveBotGuilds.size === 0) await hydrateFromUpstreamBot();
         return sendJson(req, res, 200, buildPublicStatsPayload());
     }
 
@@ -1026,9 +1054,10 @@ async function handleRequest(req, res) {
     if (req.method === 'GET' && pathname === '/api/auth/me') {
         const sess = await resolveSession(req);
         if (!sess) return sendJson(req, res, 401, { error: 'UNAUTHORIZED' });
+        if (!liveBotStats || liveBotGuilds.size === 0) await hydrateFromUpstreamBot();
 
         const manageable = (sess.guilds || [])
-            .filter(g => g.owner || hasManagePerm(g.permissions))
+            .filter(g => g.owner || hasManagePerm(g.permissions || g.permissions_new))
             .map(g => {
                 const live = liveBotGuilds.get(g.id);
                 return {
@@ -1037,6 +1066,7 @@ async function handleRequest(req, res) {
                     icon: live?.icon || (g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=128` : null),
                     owner: Boolean(g.owner),
                     botPresent: Boolean(live),
+                    botInGuild: Boolean(live),
                     memberCount: live?.memberCount || null,
                     securityScore: live?.securityScore ?? null,
                     inviteUrl: getInviteUrl(g.id)
@@ -1070,7 +1100,12 @@ async function handleRequest(req, res) {
             return { tier: r.tier, isLifetime, maxServers, assignedGuilds: Array.isArray(r.assignedGuilds) ? r.assignedGuilds.slice(0, maxServers) : [], expiresAt: r.expiresAt || null, source: r.source || 'bot' };
         };
 
+        const freshSessionToken = (!sess.sid && (sess.guilds || []).length > 0)
+            ? createSession(sess.user, sess.guilds)
+            : undefined;
+
         return sendJson(req, res, 200, {
+            ...(freshSessionToken ? { sessionToken: freshSessionToken } : {}),
             user: {
                 id: sess.user.id,
                 username: sess.user.username,
@@ -1337,9 +1372,11 @@ async function handleRequest(req, res) {
         if (!sess) return sendJson(req, res, 401, { error: 'UNAUTHORIZED' });
         const guildId = guildMatch[1];
         const section = guildMatch[2] || 'overview';
+        if (!liveBotGuilds.get(guildId)) await hydrateFromUpstreamBot();
         const liveG = liveBotGuilds.get(guildId);
+        const isFounder = String(sess.user?.id || '') === '741434579570655332';
         const isLiveOwner = Boolean(liveG?.overview?.guild?.ownerId && liveG.overview.guild.ownerId === sess.user.id);
-        const canManage = isLiveOwner || (sess.guilds || []).some(g => g.id === guildId && (g.owner || hasManagePerm(g.permissions || g.permissions_new)));
+        const canManage = isFounder || isLiveOwner || (sess.guilds || []).some(g => g.id === guildId && (g.owner || hasManagePerm(g.permissions || g.permissions_new)));
         if (!canManage) return sendJson(req, res, 403, { error: 'FORBIDDEN' });
 
         const parsedBody = req.method === 'GET' ? null : await readJson(req);

@@ -439,16 +439,56 @@ window.ShieldGuardAPI = (() => {
         }
     }
 
-    async function getMe() {
-        // 1. Session serveur Render (/api/auth/me)
+    async function getMe(forceRefresh = false) {
+        const enrichWithLiveGuilds = (meObj) => {
+            if (!meObj || !Array.isArray(meObj.guilds)) return meObj;
+            const activeMap = new Map((currentStats.activeGuilds || []).map(ag => [ag.id, ag]));
+            if (activeMap.size > 0) {
+                meObj.guilds = meObj.guilds.map(g => {
+                    const live = activeMap.get(g.id);
+                    if (!live) return { ...g, botInGuild: Boolean(g.botPresent || g.botInGuild) };
+                    return {
+                        ...g,
+                        botPresent: true,
+                        botInGuild: true,
+                        memberCount: g.memberCount ?? live.memberCount ?? null,
+                        securityScore: g.securityScore ?? live.securityScore ?? null
+                    };
+                }).sort((a, b) => Number(Boolean(b.botPresent || b.botInGuild)) - Number(Boolean(a.botPresent || a.botInGuild)) || String(a.name || '').localeCompare(String(b.name || '')));
+            }
+            return meObj;
+        };
+
+        // 1. Session serveur (/api/auth/me) + bascule auto vers X-Discord-Token si sg_token expiré
         if ((getToken() || getDiscordToken()) && getApiUrl()) {
+            const path = forceRefresh ? '/api/auth/me?refresh=1' : '/api/auth/me';
             try {
-                const me = await apiFetch('/api/auth/me');
-                if (me?.user) setCachedMe(me);
-                return me;
-            } catch {
-                if (getToken()) setToken('');
-                setCachedMe(null);
+                let me = await apiFetch(path);
+                if (me?.sessionToken) setToken(me.sessionToken);
+                me = enrichWithLiveGuilds(me);
+                if (me?.user && Array.isArray(me.guilds) && me.guilds.some(g => g.botPresent || g.botInGuild)) {
+                    setCachedMe(me);
+                    return me;
+                }
+                if (me?.user && Array.isArray(me.guilds) && me.guilds.length > 0 && !getDiscordToken()) {
+                    return me;
+                }
+                if (me?.user && !getDiscordToken()) return me;
+            } catch (err) {
+                const hadTok = Boolean(getToken());
+                if (hadTok) setToken('');
+                if (hadTok && getDiscordToken()) {
+                    try {
+                        let me = await apiFetch(path);
+                        if (me?.sessionToken) setToken(me.sessionToken);
+                        me = enrichWithLiveGuilds(me);
+                        if (me?.user && Array.isArray(me.guilds) && me.guilds.some(g => g.botPresent || g.botInGuild)) {
+                            setCachedMe(me);
+                            return me;
+                        }
+                        if (me?.user && Array.isArray(me.guilds) && me.guilds.length > 0) return me;
+                    } catch {}
+                }
             }
         }
 
@@ -461,7 +501,7 @@ window.ShieldGuardAPI = (() => {
                     fetch('https://discord.com/api/v10/users/@me/guilds', { headers: { Authorization: `Bearer ${dTok}` } })
                 ]);
                 if (!uRes.ok) {
-                    setDiscordToken('');
+                    if (uRes.status === 401) setDiscordToken('');
                     return null;
                 }
                 const user = await uRes.json();
@@ -473,7 +513,7 @@ window.ShieldGuardAPI = (() => {
 
                 const activeMap = new Map((currentStats.activeGuilds || []).map(ag => [ag.id, ag]));
                 const guilds = (Array.isArray(guildsRaw) ? guildsRaw : [])
-                    .filter(g => g.owner || hasManagePerm(g.permissions))
+                    .filter(g => g.owner || hasManagePerm(g.permissions || g.permissions_new))
                     .map(g => {
                         const live = activeMap.get(g.id);
                         return {
@@ -482,6 +522,7 @@ window.ShieldGuardAPI = (() => {
                             icon: g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=128` : null,
                             owner: Boolean(g.owner),
                             botPresent: Boolean(live),
+                            botInGuild: Boolean(live),
                             memberCount: live?.memberCount ?? null,
                             securityScore: live?.securityScore ?? null,
                             inviteUrl: clientId ? `${inviteBase}&guild_id=${g.id}` : inviteBase
@@ -489,21 +530,27 @@ window.ShieldGuardAPI = (() => {
                     })
                     .sort((a, b) => Number(b.botPresent) - Number(a.botPresent) || a.name.localeCompare(b.name));
 
-                return {
+                const isFounder = String(user.id) === '741434579570655332';
+                const me = {
                     user: {
                         id: user.id,
                         username: user.username,
                         globalName: user.global_name || user.username,
+                        isOwner: isFounder,
                         avatar: user.avatar
                             ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=256`
                             : `https://cdn.discordapp.com/embed/avatars/${Number(BigInt(user.id) % 6n)}.png`,
                         bannerColor: user.banner_color || '#ED4245'
                     },
                     profile: loadLocalProfile(user.id),
+                    accountSubscription: isFounder
+                        ? { tier: 'vip', isFounder: true, isLifetime: true, maxServers: 999, assignedGuilds: guilds.filter(g => g.botPresent).map(g => g.id), expiresAt: null, source: 'founder' }
+                        : { tier: 'starter', maxServers: 1, assignedGuilds: [], expiresAt: null },
                     guilds
                 };
+                if (guilds.some(g => g.botPresent)) setCachedMe(me);
+                return me;
             } catch {
-                setDiscordToken('');
                 return null;
             }
         }
