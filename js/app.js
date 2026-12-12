@@ -391,6 +391,8 @@
             botAvatar.src = stats.avatar;
             botAvatar.classList.remove('hidden');
         }
+
+        renderFooterStaff(stats);
     }
 
     // ==========================================
@@ -413,7 +415,7 @@
     // ==========================================
     // 🏠 VIEW: HOME / LANDING PAGE
     // ==========================================
-    function buildStaffSectionHtml(stats, isEn) {
+    function buildStaffCardsHtml(stats, isEn) {
         const rawTeam = Array.isArray(stats?.staffTeam) && stats.staffTeam.length ? stats.staffTeam : [
             {
                 id: '741434579570655332',
@@ -436,31 +438,67 @@
                 isFounder: false
             }
         ];
-        return `
-            <section class="sg-staff-section">
-                <div class="sg-staff-head">
-                    <div>
-                        <h3 style="margin:0 0 3px;font-size:1.05rem;font-weight:900;color:#fff">👑 ${isEn ? 'Our Official Staff Team' : 'Notre Staff Officiel ShieldGuard'}</h3>
-                        <div class="muted small">${isEn ? 'Real team members synced live from the official ShieldGuard Discord server.' : 'L\'équipe officielle synchronisée en direct depuis le serveur Discord ShieldGuard.'}</div>
+        return rawTeam.map(stf => {
+            const col = esc(stf.color || '#38BDF8');
+            return `
+                <div class="sg-staff-card ${stf.isFounder ? 'is-founder' : ''}" style="--stf-col:${col}">
+                    <div class="sg-staff-av-wrap">
+                        <img src="${esc(stf.avatar || 'assets/logo.png')}" alt="${esc(stf.name)}" class="sg-staff-av" loading="lazy">
+                        <span class="sg-staff-dot" title="${isEn ? 'Active Staff' : 'Staff Officiel'}"></span>
                     </div>
-                    <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">💬 ${isEn ? 'Join Support Server' : 'Rejoindre le Support'}</a>
+                    <div class="sg-staff-info">
+                        <div class="sg-staff-name">${esc(stf.name)}</div>
+                        <div class="sg-staff-user mono">@${esc(stf.username || 'staff')}</div>
+                        <span class="sg-staff-role" style="background:${col}1f;color:${col};border:1px solid ${col}4a">${esc(isEn ? (stf.roleEn || stf.role) : stf.role)}</span>
+                    </div>
                 </div>
-                <div class="sg-staff-grid">
-                    ${rawTeam.map(stf => `
-                        <div class="sg-staff-card ${stf.isFounder ? 'is-founder' : ''}" style="--stf-col:${esc(stf.color || '#38BDF8')}">
-                            <div class="sg-staff-av-wrap">
-                                <img src="${esc(stf.avatar || 'assets/logo.png')}" alt="${esc(stf.name)}" class="sg-staff-av">
-                                <span class="sg-staff-dot"></span>
-                            </div>
-                            <div style="min-width:0;flex:1">
-                                <div style="font-weight:800;font-size:0.9rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(stf.name)}</div>
-                                <div class="muted mono" style="font-size:0.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@${esc(stf.username || 'staff')}</div>
-                                <span class="sg-staff-role" style="background:${esc(stf.color || '#38BDF8')}22;color:${esc(stf.color || '#38BDF8')};border:1px solid ${esc(stf.color || '#38BDF8')}44">${esc(isEn ? (stf.roleEn || stf.role) : stf.role)}</span>
-                            </div>
+            `;
+        }).join('');
+    }
+
+    function renderFooterStaff(stats) {
+        const s = stats || API.getStats();
+        const isEn = lang === 'en';
+        const html = buildStaffCardsHtml(s, isEn);
+        const globalGrid = $('sg-footer-staff-grid');
+        if (globalGrid) globalGrid.innerHTML = html;
+        const authGrid = $('sg-auth-staff-grid');
+        if (authGrid) authGrid.innerHTML = html;
+    }
+
+    function buildAuthFooterHtml(stats, isEn) {
+        return `
+            <footer class="sg-auth-footer">
+                <div class="sg-auth-footer-inner">
+                    <div class="sg-footer-staff-head">
+                        <div class="sg-footer-staff-title-wrap">
+                            <span class="sg-footer-staff-kicker">👑 ${isEn ? 'OFFICIAL TEAM' : 'ÉQUIPE OFFICIELLE'}</span>
+                            <h3 class="sg-footer-staff-title">${isEn ? 'Our ShieldGuard Staff' : 'Notre Staff ShieldGuard'}</h3>
+                            <p class="sg-footer-staff-sub">${isEn ? 'Synced live from the official ShieldGuard Discord server.' : 'Synchronisé en direct depuis le serveur Discord officiel ShieldGuard.'}</p>
                         </div>
-                    `).join('')}
+                        <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="sg-footer-support-btn">
+                            <span>💬</span>
+                            <span>${isEn ? 'Join Support' : 'Rejoindre le Support'}</span>
+                        </a>
+                    </div>
+                    <div id="sg-auth-staff-grid" class="sg-footer-staff-grid">
+                        ${buildStaffCardsHtml(stats, isEn)}
+                    </div>
+                    <div class="sg-auth-footer-bar">
+                        <div style="display:flex;align-items:center;gap:10px">
+                            <img src="assets/logo.png" alt="ShieldGuard" style="width:24px;height:24px;border-radius:7px;border:1px solid rgba(56,189,248,0.3)">
+                            <span><strong>ShieldGuard v10.0</strong> • ${isEn ? '24/7 Discord Security & HD Music Suite' : 'Suite Sécurité & Musique Discord 24/7'}</span>
+                        </div>
+                        <div class="sg-footer-links">
+                            <a href="#home">${isEn ? 'Home' : 'Accueil'}</a>
+                            <a href="#commands">${isEn ? 'Commands' : 'Commandes'}</a>
+                            <a href="#status">${isEn ? 'Live Status' : 'Statut Live'}</a>
+                            <a href="#premium">Premium &amp; VIP</a>
+                            <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener">Support</a>
+                        </div>
+                    </div>
                 </div>
-            </section>
+            </footer>
         `;
     }
 
@@ -635,9 +673,7 @@
                     </a>
                 </section>
 
-                ${buildStaffSectionHtml(s, isEn)}
-
-                <section class="cta-banner" style="margin-top:28px">
+                <section class="cta-banner" style="margin-top:34px">
                     <h2>${isEn ? 'Ready to protect your Discord server?' : 'Prêt à sécuriser votre serveur Discord ?'}</h2>
                     <p>${isEn ? '1-click full setup in under 60 seconds — 100% free and synced live.' : 'Setup complet en 1 clic en moins de 60 secondes — 100 % gratuit et synchronisé en direct.'}</p>
                     <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
@@ -1396,7 +1432,7 @@
                         </div>
                     </div>
 
-                    ${buildStaffSectionHtml(liveStats, isEn)}
+                    ${buildAuthFooterHtml(liveStats, isEn)}
                 </div>
             `;
             $('btn-open-auth-center')?.addEventListener('click', openConnectModal);
@@ -10041,6 +10077,10 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 'nav_home': 'Accueil',
                 'nav_commands': 'Commandes',
                 'footer_tagline': '<strong>ShieldGuard v10.0</strong> • Suite Sécurité &amp; Musique Discord 24/7',
+                'footer_staff_kicker': 'ÉQUIPE OFFICIELLE',
+                'footer_staff_title': 'Notre Staff ShieldGuard',
+                'footer_staff_sub': 'Synchronisé en direct depuis le serveur Discord officiel ShieldGuard.',
+                'footer_staff_cta': 'Rejoindre le Support',
                 'footer_status': 'Statut Live',
                 'footer_premium': 'Premium & VIP',
                 'footer_support': 'Support Discord',
@@ -10086,6 +10126,10 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 'nav_home': 'Home',
                 'nav_commands': 'Commands',
                 'footer_tagline': '<strong>ShieldGuard v10.0</strong> • 24/7 Discord Security &amp; HD Music Suite',
+                'footer_staff_kicker': 'OFFICIAL TEAM',
+                'footer_staff_title': 'Our ShieldGuard Staff',
+                'footer_staff_sub': 'Synced live from the official ShieldGuard Discord server.',
+                'footer_staff_cta': 'Join Support',
                 'footer_status': 'Live Status',
                 'footer_premium': 'Premium & VIP',
                 'footer_support': 'Discord Support',
@@ -10130,6 +10174,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             if (pillName && (pillName.textContent === 'Mes Serveurs' || pillName.textContent === 'My Servers')) {
                 pillName.textContent = lang === 'en' ? 'My Servers' : 'Mes Serveurs';
             }
+            renderFooterStaff(API.getStats());
         };
         window._sgApplyI18n = applyStaticI18n;
         applyStaticI18n();

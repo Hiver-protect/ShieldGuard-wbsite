@@ -19,13 +19,13 @@
     <link rel="manifest" href="manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="css/styles.css?v=14.9">
+    <link rel="preload" as="style" href="css/styles.css?v=15.0">
     <link rel="preload" as="image" href="assets/logo.png">
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
         rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"></noscript>
-    <link rel="stylesheet" href="css/styles.css?v=14.9">
+    <link rel="stylesheet" href="css/styles.css?v=15.0">
 </head>
 
 <body class="mee6-mode has-sg-banner">
@@ -249,19 +249,37 @@
         <!-- Main Dynamic SPA Root -->
         <main id="app-root" class="app-root mee6-content"></main>
 
-    <!-- Global Architectural Footer -->
-    <footer class="sg-footer">
-        <div class="container sg-footer-inner">
-            <div style="display:flex;align-items:center;gap:10px">
-                <img src="assets/logo.png" alt="ShieldGuard" style="width:26px;height:26px;border-radius:7px">
-                <span data-i18n-html="footer_tagline"><strong>ShieldGuard v10.0</strong> • Suite Sécurité &amp; Musique Discord 24/7</span>
+    <!-- Global Architectural Footer + Notre Staff Officiel (strictement en bas de page) -->
+    <footer class="sg-footer" id="sg-global-footer">
+        <div class="sg-footer-staff-band">
+            <div class="container">
+                <div class="sg-footer-staff-head">
+                    <div class="sg-footer-staff-title-wrap">
+                        <span class="sg-footer-staff-kicker">👑 <span data-i18n="footer_staff_kicker">ÉQUIPE OFFICIELLE</span></span>
+                        <h3 class="sg-footer-staff-title" data-i18n="footer_staff_title">Notre Staff ShieldGuard</h3>
+                        <p class="sg-footer-staff-sub" data-i18n="footer_staff_sub">Synchronisé en direct depuis le serveur Discord officiel ShieldGuard.</p>
+                    </div>
+                    <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="sg-footer-support-btn">
+                        <span>💬</span>
+                        <span data-i18n="footer_staff_cta">Rejoindre le Support</span>
+                    </a>
+                </div>
+                <div id="sg-footer-staff-grid" class="sg-footer-staff-grid"></div>
             </div>
-            <div class="sg-footer-links">
-                <a href="#home" data-i18n="nav_home">Accueil</a>
-                <a href="#commands" data-i18n="nav_commands">Commandes</a>
-                <a href="#status" data-i18n="footer_status">Statut Live</a>
-                <a href="#premium" data-i18n="footer_premium">Premium &amp; VIP</a>
-                <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" data-i18n="footer_support">Support Discord</a>
+        </div>
+        <div class="sg-footer-bottom">
+            <div class="container sg-footer-inner">
+                <div style="display:flex;align-items:center;gap:10px">
+                    <img src="assets/logo.png" alt="ShieldGuard" style="width:28px;height:28px;border-radius:8px;border:1px solid rgba(56,189,248,0.3)">
+                    <span data-i18n-html="footer_tagline"><strong>ShieldGuard v10.0</strong> • Suite Sécurité &amp; Musique Discord 24/7</span>
+                </div>
+                <div class="sg-footer-links">
+                    <a href="#home" data-i18n="nav_home">Accueil</a>
+                    <a href="#commands" data-i18n="nav_commands">Commandes</a>
+                    <a href="#status" data-i18n="footer_status">Statut Live</a>
+                    <a href="#premium" data-i18n="footer_premium">Premium &amp; VIP</a>
+                    <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" data-i18n="footer_support">Support Discord</a>
+                </div>
             </div>
         </div>
     </footer>
@@ -335,10 +353,10 @@
     <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
     <!-- Scripts -->
-    <script src="js/config.js?v=14.9"></script>
-    <script src="js/api.js?v=14.9"></script>
-    <script src="js/app.js?v=14.9"></script>
-    <script src="js/proStudio.js?v=14.9"></script>
+    <script src="js/config.js?v=15.0"></script>
+    <script src="js/api.js?v=15.0"></script>
+    <script src="js/app.js?v=15.0"></script>
+    <script src="js/proStudio.js?v=15.0"></script>
     <script>
         (function () {
             const btn = document.getElementById('btn-mee6-collapse');
