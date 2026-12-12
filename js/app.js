@@ -934,9 +934,8 @@
             const isOnline = Boolean(liveStats?.connected);
             $('app-root').innerHTML = `
                 <div class="sg-auth-screen fade-up">
-                    <div class="sg-auth-bg" aria-hidden="true"></div>
-                    <div class="sg-auth-glow sg-auth-glow-1" aria-hidden="true"></div>
-                    <div class="sg-auth-glow sg-auth-glow-2" aria-hidden="true"></div>
+                    <div class="sg-auth-banner-bg" style="background-image:url('${esc(liveStats?.banner || 'assets/bg-shieldguard.jpg')}')" aria-hidden="true"></div>
+                    <div class="sg-auth-banner-vignette" aria-hidden="true"></div>
 
                     <header class="sg-auth-topbar">
                         <a href="#home" class="sg-auth-topbrand">
@@ -1017,12 +1016,14 @@
                             </div>
                         </div>
 
-                        <div class="sg-auth-card">
-                            <div class="sg-auth-brand">
-                                <div class="sg-auth-logo-wrap">
-                                    <img src="assets/logo.png" alt="ShieldGuard">
+                        <div class="sg-auth-card sg-auth-card-bannered">
+                            <div class="sg-auth-card-cover" style="background-image:url('${esc(liveStats?.banner || 'assets/bg-shieldguard.jpg')}')"></div>
+                            <div class="sg-auth-card-body">
+                                <div class="sg-auth-brand">
+                                    <div class="sg-auth-logo-wrap">
+                                        <img src="${esc(liveStats?.avatar || 'assets/logo.png')}" alt="ShieldGuard">
+                                    </div>
                                 </div>
-                            </div>
 
                             <h2 class="sg-auth-title">${isEn ? 'Sign in to Dashboard' : 'Connexion à votre espace'}</h2>
                             <p class="sg-auth-sub">
@@ -1044,6 +1045,7 @@
 
                             <div class="sg-auth-footnote">
                                 🔒 ${isEn ? 'Official Discord OAuth2 • No password stored' : 'Authentification officielle Discord OAuth2 • Aucun mot de passe stocké'}
+                            </div>
                             </div>
                         </div>
                     </div>
