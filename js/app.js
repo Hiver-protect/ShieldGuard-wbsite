@@ -2036,6 +2036,45 @@
             };
 
             paintMembers();
+            const chConsole = document.createElement('div');
+            chConsole.className = 'card';
+            chConsole.style.marginTop = '18px';
+            chConsole.innerHTML = `
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-title">⚡ ${isEn ? 'Channel Quick Moderation Console (/lock, /slowmode, /clear, /nuke)' : 'Console d\'Actions Rapides Salon (/lock, /slowmode, /clear, /nuke)'}</h3>
+                        <div class="muted small">${isEn ? 'Lock, unlock, set slowmode, bulk-clear or nuke any text channel directly from the dashboard.' : 'Verrouillez, déverrouillez, appliquez un slowmode, purgez ou réinitialisez (/nuke) n\'importe quel salon en 1 clic.'}</div>
+                    </div>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                    <select id="mod-ch-target" class="select" style="flex:1;min-width:220px">${channelOptions(r.textChannels, null)}</select>
+                    <button type="button" class="btn btn-secondary btn-sm" data-ch-op="lock">🔒 Lock</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-ch-op="unlock">🔓 Unlock</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-ch-op="slowmode" data-ch-sec="5">🐢 Slow 5s</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-ch-op="slowmode" data-ch-sec="0">⚡ Slow OFF</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-ch-op="clear" data-ch-amt="50">🧹 Clear 50</button>
+                    <button type="button" class="btn btn-danger btn-sm" data-ch-op="nuke">☢️ Nuke</button>
+                </div>
+            `;
+            body.appendChild(chConsole);
+            chConsole.querySelectorAll('[data-ch-op]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const channelId = $('mod-ch-target')?.value;
+                    if (!channelId) return toast('Choisissez un salon textuel d\'abord !', 'error');
+                    const op = btn.getAttribute('data-ch-op');
+                    if (op === 'nuke' && !confirm('☢️ Cloner et réinitialiser entièrement ce salon (/nuke) ? Tous les messages actuels seront effacés !')) return;
+                    try {
+                        await API.saveGuildSection(activeGuildId, 'actions', {
+                            action: 'channel_quick_action',
+                            channelId,
+                            op,
+                            seconds: btn.getAttribute('data-ch-sec'),
+                            amount: btn.getAttribute('data-ch-amt')
+                        });
+                        toast(`⚡ Action "${op.toUpperCase()}" exécutée sur Discord !`);
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+            });
             return;
         }
 
@@ -6457,6 +6496,35 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 emitVL();
                 toast('⚡ Les 6 flux ont été routés vers le salon principal ! Cliquez Enregistrer.');
             });
+            const statsCard = document.createElement('div');
+            statsCard.className = 'card';
+            statsCard.style.marginTop = '18px';
+            statsCard.innerHTML = `
+                <div class="card-header" style="flex-wrap:wrap;gap:10px">
+                    <div>
+                        <h3 class="card-title">📊 ${isEn ? 'Auto-Updating Server Voice Stats (/stats)' : 'Compteurs Vocaux Automatiques (/stats)'}</h3>
+                        <div class="muted small">${isEn ? 'Displays live Member, Human & Boost counters pinned at the top of your Discord server.' : 'Affiche en haut de votre serveur Discord les compteurs vocaux en direct (Membres, Humains, Boosts).'}</div>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                        <button type="button" class="btn btn-primary btn-sm" id="btn-vl-stats-setup">📊 ${isEn ? 'Deploy Voice Counters' : 'Déployer les Compteurs'}</button>
+                        <button type="button" class="btn btn-danger btn-sm" id="btn-vl-stats-off">🗑️ ${isEn ? 'Disable' : 'Désactiver'}</button>
+                    </div>
+                </div>
+            `;
+            body.appendChild(statsCard);
+            $('btn-vl-stats-setup')?.addEventListener('click', async () => {
+                try {
+                    await API.saveGuildSection(activeGuildId, 'actions', { action: 'server_stats_setup' });
+                    toast('📊 Déploiement des compteurs vocaux lancé sur Discord !');
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            $('btn-vl-stats-off')?.addEventListener('click', async () => {
+                try {
+                    await API.saveGuildSection(activeGuildId, 'actions', { action: 'server_stats_disable' });
+                    toast('🗑️ Compteurs vocaux désactivés sur Discord.');
+                } catch (err) { toast(err.message, 'error'); }
+            });
+
             $('btn-vl-test-log')?.addEventListener('click', async () => {
                 try {
                     await API.saveGuildSection(activeGuildId, 'actions', { action: 'test_log' });
