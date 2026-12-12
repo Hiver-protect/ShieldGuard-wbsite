@@ -952,51 +952,99 @@
                         </nav>
                     </header>
 
-                    <div class="sg-auth-card">
-                        <div class="sg-auth-brand">
-                            <div class="sg-auth-logo-wrap">
-                                <img src="assets/logo.png" alt="ShieldGuard">
-                            </div>
-                            <div class="sg-auth-badge-row">
-                                <span class="sg-auth-version">ShieldGuard v10.0</span>
+                    <div class="sg-auth-split">
+                        <div class="sg-auth-showcase">
+                            <div class="sg-auth-badge-row" style="justify-content:flex-start;margin-bottom:18px">
+                                <span class="sg-auth-version">SHIELDGUARD v10.0</span>
                                 <span class="sg-auth-status ${isOnline ? 'online' : ''}">
                                     <span class="sg-auth-dot"></span>
                                     ${isOnline ? (isEn ? 'Online 24/7' : 'En ligne 24/7') : (isEn ? 'Live Sync' : 'Synchro Live')}
                                 </span>
                             </div>
+                            <h1 class="sg-auth-hero-title">
+                                ${isEn ? 'Protect & Control your <span>Discord Server</span> in Real Time' : 'Sécurisez & Pilotez votre <span>Discord</span> en Temps Réel'}
+                            </h1>
+                            <p class="sg-auth-hero-sub">
+                                ${isEn
+                                    ? 'All-in-one Anti-Raid, Anti-Alt Pro, Tickets Studio V2, 48kHz Music HD & 6-Stream Audit Logs — synced live from one command deck.'
+                                    : 'Anti-Raid 24/7, Détection Double Compte, Tickets Components V2, Studio Musique 48kHz & Logs 6 Flux — pilotés en direct depuis un seul tableau de bord.'}
+                            </p>
+
+                            <div class="sg-auth-bento">
+                                <div class="sg-auth-bento-item">
+                                    <div class="sg-auth-bento-ico">🛡️</div>
+                                    <div>
+                                        <strong>Anti-Raid & Anti-Alt Pro</strong>
+                                        <span>${isEn ? 'Blocks raids, scams, crypto bots & ban evasion 24/7' : 'Bloque raids, scams crypto/nitro & doubles comptes'}</span>
+                                    </div>
+                                </div>
+                                <div class="sg-auth-bento-item">
+                                    <div class="sg-auth-bento-ico">🎫</div>
+                                    <div>
+                                        <strong>Tickets Studio V2</strong>
+                                        <span>${isEn ? '6 distinct Discord templates & live simulator' : '6 modèles visuels Discord & simulateur live'}</span>
+                                    </div>
+                                </div>
+                                <div class="sg-auth-bento-item">
+                                    <div class="sg-auth-bento-ico">🎵</div>
+                                    <div>
+                                        <strong>Musique HD 48kHz</strong>
+                                        <span>${isEn ? '15 curated playlists, 10 live radios & custom EQ' : '15 playlists, 10 radios live 24/7 & mixeur EQ'}</span>
+                                    </div>
+                                </div>
+                                <div class="sg-auth-bento-item">
+                                    <div class="sg-auth-bento-ico">⚡</div>
+                                    <div>
+                                        <strong>Synchro Temps Réel</strong>
+                                        <span>${isEn ? '1.2s bidirectional sync across 16 live modules' : 'Synchro bidirectionnelle 1.2s sur 16 modules'}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sg-auth-stats-strip">
+                                <div>
+                                    <strong class="mono">${liveStats?.servers || 10}+</strong>
+                                    <span>${isEn ? 'Protected Servers' : 'Serveurs Protégés'}</span>
+                                </div>
+                                <div>
+                                    <strong class="mono">${(liveStats?.members || 164).toLocaleString()}+</strong>
+                                    <span>${isEn ? 'Active Members' : 'Membres Protégés'}</span>
+                                </div>
+                                <div>
+                                    <strong class="mono" style="color:#4ADE80">${liveStats?.ping ? liveStats.ping + ' ms' : '99.98%'}</strong>
+                                    <span>${liveStats?.ping ? (isEn ? 'Live Latency' : 'Latence Live') : 'Uptime 24/7'}</span>
+                                </div>
+                            </div>
                         </div>
 
-                        <h1 class="sg-auth-title">${isEn ? 'Welcome back' : 'Connexion à votre espace'}</h1>
-                        <p class="sg-auth-sub">
-                            ${isEn
-                                ? 'Sign in with Discord to manage your servers, Anti-Raid 24/7, Tickets Pro and Music HD in real time.'
-                                : 'Connectez votre compte Discord pour piloter vos serveurs, l\'Anti-Raid 24/7, les Tickets Pro et la Musique HD en temps réel.'}
-                        </p>
-
-                        <button type="button" class="sg-auth-discord-btn" id="btn-open-auth-center">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
-                            </svg>
-                            <span>${isEn ? 'Continue with Discord' : 'Continuer avec Discord'}</span>
-                        </button>
-
-                        <div class="sg-auth-features">
-                            <div class="sg-auth-feat">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                                <span>Anti-Raid 24/7</span>
+                        <div class="sg-auth-card">
+                            <div class="sg-auth-brand">
+                                <div class="sg-auth-logo-wrap">
+                                    <img src="assets/logo.png" alt="ShieldGuard">
+                                </div>
                             </div>
-                            <div class="sg-auth-feat">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                                <span>Musique HD</span>
-                            </div>
-                            <div class="sg-auth-feat">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                                <span>Synchro Live</span>
-                            </div>
-                        </div>
 
-                        <div class="sg-auth-footnote">
-                            ${isEn ? 'Official Discord OAuth2 • No password stored' : 'Authentification officielle Discord OAuth2 • Aucun mot de passe stocké'}
+                            <h2 class="sg-auth-title">${isEn ? 'Sign in to Dashboard' : 'Connexion à votre espace'}</h2>
+                            <p class="sg-auth-sub">
+                                ${isEn
+                                    ? 'Connect with your Discord account to manage all servers where ShieldGuard is active.'
+                                    : 'Connectez votre compte Discord pour accéder instantanément à tous vos serveurs.'}
+                            </p>
+
+                            <button type="button" class="sg-auth-discord-btn" id="btn-open-auth-center">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+                                </svg>
+                                <span>${isEn ? 'Continue with Discord' : 'Continuer avec Discord'}</span>
+                            </button>
+
+                            <a href="${liveStats?.inviteUrl || CONFIG.BOT_INVITE_URL || '#'}" target="_blank" rel="noopener" class="sg-auth-invite-btn">
+                                <span>➕ ${isEn ? 'Add ShieldGuard to Discord' : 'Ajouter ShieldGuard sur un serveur'}</span>
+                            </a>
+
+                            <div class="sg-auth-footnote">
+                                🔒 ${isEn ? 'Official Discord OAuth2 • No password stored' : 'Authentification officielle Discord OAuth2 • Aucun mot de passe stocké'}
+                            </div>
                         </div>
                     </div>
                 </div>
