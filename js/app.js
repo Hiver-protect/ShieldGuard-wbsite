@@ -413,6 +413,57 @@
     // ==========================================
     // 🏠 VIEW: HOME / LANDING PAGE
     // ==========================================
+    function buildStaffSectionHtml(stats, isEn) {
+        const rawTeam = Array.isArray(stats?.staffTeam) && stats.staffTeam.length ? stats.staffTeam : [
+            {
+                id: '741434579570655332',
+                name: 'LeVraisJay',
+                username: 'darkgamers_tv',
+                avatar: 'assets/logo.png',
+                role: '💎 Fondateur & Lead Dev',
+                roleEn: '💎 Founder & Lead Dev',
+                color: '#F5C443',
+                isFounder: true
+            },
+            {
+                id: 'support',
+                name: 'Équipe ShieldGuard',
+                username: 'support-24-7',
+                avatar: 'assets/logo.png',
+                role: '🛡️ Support & Sécurité 24/7',
+                roleEn: '🛡️ 24/7 Support & Security',
+                color: '#38BDF8',
+                isFounder: false
+            }
+        ];
+        return `
+            <section class="sg-staff-section">
+                <div class="sg-staff-head">
+                    <div>
+                        <h3 style="margin:0 0 3px;font-size:1.05rem;font-weight:900;color:#fff">👑 ${isEn ? 'Our Official Staff Team' : 'Notre Staff Officiel ShieldGuard'}</h3>
+                        <div class="muted small">${isEn ? 'Real team members synced live from the official ShieldGuard Discord server.' : 'L\'équipe officielle synchronisée en direct depuis le serveur Discord ShieldGuard.'}</div>
+                    </div>
+                    <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">💬 ${isEn ? 'Join Support Server' : 'Rejoindre le Support'}</a>
+                </div>
+                <div class="sg-staff-grid">
+                    ${rawTeam.map(stf => `
+                        <div class="sg-staff-card ${stf.isFounder ? 'is-founder' : ''}" style="--stf-col:${esc(stf.color || '#38BDF8')}">
+                            <div class="sg-staff-av-wrap">
+                                <img src="${esc(stf.avatar || 'assets/logo.png')}" alt="${esc(stf.name)}" class="sg-staff-av">
+                                <span class="sg-staff-dot"></span>
+                            </div>
+                            <div style="min-width:0;flex:1">
+                                <div style="font-weight:800;font-size:0.9rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(stf.name)}</div>
+                                <div class="muted mono" style="font-size:0.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@${esc(stf.username || 'staff')}</div>
+                                <span class="sg-staff-role" style="background:${esc(stf.color || '#38BDF8')}22;color:${esc(stf.color || '#38BDF8')};border:1px solid ${esc(stf.color || '#38BDF8')}44">${esc(isEn ? (stf.roleEn || stf.role) : stf.role)}</span>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </section>
+        `;
+    }
+
     function renderHome() {
         const s = API.getStats();
         const isEn = lang === 'en';
@@ -584,7 +635,9 @@
                     </a>
                 </section>
 
-                <section class="cta-banner" style="margin-top:36px">
+                ${buildStaffSectionHtml(s, isEn)}
+
+                <section class="cta-banner" style="margin-top:28px">
                     <h2>${isEn ? 'Ready to protect your Discord server?' : 'Prêt à sécuriser votre serveur Discord ?'}</h2>
                     <p>${isEn ? '1-click full setup in under 60 seconds — 100% free and synced live.' : 'Setup complet en 1 clic en moins de 60 secondes — 100 % gratuit et synchronisé en direct.'}</p>
                     <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
@@ -1342,6 +1395,8 @@
                             </div>
                         </div>
                     </div>
+
+                    ${buildStaffSectionHtml(liveStats, isEn)}
                 </div>
             `;
             $('btn-open-auth-center')?.addEventListener('click', openConnectModal);

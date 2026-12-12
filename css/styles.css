@@ -9277,3 +9277,81 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     border-top: 1px solid rgba(56, 189, 248, 0.16) !important;
     background: linear-gradient(180deg, rgba(11, 15, 25, 0.72), rgba(7, 10, 16, 0.95)) !important;
 }
+
+/* ── SECTION NOTRE STAFF / ÉQUIPE OFFICIELLE (v14.9) ────────────────────── */
+.sg-staff-section {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 1160px;
+    margin: 44px auto 12px;
+    padding: 22px 24px;
+    border-radius: 18px;
+    background: rgba(11, 15, 25, 0.78);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    box-shadow: 0 20px 52px rgba(0, 0, 0, 0.45);
+}
+.sg-staff-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+.sg-staff-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+    gap: 12px;
+}
+.sg-staff-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 15px;
+    border-radius: 14px;
+    background: rgba(15, 20, 32, 0.84);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-top: 2px solid var(--stf-col, #38BDF8);
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.sg-staff-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--stf-col, #38BDF8);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+}
+.sg-staff-card.is-founder {
+    background: linear-gradient(135deg, rgba(245, 196, 67, 0.12), rgba(15, 20, 32, 0.9));
+    border-color: rgba(245, 196, 67, 0.45);
+}
+.sg-staff-av-wrap {
+    position: relative;
+    flex-shrink: 0;
+}
+.sg-staff-av {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--stf-col, #38BDF8);
+}
+.sg-staff-dot {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #10B981;
+    border: 2px solid #0F1420;
+}
+.sg-staff-role {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+}
