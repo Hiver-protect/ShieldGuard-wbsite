@@ -946,7 +946,6 @@
                             <a href="#home" class="active">${isEn ? 'Home' : 'Accueil'}</a>
                             <a href="#commands">${isEn ? 'Commands' : 'Commandes'}</a>
                             <a href="#status">${isEn ? 'Status' : 'Statut'}</a>
-                            <a href="#premium">Premium</a>
                             <a href="#top-servers">${isEn ? 'Top Servers' : 'Top Serveurs'}</a>
                         </nav>
                     </header>
@@ -1598,7 +1597,6 @@
             {
                 title: isEn ? 'TOOLS & VIP' : 'OUTILS & VIP',
                 items: [
-                    { id: 'premium_config', icon: '👑', label: 'Premium & VIP', desc: isEn ? 'Subscription, AI Mod, Auto-Backups, Branding & API' : 'Abonnement, Mod IA, Backups Auto, Branding & API', badge: (d.subscription?.tier || 'starter').toUpperCase() },
                     { id: 'announce', icon: '📢', label: isEn ? 'Announcements' : 'Annonces', desc: isEn ? 'Rich embeds, live polls & giveaways' : 'Embeds stylés, sondages live et giveaways' },
                     { id: 'activity', icon: '🧾', label: isEn ? 'Journal & Export' : 'Journal & Export', desc: isEn ? 'Web audit log & JSON config export/import' : 'Historique web et export/import JSON' }
                 ]
@@ -7755,7 +7753,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         window.scrollTo({ top: 0, behavior: 'instant' });
         if (route === 'commands') return await renderCommands();
         if (route === 'status') return renderStatus();
-        if (route === 'premium') return renderPremium();
+        if (route === 'premium') return renderHome();
         if (route === 'top-servers') {
             const isEn = lang === 'en';
             if (!(session?.guilds || []).some(g => g.botPresent)) {
