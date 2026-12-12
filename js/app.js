@@ -7471,12 +7471,12 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                                 <span class="muted small">${isEn ? 'forever' : 'pour toujours'}</span>
                             </div>
                             <ul class="prem-perks">
-                                <li><span>✅</span><span>52 Commandes FR/EN & Setup 1-Clic</span></li>
-                                <li><span>✅</span><span>Anti-Raid, Anti-Nuke, ServerGuard & Quarantaine</span></li>
-                                <li><span>✅</span><span>15 Playlists Master (300 vrais hits) + 10 Radios</span></li>
-                                <li><span>✅</span><span>Tickets Pro Studio V3, Économie, Shop & XP Vocal</span></li>
-                                <li><span>✅</span><span>Cartes PNG HD (Bienvenue & /level rank)</span></li>
-                                <li><span>✅</span><span>Logs 6 Flux + Vocaux Privés + Dashboard Live</span></li>
+                                <li><span>✅</span><span>55+ Commandes FR/EN & Setup 1-Clic</span></li>
+                                <li><span>✅</span><span>Anti-Raid, Anti-Nuke, Anti-Alt Pro & Anti-Scam Crypto/Nitro</span></li>
+                                <li><span>✅</span><span>Studio Musique HD 48kHz (15 Playlists + 10 Radios Live)</span></li>
+                                <li><span>✅</span><span>Tickets Components V2 (6 Modèles) & Économie/XP</span></li>
+                                <li><span>✅</span><span>Cartes PNG HD (Bienvenue/Rang) & InviteLogger Pro</span></li>
+                                <li><span>✅</span><span>Logs 6 Flux + Vocaux Privés + Dashboard Live 1.2s</span></li>
                             </ul>
                             <a href="#profile" class="btn btn-secondary btn-full">${isEn ? 'Open Free Dashboard' : 'Ouvrir le Dashboard Gratuit'}</a>
                         </div>
@@ -7493,9 +7493,9 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                                 <span class="muted small">${perLbl}</span>
                             </div>
                             <ul class="prem-perks">
-                                <li><span>⚡</span><span><strong>Tout Starter + jusqu'à 3 serveurs</strong></span></li>
-                                <li><span>🧠</span><span>Auto-Modération IA (Anti-Toxicité & Anti-Scam)</span></li>
-                                <li><span>🎧</span><span>Audio Hi-Fi 320 kbps + BassBoost / 8D / Studio EQ</span></li>
+                                <li><span>⚡</span><span><strong>Abonnement Compte • Actif sur 3 serveurs</strong></span></li>
+                                <li><span>🧠</span><span>Auto-Modération IA (Anti-Toxicité & Anti-Scam FR/EN)</span></li>
+                                <li><span>🎧</span><span>Auto-DJ IA 24/7 + Audio Studio 48kHz & Filtres EQ</span></li>
                                 <li><span>💾</span><span>Backups Cloud Automatiques (toutes les 6h)</span></li>
                                 <li><span>📄</span><span>Transcripts Tickets HTML Cloud Illimités</span></li>
                                 <li><span>🎨</span><span>Cartes Bienvenue & Rang Animées (GIF Custom)</span></li>
@@ -7518,12 +7518,12 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                                 <span class="muted small">${perLbl}</span>
                             </div>
                             <ul class="prem-perks">
-                                <li><span>👑</span><span><strong>Tout Premium + jusqu'à 10 serveurs</strong></span></li>
-                                <li><span>🤖</span><span><strong>Bot Personnalisé</strong> (Nom, Couleur & Footer)</span></li>
-                                <li><span>⚡</span><span>Backups Auto 1h + Priorité Serveur Dédié</span></li>
-                                <li><span>🛡️</span><span>Anti-Raid IA + Global Banlist Inter-Serveurs</span></li>
+                                <li><span>👑</span><span><strong>Abonnement Compte • Actif sur 10 serveurs</strong></span></li>
+                                <li><span>🤖</span><span><strong>Bot Personnalisé</strong> (Surnom, Couleur & Footer)</span></li>
+                                <li><span>⚡</span><span>Backups Cloud Auto 1h + Priorité Serveur Dédié</span></li>
+                                <li><span>🛡️</span><span>Anti-Raid IA Prédictif + Global Banlist Inter-Serveurs</span></li>
                                 <li><span>🔗</span><span>API REST Privée & Webhooks (Tebex, FiveM, Roblox)</span></li>
-                                <li><span>🎙️</span><span>Support VIP Prioritaire 24/7</span></li>
+                                <li><span>🎙️</span><span>Récapitulatif Vocal Auto + Support VIP Prioritaire 24/7</span></li>
                             </ul>
                             <button type="button" class="btn btn-secondary btn-full" data-open-paypal="vip" style="border-color:rgba(245,196,67,0.55);color:#FDE047">👑 ${isEn ? 'Pay VIP with PayPal / Card' : 'Payer VIP avec PayPal / Carte'} (${vPrice})</button>
                         </div>
@@ -7532,7 +7532,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     <!-- 10 EXCLUSIVE UPCOMING FEATURES -->
                     <div class="section-head" style="margin-bottom:18px">
                         <div>
-                            <h2 style="margin:0 0 4px">🚀 ${isEn ? '10 Exclusive Features Coming to Premium & VIP' : '10 Fonctions Exclusives Premium & VIP (Inédites sur le Bot)'}</h2>
+                            <h2 style="margin:0 0 4px">🚀 ${isEn ? '10 Exclusive Features Coming to Premium & VIP' : '10 Fonctions Exclusives Débloquées sur votre Compte Premium & VIP'}</h2>
                             <div class="muted small">${isEn ? 'Next-generation capabilities currently in development — not included in the free tier.' : 'Des technologies avancées en cours de finalisation, réservées aux offres Premium & VIP.'}</div>
                         </div>
                     </div>

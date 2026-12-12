@@ -7600,3 +7600,40 @@ body.has-sg-banner .mee6-main {
 body.has-sg-banner .sg-auth-split {
     padding-top: 126px !important;
 }
+
+
+/* ============================================================
+   👑 PRICING CARDS POLISH v11.12 (ZERO CLIPPING + VIP GLOW)
+   ============================================================ */
+.prem-card {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden;
+    padding: 24px 22px !important;
+}
+.prem-tier-head {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+    margin-bottom: 8px !important;
+}
+.prem-tier-head .badge {
+    font-size: 0.68rem !important;
+    padding: 3px 9px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+}
+.prem-perks {
+    flex: 1 1 auto !important;
+    margin-bottom: 18px !important;
+}
+.prem-card.is-vip {
+    border-color: rgba(250, 204, 21, 0.42) !important;
+    box-shadow: 0 18px 46px rgba(250, 204, 21, 0.1) !important;
+}
+.prem-card.is-vip:hover {
+    border-color: rgba(250, 204, 21, 0.72) !important;
+    box-shadow: 0 22px 54px rgba(250, 204, 21, 0.18) !important;
+}
