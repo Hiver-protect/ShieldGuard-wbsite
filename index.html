@@ -22,10 +22,35 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css?v=11.2">
+    <link rel="stylesheet" href="css/styles.css?v=11.3">
 </head>
 
-<body class="mee6-mode">
+<body class="mee6-mode has-sg-banner">
+    <!-- Global Daily Updates & Beta Notice Banner -->
+    <div id="sg-global-banner" class="sg-global-banner" role="region" aria-label="Annonce site web">
+        <div class="sg-global-banner-inner">
+            <span class="sg-banner-pill">⚡ MIS À JOUR QUOTIDIENNEMENT</span>
+            <span class="sg-banner-text">Ce site web est amélioré chaque jour — il peut encore contenir quelques bugs temporaires.</span>
+            <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="sg-banner-link">💬 Signaler un bug</a>
+        </div>
+        <button type="button" class="sg-banner-close" id="btn-sg-banner-close" aria-label="Fermer la bannière">&times;</button>
+    </div>
+    <script>
+        (function () {
+            if (sessionStorage.getItem('sg_banner_closed') === '1') {
+                var b = document.getElementById('sg-global-banner');
+                if (b) b.style.display = 'none';
+                document.body.classList.remove('has-sg-banner');
+            }
+            var btn = document.getElementById('btn-sg-banner-close');
+            if (btn) btn.addEventListener('click', function () {
+                sessionStorage.setItem('sg_banner_closed', '1');
+                var b = document.getElementById('sg-global-banner');
+                if (b) b.style.display = 'none';
+                document.body.classList.remove('has-sg-banner');
+            });
+        })();
+    </script>
     <!-- Cinematic Layered Background -->
     <div class="bg-artwork" aria-hidden="true"></div>
     <div class="bg-vignette" aria-hidden="true"></div>
@@ -319,7 +344,7 @@
     <!-- Scripts -->
     <script src="js/config.js?v=10.5"></script>
     <script src="js/api.js?v=10.0"></script>
-    <script src="js/app.js?v=11.2"></script>
+    <script src="js/app.js?v=11.3"></script>
     <script src="js/proStudio.js?v=10.0"></script>
     <script>
         (function () {

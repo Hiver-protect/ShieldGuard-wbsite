@@ -7503,3 +7503,100 @@ body {
     background: #121724 !important;
     box-shadow: 0 0 0 4px #141926, 0 12px 28px rgba(0, 0, 0, 0.55) !important;
 }
+
+
+/* ============================================================
+   📢 GLOBAL TOP ANNOUNCEMENT BANNER v11.3
+   ============================================================ */
+.sg-global-banner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 9999;
+    min-height: 36px;
+    padding: 6px 40px 6px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(90deg, rgba(14, 24, 44, 0.97) 0%, rgba(22, 42, 74, 0.97) 50%, rgba(14, 24, 44, 0.97) 100%);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    font-size: 0.78rem;
+    color: #E2E8F0;
+}
+.sg-global-banner-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    text-align: center;
+}
+.sg-banner-pill {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7DD3FC;
+    font-weight: 800;
+    font-size: 0.67rem;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+.sg-banner-text {
+    color: #E2E8F0;
+    font-weight: 500;
+}
+.sg-banner-link {
+    color: #38BDF8;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    transition: all 0.15s ease;
+}
+.sg-banner-link:hover {
+    background: rgba(56, 189, 248, 0.25);
+    color: #FFFFFF;
+}
+.sg-banner-close {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: #94A3B8;
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.sg-banner-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+}
+body.has-sg-banner .mee6-sidebar {
+    top: 36px !important;
+    height: calc(100vh - 36px) !important;
+}
+body.has-sg-banner .mee6-topbar,
+body.has-sg-banner .sg-auth-topbar {
+    top: 36px !important;
+}
+body.has-sg-banner .mee6-main {
+    padding-top: 36px;
+}
+body.has-sg-banner .sg-auth-split {
+    padding-top: 126px !important;
+}
