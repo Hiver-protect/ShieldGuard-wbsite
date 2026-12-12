@@ -946,6 +946,7 @@
                             <a href="#home" class="active">${isEn ? 'Home' : 'Accueil'}</a>
                             <a href="#commands">${isEn ? 'Commands' : 'Commandes'}</a>
                             <a href="#status">${isEn ? 'Status' : 'Statut'}</a>
+                            <a href="#premium">👑 Premium</a>
                             <a href="#top-servers">${isEn ? 'Top Servers' : 'Top Serveurs'}</a>
                         </nav>
                     </header>
@@ -4434,7 +4435,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         <h3 class="card-title">🎨 ${isEn ? 'Bot Customization & Advanced Systems' : 'Personnalisation du Bot & Systèmes Avancés'}</h3>
                         <div class="muted small">${isEn ? 'Customize bot nickname, embed color, HTML ticket transcripts, voice recap & server API.' : 'Surnom du bot, couleur des embeds, transcripts HTML, récapitulatif vocal et API serveur.'}</div>
                     </div>
-                    <button type="button" class="btn btn-primary btn-sm" id="btn-tools-adv-save">💾 ${isEn ? 'Save' : 'Enregistrer'}</button>
+                    ${(d.subscription?.tier === 'premium' || d.subscription?.tier === 'vip') ? `<span class="badge badge-success">👑 ${d.subscription.tier.toUpperCase()}</span><button type="button" class="btn btn-primary btn-sm" id="btn-tools-adv-save">💾 ${isEn ? 'Save' : 'Enregistrer'}</button>` : `<span class="badge badge-warning">👑 PREMIUM / VIP</span><a href="#premium" class="btn btn-primary btn-sm" style="text-decoration:none">👑 Débloquer VIP</a>`}
                 </div>
                 <div class="grid-2" style="gap:10px;margin-bottom:12px">
                     <div class="form-group" style="margin:0">
@@ -5334,7 +5335,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         <h3 class="card-title">🧠 ${isEn ? 'AI Protection & Cloud Backups' : 'Protection IA & Backups Cloud Automatiques'}</h3>
                         <div class="muted small">${isEn ? 'Predictive AI Anti-Raid, Inter-Server Global Banlist & scheduled server snapshots.' : 'Anti-Raid IA prédictif, Global Banlist inter-serveurs et sauvegardes automatiques du serveur.'}</div>
                     </div>
-                    <button type="button" class="btn btn-primary btn-sm" id="btn-sec-ai-save">💾 ${isEn ? 'Save' : 'Enregistrer'}</button>
+                    ${(d.subscription?.tier === 'premium' || d.subscription?.tier === 'vip') ? `<span class="badge badge-success">👑 ${d.subscription.tier.toUpperCase()}</span><button type="button" class="btn btn-primary btn-sm" id="btn-sec-ai-save">💾 ${isEn ? 'Save' : 'Enregistrer'}</button>` : `<span class="badge badge-warning">👑 PREMIUM / VIP</span><a href="#premium" class="btn btn-primary btn-sm" style="text-decoration:none">👑 Débloquer VIP</a>`}
                 </div>
                 <div class="grid-2" style="gap:10px;margin-bottom:12px">
                     <div class="toggle-row">
@@ -5660,7 +5661,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         <h3 class="card-title">🤖 ${isEn ? 'AI Auto-Moderation (FR/EN)' : 'Auto-Modération IA Avancée (FR/EN)'}</h3>
                         <div class="muted small">${isEn ? 'Smart toxicity, harassment & scam analysis with automatic escalation.' : 'Analyse contextuelle de la toxicité, des insultes et des arnaques en temps réel.'}</div>
                     </div>
-                    <button type="button" class="btn btn-primary btn-sm" id="btn-am-ai-save">💾 ${isEn ? 'Save AI Mod' : 'Enregistrer'}</button>
+                    ${(d.subscription?.tier === 'premium' || d.subscription?.tier === 'vip') ? `<span class="badge badge-success">👑 ${d.subscription.tier.toUpperCase()}</span><button type="button" class="btn btn-primary btn-sm" id="btn-am-ai-save">💾 ${isEn ? 'Save AI Mod' : 'Enregistrer'}</button>` : `<span class="badge badge-warning">👑 PREMIUM / VIP</span><a href="#premium" class="btn btn-primary btn-sm" style="text-decoration:none">👑 Débloquer VIP</a>`}
                 </div>
                 <div class="toggle-row" style="margin-bottom:12px">
                     <div><strong>⚡ Activer l'Auto-Modération IA</strong><div class="muted small">Analyse intelligente des messages sur tout le serveur</div></div>
@@ -7882,7 +7883,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         window.scrollTo({ top: 0, behavior: 'instant' });
         if (route === 'commands') return await renderCommands();
         if (route === 'status') return renderStatus();
-        if (route === 'premium') return renderHome();
+        if (route === 'premium') return renderPremium();
         if (route === 'top-servers') {
             const isEn = lang === 'en';
             if (!(session?.guilds || []).some(g => g.botPresent)) {
