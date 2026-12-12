@@ -9063,7 +9063,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             ${session?.user ? `<img src="${esc(session.user.avatar)}" alt="" style="width:32px;height:32px;border-radius:50%;border:2px solid #38BDF8">` : '<span style="font-size:1.3rem">👑</span>'}
                             <div>
                                 <div style="font-weight:800;font-size:0.86rem;color:#fff">${session?.user ? esc(session.user.globalName || session.user.username) : (isEn ? 'Account-Linked Subscription' : 'Abonnement lié à votre Compte Discord')}</div>
-                                <div class="muted small">${isEn ? '1 subscription automatically unlocks all your Discord servers.' : '1 seul abonnement débloque automatiquement tous vos serveurs Discord.'}</div>
+                                <div class="muted small">${isEn ? '1 account plan = pick up to 3 servers (Premium) or 10 servers (VIP Elite), switchable anytime.' : '1 abonnement Compte = choisissez jusqu\'à 3 serveurs (Premium) ou 10 serveurs (VIP Elite), modifiable en 1 clic.'}</div>
                             </div>
                         </div>
                         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -9071,6 +9071,41 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             <button type="button" class="btn btn-secondary btn-sm" id="btn-prem-page-redeem">🔑 ${isEn ? 'Activate Key' : 'Activer Clé'}</button>
                         </div>
                     </div>
+
+                    ${(() => {
+                        const acc = session?.accountSubscription;
+                        const myBotGuilds = (session?.guilds || []).filter(g => g.botInGuild);
+                        if (!acc || acc.tier === 'starter' || !myBotGuilds.length) return '';
+                        const assigned = Array.isArray(acc.assignedGuilds) ? acc.assignedGuilds : [];
+                        const maxS = acc.maxServers || (acc.tier === 'vip' ? 10 : 3);
+                        return `
+                        <div class="card" style="margin-bottom:24px;border-color:${acc.tier === 'vip' ? 'rgba(245,196,67,0.45)' : 'rgba(56,189,248,0.45)'}">
+                            <div class="card-header" style="flex-wrap:wrap;gap:8px">
+                                <div>
+                                    <h3 class="card-title">🎛️ ${isEn ? 'Manage Your Server Slots' : 'Gérer mes Slots Serveurs'} (${assigned.length} / ${maxS})</h3>
+                                    <div class="muted small">${isEn ? `Pick which servers receive your ${acc.tier === 'vip' ? 'VIP Elite (max 10)' : 'Premium (max 3)'} perks. Switch anytime!` : `Choisissez quels serveurs profitent de votre ${acc.tier === 'vip' ? 'VIP Elite (10 serveurs max)' : 'Premium (3 serveurs max)'}. Modifiable à tout moment !`}</div>
+                                </div>
+                                <span class="badge ${assigned.length >= maxS ? 'badge-warning' : 'badge-success'}">${acc.tier === 'vip' ? '👑 VIP' : '⚡ PREMIUM'} • ${assigned.length}/${maxS}</span>
+                            </div>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px">
+                                ${myBotGuilds.map(g => {
+                                    const isOn = assigned.includes(g.id);
+                                    const full = !isOn && assigned.length >= maxS;
+                                    return `
+                                        <div class="item-row" style="padding:10px 12px;${isOn ? 'border-color:rgba(16,185,129,0.45);background:rgba(16,185,129,0.07)' : ''}">
+                                            <div style="display:flex;align-items:center;gap:9px;min-width:0">
+                                                ${g.icon ? `<img src="${esc(g.icon)}" style="width:28px;height:28px;border-radius:50%;object-fit:cover" alt="">` : '<span style="font-size:1.1rem">🏰</span>'}
+                                                <strong style="font-size:0.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.name)}</strong>
+                                            </div>
+                                            <button type="button" class="btn ${isOn ? 'btn-success' : 'btn-secondary'} btn-sm" data-prem-slot-gid="${esc(g.id)}" data-prem-slot-next="${isOn ? 'false' : 'true'}" ${full ? 'disabled title="Limite de slots atteinte"' : ''}>
+                                                ${isOn ? (isEn ? '✅ Active' : '✅ Actif') : (full ? (isEn ? 'Full' : 'Complet') : (isEn ? '+ Enable' : '+ Activer'))}
+                                            </button>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>`;
+                    })()}
 
                     <!-- 3 ARCHITECTURAL PRICING CARDS -->
                     <section class="prem-grid">
@@ -9109,7 +9144,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                                 <span class="muted small">${perLbl}</span>
                             </div>
                             <ul class="prem-perks">
-                                <li><span>⚡</span><span><strong>Abonnement Compte • Actif sur 3 serveurs</strong></span></li>
+                                <li><span>⚡</span><span><strong>Abonnement Compte • Jusqu'à 3 serveurs au choix</strong></span></li>
                                 <li><span>🧠</span><span>Auto-Modération IA (Anti-Toxicité & Anti-Scam FR/EN)</span></li>
                                 <li><span>🎧</span><span>Auto-DJ IA 24/7 + Audio Studio 48kHz & Filtres EQ</span></li>
                                 <li><span>💾</span><span>Backups Cloud Automatiques (toutes les 6h)</span></li>
@@ -9134,7 +9169,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                                 <span class="muted small">${perLbl}</span>
                             </div>
                             <ul class="prem-perks">
-                                <li><span>👑</span><span><strong>Abonnement Compte • Actif sur 10 serveurs</strong></span></li>
+                                <li><span>👑</span><span><strong>Abonnement Compte • Jusqu'à 10 serveurs au choix</strong></span></li>
                                 <li><span>🤖</span><span><strong>Bot Personnalisé</strong> (Surnom, Couleur & Footer)</span></li>
                                 <li><span>⚡</span><span>Backups Cloud Auto 1h + Priorité Serveur Dédié</span></li>
                                 <li><span>🛡️</span><span>Anti-Raid IA Prédictif + Global Banlist Inter-Serveurs</span></li>
@@ -9258,7 +9293,34 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     openPayPalCheckoutModal('premium', 'weekly', activeGuildId);
                 });
             });
-            $('btn-prem-page-redeem')?.addEventListener('click', async () => {
+            root.querySelectorAll('[data-prem-slot-gid]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const guildId = btn.getAttribute('data-prem-slot-gid');
+                    const active = btn.getAttribute('data-prem-slot-next') === 'true';
+                    try {
+                        const tok = localStorage.getItem('sg_auth_token') || '';
+                        const dTok = localStorage.getItem('sg_discord_access_token') || '';
+                        const res = await fetch(`${CFG.API_URL}/api/account/assign-guild`, {
+                            method: 'POST',
+                            credentials: 'include',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                ...(tok ? { Authorization: `Bearer ${tok}` } : {}),
+                                ...(dTok ? { 'X-Discord-Token': dTok } : {})
+                            },
+                            body: JSON.stringify({ guildId, active })
+                        });
+                        const data = await res.json();
+                        if (!res.ok) throw new Error(data.error || 'Erreur slot serveur');
+                        session.accountSubscription = data.accountSubscription;
+                        toast(active
+                            ? (isEn ? '⚡ Slot activated on this server!' : '⚡ Slot activé sur ce serveur !')
+                            : (isEn ? '🔄 Slot freed! You can assign it to another server.' : '🔄 Slot libéré ! Attribuez-le à un autre serveur.'));
+                        draw();
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+            });
+                        $('btn-prem-page-redeem')?.addEventListener('click', async () => {
                 const key = ($('prem-page-key')?.value || '').trim();
                 if (!key) return toast(isEn ? 'Enter your license key (SG-PREM-... or SG-VIP-...)' : 'Entrez votre clé de licence (SG-PREM-... ou SG-VIP-...)', 'error');
                 if (!session?.user) { openConnectModal(); return; }
