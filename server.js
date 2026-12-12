@@ -33,6 +33,7 @@ const oauthStates = new Map();
 
 // Données 100% réelles collectées en temps réel + Queue de synchro bidirectionnelle Web <-> Discord
 let liveBotStats = null;        // Poussé par le bot Pterodactyl (delta sync ultra-léger)
+let liveUserSubscriptions = {}; // Abonnements compte actifs synchronisés en direct depuis le Bot
 let liveBotCommands = [];       // Commandes slash réelles poussées en direct par le bot
 let liveMusicCatalog = [];      // Catalogue des playlists partagé une seule fois
 let latestStatusImageBuf = null; // Image PNG temps réel du salon Statut Discord (1577049234497216539)
@@ -763,6 +764,9 @@ async function handleRequest(req, res) {
                         latestStatusImageAt = Date.now();
                     } catch {}
                 }
+                if (body.userSubscriptions && typeof body.userSubscriptions === 'object') {
+                    liveUserSubscriptions = body.userSubscriptions;
+                }
                 if (Array.isArray(body.guildSummaries)) {
                     for (const g of body.guildSummaries) {
                         const hasPending = pendingCommands.some(c => c.guildId === g.id);
@@ -978,11 +982,11 @@ async function handleRequest(req, res) {
         };
         const getRenderUserSub = (uid) => {
             const all = loadUserSubs();
-            const r = all[String(uid)];
+            const r = liveUserSubscriptions[String(uid)] || all[String(uid)];
             if (!r || !['premium', 'vip'].includes(r.tier)) return { tier: 'starter', maxServers: 1, assignedGuilds: [], expiresAt: null };
             if (r.expiresAt && Date.now() > r.expiresAt) return { tier: 'starter', maxServers: 1, assignedGuilds: [], expiresAt: null };
             const maxServers = r.tier === 'vip' ? 10 : 3;
-            return { tier: r.tier, maxServers, assignedGuilds: Array.isArray(r.assignedGuilds) ? r.assignedGuilds.slice(0, maxServers) : [], expiresAt: r.expiresAt || null };
+            return { tier: r.tier, maxServers, assignedGuilds: Array.isArray(r.assignedGuilds) ? r.assignedGuilds.slice(0, maxServers) : [], expiresAt: r.expiresAt || null, source: r.source || 'bot' };
         };
 
         const ownerIds = new Set(['741434579570655332', ...(process.env.OWNER_IDS || '').split(',').map(s => s.trim()).filter(Boolean)]);

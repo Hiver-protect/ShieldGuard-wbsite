@@ -111,16 +111,39 @@
         if (typeof window._sgApplyI18n === 'function') window._sgApplyI18n();
 
         if (session?.user) {
+            const acc = session.accountSubscription || { tier: 'starter', maxServers: 1, assignedGuilds: [], expiresAt: null };
+            const uTier = acc.tier || 'starter';
+            const tierPillHtml = uTier === 'vip'
+                ? '<span style="background:linear-gradient(135deg,#F59E0B,#FDE047);color:#090D16;font-size:0.62rem;font-weight:900;padding:1px 6px;border-radius:999px">👑 VIP</span>'
+                : (uTier === 'premium'
+                    ? '<span style="background:rgba(56,189,248,0.22);color:#7DD3FC;border:1px solid rgba(56,189,248,0.45);font-size:0.62rem;font-weight:900;padding:1px 6px;border-radius:999px">⚡ PREM</span>'
+                    : '<span style="background:rgba(148,163,184,0.16);color:#94A3B8;font-size:0.6rem;font-weight:800;padding:1px 6px;border-radius:999px">FREE</span>');
+            const expTxt = uTier === 'starter'
+                ? (lang === 'en' ? 'Free Plan' : 'Plan Gratuit')
+                : (acc.expiresAt ? (lang === 'en' ? `Until ${new Date(acc.expiresAt).toLocaleDateString('en-US')}` : `Expire le ${new Date(acc.expiresAt).toLocaleDateString('fr-FR')}`) : (lang === 'en' ? '♾️ Lifetime' : '♾️ À Vie'));
+            const slotTxt = uTier === 'starter' ? '' : ` • ${(acc.assignedGuilds || []).length}/${acc.maxServers || (uTier === 'vip' ? 10 : 3)} srv`;
+
             area.innerHTML = `
                 <div style="position:relative">
-                    <button type="button" class="user-chip" id="btn-user-menu" style="cursor:pointer;border:1px solid rgba(255,255,255,0.08)" title="${esc(session.user.globalName)}">
+                    <button type="button" class="user-chip" id="btn-user-menu" style="cursor:pointer;border:1px solid ${uTier === 'vip' ? 'rgba(245,196,67,0.45)' : (uTier === 'premium' ? 'rgba(56,189,248,0.4)' : 'rgba(255,255,255,0.08)')}" title="${esc(session.user.globalName)}">
                         <img src="${esc(session.user.avatar)}" alt="">
                         <span>${esc(session.user.globalName)}</span>
+                        ${tierPillHtml}
                         <span style="font-size:0.7rem;color:#9CA3AF">⌄</span>
                     </button>
-                    <div id="user-dropdown-menu" class="hidden" style="position:absolute;right:0;top:calc(100% + 8px);min-width:170px;background:#15171C;border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:6px;z-index:70;box-shadow:0 12px 32px rgba(0,0,0,0.55)">
+                    <div id="user-dropdown-menu" class="hidden" style="position:absolute;right:0;top:calc(100% + 8px);min-width:225px;background:#111622;border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:8px;z-index:70;box-shadow:0 16px 38px rgba(0,0,0,0.62)">
+                        <div style="padding:8px 10px;margin-bottom:6px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07)">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:2px">
+                                <strong style="font-size:0.78rem;color:${uTier === 'vip' ? '#FDE047' : (uTier === 'premium' ? '#38BDF8' : '#E2E8F0')}">${uTier === 'vip' ? '👑 VIP Elite' : (uTier === 'premium' ? '⚡ Premium' : '🛡️ Starter')}</strong>
+                                <span style="font-size:0.64rem;color:#4ADE80;font-weight:800">${uTier === 'starter' ? 'GRATUIT' : '● ACTIF'}</span>
+                            </div>
+                            <div class="muted" style="font-size:0.7rem">${expTxt}${slotTxt}</div>
+                        </div>
                         <a href="#profile" class="mee6-nav-item" style="padding:8px 10px;font-size:0.84rem" onclick="document.getElementById('user-dropdown-menu')?.classList.add('hidden')">
-                            <span>👤</span><span>${lang === 'en' ? 'My Profile' : 'Mon Profil'}</span>
+                            <span>👤</span><span>${lang === 'en' ? 'My Profile & Servers' : 'Mon Profil & Serveurs'}</span>
+                        </a>
+                        <a href="#premium" class="mee6-nav-item" style="padding:8px 10px;font-size:0.84rem;color:#FDE047" onclick="document.getElementById('user-dropdown-menu')?.classList.add('hidden')">
+                            <span>👑</span><span>${uTier === 'starter' ? (lang === 'en' ? 'Upgrade to VIP' : 'Passer Premium / VIP') : (lang === 'en' ? 'Manage Subscription' : 'Gérer mon Abonnement')}</span>
                         </a>
                         <button type="button" id="btn-nav-logout" class="mee6-nav-item" style="padding:8px 10px;font-size:0.84rem;color:#F87171">
                             <span>🚪</span><span>${lang === 'en' ? 'Sign Out' : 'Déconnexion'}</span>
@@ -9108,14 +9131,30 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     </section>
 
                     <!-- ACCOUNT STATUS & INLINE LICENSE KEY REDEEM -->
-                    <div class="prem-redeem-bar">
-                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                            ${session?.user ? `<img src="${esc(session.user.avatar)}" alt="" style="width:32px;height:32px;border-radius:50%;border:2px solid #38BDF8">` : '<span style="font-size:1.3rem">👑</span>'}
+                    ${(() => {
+                        const acc = session?.accountSubscription || { tier: 'starter', maxServers: 1, assignedGuilds: [], expiresAt: null };
+                        const curTier = acc.tier || 'starter';
+                        const expLabel = curTier === 'starter'
+                            ? (isEn ? 'Free Forever' : 'Gratuit à vie')
+                            : (acc.expiresAt ? (isEn ? `Expires ${new Date(acc.expiresAt).toLocaleDateString('en-US')}` : `Actif jusqu'au ${new Date(acc.expiresAt).toLocaleDateString('fr-FR')}`) : (isEn ? '♾️ Lifetime (Permanent)' : '♾️ À Vie (Permanent)'));
+                        const tierBadge = curTier === 'vip'
+                            ? `<span class="badge" style="background:linear-gradient(135deg,#F59E0B,#FDE047);color:#090D16;font-weight:900">👑 VIP ELITE ACTIF • ${(acc.assignedGuilds || []).length}/${acc.maxServers || 10} srv</span>`
+                            : (curTier === 'premium'
+                                ? `<span class="badge badge-info" style="font-weight:900">⚡ PREMIUM ACTIF • ${(acc.assignedGuilds || []).length}/${acc.maxServers || 3} srv</span>`
+                                : `<span class="badge badge-success">🛡️ ${isEn ? 'STARTER (FREE)' : 'PLAN STARTER (GRATUIT)'}</span>`);
+                        return `
+                    <div class="prem-redeem-bar" style="${curTier === 'vip' ? 'border-color:rgba(245,196,67,0.55);background:linear-gradient(90deg,rgba(245,196,67,0.12),rgba(15,20,32,0.88))' : (curTier === 'premium' ? 'border-color:rgba(56,189,248,0.5);background:linear-gradient(90deg,rgba(56,189,248,0.12),rgba(15,20,32,0.88))' : '')}">
+                        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                            ${session?.user ? `<img src="${esc(session.user.avatar)}" alt="" style="width:38px;height:38px;border-radius:50%;border:2px solid ${curTier === 'vip' ? '#FDE047' : '#38BDF8'}">` : '<span style="font-size:1.3rem">👑</span>'}
                             <div>
-                                <div style="font-weight:800;font-size:0.86rem;color:#fff">${session?.user ? esc(session.user.globalName || session.user.username) : (isEn ? 'Account-Linked Subscription' : 'Abonnement lié à votre Compte Discord')}</div>
-                                <div class="muted small">${isEn ? '1 account plan = pick up to 3 servers (Premium) or 10 servers (VIP Elite), switchable anytime.' : '1 abonnement Compte = choisissez jusqu\'à 3 serveurs (Premium) ou 10 serveurs (VIP Elite), modifiable en 1 clic.'}</div>
+                                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px">
+                                    <span style="font-weight:800;font-size:0.9rem;color:#fff">${session?.user ? esc(session.user.globalName || session.user.username) : (isEn ? 'Account-Linked Subscription' : 'Abonnement lié à votre Compte Discord')}</span>
+                                    ${session?.user ? tierBadge : ''}
+                                </div>
+                                <div class="muted small">${session?.user ? `${expLabel} • ${isEn ? 'Switch active servers below anytime.' : 'Gérez vos serveurs actifs ci-dessous en 1 clic.'}` : (isEn ? 'Sign in with Discord to see your active VIP / Premium status.' : 'Connectez-vous avec Discord pour voir votre statut VIP / Premium actif.')}</div>
                             </div>
-                        </div>
+                        </div>`;
+                    })()}
                         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
                             <input type="text" id="prem-page-key" class="input mono" style="width:220px;padding:7px 10px;font-size:0.78rem" placeholder="SG-PREM-... / SG-VIP-...">
                             <button type="button" class="btn btn-secondary btn-sm" id="btn-prem-page-redeem">🔑 ${isEn ? 'Activate Key' : 'Activer Clé'}</button>
@@ -9163,7 +9202,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         <div class="prem-card">
                             <div class="prem-tier-head">
                                 <strong style="font-size:1.08rem">🛡️ Starter</strong>
-                                <span class="badge badge-success">${isEn ? 'ACTIVE NOW' : 'ACTIF'}</span>
+                                ${(!session?.accountSubscription || session.accountSubscription.tier === 'starter') ? `<span class="badge badge-success">✅ ${isEn ? 'YOUR ACTIVE PLAN' : 'VOTRE PLAN ACTIF'}</span>` : '<span class="badge badge-info">INCLUS</span>'}
                             </div>
                             <div class="muted small">${isEn ? 'Everything included today, 100% free.' : 'Déjà inclus aujourd\'hui, 100% gratuit.'}</div>
                             <div class="prem-price-row">
@@ -9186,7 +9225,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             <div class="prem-pop-ribbon">⭐ ${isEn ? 'MOST POPULAR' : 'LE PLUS POPULAIRE'}</div>
                             <div class="prem-tier-head">
                                 <strong style="font-size:1.08rem">⚡ Premium</strong>
-                                <span class="badge badge-success">🔥 -25% (3 MOIS)</span>
+                                ${session?.accountSubscription?.tier === 'premium' ? `<span class="badge badge-success">✅ ${isEn ? 'YOUR ACTIVE PLAN' : 'VOTRE PLAN ACTIF'}</span>` : '<span class="badge badge-success">🔥 -25% (3 MOIS)</span>'}
                             </div>
                             <div class="muted small">${isEn ? 'AI moderation, Hi-Fi DSP audio & cloud automation.' : 'Modération IA, Audio Hi-Fi DSP & automatisation Cloud.'}</div>
                             <div class="prem-price-row">
@@ -9211,7 +9250,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         <div class="prem-card is-vip">
                             <div class="prem-tier-head">
                                 <strong style="font-size:1.08rem;color:#FDE047">👑 VIP Elite</strong>
-                                <span class="badge" style="background:rgba(245,196,67,0.18);color:#FDE047;border:1px solid rgba(245,196,67,0.45)">🔥 -25% (3 MOIS)</span>
+                                ${session?.accountSubscription?.tier === 'vip' ? `<span class="badge" style="background:linear-gradient(135deg,#F59E0B,#FDE047);color:#090D16;font-weight:900">✅ ${isEn ? 'YOUR ACTIVE PLAN' : 'VOTRE PLAN ACTIF'}</span>` : '<span class="badge" style="background:rgba(245,196,67,0.18);color:#FDE047;border:1px solid rgba(245,196,67,0.45)">🔥 -25% (3 MOIS)</span>'}
                             </div>
                             <div class="muted small">${isEn ? 'Custom bot branding, private shard & API access.' : 'Bot 100% à votre image, Global Banlist & API privée.'}</div>
                             <div class="prem-price-row">
