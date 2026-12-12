@@ -1985,13 +1985,15 @@
                     { id: 'voicelogs', icon: '🔊', label: isEn ? 'Voice & Logs' : 'Vocaux & Logs', desc: isEn ? 'TempVoice hub & 6-stream audit logging' : 'Salons vocaux temporaires et logs 6 flux' },
                     { id: 'welcome', icon: '👋', label: isEn ? 'Welcome & Roles' : 'Bienvenue & Rôles', desc: isEn ? 'HD welcome/leave cards & auto-roles' : 'Cartes HD bienvenue/départ et auto-rôles' },
                     { id: 'community', icon: '🏆', label: isEn ? 'Community' : 'Communauté', desc: isEn ? 'Starboard, birthdays, suggestions & auto-responder' : 'Starboard, anniversaires, suggestions et auto-réponses' },
-                    { id: 'notifications', icon: '🔔', label: isEn ? 'Notifications' : 'Notifications', desc: isEn ? 'Advanced real-time Discord alerts & pings' : 'Alertes avancées, mentions & notifications temps réel', badge: d.notifications?.enabled ? 'ON' : '' }
+                    { id: 'notifications', icon: '🔔', label: isEn ? 'Notifications' : 'Notifications', desc: isEn ? 'Advanced real-time Discord alerts & pings' : 'Alertes avancées, mentions & notifications temps réel', badge: d.notifications?.enabled ? 'ON' : '' },
+                    { id: 'roles_invites', icon: '🎭', label: isEn ? 'Roles & Invites' : 'Rôles & Invites', desc: isEn ? 'Button role panels, role audit, Top 10 inviters & voice counters' : 'Panneaux de rôles, audit hiérarchie, Top 10 inviteurs & compteurs', badge: 'NEW' }
                 ]
             },
             {
                 title: isEn ? 'TOOLS & VIP' : 'OUTILS & VIP',
                 items: [
                     { id: 'announce', icon: '📢', label: isEn ? 'Announcements' : 'Annonces', desc: isEn ? 'Rich embeds, live polls & giveaways' : 'Embeds stylés, sondages live et giveaways' },
+                    { id: 'backups', icon: '💾', label: isEn ? 'Backups & Guard' : 'Backups & Guard', desc: isEn ? 'Full server snapshots, ServerGuard rollback & vulnerability scan' : 'Sauvegardes serveur, rollback ServerGuard & scan vulnérabilités', badge: 'PRO' },
                     { id: 'activity', icon: '🧾', label: isEn ? 'Journal & Export' : 'Journal & Export', desc: isEn ? 'Web audit log & JSON config export/import' : 'Historique web et export/import JSON' }
                 ]
             }
@@ -6306,6 +6308,311 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         }
 
         // ------------------------------------------
+        // TAB: BACKUPS, SERVERGUARD & DEEP SCAN (/backup + /protect + /scan)
+        // ------------------------------------------
+        if (activeTab === 'backups') {
+            const backups = Array.isArray(d.backups) ? d.backups : [];
+            const sg = d.serverGuard || { enabled: false, whitelist: [], protectedChannels: [], protectedCategories: [] };
+            const ds = d.deepScan || { everyoneDangerous: [], adminRolesCount: 0, botsCount: 0, verificationLevel: 0, hasHoneypot: false, hasLogs: false };
+            const protChSet = new Set(sg.protectedChannels || []);
+            const protCatSet = new Set(sg.protectedCategories || []);
+            const scanWarnings = [];
+            if (Array.isArray(ds.everyoneDangerous) && ds.everyoneDangerous.length > 0) {
+                scanWarnings.push(isEn
+                    ? `⚠️ @everyone has sensitive permissions: ${ds.everyoneDangerous.join(', ')}`
+                    : `⚠️ @everyone possède des permissions sensibles : ${ds.everyoneDangerous.join(', ')}`);
+            }
+            if (!ds.hasHoneypot) scanWarnings.push(isEn ? '🍯 No Honeypot anti-selfbot trap configured' : '🍯 Aucun piège Honeypot anti-selfbot configuré');
+            if (!ds.hasLogs) scanWarnings.push(isEn ? '📜 Audit Log channel not configured' : '📜 Salon de Logs d\'Audit non configuré');
+            if ((ds.verificationLevel || 0) < 1) scanWarnings.push(isEn ? '🔓 Discord Verification Level is set to None' : '🔓 Niveau de vérification Discord sur Aucun');
+
+            body.innerHTML = `
+                <div class="kpi-row" style="margin-bottom:18px">
+                    <div class="st-kpi-card" style="--st-col:#38BDF8">
+                        <div class="metric-label">💾 ${isEn ? 'Saved Snapshots' : 'Sauvegardes Actives'}</div>
+                        <div class="metric-value">${backups.length} / 15</div>
+                    </div>
+                    <div class="st-kpi-card" style="--st-col:${sg.enabled ? '#10B981' : '#F59E0B'}">
+                        <div class="metric-label">🛡️ ServerGuard Rollback</div>
+                        <div class="metric-value" style="font-size:1.15rem;color:${sg.enabled ? '#4ADE80' : '#FBBF24'}">${sg.enabled ? (isEn ? 'ACTIVE' : 'ACTIF') : (isEn ? 'INACTIVE' : 'INACTIF')}</div>
+                    </div>
+                    <div class="st-kpi-card" style="--st-col:#A855F7">
+                        <div class="metric-label">🔒 ${isEn ? 'Protected Targets' : 'Cibles Protégées'}</div>
+                        <div class="metric-value">${protChSet.size + protCatSet.size}</div>
+                    </div>
+                    <div class="st-kpi-card" style="--st-col:${scanWarnings.length ? '#EF4444' : '#10B981'}">
+                        <div class="metric-label">🔎 ${isEn ? 'DeepScan Alerts' : 'Alertes Scan Sécu'}</div>
+                        <div class="metric-value" style="color:${scanWarnings.length ? '#F87171' : '#4ADE80'}">${scanWarnings.length}</div>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin-bottom:16px">
+                    <div class="card">
+                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+                            <div>
+                                <h3 style="margin:0 0 2px">💾 ${isEn ? 'Server Snapshots (/backup)' : 'Sauvegardes Serveur (/backup)'}</h3>
+                                <div class="muted small">${isEn ? 'Roles, categories, channels & overwrites.' : 'Rôles, catégories, salons & permissions.'}</div>
+                            </div>
+                            <button class="btn btn-primary btn-sm" id="bk-btn-create">➕ ${isEn ? 'Create Snapshot' : 'Créer une Sauvegarde'}</button>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto">
+                            ${backups.length ? backups.map(b => `
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--surface-border)">
+                                    <div style="min-width:0">
+                                        <div style="font-weight:800;font-size:0.86rem;color:#fff">${esc(b.name || b.id)} <span class="muted mono" style="font-size:0.72rem">(${esc(b.id)})</span></div>
+                                        <div class="muted small">🎭 ${(b.roles || []).length} rôles • 📁 ${(b.categories || []).length} cat • 💬 ${(b.channels || []).length} salons • ${b.createdAt ? new Date(b.createdAt).toLocaleString() : ''}</div>
+                                    </div>
+                                    <div style="display:flex;gap:6px;flex-shrink:0">
+                                        <button class="btn btn-success btn-sm" data-bk-restore="${esc(b.id)}" title="${isEn ? 'Restore' : 'Restaurer'}">♻️</button>
+                                        <button class="btn btn-danger btn-sm" data-bk-del="${esc(b.id)}" title="${isEn ? 'Delete' : 'Supprimer'}">🗑️</button>
+                                    </div>
+                                </div>
+                            `).join('') : `<div class="muted small">${isEn ? 'No snapshots saved yet. Click "Create Snapshot" to protect your structure.' : 'Aucune sauvegarde enregistrée. Clique sur "Créer une Sauvegarde" pour protéger ton serveur.'}</div>`}
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin:0 0 10px">🔎 ${isEn ? 'Live Vulnerability Scanner (/scan)' : 'Scanner de Vulnérabilités (/scan)'}</h3>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+                            <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--surface-border)">
+                                <div class="muted small">👑 ${isEn ? 'Admin Roles' : 'Rôles Admin'}</div>
+                                <div style="font-weight:900;font-size:1.1rem;color:#FBBF24">${ds.adminRolesCount || 0}</div>
+                            </div>
+                            <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--surface-border)">
+                                <div class="muted small">🤖 ${isEn ? 'Cached Bots' : 'Bots Détectés'}</div>
+                                <div style="font-weight:900;font-size:1.1rem;color:#38BDF8">${ds.botsCount || 0}</div>
+                            </div>
+                        </div>
+                        ${scanWarnings.length
+                            ? scanWarnings.map(w => `<div style="padding:9px 11px;border-radius:9px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#FCA5A5;font-size:0.82rem;margin-bottom:7px">${esc(w)}</div>`).join('')
+                            : `<div style="padding:12px;border-radius:10px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:#6EE7B7;font-size:0.85rem">✅ ${isEn ? 'Zero critical permission flaws detected on this server!' : 'Aucune faille critique de permissions détectée sur ce serveur !'}</div>`}
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+                        <div>
+                            <h3 style="margin:0 0 2px">🛡️ ${isEn ? 'ServerGuard Anti-Nuke & Rollback (/protect)' : 'ServerGuard Anti-Nuke & Rollback (/protect)'}</h3>
+                            <div class="muted small">${isEn ? 'Automatically restores deleted channels, categories, roles & server settings.' : 'Restaure automatiquement salons, catégories, nom, icône et bannière en cas de raid/nuke.'}</div>
+                        </div>
+                        <label style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.28);font-weight:700;font-size:0.84rem">
+                            <input type="checkbox" id="sg-guard-enabled" ${sg.enabled ? 'checked' : ''}>
+                            <span>${isEn ? 'Protect Server Global' : 'Activer ServerGuard Global'}</span>
+                        </label>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+                        <div>
+                            <label class="label">💬 ${isEn ? 'Protected Channels' : 'Salons Protégés'}</label>
+                            <div style="max-height:170px;overflow-y:auto;padding:8px;border-radius:10px;background:rgba(0,0,0,0.22);border:1px solid var(--surface-border);display:flex;flex-direction:column;gap:5px">
+                                ${(r.textChannels || []).map(ch => `
+                                    <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;cursor:pointer">
+                                        <input type="checkbox" class="sg-prot-ch" value="${ch.id}" ${protChSet.has(ch.id) ? 'checked' : ''}>
+                                        <span>#${esc(ch.name)}</span>
+                                    </label>
+                                `).join('') || `<span class="muted small">—</span>`}
+                            </div>
+                        </div>
+                        <div>
+                            <label class="label">📁 ${isEn ? 'Protected Categories' : 'Catégories Protégées'}</label>
+                            <div style="max-height:170px;overflow-y:auto;padding:8px;border-radius:10px;background:rgba(0,0,0,0.22);border:1px solid var(--surface-border);display:flex;flex-direction:column;gap:5px">
+                                ${(r.categories || []).map(cat => `
+                                    <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;cursor:pointer">
+                                        <input type="checkbox" class="sg-prot-cat" value="${cat.id}" ${protCatSet.has(cat.id) ? 'checked' : ''}>
+                                        <span>📁 ${esc(cat.name)}</span>
+                                    </label>
+                                `).join('') || `<span class="muted small">—</span>`}
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom:14px">
+                        <label class="label">🛡️ ${isEn ? 'Anti-Nuke Whitelist (Discord User IDs separated by commas)' : 'Whitelist Anti-Nuke (IDs Discord séparés par des virgules)'}</label>
+                        <input type="text" id="sg-guard-wl" class="input mono" placeholder="741434579570655332, ..." value="${esc((sg.whitelist || []).join(', '))}">
+                    </div>
+                    <button class="btn btn-primary" id="sg-guard-save">💾 ${isEn ? 'Save ServerGuard Settings' : 'Enregistrer ServerGuard'}</button>
+                </div>
+            `;
+
+            $('bk-btn-create')?.addEventListener('click', async () => {
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'create_backup' });
+                    toast(isEn ? '💾 Server snapshot created!' : '💾 Sauvegarde complète créée !');
+                    renderDashTabBody();
+                } catch (e) { toast(e.message || 'Erreur', 'error'); }
+            });
+            body.querySelectorAll('[data-bk-restore]').forEach(btn => btn.addEventListener('click', async () => {
+                const bid = btn.getAttribute('data-bk-restore');
+                if (!bid || !confirm(isEn ? `Restore snapshot ${bid}? This will recreate roles and channels.` : `Restaurer la sauvegarde ${bid} ? Cela recréera les rôles et salons manquants.`)) return;
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'restore_backup', backupId: bid });
+                    toast(isEn ? `♻️ Backup ${bid} restored!` : `♻️ Sauvegarde ${bid} restaurée !`);
+                    renderDashTabBody();
+                } catch (e) { toast(e.message || 'Erreur', 'error'); }
+            }));
+            body.querySelectorAll('[data-bk-del]').forEach(btn => btn.addEventListener('click', async () => {
+                const bid = btn.getAttribute('data-bk-del');
+                if (!bid) return;
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'delete_backup', backupId: bid });
+                    toast(isEn ? '🗑️ Backup deleted.' : '🗑️ Sauvegarde supprimée.');
+                    renderDashTabBody();
+                } catch (e) { toast(e.message || 'Erreur', 'error'); }
+            }));
+            $('sg-guard-save')?.addEventListener('click', async () => {
+                const protectedChannels = [...body.querySelectorAll('.sg-prot-ch:checked')].map(x => x.value);
+                const protectedCategories = [...body.querySelectorAll('.sg-prot-cat:checked')].map(x => x.value);
+                const whitelist = ($('sg-guard-wl')?.value || '').split(/[\s,;]+/).map(s => s.trim()).filter(s => /^\d{17,20}$/.test(s));
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', {
+                        action: 'save_serverguard',
+                        enabled: Boolean($('sg-guard-enabled')?.checked),
+                        protectedChannels,
+                        protectedCategories,
+                        whitelist
+                    });
+                    toast(isEn ? '🛡️ ServerGuard settings synced live!' : '🛡️ ServerGuard enregistré et synchronisé !');
+                    renderDashTabBody();
+                } catch (e) { toast(e.message || 'Erreur', 'error'); }
+            });
+            return;
+        }
+
+        // ------------------------------------------
+        // TAB: ROLES, BUTTON PANELS, INVITES & VOICE COUNTERS
+        // ------------------------------------------
+        if (activeTab === 'roles_invites') {
+            const textChOpts = (r.textChannels || []).map(ch => `<option value="${ch.id}">#${esc(ch.name)}</option>`).join('');
+            const assignableRoles = (r.roles || []).filter(rl => !rl.dangerous);
+            const topInv = Array.isArray(d.topInvites) ? d.topInvites : [];
+            const memMap = new Map((d.members || []).map(m => [m.id, m]));
+
+            body.innerHTML = `
+                <div style="display:grid;grid-template-columns:1.15fr 0.85fr;gap:16px;align-items:start;margin-bottom:16px">
+                    <div class="card">
+                        <h3 style="margin:0 0 12px">🎛️ ${isEn ? 'Interactive Role Panel Builder (/rolepanel)' : 'Studio Panneaux de Rôles par Boutons (/rolepanel)'}</h3>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+                            <div>
+                                <label class="label">📢 ${isEn ? 'Target Channel' : 'Salon de Publication'}</label>
+                                <select id="rp-channel" class="select">${textChOpts}</select>
+                            </div>
+                            <div>
+                                <label class="label">✏️ ${isEn ? 'Panel Title' : 'Titre du Panneau'}</label>
+                                <input type="text" id="rp-title" class="input" value="${isEn ? 'Choose your Roles' : 'Choisissez vos Rôles'}">
+                            </div>
+                        </div>
+                        <div style="margin-bottom:12px">
+                            <label class="label">📝 ${isEn ? 'Description' : 'Description'}</label>
+                            <textarea id="rp-desc" class="input" rows="2">${isEn ? 'Click a button below to toggle your roles instantly!' : 'Cliquez sur un bouton ci-dessous pour obtenir ou retirer votre rôle instantanément !'}</textarea>
+                        </div>
+                        <div style="margin-bottom:12px">
+                            <label class="label">🎨 ${isEn ? 'Select up to 5 safe roles' : 'Sélectionner jusqu\'à 5 rôles (rôles admin exclus)'}</label>
+                            <div style="max-height:165px;overflow-y:auto;padding:8px;border-radius:10px;background:rgba(0,0,0,0.22);border:1px solid var(--surface-border);display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px">
+                                ${assignableRoles.map(rl => `
+                                    <label style="display:flex;align-items:center;gap:7px;font-size:0.8rem;cursor:pointer;padding:4px 6px;border-radius:6px;background:rgba(255,255,255,0.03)">
+                                        <input type="checkbox" class="rp-role-chk" value="${rl.id}">
+                                        <span style="width:9px;height:9px;border-radius:50%;background:${esc(rl.color && rl.color !== '#000000' ? rl.color : '#38BDF8')};flex-shrink:0"></span>
+                                        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@${esc(rl.name)}</span>
+                                    </label>
+                                `).join('') || `<span class="muted small">${isEn ? 'No assignable roles found.' : 'Aucun rôle attribuable trouvé.'}</span>`}
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" id="rp-btn-deploy">🚀 ${isEn ? 'Deploy Role Panel to Discord' : 'Déployer le Panneau sur Discord'}</button>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin:0 0 10px">🎭 ${isEn ? 'Server Role Hierarchy Audit' : 'Audit Hiérarchie des Rôles'} (${(r.roles || []).length})</h3>
+                        <div style="max-height:330px;overflow-y:auto;display:flex;flex-direction:column;gap:6px">
+                            ${(r.roles || []).slice(0, 40).map(rl => `
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,0.025);font-size:0.82rem">
+                                    <span style="display:flex;align-items:center;gap:8px;min-width:0">
+                                        <span style="width:10px;height:10px;border-radius:50%;background:${esc(rl.color && rl.color !== '#000000' ? rl.color : '#94A3B8')};flex-shrink:0"></span>
+                                        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@${esc(rl.name)}</span>
+                                    </span>
+                                    ${rl.dangerous ? `<span class="badge badge-danger" style="font-size:0.62rem">⚠️ ADMIN</span>` : `<span class="muted mono" style="font-size:0.7rem">#${rl.position}</span>`}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start">
+                    <div class="card">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+                            <h3 style="margin:0">📨 ${isEn ? 'Top 10 Inviters Live (/invites)' : 'Top 10 Inviteurs Live (/invites)'}</h3>
+                            <button class="btn btn-danger btn-sm" id="inv-btn-reset">🔄 ${isEn ? 'Reset Invites' : 'Réinitialiser'}</button>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:6px">
+                            ${topInv.length ? topInv.map((iv, idx) => {
+                                const mem = memMap.get(iv.userId);
+                                const label = mem ? (mem.globalName || mem.username) : `ID ${iv.userId.slice(-6)}`;
+                                return `
+                                    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.03);font-size:0.82rem">
+                                        <span><strong>#${idx + 1}</strong> ${esc(label)}</span>
+                                        <span class="mono" style="color:#38BDF8"><strong>${iv.total}</strong> <span class="muted" style="font-size:0.72rem">(+${iv.regular} / -${iv.left})</span></span>
+                                    </div>
+                                `;
+                            }).join('') : `<div class="muted small">${isEn ? 'No tracked invites yet.' : 'Aucune invitation enregistrée pour le moment.'}</div>`}
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin:0 0 6px">📈 ${isEn ? 'Live Voice Stats Counters (/stats)' : 'Compteurs Vocaux Live (/stats)'}</h3>
+                        <p class="muted small" style="margin:0 0 14px">${isEn ? 'Create automatic voice channels displaying Members, Humans, Bots & Boosts.' : 'Crée automatiquement les salons vocaux affichant Membres, Humains, Bots & Boosts.'}</p>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap">
+                            <button class="btn btn-success btn-sm" id="st-btn-setup">📈 ${isEn ? 'Create Counters' : 'Créer les Compteurs'}</button>
+                            <button class="btn btn-secondary btn-sm" id="st-btn-refresh">🔄 ${isEn ? 'Refresh Now' : 'Actualiser'}</button>
+                            <button class="btn btn-danger btn-sm" id="st-btn-disable">🗑️ ${isEn ? 'Disable Counters' : 'Supprimer Compteurs'}</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            $('rp-btn-deploy')?.addEventListener('click', async () => {
+                const chId = $('rp-channel')?.value;
+                const roleIds = [...body.querySelectorAll('.rp-role-chk:checked')].map(c => c.value).slice(0, 5);
+                if (!chId || !roleIds.length) {
+                    return toast(isEn ? 'Select a channel and at least 1 role!' : 'Choisis un salon et au moins 1 rôle !', 'error');
+                }
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', {
+                        action: 'deploy_role_panel',
+                        channelId: chId,
+                        title: $('rp-title')?.value?.trim(),
+                        description: $('rp-desc')?.value?.trim(),
+                        roleIds
+                    });
+                    toast(isEn ? '🚀 Interactive Role Panel deployed!' : '🚀 Panneau de Rôles déployé sur Discord !');
+                } catch (e) { toast(e.message || 'Erreur', 'error'); }
+            });
+            $('inv-btn-reset')?.addEventListener('click', async () => {
+                if (!confirm(isEn ? 'Reset all invite counters for this server?' : 'Réinitialiser tous les compteurs d\'invitations du serveur ?')) return;
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'invites_reset' });
+                    toast(isEn ? '🔄 Invites reset!' : '🔄 Invitations réinitialisées !');
+                    renderDashTabBody();
+                } catch (e) { toast(e.message || 'Erreur', 'error'); }
+            });
+            $('st-btn-setup')?.addEventListener('click', async () => {
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'stats_setup' });
+                    toast(isEn ? '📈 Live voice counters created!' : '📈 Compteurs vocaux créés sur Discord !');
+                } catch (e) { toast(e.message || 'Erreur', 'error'); }
+            });
+            $('st-btn-refresh')?.addEventListener('click', async () => {
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'stats_refresh' });
+                    toast(isEn ? '🔄 Voice counters refreshed!' : '🔄 Compteurs vocaux actualisés !');
+                } catch (e) { toast(e.message || 'Erreur', 'error'); }
+            });
+            $('st-btn-disable')?.addEventListener('click', async () => {
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'stats_disable' });
+                    toast(isEn ? '🗑️ Voice counters removed!' : '🗑️ Compteurs vocaux supprimés !');
+                } catch (e) { toast(e.message || 'Erreur', 'error'); }
+            });
+            return;
+        }
+
+        // ------------------------------------------
         // TAB: ACTIVITY JOURNAL + EXPORT / IMPORT
         // ------------------------------------------
         if (activeTab === 'activity') {
@@ -9414,9 +9721,11 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         const q = (query || '').trim().toLowerCase();
         const pages = [
             { icon: '🏠', title: isEn ? 'Home' : 'Accueil', sub: '#home', action: () => { window.location.hash = '#home'; } },
-            { icon: '👑', title: isEn ? 'Premium & VIP (Coming Soon)' : 'Premium & VIP (Bientôt)', sub: '#premium', action: () => { window.location.hash = '#premium'; } },
+            { icon: '👑', title: isEn ? 'Premium, VIP & Lifetime' : 'Premium, VIP & À Vie', sub: '#premium', action: () => { window.location.hash = '#premium'; } },
             { icon: '📡', title: isEn ? 'Live Status & Telemetry' : 'Statut & Télémétrie Live', sub: '#status', action: () => { window.location.hash = '#status'; } },
-            { icon: '📦', title: isEn ? '51 Slash Commands Explorer' : 'Explorateur 51 Commandes', sub: '#commands', action: () => { window.location.hash = '#commands'; } },
+            { icon: '📜', title: isEn ? 'ShieldGuard v10 Changelog' : 'Nouveautés ShieldGuard v10', sub: '#changelog', action: () => { window.location.hash = '#changelog'; } },
+            { icon: '📘', title: isEn ? 'Quick Setup & Guides' : 'Guides & Démarrage Rapide', sub: '#guides', action: () => { window.location.hash = '#guides'; } },
+            { icon: '📦', title: isEn ? '54 Slash Commands Explorer' : 'Explorateur 54 Commandes', sub: '#commands', action: () => { window.location.hash = '#commands'; } },
             { icon: '👤', title: isEn ? 'My Profile & Servers' : 'Mon Profil & Mes Serveurs', sub: '#profile', action: () => { window.location.hash = '#profile'; } },
             { icon: '🔐', title: isEn ? 'Sign in with Discord' : 'Se connecter avec Discord', sub: 'OAuth2', action: openConnectModal }
         ];
@@ -9426,6 +9735,8 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             ['analytics', '📈', isEn ? 'Dashboard: Analytics & Health' : 'Panel : Analytique & Santé'],
             ['virtual', '🖥️', isEn ? 'Dashboard: Virtual Discord' : 'Panel : Client Virtuel Discord'],
             ['security', '🛡️', isEn ? 'Dashboard: Security & Guard' : 'Panel : Sécurité & Guard'],
+            ['cyberdefense', '🔐', isEn ? 'Dashboard: CyberDefense Pro & DLP' : 'Panel : CyberDéfense Pro & Anti-Raid'],
+            ['captcha', '✅', isEn ? 'Dashboard: Captcha V2 & Verify' : 'Panel : Captcha & Vérif Pro V2'],
             ['members', '👥', isEn ? 'Dashboard: Members & Mod' : 'Panel : Membres & Modération'],
             ['automod', '🤖', isEn ? 'Dashboard: Auto-Mod' : 'Panel : Auto-Modération'],
             ['tickets', '🎫', isEn ? 'Dashboard: Tickets Pro' : 'Panel : Tickets Pro Studio'],
@@ -9433,7 +9744,9 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             ['music', '🎵', isEn ? 'Dashboard: Music Studio HD' : 'Panel : Studio Musique HD'],
             ['voicelogs', '🔊', isEn ? 'Dashboard: Voice & 6-Flow Logs' : 'Panel : Vocaux & Logs 6 Flux'],
             ['welcome', '👋', isEn ? 'Dashboard: Welcome HD & Roles' : 'Panel : Cartes Bienvenue & Rôles'],
-            ['community', '🏆', isEn ? 'Dashboard: Community & RolePanel' : 'Panel : Communauté & RolePanel'],
+            ['community', '🏆', isEn ? 'Dashboard: Community' : 'Panel : Communauté & Starboard'],
+            ['roles_invites', '🎭', isEn ? 'Dashboard: Roles, Invites & Counters' : 'Panel : Rôles, Invites & Compteurs'],
+            ['backups', '💾', isEn ? 'Dashboard: Backups & ServerGuard' : 'Panel : Backups, ServerGuard & Scan'],
             ['premium_config', '👑', isEn ? 'Dashboard: Premium, VIP & PayPal' : 'Panel : Premium, VIP & PayPal'],
             ['announce', '📢', isEn ? 'Dashboard: Embeds, Polls & Giveaways' : 'Panel : Annonces, Sondages & Giveaways']
         ].map(([tid, icon, title]) => ({
@@ -10190,7 +10503,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         document.body.classList.remove('auth-fullscreen');
         const hash = (window.location.hash || '#home').replace(/^#/, '');
         const [route, param] = hash.split('/');
-        const publicRoutes = new Set(['commands', 'status', 'premium', 'top-servers', 'changelog']);
+        const publicRoutes = new Set(['commands', 'status', 'premium', 'top-servers', 'changelog', 'guides']);
         if (!session && !publicRoutes.has(route)) return await renderProfile();
 
         document.querySelectorAll('.nav-link[data-route], .mobile-link[data-route]').forEach(a => {
@@ -10274,6 +10587,73 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     </div>
                 </div>
             `;
+            return;
+        }
+        if (route === 'guides') {
+            const isEn = lang === 'en';
+            const sections = [
+                {
+                    col: '#38BDF8', icon: '⚡',
+                    title: isEn ? '1. 60-Second Quick Setup & Role Hierarchy' : '1. Démarrage en 60s & Hiérarchie des Rôles',
+                    desc: isEn
+                        ? 'Invite ShieldGuard, place its role at the very top in Server Settings → Roles, then deploy everything with a single command.'
+                        : 'Invitez ShieldGuard, placez son rôle tout en haut dans Paramètres du serveur → Rôles, puis déployez tout en une seule commande.',
+                    cmds: ['/setup', '/setting', '/dashboard', '/logs']
+                },
+                {
+                    col: '#EF4444', icon: '🛡️',
+                    title: isEn ? '2. Anti-Raid Pro, CyberDefense DLP & Captcha V2' : '2. Anti-Raid Pro, CyberDéfense DLP & Captcha V2',
+                    desc: isEn
+                        ? 'Enable Clone-Wave protection, 30+ IP-Logger & secret-leak DLP blocking, Honeypot trap and Components V2 HD PNG Captcha.'
+                        : 'Activez la détection de clones, le filtrage DLP anti-tokens/malwares, le Pot de Miel Honeypot et le portail Captcha PNG HD.',
+                    cmds: ['/antiraid', '/antialt', '/honeypot', '/protect', '/scan', '/panic']
+                },
+                {
+                    col: '#F59E0B', icon: '🎫',
+                    title: isEn ? '3. Tickets Pro V2, 48kHz Music & Economy' : '3. Tickets Pro V2, Musique HD 48kHz & Économie',
+                    desc: isEn
+                        ? 'Launch styled Components V2 ticket panels, 15 Master playlists & 10 live radios 24/7, XP Rank Cards and custom Role Shop.'
+                        : 'Déployez des panels Tickets V2, 15 playlists & 10 radios live 24/7, les Cartes de Rang PNG 10 styles et la Boutique de Rôles.',
+                    cmds: ['/ticket', '/music', '/level', '/economy', '/shop', '/giveaway']
+                },
+                {
+                    col: '#10B981', icon: '💎',
+                    title: isEn ? '4. Backups, Official Staff Badge & Hybrid MySQL' : '4. Sauvegardes, Badge Staff Officiel & MySQL Hybride',
+                    desc: isEn
+                        ? 'Create full server snapshots anytime, customize live from this Web Dashboard (1.2s bidirectional sync) and enjoy auto Staff ShieldGuard role badges.'
+                        : 'Créez des sauvegardes complètes à tout moment, pilotez en direct depuis le Dashboard Web (synchro 1.2s) et profitez du rôle Staff ShieldGuard.',
+                    cmds: ['/backup', '/quarantine', '/rolepanel', '/invites', '/stats', '/premium']
+                }
+            ];
+            $('app-root').innerHTML = `
+                <div class="fade-up" style="max-width:1040px;margin:0 auto">
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:22px">
+                        <div>
+                            <h1 style="margin:0 0 4px;font-size:1.55rem;font-weight:900;color:#fff">📘 ${isEn ? 'ShieldGuard v10.0 Quick Start & Setup Guides' : 'Guides & Démarrage Rapide ShieldGuard v10.0'}</h1>
+                            <div class="muted small">${isEn ? 'Click any slash command chip to copy it instantly.' : 'Cliquez sur n\'importe quelle commande ci-dessous pour la copier instantanément.'}</div>
+                        </div>
+                        <a href="#commands" class="btn btn-primary btn-sm">📦 ${isEn ? 'All 54 Commands' : 'Les 54 Commandes'}</a>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">
+                        ${sections.map(sec => `
+                            <div class="card" style="border-top:2px solid ${sec.col};display:flex;flex-direction:column;gap:10px">
+                                <h2 style="margin:0;font-size:1.05rem;font-weight:800;color:#fff">${sec.icon} ${esc(sec.title)}</h2>
+                                <p class="muted small" style="margin:0;line-height:1.55;flex:1">${esc(sec.desc)}</p>
+                                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">
+                                    ${sec.cmds.map(cmd => `<button type="button" class="badge badge-info sg-copy-cmd" data-cmd="${esc(cmd)}" style="cursor:pointer;font-family:var(--font-mono);border:1px solid ${sec.col}44;color:${sec.col};background:${sec.col}16">${esc(cmd)} 📋</button>`).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            $('app-root').querySelectorAll('.sg-copy-cmd').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const cmd = btn.getAttribute('data-cmd');
+                    try { await navigator.clipboard.writeText(cmd); } catch {}
+                    toast(isEn ? `📋 Copied ${cmd}!` : `📋 Commande ${cmd} copiée !`);
+                });
+            });
             return;
         }
         if (route === 'top-servers') {
@@ -10396,6 +10776,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 'nav.commands': 'Commandes',
                 'nav.status': 'Statut Live',
                 'nav.changelog': 'Nouveautés v10',
+                'nav.guides': 'Guides & Setup',
                 'nav.support': 'Support',
                 'nav.search': 'Rechercher...',
                 'grp.general': 'GÉNÉRAL',
@@ -10417,7 +10798,9 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 'mod.welcome': 'Bienvenue & Rôles',
                 'mod.community': 'Communauté',
                 'mod.notifications': 'Notifications',
+                'mod.roles_invites': 'Rôles & Invites',
                 'mod.announce': 'Annonces',
+                'mod.backups': 'Backups & Guard',
                 'mod.activity': 'Journal & Export',
                 'nav_home': 'Accueil',
                 'nav_commands': 'Commandes',
@@ -10448,6 +10831,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 'nav.commands': 'Commands',
                 'nav.status': 'Live Status',
                 'nav.changelog': 'Changelog v10',
+                'nav.guides': 'Guides & Setup',
                 'nav.support': 'Support',
                 'nav.search': 'Search...',
                 'grp.general': 'GENERAL',
@@ -10469,7 +10853,9 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 'mod.welcome': 'Welcome & Roles',
                 'mod.community': 'Community',
                 'mod.notifications': 'Notifications',
+                'mod.roles_invites': 'Roles & Invites',
                 'mod.announce': 'Announcements',
+                'mod.backups': 'Backups & Guard',
                 'mod.activity': 'Audit & Export',
                 'nav_home': 'Home',
                 'nav_commands': 'Commands',
