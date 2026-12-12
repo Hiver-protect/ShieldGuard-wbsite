@@ -9225,7 +9225,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             <div class="prem-pop-ribbon">⭐ ${isEn ? 'MOST POPULAR' : 'LE PLUS POPULAIRE'}</div>
                             <div class="prem-tier-head">
                                 <strong style="font-size:1.08rem">⚡ Premium</strong>
-                                ${session?.accountSubscription?.tier === 'premium' ? `<span class="badge badge-success">✅ ${isEn ? 'YOUR ACTIVE PLAN' : 'VOTRE PLAN ACTIF'}</span>` : '<span class="badge badge-success">🔥 -25% (3 MOIS)</span>'}
+                                ${session?.accountSubscription?.tier === 'premium' ? `<span class="badge badge-success">✅ ${isEn ? 'YOUR ACTIVE PLAN' : 'VOTRE PLAN ACTIF'}</span>` : (billing === 'lifetime' ? '<span class="badge badge-success">♾️ À VIE • -25%</span>' : '<span class="badge badge-success">🔥 -25%</span>')}
                             </div>
                             <div class="muted small">${isEn ? 'AI moderation, Hi-Fi DSP audio & cloud automation.' : 'Modération IA, Audio Hi-Fi DSP & automatisation Cloud.'}</div>
                             <div class="prem-price-row">
@@ -9233,7 +9233,8 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                                 <span class="muted small">${perLbl}</span>
                             </div>
                             <ul class="prem-perks">
-                                <li><span>⚡</span><span><strong>Abonnement Compte • Jusqu'à 3 serveurs au choix</strong></span></li>
+                                <li><span>⚡</span><span><strong>${billing === 'lifetime' ? (isEn ? 'Lifetime Account • Up to 5 servers forever (+2 bonus!)' : 'Compte À Vie • Jusqu\'à 5 serveurs (+2 bonus !)') : (isEn ? 'Account Plan • Up to 3 servers' : 'Abonnement Compte • Jusqu\'à 3 serveurs au choix')}</strong></span></li>
+                                ${billing === 'lifetime' ? `<li class="prem-lt-perk"><span>💎</span><span><strong>EXCLUSIF À VIE :</strong> Badge Fondateur + Accès Bêta v11+ + Zero Watermark</span></li>` : ''}
                                 <li><span>🧠</span><span>Auto-Modération IA (Anti-Toxicité & Anti-Scam FR/EN)</span></li>
                                 <li><span>🎧</span><span>Auto-DJ IA 24/7 + Audio Studio 48kHz & Filtres EQ</span></li>
                                 <li><span>💾</span><span>Backups Cloud Automatiques (toutes les 6h)</span></li>
@@ -9250,7 +9251,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         <div class="prem-card is-vip">
                             <div class="prem-tier-head">
                                 <strong style="font-size:1.08rem;color:#FDE047">👑 VIP Elite</strong>
-                                ${session?.accountSubscription?.tier === 'vip' ? `<span class="badge" style="background:linear-gradient(135deg,#F59E0B,#FDE047);color:#090D16;font-weight:900">✅ ${isEn ? 'YOUR ACTIVE PLAN' : 'VOTRE PLAN ACTIF'}</span>` : '<span class="badge" style="background:rgba(245,196,67,0.18);color:#FDE047;border:1px solid rgba(245,196,67,0.45)">🔥 -25% (3 MOIS)</span>'}
+                                ${session?.accountSubscription?.tier === 'vip' ? `<span class="badge" style="background:linear-gradient(135deg,#F59E0B,#FDE047);color:#090D16;font-weight:900">✅ ${isEn ? 'YOUR ACTIVE PLAN' : 'VOTRE PLAN ACTIF'}</span>` : (billing === 'lifetime' ? '<span class="badge" style="background:rgba(245,196,67,0.22);color:#FDE047;border:1px solid rgba(245,196,67,0.5)">💎 À VIE • -28%</span>' : '<span class="badge" style="background:rgba(245,196,67,0.18);color:#FDE047;border:1px solid rgba(245,196,67,0.45)">🔥 -25%</span>')}
                             </div>
                             <div class="muted small">${isEn ? 'Custom bot branding, private shard & API access.' : 'Bot 100% à votre image, Global Banlist & API privée.'}</div>
                             <div class="prem-price-row">
@@ -9258,7 +9259,8 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                                 <span class="muted small">${perLbl}</span>
                             </div>
                             <ul class="prem-perks">
-                                <li><span>👑</span><span><strong>Abonnement Compte • Jusqu'à 10 serveurs au choix</strong></span></li>
+                                <li><span>👑</span><span><strong>${billing === 'lifetime' ? (isEn ? 'Lifetime Account • Up to 25 servers forever!' : 'Compte À Vie • Jusqu\'à 25 serveurs à vie !') : (isEn ? 'Account Plan • Up to 10 servers' : 'Abonnement Compte • Jusqu\'à 10 serveurs au choix')}</strong></span></li>
+                                ${billing === 'lifetime' ? `<li class="prem-lt-perk"><span>💎</span><span><strong>EXCLUSIF À VIE :</strong> Badge Diamant + Zero Watermark + Bêta IA v11+ + 2 Clés 7j offertes + Support 1-on-1</span></li>` : ''}
                                 <li><span>🤖</span><span><strong>Bot Personnalisé</strong> (Surnom, Couleur & Footer)</span></li>
                                 <li><span>⚡</span><span>Backups Cloud Auto 1h + Priorité Serveur Dédié</span></li>
                                 <li><span>🛡️</span><span>Anti-Raid IA Prédictif + Global Banlist Inter-Serveurs</span></li>
@@ -9279,14 +9281,40 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             <h2 style="margin:0 0 6px;font-size:1.35rem;font-weight:900;color:#fff">♾️ ${isEn ? 'Pay Once, Keep ShieldGuard Forever' : 'Payez Une Seule Fois, Gardez ShieldGuard À Vie'}</h2>
                             <p class="muted small" style="margin:0;line-height:1.55">
                                 ${isEn
-                                    ? 'Lock in permanent account access with every future update included — choose 3 servers forever (Premium Lifetime $89.99) or 10 servers forever with Custom Bot, Private API & Priority VIP 24/7 (VIP Elite Lifetime $179.99).'
-                                    : 'Débloquez un accès permanent à vie avec toutes les futures mises à jour incluses — choisissez 3 serveurs à vie (Premium À Vie 89.99$) ou 10 serveurs à vie avec Bot Personnalisé, API Privée & Support VIP 24/7 (VIP Elite À Vie 179.99$).'}
+                                    ? 'Lock in permanent account access with every future update included — unlock 5 servers forever (Premium Lifetime $89.99) or 25 servers forever with Zero Watermark, Founder Badge, Beta v11+, 2 Gift Keys & Priority VIP 24/7 (VIP Elite Lifetime $179.99).'
+                                    : 'Débloquez un accès permanent à vie avec toutes les futures mises à jour incluses — débloquez 5 serveurs à vie (Premium À Vie 89.99$) ou 25 serveurs à vie avec Zero Watermark, Badge Fondateur 💎, Bêta v11+, 2 Clés Cadeaux & Support VIP 1-on-1 (VIP Elite À Vie 179.99$).'}
                             </p>
                         </div>
                         <div class="prem-lifetime-actions">
                             <button type="button" class="btn btn-primary" data-open-lifetime="premium">⚡ ${isEn ? 'Premium Lifetime' : 'Premium À Vie'} — 89.99$</button>
                             <button type="button" class="btn btn-vip-gold" data-open-lifetime="vip">👑 ${isEn ? 'VIP Elite Lifetime' : 'VIP Elite À Vie'} — 179.99$</button>
                         </div>
+                    </section>
+
+                    <!-- 6 EXCLUSIVITÉS RÉSERVÉES AU LIFETIME (INDISPONIBLES EN MENSUEL/ANNUEL) -->
+                    <div class="section-head" style="margin-bottom:14px">
+                        <div>
+                            <h2 style="margin:0 0 4px;font-size:1.2rem">💎 ${isEn ? '6 Exclusive Perks Reserved ONLY for Lifetime' : '6 Avantages Exclusifs Réservés Uniquement au Lifetime (À Vie)'}</h2>
+                            <div class="muted small">${isEn ? 'Perks you cannot get with Monthly or Yearly subscriptions.' : 'Des avantages uniques que les abonnements mensuels et annuels n\'ont pas.'}</div>
+                        </div>
+                    </div>
+                    <section class="prem-lt-grid">
+                        ${[
+                            ['♾️', isEn ? 'Bonus Server Slots (5 / 25)' : 'Slots Serveurs Bonus (5 ou 25)', isEn ? 'Unlock 5 servers forever with Premium Lifetime (instead of 3) or 25 servers forever with VIP Lifetime (instead of 10).' : 'Passez de 3 à 5 serveurs à vie en Premium Lifetime, et de 10 à 25 serveurs à vie en VIP Elite Lifetime !'],
+                            ['🏅', isEn ? 'Diamond Founder Badge' : 'Badge Fondateur Diamant 💎', isEn ? 'Permanent exclusive badge on your Web Dashboard, Topbar, /level rank cards & support tickets.' : 'Badge exclusif permanent sur votre Dashboard, Topbar, cartes /level rank et tickets support.'],
+                            ['🔐', isEn ? 'Full White-Label (Zero Watermark)' : 'Mode Marque Blanche (Zero Watermark)', isEn ? 'Remove ShieldGuard branding from your embeds, announcements & ticket footers — 100% your server identity.' : 'Retirez la signature ShieldGuard sur vos embeds, annonces & tickets — 100 % à l\'image de votre serveur.'],
+                            ['🚀', isEn ? 'Lifetime Beta Access (v11, v12+)' : 'Accès Bêta Privé à Vie (v11, v12+)', isEn ? 'Get every future AI feature, module & major ShieldGuard release early with zero extra cost forever.' : 'Accédez en avant-première à tous les futurs modules IA et mises à jour majeures sans jamais repayer.'],
+                            ['💾', isEn ? 'Permanent Unlimited Cloud Backups' : 'Backups Cloud MySQL Illimitées', isEn ? 'Never lose a single backup, role or channel configuration with permanent cloud retention.' : 'Conservation permanente illimitée de vos sauvegardes, rôles, salons et configs dans le Cloud MySQL.'],
+                            ['🎁', isEn ? '2 Gift Keys + 1-on-1 Founder Support' : '2 Clés Cadeaux + Support Fondateur', isEn ? 'VIP Lifetime includes 2 free 7-Day keys to gift to friends + direct 1-on-1 priority developer support.' : 'VIP À Vie inclut 2 clés 7 jours offertes à partager + accès prioritaire 1-on-1 avec le créateur.']
+                        ].map(([ico, title, desc]) => `
+                            <div class="prem-lt-card">
+                                <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+                                    <span style="font-size:1.25rem">${ico}</span>
+                                    <strong style="font-size:0.9rem;color:#FEF08A">${title}</strong>
+                                </div>
+                                <div class="muted small" style="line-height:1.5">${desc}</div>
+                            </div>
+                        `).join('')}
                     </section>
 
                     <!-- 10 EXCLUSIVE UPCOMING FEATURES -->

@@ -8834,3 +8834,39 @@ body.has-sg-banner .sg-auth-split {
     flex-wrap: wrap;
     align-items: center;
 }
+
+/* ── EXCLUSIVITÉS LIFETIME & FIX BADGE VIP (v14.0) ──────────────────────── */
+.prem-tier-head {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+}
+.prem-tier-head .badge {
+    font-size: 0.66rem !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+}
+.prem-lt-perk {
+    background: linear-gradient(90deg, rgba(245, 196, 67, 0.14), rgba(168, 85, 247, 0.12));
+    border: 1px solid rgba(245, 196, 67, 0.34);
+    border-radius: 8px;
+    padding: 6px 9px !important;
+    margin: 4px 0 !important;
+    color: #FEF08A !important;
+}
+.prem-lt-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+}
+@media (max-width: 920px) { .prem-lt-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 580px) { .prem-lt-grid { grid-template-columns: 1fr; } }
+.prem-lt-card {
+    background: linear-gradient(145deg, rgba(245, 196, 67, 0.08), rgba(15, 20, 32, 0.88));
+    border: 1px solid rgba(245, 196, 67, 0.3);
+    border-radius: 14px;
+    padding: 15px 16px;
+}
