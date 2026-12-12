@@ -980,16 +980,28 @@ async function handleRequest(req, res) {
         const loadUserSubs = () => {
             try { return fs.existsSync(USER_SUBS_PATH) ? JSON.parse(fs.readFileSync(USER_SUBS_PATH, 'utf8') || '{}') : {}; } catch { return {}; }
         };
+        const ownerIds = new Set(['741434579570655332', ...(process.env.OWNER_IDS || '').split(',').map(s => s.trim()).filter(Boolean)]);
         const getRenderUserSub = (uid) => {
+            if (ownerIds.has(String(uid))) {
+                return {
+                    tier: 'vip',
+                    isFounder: true,
+                    isLifetime: true,
+                    maxServers: 999,
+                    assignedGuilds: manageable.filter(g => g.botPresent).map(g => g.id),
+                    expiresAt: null,
+                    source: 'founder'
+                };
+            }
             const all = loadUserSubs();
             const r = liveUserSubscriptions[String(uid)] || all[String(uid)];
             if (!r || !['premium', 'vip'].includes(r.tier)) return { tier: 'starter', maxServers: 1, assignedGuilds: [], expiresAt: null };
             if (r.expiresAt && Date.now() > r.expiresAt) return { tier: 'starter', maxServers: 1, assignedGuilds: [], expiresAt: null };
-            const maxServers = r.tier === 'vip' ? 10 : 3;
-            return { tier: r.tier, maxServers, assignedGuilds: Array.isArray(r.assignedGuilds) ? r.assignedGuilds.slice(0, maxServers) : [], expiresAt: r.expiresAt || null, source: r.source || 'bot' };
+            const isLifetime = !r.expiresAt;
+            const maxServers = isLifetime ? (r.tier === 'vip' ? 25 : 5) : (r.tier === 'vip' ? 10 : 3);
+            return { tier: r.tier, isLifetime, maxServers, assignedGuilds: Array.isArray(r.assignedGuilds) ? r.assignedGuilds.slice(0, maxServers) : [], expiresAt: r.expiresAt || null, source: r.source || 'bot' };
         };
 
-        const ownerIds = new Set(['741434579570655332', ...(process.env.OWNER_IDS || '').split(',').map(s => s.trim()).filter(Boolean)]);
         return sendJson(req, res, 200, {
             user: {
                 id: sess.user.id,

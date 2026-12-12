@@ -112,16 +112,19 @@
 
         if (session?.user) {
             const acc = session.accountSubscription || { tier: 'starter', maxServers: 1, assignedGuilds: [], expiresAt: null };
-            const uTier = acc.tier || 'starter';
-            const tierPillHtml = uTier === 'vip'
-                ? '<span style="background:linear-gradient(135deg,#F59E0B,#FDE047);color:#090D16;font-size:0.62rem;font-weight:900;padding:1px 6px;border-radius:999px">👑 VIP</span>'
+            const isFounder = Boolean(acc.isFounder || session.user?.isOwner || String(session.user?.id) === '741434579570655332');
+            const uTier = isFounder ? 'vip' : (acc.tier || 'starter');
+            const tierPillHtml = isFounder
+                ? '<span style="background:linear-gradient(135deg,#F59E0B,#FDE047,#38BDF8);color:#090D16;font-size:0.62rem;font-weight:900;padding:1px 7px;border-radius:999px">💎 OWNER</span>'
+                : (uTier === 'vip'
+                    ? '<span style="background:linear-gradient(135deg,#F59E0B,#FDE047);color:#090D16;font-size:0.62rem;font-weight:900;padding:1px 6px;border-radius:999px">👑 VIP</span>'
                 : (uTier === 'premium'
                     ? '<span style="background:rgba(56,189,248,0.22);color:#7DD3FC;border:1px solid rgba(56,189,248,0.45);font-size:0.62rem;font-weight:900;padding:1px 6px;border-radius:999px">⚡ PREM</span>'
-                    : '<span style="background:rgba(148,163,184,0.16);color:#94A3B8;font-size:0.6rem;font-weight:800;padding:1px 6px;border-radius:999px">FREE</span>');
+                    : '<span style="background:rgba(148,163,184,0.16);color:#94A3B8;font-size:0.6rem;font-weight:800;padding:1px 6px;border-radius:999px">FREE</span>'));
             const expTxt = uTier === 'starter'
                 ? (lang === 'en' ? 'Free Plan' : 'Plan Gratuit')
                 : (acc.expiresAt ? (lang === 'en' ? `Until ${new Date(acc.expiresAt).toLocaleDateString('en-US')}` : `Expire le ${new Date(acc.expiresAt).toLocaleDateString('fr-FR')}`) : (lang === 'en' ? '♾️ Lifetime' : '♾️ À Vie'));
-            const slotTxt = uTier === 'starter' ? '' : ` • ${(acc.assignedGuilds || []).length}/${acc.maxServers || (uTier === 'vip' ? 10 : 3)} srv`;
+            const slotTxt = isFounder ? ' • ♾️ Illimité' : (uTier === 'starter' ? '' : ` • ${(acc.assignedGuilds || []).length}/${acc.maxServers || (uTier === 'vip' ? 10 : 3)} srv`);
 
             area.innerHTML = `
                 <div style="position:relative">
@@ -134,7 +137,7 @@
                     <div id="user-dropdown-menu" class="hidden" style="position:absolute;right:0;top:calc(100% + 8px);min-width:225px;background:#111622;border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:8px;z-index:70;box-shadow:0 16px 38px rgba(0,0,0,0.62)">
                         <div style="padding:8px 10px;margin-bottom:6px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07)">
                             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:2px">
-                                <strong style="font-size:0.78rem;color:${uTier === 'vip' ? '#FDE047' : (uTier === 'premium' ? '#38BDF8' : '#E2E8F0')}">${uTier === 'vip' ? '👑 VIP Elite' : (uTier === 'premium' ? '⚡ Premium' : '🛡️ Starter')}</strong>
+                                <strong style="font-size:0.78rem;color:${uTier === 'vip' ? '#FDE047' : (uTier === 'premium' ? '#38BDF8' : '#E2E8F0')}">${isFounder ? '💎 Fondateur Owner' : (uTier === 'vip' ? '👑 VIP Elite' : (uTier === 'premium' ? '⚡ Premium' : '🛡️ Starter'))}</strong>
                                 <span style="font-size:0.64rem;color:#4ADE80;font-weight:800">${uTier === 'starter' ? 'GRATUIT' : '● ACTIF'}</span>
                             </div>
                             <div class="muted" style="font-size:0.7rem">${expTxt}${slotTxt}</div>
@@ -9133,15 +9136,18 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     <!-- ACCOUNT STATUS & INLINE LICENSE KEY REDEEM -->
                     ${(() => {
                         const acc = session?.accountSubscription || { tier: 'starter', maxServers: 1, assignedGuilds: [], expiresAt: null };
-                        const curTier = acc.tier || 'starter';
+                        const isFounder = Boolean(acc.isFounder || session?.user?.isOwner || String(session?.user?.id) === '741434579570655332');
+                        const curTier = isFounder ? 'vip' : (acc.tier || 'starter');
                         const expLabel = curTier === 'starter'
                             ? (isEn ? 'Free Forever' : 'Gratuit à vie')
                             : (acc.expiresAt ? (isEn ? `Expires ${new Date(acc.expiresAt).toLocaleDateString('en-US')}` : `Actif jusqu'au ${new Date(acc.expiresAt).toLocaleDateString('fr-FR')}`) : (isEn ? '♾️ Lifetime (Permanent)' : '♾️ À Vie (Permanent)'));
-                        const tierBadge = curTier === 'vip'
-                            ? `<span class="badge" style="background:linear-gradient(135deg,#F59E0B,#FDE047);color:#090D16;font-weight:900">👑 VIP ELITE ACTIF • ${(acc.assignedGuilds || []).length}/${acc.maxServers || 10} srv</span>`
+                        const tierBadge = isFounder
+                            ? '<span class="badge" style="background:linear-gradient(135deg,#F59E0B,#FDE047,#38BDF8);color:#090D16;font-weight:900">💎 FONDATEUR OWNER • VIP À VIE ILLIMITÉ</span>'
+                            : (curTier === 'vip'
+                                ? `<span class="badge" style="background:linear-gradient(135deg,#F59E0B,#FDE047);color:#090D16;font-weight:900">👑 VIP ELITE ACTIF • ${(acc.assignedGuilds || []).length}/${acc.maxServers || 10} srv</span>`
                             : (curTier === 'premium'
                                 ? `<span class="badge badge-info" style="font-weight:900">⚡ PREMIUM ACTIF • ${(acc.assignedGuilds || []).length}/${acc.maxServers || 3} srv</span>`
-                                : `<span class="badge badge-success">🛡️ ${isEn ? 'STARTER (FREE)' : 'PLAN STARTER (GRATUIT)'}</span>`);
+                                : `<span class="badge badge-success">🛡️ ${isEn ? 'STARTER (FREE)' : 'PLAN STARTER (GRATUIT)'}</span>`));
                         return `
                     <div class="prem-redeem-bar" style="${curTier === 'vip' ? 'border-color:rgba(245,196,67,0.55);background:linear-gradient(90deg,rgba(245,196,67,0.12),rgba(15,20,32,0.88))' : (curTier === 'premium' ? 'border-color:rgba(56,189,248,0.5);background:linear-gradient(90deg,rgba(56,189,248,0.12),rgba(15,20,32,0.88))' : '')}">
                         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
