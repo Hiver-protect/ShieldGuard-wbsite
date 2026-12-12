@@ -947,7 +947,6 @@
                             <a href="#commands">${isEn ? 'Commands' : 'Commandes'}</a>
                             <a href="#status">${isEn ? 'Status' : 'Statut'}</a>
                             <a href="#premium">👑 Premium</a>
-                            <a href="#top-servers">${isEn ? 'Top Servers' : 'Top Serveurs'}</a>
                         </nav>
                     </header>
 
