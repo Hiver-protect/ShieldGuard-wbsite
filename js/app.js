@@ -4450,6 +4450,65 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 }
                 e.target.value = '';
             });
+            const brandCard = document.createElement('div');
+            brandCard.className = 'card';
+            brandCard.style.marginTop = '18px';
+            brandCard.innerHTML = `
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-title">🎨 ${isEn ? 'Bot Customization & Advanced Systems' : 'Personnalisation du Bot & Systèmes Avancés'}</h3>
+                        <div class="muted small">${isEn ? 'Customize bot nickname, embed color, HTML ticket transcripts, voice recap & server API.' : 'Surnom du bot, couleur des embeds, transcripts HTML, récapitulatif vocal et API serveur.'}</div>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-tools-adv-save">💾 ${isEn ? 'Save' : 'Enregistrer'}</button>
+                </div>
+                <div class="grid-2" style="gap:10px;margin-bottom:12px">
+                    <div class="form-group" style="margin:0">
+                        <label class="form-label">🤖 Surnom du Bot sur ce serveur</label>
+                        <input type="text" id="adv-bot-name" class="input" maxlength="32" value="${esc(c.customBotName || '')}" placeholder="ShieldGuard">
+                    </div>
+                    <div class="form-group" style="margin:0">
+                        <label class="form-label">🔖 Footer personnalisé</label>
+                        <input type="text" id="adv-bot-footer" class="input" maxlength="80" value="${esc(c.customBotFooter || '')}" placeholder="ShieldGuard v10.0 • Votre Serveur">
+                    </div>
+                    <div class="form-group" style="margin:0">
+                        <label class="form-label">🌈 Couleur principale des Embeds</label>
+                        <input type="color" id="adv-bot-color" value="${esc(c.customBotColor || '#38BDF8')}" style="width:100%">
+                    </div>
+                    <div class="form-group" style="margin:0">
+                        <label class="form-label">📊 Salon Récapitulatif Vocal Auto</label>
+                        <select id="adv-voice-recap" class="select">${channelOptions(r.textChannels, c.voiceRecapChannel)}</select>
+                    </div>
+                </div>
+                <div class="grid-2" style="gap:10px">
+                    <div class="toggle-row">
+                        <div><strong>📄 Transcripts HTML Tickets</strong><div class="muted small">Génère une archive HTML complète à la fermeture</div></div>
+                        <label class="switch"><input type="checkbox" id="adv-html-tk" ${d.tickets?.htmlTranscripts !== false ? 'checked' : ''}><span class="slider"></span></label>
+                    </div>
+                    <div class="toggle-row">
+                        <div><strong>🤖 Auto-DJ IA 24/7 (Musique)</strong><div class="muted small">Enchaîne automatiquement des hits quand la file se vide</div></div>
+                        <label class="switch"><input type="checkbox" id="adv-autodj" ${c.autoDjEnabled ? 'checked' : ''}><span class="slider"></span></label>
+                    </div>
+                    <div class="toggle-row">
+                        <div><strong>🔌 API Privée Serveur</strong><div class="muted small">Active l'intégration FiveM / Roblox / Site externe</div></div>
+                        <label class="switch"><input type="checkbox" id="adv-priv-api" ${c.privateApiEnabled ? 'checked' : ''}><span class="slider"></span></label>
+                    </div>
+                </div>
+            `;
+            body.appendChild(brandCard);
+            $('btn-tools-adv-save')?.addEventListener('click', async () => {
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'premium', {
+                        customBotName: $('adv-bot-name')?.value || '',
+                        customBotFooter: $('adv-bot-footer')?.value || '',
+                        customBotColor: $('adv-bot-color')?.value || '#38BDF8',
+                        voiceRecapChannel: $('adv-voice-recap')?.value || null,
+                        htmlTranscripts: Boolean($('adv-html-tk')?.checked),
+                        autoDjEnabled: Boolean($('adv-autodj')?.checked),
+                        privateApiEnabled: Boolean($('adv-priv-api')?.checked)
+                    });
+                    toast('🎨 Personnalisation & Systèmes Avancés enregistrés !');
+                } catch (err) { toast(err.message, 'error'); }
+            });
             return;
         }
 
@@ -5291,6 +5350,56 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             ['sec-alt-enabled', 'sec-alt-action', 'sec-alt-role', 'sec-alt-banmatch', 'sec-alt-simname', 'sec-alt-avatar', 'sec-alt-cluster'].forEach(id => {
                 $(id)?.addEventListener('change', emitSecDraft);
             });
+            const aiSecCard = document.createElement('div');
+            aiSecCard.className = 'card';
+            aiSecCard.style.marginTop = '18px';
+            aiSecCard.innerHTML = `
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-title">🧠 ${isEn ? 'AI Protection & Cloud Backups' : 'Protection IA & Backups Cloud Automatiques'}</h3>
+                        <div class="muted small">${isEn ? 'Predictive AI Anti-Raid, Inter-Server Global Banlist & scheduled server snapshots.' : 'Anti-Raid IA prédictif, Global Banlist inter-serveurs et sauvegardes automatiques du serveur.'}</div>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-sec-ai-save">💾 ${isEn ? 'Save' : 'Enregistrer'}</button>
+                </div>
+                <div class="grid-2" style="gap:10px;margin-bottom:12px">
+                    <div class="toggle-row">
+                        <div><strong>🧠 Anti-Raid IA Prédictif</strong><div class="muted small">Anticipe les vagues de raids avant même le seuil</div></div>
+                        <label class="switch"><input type="checkbox" id="sec-ai-pred" ${state.predictiveAntiRaid ? 'checked' : ''}><span class="slider"></span></label>
+                    </div>
+                    <div class="toggle-row">
+                        <div><strong>🌐 Global Banlist Inter-Serveurs</strong><div class="muted small">Bloque automatiquement les raiders connus sur le réseau</div></div>
+                        <label class="switch"><input type="checkbox" id="sec-ai-gban" ${state.globalBanlistEnabled ? 'checked' : ''}><span class="slider"></span></label>
+                    </div>
+                </div>
+                <div class="grid-2" style="gap:10px;align-items:center">
+                    <div class="toggle-row" style="margin:0">
+                        <div><strong>💾 Backups Cloud Automatiques</strong><div class="muted small">Sauvegarde automatique des salons, rôles & permissions</div></div>
+                        <label class="switch"><input type="checkbox" id="sec-ai-bkp" ${state.autoBackupEnabled ? 'checked' : ''}><span class="slider"></span></label>
+                    </div>
+                    <div class="form-group" style="margin:0">
+                        <label class="form-label">⏱️ Fréquence des Backups</label>
+                        <select id="sec-ai-bkp-h" class="select">
+                            <option value="1" ${Number(state.autoBackupHours) === 1 ? 'selected' : ''}>Toutes les 1 heure</option>
+                            <option value="6" ${!state.autoBackupHours || Number(state.autoBackupHours) === 6 ? 'selected' : ''}>Toutes les 6 heures</option>
+                            <option value="12" ${Number(state.autoBackupHours) === 12 ? 'selected' : ''}>Toutes les 12 heures</option>
+                            <option value="24" ${Number(state.autoBackupHours) === 24 ? 'selected' : ''}>Toutes les 24 heures</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+            body.appendChild(aiSecCard);
+            $('btn-sec-ai-save')?.addEventListener('click', async () => {
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'premium', {
+                        predictiveAntiRaid: Boolean($('sec-ai-pred')?.checked),
+                        globalBanlistEnabled: Boolean($('sec-ai-gban')?.checked),
+                        autoBackupEnabled: Boolean($('sec-ai-bkp')?.checked),
+                        autoBackupHours: parseInt($('sec-ai-bkp-h')?.value || '6', 10)
+                    });
+                    toast('🧠 Protection IA & Backups Cloud enregistrés !');
+                } catch (err) { toast(err.message, 'error'); }
+            });
+
             $('btn-sec-alt-save')?.addEventListener('click', async () => {
                 try {
                     activeGuildData = await API.saveGuildSection(activeGuildId, 'security', {
@@ -5567,6 +5676,51 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 });
             };
             paintAutoMod();
+            const aiAmCard = document.createElement('div');
+            aiAmCard.className = 'card';
+            aiAmCard.style.marginTop = '18px';
+            aiAmCard.innerHTML = `
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-title">🤖 ${isEn ? 'AI Auto-Moderation (FR/EN)' : 'Auto-Modération IA Avancée (FR/EN)'}</h3>
+                        <div class="muted small">${isEn ? 'Smart toxicity, harassment & scam analysis with automatic escalation.' : 'Analyse contextuelle de la toxicité, des insultes et des arnaques en temps réel.'}</div>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-am-ai-save">💾 ${isEn ? 'Save AI Mod' : 'Enregistrer'}</button>
+                </div>
+                <div class="toggle-row" style="margin-bottom:12px">
+                    <div><strong>⚡ Activer l'Auto-Modération IA</strong><div class="muted small">Analyse intelligente des messages sur tout le serveur</div></div>
+                    <label class="switch"><input type="checkbox" id="am-ai-on" ${c.aiModEnabled ? 'checked' : ''}><span class="slider"></span></label>
+                </div>
+                <div class="grid-2" style="gap:10px">
+                    <div class="form-group" style="margin:0">
+                        <label class="form-label">🎯 Sensibilité IA</label>
+                        <select id="am-ai-sens" class="select">
+                            <option value="low" ${c.aiModSensitivity === 'low' ? 'selected' : ''}>🟢 Douce (Low)</option>
+                            <option value="medium" ${!c.aiModSensitivity || c.aiModSensitivity === 'medium' ? 'selected' : ''}>🟡 Normale (Medium)</option>
+                            <option value="strict" ${c.aiModSensitivity === 'strict' ? 'selected' : ''}>🔴 Stricte (Strict)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin:0">
+                        <label class="form-label">⚡ Action Automatique</label>
+                        <select id="am-ai-act" class="select">
+                            <option value="delete" ${!c.aiModAction || c.aiModAction === 'delete' ? 'selected' : ''}>🗑️ Supprimer le message</option>
+                            <option value="timeout" ${c.aiModAction === 'timeout' ? 'selected' : ''}>⏳ Supprimer + Timeout</option>
+                            <option value="quarantine" ${c.aiModAction === 'quarantine' ? 'selected' : ''}>🔒 Supprimer + Quarantaine</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+            body.appendChild(aiAmCard);
+            $('btn-am-ai-save')?.addEventListener('click', async () => {
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'premium', {
+                        aiModEnabled: Boolean($('am-ai-on')?.checked),
+                        aiModSensitivity: $('am-ai-sens')?.value || 'medium',
+                        aiModAction: $('am-ai-act')?.value || 'delete'
+                    });
+                    toast('🤖 Auto-Modération IA enregistrée !');
+                } catch (err) { toast(err.message, 'error'); }
+            });
             return;
         }
 
