@@ -9024,3 +9024,103 @@ body.has-sg-banner .sg-auth-split {
 }
 .sg-user-dd-item.danger { color: #F87171; }
 .sg-user-dd-item.danger:hover { background: rgba(239, 68, 68, 0.14); color: #FCA5A5; }
+
+/* ── SIDEBAR STUDIO LUXE (v14.5) ────────────────────────────────────────── */
+.mee6-sidebar {
+    background: linear-gradient(180deg, #0D111A 0%, #090C13 100%) !important;
+    border-right: 1px solid rgba(148, 163, 184, 0.12) !important;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(56, 189, 248, 0.25) transparent;
+}
+.sidebar-ver-pill {
+    font-size: 0.62rem;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7DD3FC;
+    letter-spacing: 0.03em;
+}
+.mee6-server-pill {
+    background: rgba(15, 22, 36, 0.85) !important;
+    border: 1px solid rgba(56, 189, 248, 0.2) !important;
+    border-radius: 12px !important;
+    transition: all 0.16s ease !important;
+}
+.mee6-server-pill:hover {
+    border-color: rgba(56, 189, 248, 0.5) !important;
+    background: rgba(22, 32, 52, 0.92) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+.mee6-nav-item {
+    position: relative;
+    border-radius: 10px !important;
+    transition: all 0.15s ease !important;
+}
+.mee6-nav-item:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: #F8FAFC !important;
+    transform: translateX(2px);
+}
+.mee6-nav-item.active {
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(56, 189, 248, 0.04)) !important;
+    border: 1px solid rgba(56, 189, 248, 0.32) !important;
+    border-left: 3px solid #38BDF8 !important;
+    box-shadow: 0 6px 18px rgba(56, 189, 248, 0.12) !important;
+    color: #fff !important;
+}
+.mee6-nav-item.active .mee6-ico {
+    color: #38BDF8 !important;
+    filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.6));
+}
+.mee6-nav-premium {
+    color: #FDE047 !important;
+}
+.mee6-nav-premium .mee6-ico {
+    color: #F5C443 !important;
+}
+.sidebar-prem-dot {
+    margin-left: auto;
+    font-size: 0.58rem;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #F59E0B, #FDE047);
+    color: #090D16;
+}
+[data-mee6-group="general"] .sidebar-section-header { color: #7DD3FC !important; }
+[data-mee6-group="protection"] .sidebar-section-header { color: #FCA5A5 !important; }
+[data-mee6-group="modules"] .sidebar-section-header { color: #C4B5FD !important; }
+[data-mee6-group="tools"] .sidebar-section-header { color: #6EE7B7 !important; }
+.sidebar-live-footer {
+    margin-top: auto;
+    padding: 10px 11px;
+    border-radius: 12px;
+    background: rgba(15, 20, 32, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+}
+.sidebar-invite-mini {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: rgba(88, 101, 242, 0.18);
+    border: 1px solid rgba(88, 101, 242, 0.42);
+    color: #C9CDFB;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+.sidebar-invite-mini:hover {
+    background: #5865F2;
+    color: #fff;
+}
+.mee6-sidebar.collapsed .sidebar-ver-pill,
+.mee6-sidebar.collapsed .sidebar-prem-dot,
+.mee6-sidebar.collapsed .sidebar-live-footer {
+    display: none !important;
+}
