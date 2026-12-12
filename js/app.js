@@ -374,14 +374,14 @@
                             </div>
                         </div>
                         <div style="display:flex;gap:10px;flex-wrap:wrap">
-                            <button class="btn btn-primary" id="hero-open-dash">
-                                ⚡ ${session ? (isEn ? 'Open Dashboard' : 'Ouvrir le Dashboard') : (isEn ? 'Manage Servers' : 'Gérer mes Serveurs')}
-                            </button>
                             <a href="${esc(inviteUrl)}" target="_blank" rel="noopener" class="btn btn-discord" id="hero-invite-btn">
                                 ➕ ${isEn ? 'Add to Discord' : 'Inviter le Bot'}
                             </a>
                             <a href="#commands" class="btn btn-secondary">
                                 📦 ${cmdCount} ${isEn ? 'Commands' : 'Commandes'}
+                            </a>
+                            <a href="#premium" class="btn btn-vip-gold">
+                                👑 Premium & VIP
                             </a>
                         </div>
                     </div>
@@ -504,7 +504,7 @@
                     <p>${isEn ? '1-click full setup in under 60 seconds — 100% free and synced live.' : 'Setup complet en 1 clic en moins de 60 secondes — 100 % gratuit et synchronisé en direct.'}</p>
                     <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
                         <a href="${esc(inviteUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-lg">➕ ${isEn ? 'Add to Discord' : 'Ajouter à Discord'}</a>
-                        <button class="btn btn-discord btn-lg" id="cta-open-dash">🔐 ${isEn ? 'Open Dashboard' : 'Ouvrir le Dashboard'}</button>
+                        <a href="#commands" class="btn btn-secondary btn-lg">📦 ${isEn ? 'Explore Commands' : 'Voir les Commandes'}</a>
                     </div>
                 </section>
             </div>
