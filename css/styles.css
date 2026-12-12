@@ -6994,3 +6994,296 @@ input[type="range"] {
     border-color: rgba(56, 189, 248, 0.45) !important;
     background: #191B1F !important;
 }
+
+
+/* ============================================================
+   🛡️ SHIELDGUARD v11.0 — CYBER-TACTICAL GLASS DESIGN SYSTEM
+   Unique, moderne, fluide & cohérent sur toutes les pages/catégories
+   ============================================================ */
+:root {
+    --sg-bg-base: #0E1118;
+    --sg-bg-surface: #151924;
+    --sg-bg-elevated: #1B2130;
+    --sg-border-subtle: rgba(255, 255, 255, 0.075);
+    --sg-border-glow: rgba(56, 189, 248, 0.36);
+    --sg-accent: #38BDF8;
+    --sg-accent-deep: #2563EB;
+    --sg-accent-glow: rgba(56, 189, 248, 0.25);
+}
+
+/* Fond tactique subtil à grille de points + halo saphir */
+body {
+    background-color: var(--sg-bg-base) !important;
+    background-image:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.08), transparent 38%),
+        radial-gradient(circle at 85% 10%, rgba(99, 102, 241, 0.07), transparent 40%),
+        radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 100% 100%, 26px 26px !important;
+    background-attachment: fixed !important;
+    color: #E2E8F0;
+}
+
+/* Scrollbar ultra-pro */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: rgba(14, 17, 24, 0.6); }
+::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.55); }
+
+/* Animation fluide à l'entrée des pages et onglets */
+@keyframes sgFadeSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+#dash-tab-body,
+#app-root > section,
+.page-shell,
+.prem-shell {
+    animation: sgFadeSlide 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Sidebar verre dépoli + indicateur lumineux */
+.mee6-sidebar {
+    background: linear-gradient(180deg, rgba(16, 20, 30, 0.96) 0%, rgba(12, 15, 23, 0.98) 100%) !important;
+    border-right: 1px solid rgba(56, 189, 248, 0.12) !important;
+    backdrop-filter: blur(18px);
+}
+.mee6-nav-item {
+    position: relative;
+    border-radius: 11px !important;
+    transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease !important;
+}
+.mee6-nav-item:hover {
+    background: rgba(56, 189, 248, 0.08) !important;
+    color: #F8FAFC !important;
+    transform: translateX(2px);
+}
+.mee6-nav-item.active {
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.18) 0%, rgba(37, 99, 235, 0.06) 100%) !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    box-shadow: inset 3px 0 0 #38BDF8, 0 4px 16px rgba(0, 0, 0, 0.2) !important;
+}
+.mee6-nav-item.active svg {
+    color: #38BDF8 !important;
+    filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.55));
+}
+.mee6-group-label {
+    font-size: 0.68rem !important;
+    letter-spacing: 0.1em !important;
+    color: #64748B !important;
+}
+
+/* Topbar verre dépoli */
+.mee6-topbar {
+    background: rgba(14, 17, 25, 0.84) !important;
+    backdrop-filter: blur(16px) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.065) !important;
+}
+.mee6-search-trigger {
+    background: rgba(21, 26, 38, 0.9) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-radius: 11px !important;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+.mee6-search-trigger:hover {
+    border-color: rgba(56, 189, 248, 0.45) !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1) !important;
+}
+
+/* En-tête de catégorie Dashboard (toutes les pages) */
+.dash-topbar {
+    padding: 20px 24px !important;
+    border-radius: 18px !important;
+    background:
+        radial-gradient(circle at 90% 20%, rgba(56, 189, 248, 0.14), transparent 45%),
+        linear-gradient(135deg, rgba(23, 29, 43, 0.94) 0%, rgba(17, 21, 32, 0.96) 100%) !important;
+    border: 1px solid rgba(56, 189, 248, 0.16) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+    margin-bottom: 20px !important;
+}
+
+/* Cartes Bento Premium (toutes les pages & modules) */
+.card {
+    background: linear-gradient(180deg, rgba(24, 29, 42, 0.92) 0%, rgba(18, 22, 33, 0.96) 100%) !important;
+    border: 1px solid var(--sg-border-subtle) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.055) !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+.card:hover {
+    border-color: rgba(56, 189, 248, 0.2) !important;
+}
+.card-title {
+    font-weight: 800 !important;
+    letter-spacing: -0.015em !important;
+    color: #F8FAFC !important;
+}
+
+/* KPIs & Chiffres */
+.metric-value {
+    font-variant-numeric: tabular-nums;
+    font-weight: 900 !important;
+    letter-spacing: -0.03em !important;
+    background: linear-gradient(180deg, #FFFFFF 0%, #CBD5E1 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Lignes interactives (toggles, items, status nodes) */
+.toggle-row,
+.item-row,
+.status-node {
+    background: rgba(15, 19, 29, 0.72) !important;
+    border: 1px solid rgba(255, 255, 255, 0.065) !important;
+    border-radius: 12px !important;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease !important;
+}
+.toggle-row:hover,
+.item-row:hover,
+.status-node:hover {
+    background: rgba(24, 31, 46, 0.88) !important;
+    border-color: rgba(56, 189, 248, 0.28) !important;
+}
+
+/* Champs de saisie & sélecteurs pro */
+.input,
+.select,
+.textarea {
+    background: #10141E !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 10px !important;
+    color: #F1F5F9 !important;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease !important;
+}
+.input:focus,
+.select:focus,
+.textarea:focus {
+    outline: none !important;
+    border-color: #38BDF8 !important;
+    background: #0D111A !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16) !important;
+}
+
+/* Boutons tactiles avec éclat spéculaire */
+.btn {
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    transition: transform 0.14s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease !important;
+}
+.btn:active {
+    transform: scale(0.97) !important;
+}
+.btn-primary {
+    background: linear-gradient(135deg, #38BDF8 0%, #2563EB 100%) !important;
+    border: 1px solid rgba(125, 211, 252, 0.35) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 6px 20px rgba(56, 189, 248, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+}
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 26px rgba(56, 189, 248, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+}
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.055) !important;
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    color: #E2E8F0 !important;
+}
+.btn-secondary:hover {
+    background: rgba(56, 189, 248, 0.12) !important;
+    border-color: rgba(56, 189, 248, 0.4) !important;
+    color: #FFFFFF !important;
+}
+.btn-success {
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%) !important;
+    border: 1px solid rgba(110, 231, 183, 0.3) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28) !important;
+}
+.btn-danger {
+    background: rgba(239, 68, 68, 0.14) !important;
+    border: 1px solid rgba(239, 68, 68, 0.35) !important;
+    color: #FCA5A5 !important;
+}
+.btn-danger:hover {
+    background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 6px 18px rgba(239, 68, 68, 0.35) !important;
+}
+
+/* Switches lumineux */
+.switch input:checked + .slider {
+    background: linear-gradient(135deg, #38BDF8 0%, #2563EB 100%) !important;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.42) !important;
+}
+
+/* Badges propres */
+.badge {
+    border-radius: 999px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.01em;
+}
+.badge-info {
+    background: rgba(56, 189, 248, 0.14) !important;
+    border: 1px solid rgba(56, 189, 248, 0.32) !important;
+    color: #7DD3FC !important;
+}
+.badge-success {
+    background: rgba(16, 185, 129, 0.14) !important;
+    border: 1px solid rgba(16, 185, 129, 0.34) !important;
+    color: #6EE7B7 !important;
+}
+.badge-warning {
+    background: rgba(245, 158, 11, 0.14) !important;
+    border: 1px solid rgba(245, 158, 11, 0.34) !important;
+    color: #FCD34D !important;
+}
+.badge-danger {
+    background: rgba(239, 68, 68, 0.15) !important;
+    border: 1px solid rgba(239, 68, 68, 0.35) !important;
+    color: #FCA5A5 !important;
+}
+
+/* Pages publiques : Commandes, Premium VIP, Top Serveurs */
+.cmd-card {
+    background: linear-gradient(180deg, rgba(24, 29, 43, 0.9) 0%, rgba(16, 20, 31, 0.96) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.075) !important;
+    border-radius: 15px !important;
+    transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+}
+.cmd-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(56, 189, 248, 0.42) !important;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.34) !important;
+}
+.prem-card {
+    background: linear-gradient(180deg, rgba(25, 31, 46, 0.94) 0%, rgba(16, 20, 32, 0.98) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-radius: 20px !important;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+.prem-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(56, 189, 248, 0.45) !important;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42) !important;
+}
+.prem-card.featured,
+.prem-card.popular {
+    border-color: rgba(56, 189, 248, 0.55) !important;
+    box-shadow: 0 18px 46px rgba(56, 189, 248, 0.16) !important;
+}
+.prem-waitlist-banner {
+    background:
+        radial-gradient(circle at 12% 50%, rgba(56, 189, 248, 0.16), transparent 45%),
+        linear-gradient(135deg, rgba(23, 29, 44, 0.95) 0%, rgba(15, 19, 30, 0.98) 100%) !important;
+    border: 1px solid rgba(56, 189, 248, 0.28) !important;
+    border-radius: 18px !important;
+}
+
+/* Barre de sauvegarde flottante verre dépoli */
+.save-bar {
+    background: rgba(15, 20, 32, 0.92) !important;
+    backdrop-filter: blur(18px) !important;
+    border: 1px solid rgba(56, 189, 248, 0.38) !important;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55), 0 0 24px rgba(56, 189, 248, 0.16) !important;
+    border-radius: 16px !important;
+}
