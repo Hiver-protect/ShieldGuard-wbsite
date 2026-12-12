@@ -6754,3 +6754,189 @@ body.mee6-sidebar-collapsed .mee6-nav-item:hover {
         justify-content: flex-start;
     }
 }
+
+
+/* ============================================================
+   ✨ WELCOME & TICKETS STUDIO PRO v10.10 — UNIFIED CLEAN UI
+   ============================================================ */
+.tk-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 14px 18px !important;
+    border-radius: 16px !important;
+    background: linear-gradient(135deg, rgba(24, 29, 43, 0.94) 0%, rgba(19, 23, 34, 0.96) 100%) !important;
+    border: 1px solid rgba(56, 189, 248, 0.16) !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28) !important;
+    margin-bottom: 18px !important;
+}
+.tk-studio-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 20px !important;
+    align-items: start !important;
+}
+.tk-preview-sticky {
+    position: sticky !important;
+    top: 84px !important;
+    align-self: start !important;
+}
+.tk-seg-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 5px !important;
+    border-radius: 12px !important;
+    background: #12151E !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    margin-bottom: 18px !important;
+}
+.tk-seg-btn {
+    flex: 1;
+    border-radius: 9px !important;
+    padding: 9px 12px !important;
+    font-weight: 700 !important;
+    font-size: 0.82rem !important;
+    color: #94A3B8 !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    transition: all 0.16s ease !important;
+}
+.tk-seg-btn:hover {
+    color: #E2E8F0 !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+}
+.tk-seg-btn.active {
+    background: linear-gradient(135deg, #38BDF8 0%, #2563EB 100%) !important;
+    color: #FFFFFF !important;
+    border-color: rgba(125, 211, 252, 0.35) !important;
+    box-shadow: 0 6px 18px rgba(56, 189, 248, 0.32) !important;
+}
+.pill-group .pill.active,
+.pill.active {
+    background: linear-gradient(135deg, #38BDF8 0%, #2563EB 100%) !important;
+    border-color: rgba(125, 211, 252, 0.4) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.28) !important;
+}
+.wstyle-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px !important;
+}
+.wstyle-btn {
+    padding: 11px 12px !important;
+    border-radius: 11px !important;
+    background: #151923 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #CBD5E1 !important;
+    font-weight: 700 !important;
+    font-size: 0.82rem !important;
+    text-align: left !important;
+    transition: all 0.16s ease !important;
+}
+.wstyle-btn:hover {
+    background: #1C2232 !important;
+    border-color: rgba(56, 189, 248, 0.38) !important;
+    color: #FFFFFF !important;
+    transform: translateY(-1px);
+}
+.wstyle-btn.active {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.18) 0%, rgba(37, 99, 235, 0.18) 100%) !important;
+    border-color: #38BDF8 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), 0 8px 20px rgba(56, 189, 248, 0.18) !important;
+}
+.wbg-gallery-compact {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px !important;
+    max-height: 230px !important;
+    padding: 6px !important;
+    border-radius: 12px !important;
+    background: #11141C !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    margin-bottom: 10px !important;
+}
+.wbg-gallery-compact > button,
+.wbg-tile {
+    height: 64px !important;
+    border-radius: 10px !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.08) !important;
+    overflow: hidden;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+.wbg-gallery-compact > button:hover,
+.wbg-tile:hover {
+    transform: scale(1.03);
+    border-color: rgba(56, 189, 248, 0.6) !important;
+}
+.wbg-gallery-compact > button.active,
+.wbg-tile.active {
+    border-color: #38BDF8 !important;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 8px 18px rgba(0, 0, 0, 0.45) !important;
+}
+input[type="color"] {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 38px !important;
+    border-radius: 10px !important;
+    padding: 4px !important;
+    background: #141822 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    cursor: pointer;
+    transition: border-color 0.16s ease;
+}
+input[type="color"]:hover {
+    border-color: rgba(56, 189, 248, 0.5) !important;
+}
+input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+input[type="color"]::-webkit-color-swatch {
+    border: none;
+    border-radius: 7px;
+}
+input[type="range"] {
+    accent-color: #38BDF8 !important;
+}
+.banner-chip {
+    height: 28px !important;
+    border-radius: 8px !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.1) !important;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+.banner-chip:hover {
+    transform: translateY(-1px);
+    border-color: rgba(255, 255, 255, 0.35) !important;
+}
+.banner-chip.active {
+    border-color: #38BDF8 !important;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35) !important;
+}
+.dc-window {
+    border-radius: 14px !important;
+    overflow: hidden;
+    background: #1E1F22 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42) !important;
+}
+.dc-window-bar {
+    background: #17181C !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    padding: 10px 14px !important;
+    font-weight: 700 !important;
+}
+.dc-window-body {
+    padding: 16px !important;
+    background: #2B2D31 !important;
+}
+@media (max-width: 1080px) {
+    .tk-studio-grid {
+        grid-template-columns: 1fr !important;
+    }
+    .tk-preview-sticky {
+        position: static !important;
+    }
+}
