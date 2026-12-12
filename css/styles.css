@@ -8811,3 +8811,26 @@ body.has-sg-banner .sg-auth-split {
     font-size: 0.78rem;
     margin-bottom: 10px;
 }
+
+/* ── CARTE LUXE LIFETIME À VIE (v13.7) ──────────────────────────────────── */
+.prem-lifetime-banner {
+    position: relative;
+    overflow: hidden;
+    margin: 26px 0 32px;
+    padding: 24px 26px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(245, 196, 67, 0.14), rgba(15, 20, 32, 0.94) 48%, rgba(168, 85, 247, 0.16));
+    border: 1.5px solid rgba(245, 196, 67, 0.52);
+    box-shadow: 0 22px 56px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(253, 224, 71, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+.prem-lifetime-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}

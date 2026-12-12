@@ -9085,9 +9085,11 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         ];
 
         const draw = () => {
-            const pPrice = billing === 'yearly' ? '33.74$' : (billing === 'weekly' ? '3.00$' : '3.74$'); const pOld = billing === 'yearly' ? '44.99$' : (billing === 'weekly' ? '' : '4.99$');
-            const vPrice = billing === 'yearly' ? '67.49$' : (billing === 'weekly' ? '4.49$' : '7.49$'); const vOld = billing === 'yearly' ? '89.99$' : (billing === 'weekly' ? '5.99$' : '9.99$');
-            const perLbl = billing === 'yearly' ? (isEn ? '/ year' : '/ an') : (billing === 'weekly' ? (isEn ? '/ 7 days' : '/ 7 jours') : (isEn ? '/ month' : '/ mois'));
+            const pPrice = billing === 'lifetime' ? '89.99$' : (billing === 'yearly' ? '33.74$' : (billing === 'weekly' ? '3.00$' : '3.74$'));
+            const pOld = billing === 'lifetime' ? '119.99$' : (billing === 'yearly' ? '44.99$' : (billing === 'weekly' ? '' : '4.99$'));
+            const vPrice = billing === 'lifetime' ? '179.99$' : (billing === 'yearly' ? '67.49$' : (billing === 'weekly' ? '4.49$' : '7.49$'));
+            const vOld = billing === 'lifetime' ? '249.99$' : (billing === 'yearly' ? '89.99$' : (billing === 'weekly' ? '5.99$' : '9.99$'));
+            const perLbl = billing === 'lifetime' ? (isEn ? 'one-time • forever' : 'paiement unique • à vie') : (billing === 'yearly' ? (isEn ? '/ year' : '/ an') : (billing === 'weekly' ? (isEn ? '/ 7 days' : '/ 7 jours') : (isEn ? '/ month' : '/ mois')));
 
             root.innerHTML = `
                 <div class="container">
@@ -9101,6 +9103,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             <button type="button" class="prem-bill-btn ${billing === 'weekly' ? 'active' : ''}" data-bill="weekly">🔑 ${isEn ? '7-Day Key' : 'Clé 7 Jours'} <span style="color:#4ADE80;margin-left:4px">3$</span></button>
                             <button type="button" class="prem-bill-btn ${billing === 'monthly' ? 'active' : ''}" data-bill="monthly">${isEn ? 'Monthly' : 'Mensuel'}</button>
                             <button type="button" class="prem-bill-btn ${billing === 'yearly' ? 'active' : ''}" data-bill="yearly">${isEn ? 'Yearly' : 'Annuel'} <span style="color:#4ADE80;margin-left:4px">-25%</span></button>
+                            <button type="button" class="prem-bill-btn ${billing === 'lifetime' ? 'active' : ''}" data-bill="lifetime">💎 ${isEn ? 'Lifetime' : 'À Vie'} <span style="color:#FDE047;margin-left:4px">♾️</span></button>
                         </div>
                     </section>
 
@@ -9227,6 +9230,26 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         </div>
                     </section>
 
+                    <!-- LUXURY LIFETIME SPOTLIGHT BANNER -->
+                    <section class="prem-lifetime-banner">
+                        <div style="max-width:560px">
+                            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+                                <span class="badge" style="background:rgba(245,196,67,0.2);color:#FDE047;border:1px solid rgba(245,196,67,0.5)">💎 ${isEn ? 'FOUNDER LIFETIME EDITION' : 'ÉDITION FONDATEUR À VIE'}</span>
+                                <span class="badge badge-success">♾️ ${isEn ? 'ZERO RENEWAL • FOREVER' : '0 RENOUVELLEMENT • À VIE'}</span>
+                            </div>
+                            <h2 style="margin:0 0 6px;font-size:1.35rem;font-weight:900;color:#fff">♾️ ${isEn ? 'Pay Once, Keep ShieldGuard Forever' : 'Payez Une Seule Fois, Gardez ShieldGuard À Vie'}</h2>
+                            <p class="muted small" style="margin:0;line-height:1.55">
+                                ${isEn
+                                    ? 'Lock in permanent account access with every future update included — choose 3 servers forever (Premium Lifetime $89.99) or 10 servers forever with Custom Bot, Private API & Priority VIP 24/7 (VIP Elite Lifetime $179.99).'
+                                    : 'Débloquez un accès permanent à vie avec toutes les futures mises à jour incluses — choisissez 3 serveurs à vie (Premium À Vie 89.99$) ou 10 serveurs à vie avec Bot Personnalisé, API Privée & Support VIP 24/7 (VIP Elite À Vie 179.99$).'}
+                            </p>
+                        </div>
+                        <div class="prem-lifetime-actions">
+                            <button type="button" class="btn btn-primary" data-open-lifetime="premium">⚡ ${isEn ? 'Premium Lifetime' : 'Premium À Vie'} — 89.99$</button>
+                            <button type="button" class="btn btn-vip-gold" data-open-lifetime="vip">👑 ${isEn ? 'VIP Elite Lifetime' : 'VIP Elite À Vie'} — 179.99$</button>
+                        </div>
+                    </section>
+
                     <!-- 10 EXCLUSIVE UPCOMING FEATURES -->
                     <div class="section-head" style="margin-bottom:18px">
                         <div>
@@ -9340,6 +9363,11 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     openPayPalCheckoutModal('premium', 'weekly', activeGuildId);
                 });
             });
+            root.querySelectorAll('[data-open-lifetime]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    openPayPalCheckoutModal(btn.getAttribute('data-open-lifetime'), 'lifetime', activeGuildId);
+                });
+            });
             root.querySelectorAll('[data-prem-slot-gid]').forEach(btn => {
                 btn.addEventListener('click', async () => {
                     const guildId = btn.getAttribute('data-prem-slot-gid');
@@ -9415,12 +9443,12 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         const botGuilds = (session.guilds || []).filter(g => g.botPresent || g.botInGuild);
         const allGuilds = botGuilds.length ? botGuilds : (session.guilds || []);
         let selectedGuild = preselectedGuildId || allGuilds[0]?.id || '';
-        let currentCycle = ['weekly', 'monthly', 'yearly'].includes(billingCycle) ? billingCycle : 'monthly';
+        let currentCycle = ['weekly', 'monthly', 'yearly', 'lifetime'].includes(billingCycle) ? billingCycle : 'monthly';
         let payTab = 'paypal'; // 'paypal' | 'key'
 
         const prices = {
-            premium: { weekly: '3.00', monthly: '3.74', yearly: '33.74', label: '⚡ ShieldGuard Premium (-25%)', accent: '#ED4245' },
-            vip: { weekly: '4.49', monthly: '7.49', yearly: '67.49', label: '👑 ShieldGuard VIP Elite (-25%)', accent: '#F5C443' }
+            premium: { weekly: '3.00', monthly: '3.74', yearly: '33.74', lifetime: '89.99', label: '⚡ ShieldGuard Premium', accent: '#38BDF8' },
+            vip: { weekly: '4.49', monthly: '7.49', yearly: '67.49', lifetime: '179.99', label: '👑 ShieldGuard VIP Elite', accent: '#F5C443' }
         };
         const planMeta = prices[tier] || prices.premium;
         const cachedBilling = API.getCachedStats?.()?.billing || {};
@@ -9439,11 +9467,13 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
 
         const renderModalContent = async () => {
             const amount = planMeta[currentCycle];
-            const periodTxt = currentCycle === 'yearly'
-                ? (isEn ? '1 Year (365 days • -25%)' : '1 An (365 jours • -25%)')
-                : (currentCycle === 'weekly'
-                    ? (isEn ? '7-Day Pass / License Key' : 'Clé / Pass 7 Jours')
-                    : (isEn ? '1 Month (30 days)' : '1 Mois (30 jours)'));
+            const periodTxt = currentCycle === 'lifetime'
+                ? (isEn ? '♾️ Lifetime (One-Time • Forever)' : '♾️ À Vie (Paiement Unique • Permanent)')
+                : (currentCycle === 'yearly'
+                    ? (isEn ? '1 Year (365 days • -25%)' : '1 An (365 jours • -25%)')
+                    : (currentCycle === 'weekly'
+                        ? (isEn ? '7-Day Pass / License Key' : 'Clé / Pass 7 Jours')
+                        : (isEn ? '1 Month (30 days)' : '1 Mois (30 jours)')));
             const fallbackDirectUrl = `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(ppEmail)}&item_name=${encodeURIComponent(`${planMeta.label} (${periodTxt})`)}&amount=${encodeURIComponent(amount)}&currency_code=USD`;
 
             modal.innerHTML = `

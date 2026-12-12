@@ -1065,7 +1065,7 @@ async function handleRequest(req, res) {
             const orderId = String(body.orderId || '').trim();
             const guildId = String(body.guildId || '').trim();
             const tier = body.tier === 'vip' ? 'vip' : (body.tier === 'premium' ? 'premium' : null);
-            const billingCycle = ['weekly', 'monthly', 'yearly'].includes(body.billing) ? body.billing : 'monthly';
+            const billingCycle = ['weekly', 'monthly', 'yearly', 'lifetime'].includes(body.billing) ? body.billing : 'monthly';
             const hasGuild = /^\d{17,20}$/.test(guildId);
             if (!orderId || orderId.length < 8 || !tier) {
                 return sendJson(req, res, 400, { error: 'INVALID_PAYPAL_PAYLOAD' });
@@ -1075,12 +1075,12 @@ async function handleRequest(req, res) {
                 if (!canManage) return sendJson(req, res, 403, { error: 'FORBIDDEN' });
             }
 
-            const days = billingCycle === 'yearly' ? 365 : (billingCycle === 'weekly' ? 7 : 30);
+            const days = billingCycle === 'lifetime' ? 0 : (billingCycle === 'yearly' ? 365 : (billingCycle === 'weekly' ? 7 : 30));
             const ppSecret = (process.env.PAYPAL_SECRET || '').trim();
             const ppClientId = (process.env.PAYPAL_CLIENT_ID || 'BAAZDTQjCuct8y8KB8G8NOMNbBlGYpu2Qk-T8gwAhajcD7jm0bO9ElfXU290CvCsHOQfk0jYHeatRmFul4').trim();
             const expectedAmounts = {
-                premium: { weekly: 3.00, monthly: 3.74, yearly: 33.74 },
-                vip: { weekly: 4.49, monthly: 7.49, yearly: 67.49 }
+                premium: { weekly: 3.00, monthly: 3.74, yearly: 33.74, lifetime: 89.99 },
+                vip: { weekly: 4.49, monthly: 7.49, yearly: 67.49, lifetime: 179.99 }
             };
             const expectedAmount = expectedAmounts[tier][billingCycle];
 
@@ -1113,7 +1113,7 @@ async function handleRequest(req, res) {
             const prev = allSubs[uid];
             const now = Date.now();
             const baseExp = (prev && prev.tier === tier && prev.expiresAt && prev.expiresAt > now) ? prev.expiresAt : now;
-            const expiresAt = baseExp + days * 24 * 60 * 60 * 1000;
+            const expiresAt = days === 0 ? null : (baseExp + days * 24 * 60 * 60 * 1000);
             const prevGuilds = Array.isArray(prev?.assignedGuilds) ? prev.assignedGuilds : [];
             const assignedGuilds = hasGuild ? Array.from(new Set([...prevGuilds, guildId])).slice(0, maxServers) : prevGuilds.slice(0, maxServers);
             allSubs[uid] = { tier, maxServers, assignedGuilds, expiresAt, orderId, updatedAt: now };
