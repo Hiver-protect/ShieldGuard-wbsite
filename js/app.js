@@ -1207,28 +1207,28 @@
                             </p>
 
                             <div class="sg-auth-bento">
-                                <div class="sg-auth-bento-item">
+                                <div class="sg-auth-bento-item" style="--ab-col:#EF4444">
                                     <div class="sg-auth-bento-ico">🛡️</div>
                                     <div>
                                         <strong>Anti-Raid & Anti-Alt Pro</strong>
                                         <span>${isEn ? 'Blocks raids, scams, crypto bots & ban evasion 24/7' : 'Bloque raids, scams crypto/nitro & doubles comptes'}</span>
                                     </div>
                                 </div>
-                                <div class="sg-auth-bento-item">
+                                <div class="sg-auth-bento-item" style="--ab-col:#F59E0B">
                                     <div class="sg-auth-bento-ico">🎫</div>
                                     <div>
                                         <strong>Tickets Studio V2</strong>
                                         <span>${isEn ? '6 distinct Discord templates & live simulator' : '6 modèles visuels Discord & simulateur live'}</span>
                                     </div>
                                 </div>
-                                <div class="sg-auth-bento-item">
+                                <div class="sg-auth-bento-item" style="--ab-col:#38BDF8">
                                     <div class="sg-auth-bento-ico">🎵</div>
                                     <div>
                                         <strong>Musique HD 48kHz</strong>
                                         <span>${isEn ? '15 curated playlists, 10 live radios & custom EQ' : '15 playlists, 10 radios live 24/7 & mixeur EQ'}</span>
                                     </div>
                                 </div>
-                                <div class="sg-auth-bento-item">
+                                <div class="sg-auth-bento-item" style="--ab-col:#10B981">
                                     <div class="sg-auth-bento-ico">⚡</div>
                                     <div>
                                         <strong>Synchro Temps Réel</strong>
@@ -1239,16 +1239,20 @@
 
                             <div class="sg-auth-stats-strip">
                                 <div>
-                                    <strong class="mono">${liveStats?.servers || 10}+</strong>
+                                    <strong class="mono">${liveStats?.servers || 11}+</strong>
                                     <span>${isEn ? 'Protected Servers' : 'Serveurs Protégés'}</span>
                                 </div>
                                 <div>
-                                    <strong class="mono">${(liveStats?.members || 164).toLocaleString()}+</strong>
+                                    <strong class="mono">${(liveStats?.members || 166).toLocaleString()}+</strong>
                                     <span>${isEn ? 'Active Members' : 'Membres Protégés'}</span>
                                 </div>
                                 <div>
                                     <strong class="mono" style="color:#4ADE80">${liveStats?.ping ? liveStats.ping + ' ms' : '99.98%'}</strong>
                                     <span>${liveStats?.ping ? (isEn ? 'Live Latency' : 'Latence Live') : 'Uptime 24/7'}</span>
+                                </div>
+                                <div>
+                                    <strong class="mono" style="color:#38BDF8">${liveStats?.commands || 54}</strong>
+                                    <span>${isEn ? 'Slash Commands' : 'Commandes FR/EN'}</span>
                                 </div>
                             </div>
                         </div>
@@ -1269,6 +1273,12 @@
                                     : 'Connectez votre compte Discord pour accéder instantanément à tous vos serveurs.'}
                             </p>
 
+                            <div class="sg-auth-trust-list">
+                                <div><span>✅</span><span>${isEn ? 'Official Discord OAuth2 (zero password stored)' : 'Connexion officielle Discord OAuth2 (zéro mot de passe)'}</span></div>
+                                <div><span>⚡</span><span>${isEn ? 'Instant control of all 16 live studios & MySQL sync' : 'Pilotage instantané des 16 studios & synchro MySQL'}</span></div>
+                                <div><span>👑</span><span>${isEn ? 'Auto-detects your Premium, VIP or Founder status' : 'Détection auto de votre statut Premium, VIP ou Fondateur'}</span></div>
+                            </div>
+
                             <button type="button" class="sg-auth-discord-btn" id="btn-open-auth-center">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                     <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
@@ -1280,8 +1290,11 @@
                                 <span>➕ ${isEn ? 'Add ShieldGuard to Discord' : 'Ajouter ShieldGuard sur un serveur'}</span>
                             </a>
 
-                            <div class="sg-auth-footnote">
-                                🔒 ${isEn ? 'Official Discord OAuth2 • No password stored' : 'Authentification officielle Discord OAuth2 • Aucun mot de passe stocké'}
+                            <div class="sg-auth-card-links">
+                                <a href="#commands">📦 ${isEn ? 'Commands' : 'Commandes'}</a>
+                                <a href="#status">📡 ${isEn ? 'Live Status' : 'Statut Live'}</a>
+                                <a href="#premium" style="color:#FDE047">👑 Premium</a>
+                                <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener">💬 Support</a>
                             </div>
                             </div>
                         </div>
