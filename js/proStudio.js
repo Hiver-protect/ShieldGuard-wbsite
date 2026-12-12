@@ -26,14 +26,7 @@
     window.addEventListener('scroll', updateProgress, { passive: true });
     window.addEventListener('hashchange', () => setTimeout(updateProgress, 120));
 
-    // 2. Effet Spotlight radial GPU au survol des cartes
-    document.addEventListener('pointermove', (e) => {
-        const card = e.target?.closest?.('.card, .pricing-card, .feature-card, .stat-card, .guild-card');
-        if (!card) return;
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-        card.style.setProperty('--my', `${e.clientY - rect.top}px`);
-    }, { passive: true });
+    // 2. Spotlight curseur géré de façon throttlé rAF dans app.js (évite les doublons DOM)
 
     // 3. Toast léger autonome (fallback si toast global indisponible)
     function showMiniToast(msg) {
@@ -61,35 +54,41 @@
         }).catch(() => {});
     });
 
-    // 5. Modal HUD des Raccourcis Clavier (?)
+    // 5. Modal HUD des Raccourcis Clavier (?) — bilingue FR/EN dynamique
     const hudBackdrop = document.createElement('div');
     hudBackdrop.className = 'modal-backdrop hidden';
     hudBackdrop.id = 'sg-shortcuts-modal';
     hudBackdrop.setAttribute('role', 'dialog');
     hudBackdrop.setAttribute('aria-modal', 'true');
-    hudBackdrop.innerHTML = `
-        <div class="modal-card sg-shortcuts-card">
-            <div class="modal-header">
-                <h3 style="margin:0;display:flex;align-items:center;gap:8px">⌨️ Raccourcis Clavier Pro</h3>
-                <button type="button" class="modal-close" id="sg-close-shortcuts">&times;</button>
-            </div>
-            <div class="modal-body sg-shortcuts-grid">
-                <div class="sg-sc-row"><span>Recherche rapide (Command Palette)</span><kbd>Ctrl + K</kbd></div>
-                <div class="sg-sc-row"><span>Sauvegarder la configuration active</span><kbd>Ctrl + S</kbd></div>
-                <div class="sg-sc-row"><span>Accueil / Commandes / Statut</span><kbd>Alt + 1 / 2 / 3</kbd></div>
-                <div class="sg-sc-row"><span>Offres Premium & VIP / Dashboard</span><kbd>Alt + 4 / 5</kbd></div>
-                <div class="sg-sc-row"><span>Changer le thème visuel du site</span><kbd>Shift + T</kbd></div>
-                <div class="sg-sc-row"><span>Afficher ou masquer cette aide</span><kbd>?</kbd></div>
-            </div>
-        </div>
-    `;
     document.body.appendChild(hudBackdrop);
+
+    const renderHudBody = () => {
+        const isEn = document.documentElement.lang === 'en';
+        hudBackdrop.innerHTML = `
+            <div class="modal-card sg-shortcuts-card">
+                <div class="modal-header">
+                    <h3 style="margin:0;display:flex;align-items:center;gap:8px">⌨️ ${isEn ? 'Pro Keyboard Shortcuts' : 'Raccourcis Clavier Pro'}</h3>
+                    <button type="button" class="modal-close" id="sg-close-shortcuts">&times;</button>
+                </div>
+                <div class="modal-body sg-shortcuts-grid">
+                    <div class="sg-sc-row"><span>${isEn ? 'Quick Search (Command Palette)' : 'Recherche rapide (Command Palette)'}</span><kbd>Ctrl + K</kbd></div>
+                    <div class="sg-sc-row"><span>${isEn ? 'Focus page search bar' : 'Focus sur la recherche de la page'}</span><kbd>/</kbd></div>
+                    <div class="sg-sc-row"><span>${isEn ? 'Save active configuration' : 'Sauvegarder la configuration active'}</span><kbd>Ctrl + S</kbd></div>
+                    <div class="sg-sc-row"><span>${isEn ? 'Home / Commands / Status' : 'Accueil / Commandes / Statut'}</span><kbd>Alt + 1 / 2 / 3</kbd></div>
+                    <div class="sg-sc-row"><span>${isEn ? 'Changelog / Guides / Premium / Profile' : 'Nouveautés / Guides / Premium / Profil'}</span><kbd>Alt + 4..7</kbd></div>
+                    <div class="sg-sc-row"><span>${isEn ? 'Cycle visual theme' : 'Changer le thème visuel du site'}</span><kbd>Shift + T</kbd></div>
+                    <div class="sg-sc-row"><span>${isEn ? 'Show or hide this help' : 'Afficher ou masquer cette aide'}</span><kbd>?</kbd></div>
+                </div>
+            </div>
+        `;
+        document.getElementById('sg-close-shortcuts')?.addEventListener('click', () => toggleHud(false));
+    };
 
     const toggleHud = (force) => {
         const shouldOpen = typeof force === 'boolean' ? force : hudBackdrop.classList.contains('hidden');
+        if (shouldOpen) renderHudBody();
         hudBackdrop.classList.toggle('hidden', !shouldOpen);
     };
-    document.getElementById('sg-close-shortcuts')?.addEventListener('click', () => toggleHud(false));
     hudBackdrop.addEventListener('click', (e) => { if (e.target === hudBackdrop) toggleHud(false); });
 
     // Ajoute un lien discret "⌨️ Raccourcis" dans le footer global
@@ -128,9 +127,33 @@
 
         if (isTyping) return;
 
-        // Alt + 1..5 navigation ultra-rapide
+        // / : focus automatique sur la recherche contextuelle ou Ctrl+K
+        if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            const target = document.getElementById('cmd-search')
+                || document.getElementById('sg-guides-search')
+                || document.getElementById('guild-search')
+                || document.getElementById('dash-module-filter');
+            e.preventDefault();
+            if (target && target.offsetParent !== null) {
+                target.focus();
+                target.select?.();
+            } else {
+                document.getElementById('btn-open-cmdk')?.click();
+            }
+            return;
+        }
+
+        // Alt + 1..7 navigation ultra-rapide
         if (e.altKey && !e.ctrlKey && !e.metaKey) {
-            const routes = { '1': '#home', '2': '#commands', '3': '#status', '4': '#premium', '5': '#profile' };
+            const routes = {
+                '1': '#home',
+                '2': '#commands',
+                '3': '#status',
+                '4': '#changelog',
+                '5': '#guides',
+                '6': '#premium',
+                '7': '#profile'
+            };
             if (routes[e.key]) {
                 e.preventDefault();
                 window.location.hash = routes[e.key];

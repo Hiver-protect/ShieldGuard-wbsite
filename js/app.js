@@ -508,15 +508,18 @@
         const inviteUrl = s.inviteUrl || CFG.DEFAULT_INVITE_URL;
 
         const features = [
-            { tab: 'security', col: '#EF4444', tag: 'SECURITY', icon: '🛡️', title: isEn ? 'Anti-Raid, Anti-Nuke & Anti-Alt Pro' : 'Anti-Raid, Anti-Nuke & Anti-Alt Pro', desc: isEn ? '24/7 defense, Ban Evasion 0-100 scoring, Anti-Scam Crypto/Nitro, Quarantine & instant ServerGuard rollback.' : 'Défense 24/7, score Anti-Alt 0-100, Anti-Scam Crypto/Nitro, Quarantaine & rollback ServerGuard instantané.' },
-            { tab: 'tickets', col: '#F59E0B', tag: 'COMPONENTS V2', icon: '🎫', title: isEn ? 'Tickets Pro Studio (6 V2 Templates)' : 'Tickets Pro Studio (6 Modèles V2)', desc: isEn ? '6 distinct Discord Components V2 templates, 10 themes, live simulator, anti-spam lock & transcripts.' : '6 modèles Discord Components V2 distincts, 10 thèmes, simulateur interactif, anti-spam & archives.' },
-            { tab: 'music', col: '#38BDF8', tag: 'AUDIO 48KHZ', icon: '🎵', title: isEn ? 'HD Music Studio, 15 Playlists & Radios' : 'Studio Musique HD 48kHz & Radios', desc: isEn ? '15 Master Playlists (300 hits), Spotify/YouTube import, Top 10 live radios & pure 48kHz 24/7 audio.' : '15 Playlists Master (300 hits), import Spotify/YouTube, Top 10 radios live & audio pur 48kHz 24/7.' },
-            { tab: 'economy', col: '#10B981', tag: 'ECONOMY & XP', icon: '💰', title: isEn ? 'Economy, Role Shop & 10-Style Rank Card' : 'Économie, Boutique & Carte Rang PNG', desc: isEn ? 'Custom currency, Role Shop, Voice XP, Booster bonus, AFK exclusion & 10 HD 1024×340 Rank Card styles.' : 'Devise custom, Boutique Rôles, XP Vocal, bonus Boosters, exclusion AFK & 10 styles de Cartes PNG HD.' },
-            { tab: 'announce', col: '#A855F7', tag: 'V2 STUDIO', icon: '📢', title: isEn ? 'V2 Announcements, 6-Choice Polls & Giveaways' : 'Annonces V2, Sondages & Giveaways', desc: isEn ? '6 templates, Markdown bar, link buttons, 6-choice interactive polls & Booster ×2 weighted giveaways.' : '6 modèles 1-clic, barre Markdown, boutons liens, sondages 6 choix interactifs & giveaways Booster ×2.' },
-            { tab: 'members', col: '#F97316', tag: 'LIVE MOD', icon: '👥', title: isEn ? 'Live Mod Center, Bulk Purge & Staff DMs' : 'Modération Live, Purge Alts & MP Staff', desc: isEn ? 'Multi-select raid purge, Suspect Alt filter, custom mutes, member inspector & /nuke channel console.' : 'Purge multi-sélection anti-raid, filtre Alts suspects, mutes précis, inspecteur & console /nuke.' },
-            { tab: 'voicelogs', col: '#0EA5E9', tag: 'VOICE & LOGS', icon: '🔊', title: isEn ? 'Private TempVoice & 6-Flow Audit Logs' : 'Vocaux Privés & Logs 6 Flux Live', desc: isEn ? 'Join-to-Create private voice rooms (10 buttons) + 6 dedicated log channels & InviteLogger Pro.' : 'Salons vocaux privés auto (10 boutons) + 6 salons de logs dédiés & InviteLogger Pro.' },
-            { tab: 'virtual', col: '#6366F1', tag: 'LIVE DISCORD', icon: '🖥️', title: isEn ? 'Virtual Discord Client & 1-Click Setup' : 'Aperçu Virtuel Discord & Setup 1-Clic', desc: isEn ? 'Read & send real Discord messages live, search channels, manage roles & run full /setup in 1 click.' : 'Messages Discord réels en direct, recherche de salons, gestion des rôles & /setup complet en 1 clic.' },
-            { tab: 'analytics', col: '#14B8A6', tag: 'MYSQL & SLA', icon: '📊', title: isEn ? 'Health Audit & Hybrid MySQL Persistence' : 'Analytique Santé & Persistance MySQL', desc: isEn ? 'Live 0-100% server health gauge, 12-system readiness matrix & automatic MySQL cloud sync.' : 'Jauge santé serveur 0-100 %, matrice 12 systèmes & synchronisation automatique MySQL.' }
+            { group: 'security', tab: 'security', col: '#EF4444', tag: 'SECURITY', icon: '🛡️', title: isEn ? 'Anti-Raid & Anti-Nuke 24/7' : 'Anti-Raid & Anti-Nuke 24/7', desc: isEn ? 'Instant raid wave lock, Ban Evasion 0-100 scoring, Quarantine & Anti-Nuke defense.' : 'Verrouillage anti-raid, score Anti-Alt 0-100, Quarantaine & défense Anti-Nuke.' },
+            { group: 'security', tab: 'cyberdefense', col: '#F43F5E', tag: 'CYBER DLP', icon: '🔐', title: isEn ? 'CyberDefense Pro & DLP' : 'CyberDéfense Pro & DLP', desc: isEn ? 'Auto-deletes leaked tokens/API keys, .exe/.ps1 malware, IP-Loggers, clone-waves & chat raids.' : 'Supprime tokens/clés API, malwares .exe/.ps1, IP-Loggers, vagues de clones & raids chat.' },
+            { group: 'security', tab: 'captcha', col: '#10B981', tag: 'CAPTCHA V2', icon: '✅', title: isEn ? 'Captcha & Verify Pro V2' : 'Captcha & Vérif Pro V2', desc: isEn ? 'HD Dark-Cyber PNG Captcha, Quick Math mode, New Code button & auto read-only channel lock.' : 'Captcha PNG HD Dark-Cyber, mode Calcul Rapide, bouton Nouveau Code & verrouillage auto.' },
+            { group: 'security', tab: 'members', col: '#F97316', tag: 'LIVE MOD', icon: '👥', title: isEn ? 'Members, Purge & /nuke' : 'Membres, Purge & /nuke', desc: isEn ? 'Multi-select raid purge, Suspect Alt filter, custom mutes, member inspector & Staff DMs.' : 'Purge multi-sélection anti-raid, filtre Alts suspects, mutes précis & inspecteur live.' },
+            { group: 'studios', tab: 'tickets', col: '#F59E0B', tag: 'COMPONENTS V2', icon: '🎫', title: isEn ? 'Tickets Pro Studio (6 V2)' : 'Tickets Pro Studio (6 V2)', desc: isEn ? '6 distinct Discord Components V2 templates, 10 themes, live simulator, anti-spam & transcripts.' : '6 modèles Discord Components V2 distincts, 10 thèmes, simulateur interactif & archives.' },
+            { group: 'studios', tab: 'music', col: '#38BDF8', tag: 'AUDIO 48KHZ', icon: '🎵', title: isEn ? 'HD Music Studio & 10 Radios' : 'Studio Musique HD & Radios', desc: isEn ? '15 Master Playlists (300 hits), Spotify/YT import, Top 10 live radios & pure 48kHz 24/7 audio.' : '15 Playlists Master (300 hits), import Spotify/YT, Top 10 radios live & audio 48kHz.' },
+            { group: 'studios', tab: 'economy', col: '#22C55E', tag: 'ECONOMY & XP', icon: '💰', title: isEn ? 'Economy, Shop & 10-Style Rank' : 'Économie, Shop & Rang PNG', desc: isEn ? 'Custom currency, Role Shop, Voice XP, Booster bonus, AFK exclusion & 10 HD 1024×340 Rank Cards.' : 'Devise custom, Boutique Rôles, XP Vocal, bonus Boosters & 10 Cartes Rang PNG HD.' },
+            { group: 'studios', tab: 'announce', col: '#A855F7', tag: 'V2 STUDIO', icon: '📢', title: isEn ? 'Announcements V2 & Giveaways' : 'Annonces V2 & Giveaways', desc: isEn ? '6 templates, Markdown bar, link buttons, 6-choice interactive polls & Booster ×2 giveaways.' : '6 modèles 1-clic, barre Markdown, sondages 6 choix & giveaways pondérés Booster ×2.' },
+            { group: 'tools', tab: 'voicelogs', col: '#0EA5E9', tag: 'VOICE & LOGS', icon: '🔊', title: isEn ? 'Private TempVoice & 6-Flow Logs' : 'Vocaux Privés & Logs 6 Flux', desc: isEn ? 'Join-to-Create private voice rooms (10 buttons) + 6 dedicated real-time log channels.' : 'Salons vocaux privés auto (10 boutons) + 6 salons de logs temps réel dédiés.' },
+            { group: 'tools', tab: 'roles_invites', col: '#EC4899', tag: 'ROLES & STATS', icon: '🎭', title: isEn ? 'Role Panels, Invites & Counters' : 'Rôles, Invites & Compteurs', desc: isEn ? 'Button role panels, hierarchy audit, Top 10 real inviters & dynamic voice stat counters.' : 'Panneaux de rôles à boutons, audit hiérarchie, Top 10 inviteurs & compteurs vocaux.' },
+            { group: 'tools', tab: 'backups', col: '#6366F1', tag: 'GUARD & SCAN', icon: '💾', title: isEn ? 'Backups, ServerGuard & Scan' : 'Backups, ServerGuard & Scan', desc: isEn ? 'Full server snapshots, automatic anti-nuke rollback & 24/7 permission vulnerability scanner.' : 'Sauvegardes complètes, rollback ServerGuard anti-nuke & scanner de vulnérabilités.' },
+            { group: 'tools', tab: 'analytics', col: '#14B8A6', tag: 'MYSQL & SLA', icon: '📊', title: isEn ? 'Health Audit & MySQL Sync' : 'Analytique & Sync MySQL', desc: isEn ? 'Live 0-100% server health gauge, virtual Discord client & 1.2s hybrid MySQL cloud sync.' : 'Jauge santé 0-100 %, Aperçu Virtuel Discord & synchronisation hybride MySQL 1.2s.' }
         ];
 
         const srvCount = (s.connected && typeof s.servers === 'number') ? s.servers.toLocaleString() : '—';
@@ -524,6 +527,15 @@
         const cmdCount = Number(s.commands || 54);
         const pingVal = (s.connected && typeof s.ping === 'number') ? `${s.ping} ms` : '—';
         const heroBannerBg = s.botBanner ? `background-image:url('${esc(s.botBanner)}')` : '';
+
+        const compareRows = [
+            [isEn ? 'Anti-Raid & Clone Detection' : 'Anti-Raid & Détection de Clones', isEn ? 'Multi-vector + 3min Active Shield' : 'Multi-vecteurs + Bouclier 3 min', isEn ? 'Basic join threshold only' : 'Seuil de join basique uniquement'],
+            [isEn ? 'DLP Secret & Malware Scanner' : 'Scanner DLP Secrets & Malwares', isEn ? 'Tokens, Keys, .exe/.ps1, IP-Loggers' : 'Tokens, Clés API, .exe/.ps1, IP-Loggers', isEn ? 'Not included' : 'Non inclus'],
+            [isEn ? 'Discord Components V2 Studios' : 'Studios Discord Components V2', isEn ? 'Tickets (6), Captcha V2, Announce V2' : 'Tickets (6), Captcha V2, Annonces V2', isEn ? 'Legacy embeds only' : 'Anciens embeds limités'],
+            [isEn ? '48kHz Audio & 10 Live Radios' : 'Audio 48kHz & 10 Radios Live', isEn ? 'Included 100% Free (15 playlists)' : 'Inclus 100% Gratuit (15 playlists)', isEn ? 'Paid / Paywalled' : 'Payant / Limité'],
+            [isEn ? 'Bot ↔ Web Bidirectional Sync' : 'Synchro Bidirectionnelle Bot ↔ Web', isEn ? '1.2s Live + Hybrid MySQL Cloud' : '1.2s Live + MySQL Hybride', isEn ? 'Manual refresh / 30s delay' : 'Actualisation manuelle / lente'],
+            [isEn ? 'Multi-Server Account VIP' : 'Abonnement Multi-Serveurs', isEn ? '1 Account → 3 to 10 Servers' : '1 Compte → 3 à 10 Serveurs', isEn ? 'Per-server billing only' : 'Facturé par serveur séparé']
+        ];
 
         $('app-root').innerHTML = `
             <div class="fade-up" style="max-width:1180px;margin:0 auto">
@@ -542,8 +554,8 @@
                                 <h1 style="margin:0 0 6px;font-size:1.75rem;font-weight:900;color:#fff;line-height:1.2">${isEn ? 'All-in-One Discord Security, Studio & Real-Time Dashboard' : 'Le Bouclier & Studio Tout-en-Un pour votre Serveur Discord'}</h1>
                                 <p class="muted small" style="margin:0;max-width:620px;line-height:1.55">
                                     ${isEn
-                                        ? 'Anti-Raid 24/7, Anti-Alt Pro, Tickets Components V2, 48kHz HD Music, Economy, Announcements V2 & 1.2s Live Web Dashboard.'
-                                        : 'Anti-Raid 24/7, Anti-Alt Pro, Tickets Components V2, Musique HD 48kHz, Économie, Annonces V2 & Dashboard Web synchronisé en 1.2s.'}
+                                        ? 'Anti-Raid 24/7, CyberDefense DLP, Captcha V2, Tickets Components V2, 48kHz HD Music & 1.2s Live Web Dashboard.'
+                                        : 'Anti-Raid 24/7, CyberDéfense DLP, Captcha V2, Tickets Components V2, Musique HD 48kHz & Dashboard synchronisé en 1.2s.'}
                                 </p>
                             </div>
                         </div>
@@ -581,24 +593,99 @@
                     </div>
                 </div>
 
-                <!-- 9 COLOR-CODED MODULE CARDS (3x3 BALANCED GRID) -->
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-                    <h2 style="margin:0;font-size:1.1rem;font-weight:800;color:#fff">🧩 ${isEn ? '9 Complete Modules & Studios' : 'Les 9 Modules & Studios Complets'}</h2>
-                    <a href="#commands" class="muted small" style="text-decoration:none;color:#38BDF8;font-weight:700">${isEn ? 'Explore all commands →' : 'Explorer toutes les commandes →'}</a>
+                <!-- 12 COLOR-CODED MODULE CARDS WITH LIVE FILTER -->
+                <div class="sg-home-filter-bar">
+                    <div>
+                        <h2 style="margin:0 0 2px;font-size:1.15rem;font-weight:800;color:#fff">🧩 ${isEn ? '12 Complete Studios & Security Engines' : 'Les 12 Studios & Moteurs Complets'}</h2>
+                        <div class="muted small">${isEn ? 'Click any card to jump directly into its live configuration.' : 'Cliquez sur une carte pour ouvrir directement sa configuration en direct.'}</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap" id="home-mod-filters">
+                        <button type="button" class="pill active" data-mod-filter="all">${isEn ? 'All (12)' : 'Tout (12)'}</button>
+                        <button type="button" class="pill" data-mod-filter="security">🛡️ ${isEn ? 'Security (4)' : 'Sécurité (4)'}</button>
+                        <button type="button" class="pill" data-mod-filter="studios">🎨 ${isEn ? 'Studios (4)' : 'Studios & Audio (4)'}</button>
+                        <button type="button" class="pill" data-mod-filter="tools">⚙️ ${isEn ? 'Tools & Cloud (4)' : 'Outils & Cloud (4)'}</button>
+                    </div>
                 </div>
-                <div class="home-bento-9">
+                <div class="home-bento-12" id="home-mod-grid">
                     ${features.map(f => `
-                        <a href="#profile" class="home-mod-card" style="--hm-col:${f.col}" data-home-jump="${f.tab}">
+                        <a href="#profile" class="home-mod-card" style="--hm-col:${f.col}" data-home-jump="${f.tab}" data-mod-group="${f.group}">
                             <div style="display:flex;justify-content:space-between;align-items:center">
                                 <span style="font-size:1.4rem">${f.icon}</span>
                                 <span class="badge badge-info" style="font-size:0.64rem;border-color:${f.col}55;color:${f.col};background:${f.col}18">${f.tag}</span>
                             </div>
                             <h3 style="margin:0;font-size:0.96rem;font-weight:800;color:#fff">${esc(f.title)}</h3>
                             <p class="muted small" style="margin:0;line-height:1.5;flex:1">${esc(f.desc)}</p>
-                            <div style="font-size:0.74rem;font-weight:700;color:#38BDF8;margin-top:4px">${isEn ? 'Configure →' : 'Configurer →'}</div>
+                            <div style="font-size:0.74rem;font-weight:700;color:var(--sg-accent,#38BDF8);margin-top:4px">${isEn ? 'Configure →' : 'Configurer →'}</div>
                         </a>
                     `).join('')}
                 </div>
+
+                <!-- INTERACTIVE DISCORD COMPONENTS V2 SHOWCASE -->
+                <section class="sg-v2-showcase fade-up">
+                    <div class="sg-v2-tabs" id="sg-v2-tabs">
+                        <div style="font-size:0.7rem;font-weight:800;color:var(--text-dim);letter-spacing:0.08em;text-transform:uppercase;padding:2px 6px 4px">
+                            🖥️ ${isEn ? 'INTERACTIVE DISCORD PREVIEW' : 'APERÇU DISCORD COMPONENTS V2'}
+                        </div>
+                        <button type="button" class="sg-v2-tab active" data-sc="cyberdefense">
+                            <div class="sg-v2-tab-ico">🔐</div>
+                            <div>
+                                <strong>#cyberdéfense-dlp</strong>
+                                <div class="muted small">${isEn ? 'Secrets, Malware & Raid Waves' : 'Tokens, Malwares & Vagues Clones'}</div>
+                            </div>
+                        </button>
+                        <button type="button" class="sg-v2-tab" data-sc="captcha">
+                            <div class="sg-v2-tab-ico">✅</div>
+                            <div>
+                                <strong>#vérification-v2</strong>
+                                <div class="muted small">${isEn ? 'PNG HD, Math & Auto-Lock' : 'PNG HD, Calcul & Verrouillage Auto'}</div>
+                            </div>
+                        </button>
+                        <button type="button" class="sg-v2-tab" data-sc="tickets">
+                            <div class="sg-v2-tab-ico">🎫</div>
+                            <div>
+                                <strong>#tickets-support</strong>
+                                <div class="muted small">${isEn ? '6 Components V2 Templates' : '6 Modèles V2 & Transcripts'}</div>
+                            </div>
+                        </button>
+                        <button type="button" class="sg-v2-tab" data-sc="music">
+                            <div class="sg-v2-tab-ico">🎵</div>
+                            <div>
+                                <strong>#studio-musique</strong>
+                                <div class="muted small">${isEn ? '48kHz Audio + 10 Live Radios' : 'Audio 48kHz + 10 Radios 24/7'}</div>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="sg-v2-stage" id="sg-v2-stage"></div>
+                </section>
+
+                <!-- COMPARATIVE TABLE: WHY SHIELDGUARD V10 -->
+                <section class="sg-compare-card fade-up">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                        <div>
+                            <h2 style="margin:0 0 2px;font-size:1.15rem;font-weight:900;color:#fff">⚡ ${isEn ? 'Why ShieldGuard v10 Stands Out' : 'Pourquoi choisir ShieldGuard v10 ?'}</h2>
+                            <div class="muted small">${isEn ? 'Built for modern Discord servers needing speed, security and zero compromise.' : 'Conçu pour surpasser les bots classiques sur la sécurité, le design V2 et la réactivité.'}</div>
+                        </div>
+                        <a href="#guides" class="btn btn-secondary btn-sm">📘 ${isEn ? 'Read Quick Guides' : 'Voir les Guides'} →</a>
+                    </div>
+                    <table class="sg-compare-table">
+                        <thead>
+                            <tr>
+                                <th>${isEn ? 'Capability' : 'Fonctionnalité'}</th>
+                                <th>🛡️ ShieldGuard v10</th>
+                                <th>${isEn ? 'Standard Bots' : 'Bots Classiques'}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${compareRows.map(([feat, sg, other]) => `
+                                <tr>
+                                    <td style="font-weight:700;color:#F8FAFC">${esc(feat)}</td>
+                                    <td class="sg-compare-win">✓ ${esc(sg)}</td>
+                                    <td class="muted">${esc(other)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </section>
 
                 <!-- 3-STEP QUICKSTART -->
                 <div class="home-steps-3">
@@ -610,57 +697,19 @@
                     <div class="home-step-card">
                         <div class="home-step-num">02</div>
                         <div style="font-weight:800;color:#fff;margin-bottom:4px">${isEn ? 'Run /setup (1-Click)' : 'Lancez /setup (1 Clic)'}</div>
-                        <div class="muted small" style="line-height:1.5">${isEn ? 'Automatically deploys Anti-Raid, 6 Log channels, Quarantine & Tickets V2.' : 'Déploie automatiquement Anti-Raid, Logs 6 Flux, Quarantaine & Tickets V2.'}</div>
+                        <div class="muted small" style="line-height:1.5">${isEn ? 'Automatically deploys Anti-Raid, CyberDefense, Logs 6-Flow, Captcha V2 & Tickets.' : 'Déploie automatiquement Anti-Raid, CyberDéfense, Logs 6 Flux, Captcha V2 & Tickets.'}</div>
                     </div>
                     <div class="home-step-card">
                         <div class="home-step-num">03</div>
                         <div style="font-weight:800;color:#fff;margin-bottom:4px">${isEn ? 'Control Live (1.2s Sync)' : 'Pilotez en Direct (1.2s)'}</div>
-                        <div class="muted small" style="line-height:1.5">${isEn ? 'Customize Music, Rank Cards, Polls, Giveaways & Moderation live from this Dashboard.' : 'Pilotez Musique, Cartes Rang, Sondages, Giveaways & Modération depuis ce Dashboard.'}</div>
+                        <div class="muted small" style="line-height:1.5">${isEn ? 'Customize Music, Rank Cards, Polls, Giveaways & Security live from this Dashboard.' : 'Pilotez Musique, Cartes Rang, Sondages, Giveaways & Sécurité depuis ce Dashboard.'}</div>
                     </div>
                 </div>
 
-                                <!-- Centerpiece Interactive Virtual Discord Preview -->
-                <section class="showcase-shell fade-up" style="margin-top:36px">
-                    <div class="showcase-tabs" id="showcase-tabs">
-                        <div style="font-size:0.7rem;font-weight:800;color:var(--text-dim);letter-spacing:0.08em;text-transform:uppercase;padding:4px 8px 6px">
-                            🖥️ ${isEn ? 'VIRTUAL DISCORD PREVIEW' : 'APERÇU VIRTUEL DISCORD'}
-                        </div>
-                        <button class="showcase-tab active" data-sc="security">
-                            <div class="showcase-tab-icon">🛡️</div>
-                            <div>
-                                <strong>#sécurité-audit</strong>
-                                <div class="muted small">${isEn ? 'Anti-Raid, Anti-Nuke & Rollback' : 'Anti-Raid, Anti-Nuke & Rollback'}</div>
-                            </div>
-                        </button>
-                        <button class="showcase-tab" data-sc="tickets">
-                            <div class="showcase-tab-icon">🎫</div>
-                            <div>
-                                <strong>#tickets-support</strong>
-                                <div class="muted small">${isEn ? 'Tickets Pro Studio & Categories' : 'Studio Tickets Pro & Catégories'}</div>
-                            </div>
-                        </button>
-                        <button class="showcase-tab" data-sc="voice">
-                            <div class="showcase-tab-icon">🔊</div>
-                            <div>
-                                <strong>#vocaux-privés</strong>
-                                <div class="muted small">${isEn ? 'Join-to-Create + 10-Button Hub' : 'Join-to-Create + Panel 10 Boutons'}</div>
-                            </div>
-                        </button>
-                        <button class="showcase-tab" data-sc="logs">
-                            <div class="showcase-tab-icon">📜</div>
-                            <div>
-                                <strong>#logs-serveur</strong>
-                                <div class="muted small">${isEn ? '6-Flow Real-Time Activity Logs' : 'Logs Temps Réel 6 Catégories'}</div>
-                            </div>
-                        </button>
-                    </div>
-                    <div class="showcase-stage" id="showcase-stage"></div>
-                </section>
-
-                <!-- Premium & VIP Coming Soon Teaser Banner -->
-                <section class="prem-waitlist-banner fade-up" style="margin-top:40px">
+                <!-- Premium & VIP Teaser Banner -->
+                <section class="prem-waitlist-banner fade-up" style="margin-top:32px">
                     <div style="max-width:620px">
-                        <div class="prem-soon-pill" style="margin-bottom:10px">🔥 ${isEn ? '-25% OFF FOR 3 MONTHS' : 'RABAIS -25% PENDANT 3 MOIS'}</div>
+                        <div class="prem-soon-pill" style="margin-bottom:10px">🔥 ${isEn ? '-25% OFF YEARLY • LIFETIME AVAILABLE' : 'RABAIS -25% ANNUEL • PACK À VIE DISPONIBLE'}</div>
                         <h2 style="margin:0 0 6px;font-size:1.35rem;color:#fff">👑 ${isEn ? 'ShieldGuard Premium & VIP Elite' : 'ShieldGuard Premium & VIP Elite'}</h2>
                         <p class="muted small" style="margin:0;line-height:1.55">
                             ${isEn
@@ -673,7 +722,7 @@
                     </a>
                 </section>
 
-                <section class="cta-banner" style="margin-top:34px">
+                <section class="cta-banner" style="margin-top:28px">
                     <h2>${isEn ? 'Ready to protect your Discord server?' : 'Prêt à sécuriser votre serveur Discord ?'}</h2>
                     <p>${isEn ? '1-click full setup in under 60 seconds — 100% free and synced live.' : 'Setup complet en 1 clic en moins de 60 secondes — 100 % gratuit et synchronisé en direct.'}</p>
                     <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
@@ -684,126 +733,148 @@
             </div>
         `;
 
-        const renderShowcaseStage = (key) => {
-            const stage = $('showcase-stage');
+        // Filtrage instantané des 12 cartes modules
+        $('home-mod-filters')?.querySelectorAll('[data-mod-filter]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const grp = btn.getAttribute('data-mod-filter');
+                $('home-mod-filters').querySelectorAll('[data-mod-filter]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                $('home-mod-grid')?.querySelectorAll('.home-mod-card').forEach(card => {
+                    const show = grp === 'all' || card.getAttribute('data-mod-group') === grp;
+                    card.classList.toggle('hidden-mod', !show);
+                });
+            });
+        });
+
+        const renderV2Showcase = (key) => {
+            const stage = $('sg-v2-stage');
             if (!stage) return;
             const views = {
-                security: {
-                    badge: '🛡️ /security audit • /protect • /quarantine',
-                    title: isEn ? 'Proactive 8-Pillar Security & Quarantine' : 'Sécurité Proactive 8 Piliers & Quarantaine',
-                    embedColor: '#2ECC71',
-                    embedTitle: isEn ? '🛡️ Security Audit — 100 / 100 (MAX)' : '🛡️ Audit de Sécurité — 100 / 100 (MAX)',
-                    embedDesc: isEn
-                        ? '🟢 Anti-Raid 24/7 • 🟢 Anti-Nuke • 🟢 ServerGuard Rollback\n🟢 Honeypot Trap • 🟢 Quarantine Ready • 🟢 6-Category Logs'
-                        : '🟢 Anti-Raid 24/7 • 🟢 Anti-Nuke • 🟢 ServerGuard Rollback\n🟢 Piège Honeypot • 🟢 Quarantaine Prête • 🟢 Logs 6 Flux',
+                cyberdefense: {
+                    tab: 'cyberdefense',
+                    col: '#F43F5E',
+                    badge: '🔐 /protect • /antiraid • /honeypot',
+                    title: isEn ? 'CyberDefense Pro DLP & Anti-Raid Shield' : 'CyberDéfense Pro DLP & Bouclier Anti-Raid',
+                    lines: isEn ? [
+                        '🛡️ Secret Leak DLP: Discord Tokens, Webhooks, GitHub/OpenAI/Stripe keys blocked in <50ms',
+                        '🦠 Anti-Malware: .exe / .scr / .ps1, double extensions & 30+ IP-Loggers neutralized',
+                        '🚨 Clone-Wave & Chat Raid Detector: auto 15s slowmode + native Invites/DMs pause'
+                    ] : [
+                        '🔐 DLP Anti-Fuites : Tokens Discord, Webhooks, clés GitHub/OpenAI/Stripe supprimés en <50 ms',
+                        '🦠 Anti-Malware : fichiers .exe / .scr / .ps1, doubles extensions & 30+ IP-Loggers bloqués',
+                        '🚨 Vagues de Clones & Raids Chat : slowmode auto 15s + pause native Invites & MPs'
+                    ],
                     buttons: [
-                        { cls: 'Success', label: isEn ? '⚡ Full Shield Active' : '⚡ Full Shield Actif' },
-                        { cls: 'Primary', label: isEn ? '🔒 Quarantine Member' : '🔒 Isoler en Quarantaine' }
+                        { cls: 'primary', label: isEn ? '⚡ Enable Full Shield' : '⚡ Activer Full Shield' },
+                        { cls: 'success', label: isEn ? '🔒 Scan Vulnerabilities' : '🔒 Scanner le Serveur' }
+                    ]
+                },
+                captcha: {
+                    tab: 'captcha',
+                    col: '#10B981',
+                    badge: '✅ /setup captcha • /verify',
+                    title: isEn ? 'Components V2 HD Captcha Verification Portal' : 'Portail Captcha Pro Components V2',
+                    lines: isEn ? [
+                        '🖼️ High-contrast Dark-Cyber PNG Captcha + Quick Math anti-OCR mode',
+                        '🔄 Interactive "New Code" button & instant verified role attribution',
+                        '🔒 One-click channel lock: @everyone read-only with zero member chatter'
+                    ] : [
+                        '🖼️ Captcha PNG HD Dark-Cyber anti-OCR + mode Calcul Rapide',
+                        '🔄 Bouton interactif « Nouveau Code » & attribution instantanée du rôle vérifié',
+                        '🔒 Verrouillage 1-clic du salon : @everyone en lecture seule sans pollution de chat'
+                    ],
+                    buttons: [
+                        { cls: 'success', label: isEn ? '✅ Start Verification' : '✅ Vérifier mon Compte' },
+                        { cls: 'secondary', label: isEn ? '🔄 New Code' : '🔄 Nouveau Code' }
                     ]
                 },
                 tickets: {
+                    tab: 'tickets',
+                    col: '#F59E0B',
                     badge: '🎫 /ticket auto-setup • /ticket custom',
-                    title: isEn ? 'Custom Live Ticket Studio (Menu or Buttons)' : 'Studio Tickets Pro Personnalisable en Direct',
-                    embedColor: '#ED4245',
-                    embedTitle: isEn ? '🎫 Support & Assistance Center' : '🎫 Centre de Support & Assistance',
-                    embedDesc: isEn
-                        ? '🛠️ General Support — Technical & server help\n🚨 Report / Moderation — Report scams or rule breaks\n🤝 Partnership & VIP — Collaborations & inquiries'
-                        : '🛠️ Support Général — Aide technique & questions\n🚨 Signalement / Plainte — Arnaques & infractions\n🤝 Partenariat & VIP — Collaborations & boutique',
-                    select: isEn ? '🎫 Choose a ticket category to open...' : '🎫 Choisissez une catégorie pour ouvrir un ticket...'
-                },
-                voice: {
-                    badge: '🔊 /voice setup • /voice panel',
-                    title: isEn ? 'Automatic Private Voice Rooms + 10 Controls' : 'Vocaux Privés Automatiques + 10 Contrôles',
-                    embedColor: '#5865F2',
-                    embedTitle: isEn ? '🎛️ Private Voice Control Hub' : '🎛️ Interface de Contrôle Vocal Privé',
-                    embedDesc: isEn
-                        ? 'Join ➕ Create a Voice to get your own instant private channel.\nManage access, limit, rename, hide, kick or transfer ownership in 1 click.'
-                        : 'Rejoignez ➕ Créer un Vocal pour obtenir instantanément votre salon privé.\nGérez accès, limite, nom, visibilité, expulsion ou transfert en 1 clic.',
+                    title: isEn ? 'Tickets Pro Studio — 6 Components V2 Templates' : 'Tickets Pro Studio — 6 Modèles Components V2',
+                    lines: isEn ? [
+                        '🎨 6 layout presets & 10 visual themes customizable from the live dashboard',
+                        '🏷️ Multi-category selector: General Support, Reports, VIP & Partnerships',
+                        '📄 Complete HTML/JSON transcripts + anti-spam ticket lock protection'
+                    ] : [
+                        '🎨 6 modèles visuels V2 & 10 thèmes personnalisables en direct sur le site',
+                        '🏷️ Sélecteur multi-catégories : Support Général, Signalements, Boutique & Partenariat',
+                        '📄 Archives complètes HTML/JSON + protection anti-spam & double-ticket'
+                    ],
                     buttons: [
-                        { cls: 'Danger', label: '🔒 Lock' },
-                        { cls: 'Secondary', label: '👁️ Hide' },
-                        { cls: 'Primary', label: '✏️ Rename' },
-                        { cls: 'Success', label: '✅ Permit' }
+                        { cls: 'primary', label: isEn ? '🎫 Open Support Ticket' : '🎫 Ouvrir un Ticket' },
+                        { cls: 'secondary', label: isEn ? '👑 VIP Priority' : '👑 Support VIP' }
                     ]
                 },
-                logs: {
-                    badge: '📜 /logs auto-setup • /invites leaderboard',
-                    title: isEn ? '6 Dedicated Audit Log Streams + Live Invite Tracker' : '6 Flux de Logs Dédiés + Invite Tracker Live',
-                    embedColor: '#F39C12',
-                    embedTitle: isEn ? '📥 Advanced Member & Invite Logging' : '📥 Logs Membres & Suivi d\'Invitations',
-                    embedDesc: isEn
-                        ? '• Automatic account age risk badge (< 24h / < 7d / Verified)\n• Real-time inviter attribution & anti-alt detection\n• 6 separate channels: Messages, Members, Voice, Mod, Server & Security'
-                        : '• Badge de risque d\'âge de compte automatique (< 24h / < 7j / Vérifié)\n• Attribution temps réel de l\'inviteur & détection anti-alts\n• 6 salons séparés : Messages, Membres, Vocal, Modération, Serveur & Sécurité',
+                music: {
+                    tab: 'music',
+                    col: '#38BDF8',
+                    badge: '🎵 /music • /join • 48kHz DSP',
+                    title: isEn ? '48kHz HD Music Studio & 10 Live Radios 24/7' : 'Studio Musique HD 48kHz & 10 Radios Live 24/7',
+                    lines: isEn ? [
+                        '🎧 Pure 48kHz Stereo DAVE E2EE voice streaming with zero lag',
+                        '📻 15 Master Playlists (300 hits), Spotify/YouTube URLs & 10 live radio stations',
+                        '🎛️ Live web remote control: skip, loop, queue manager & 10-band DSP EQ'
+                    ] : [
+                        '🎧 Streaming vocal Stéréo 48kHz DAVE E2EE haute fidélité sans coupure',
+                        '📻 15 Playlists Master (300 hits), liens Spotify/YouTube & 10 radios live 24/7',
+                        '🎛️ Télécommande web temps réel : skip, boucle, file d\'attente & mixeur EQ 10 bandes'
+                    ],
                     buttons: [
-                        { cls: 'Secondary', label: '💬 Messages' },
-                        { cls: 'Secondary', label: '👥 Membres' },
-                        { cls: 'Secondary', label: '🔊 Vocal' },
-                        { cls: 'Secondary', label: '⚖️ Modération' }
+                        { cls: 'primary', label: isEn ? '▶️ Launch Radio Live' : '▶️ Lancer une Radio Live' },
+                        { cls: 'secondary', label: isEn ? '🎛️ Open Audio Studio' : '🎛️ Ouvrir Studio Audio' }
                     ]
                 }
             };
-            const v = views[key] || views.security;
-            const liveS = API.getStats();
-            const livePill = (liveS && liveS.servers !== null)
-                ? `<span class="badge badge-success" style="font-size:0.68rem">🟢 LIVE • ${liveS.servers} srv • ${liveS.ping ?? '--'} ms</span>`
-                : `<span class="badge badge-success" style="font-size:0.68rem">🟢 LIVE</span>`;
-
+            const v = views[key] || views.cyberdefense;
             stage.innerHTML = `
                 <div>
-                    <div class="window-chrome">
-                        <div class="window-dots"><span></span><span></span><span></span></div>
-                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                            ${livePill}
-                            <span class="badge badge-info">${esc(v.badge)}</span>
-                        </div>
+                    <div class="sg-v2-msg-head">
+                        <img src="assets/logo.png" alt="ShieldGuard" style="width:32px;height:32px;border-radius:50%;object-fit:cover">
+                        <strong style="color:#fff">ShieldGuard</strong>
+                        <span class="sg-v2-bot-tag">APP</span>
+                        <span class="badge badge-info" style="margin-left:auto;font-size:0.68rem">${esc(v.badge)}</span>
                     </div>
-                    <h3 style="margin:0 0 14px;font-size:1.22rem">${esc(v.title)}</h3>
-                    <div class="discord-preview" style="background:#313338;border:1px solid rgba(255,255,255,0.06)">
-                        <div class="discord-msg-head">
-                            <img src="assets/logo.png" alt="ShieldGuard" style="width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0">
-                            <div><strong>ShieldGuard</strong><span class="discord-bot-tag">APP</span></div>
-                        </div>
-                        <div class="discord-embed" style="border-left-color:${v.embedColor}">
-                            <div class="discord-embed-title">${esc(v.embedTitle)}</div>
-                            <div class="discord-embed-desc">${esc(v.embedDesc)}</div>
-                        </div>
-                        <div class="discord-components">
-                            ${v.select
-                                ? `<div class="discord-select"><span>${esc(v.select)}</span><span>▾</span></div>`
-                                : (v.buttons || []).map(b => `<button type="button" class="discord-btn ${b.cls}" data-demo-btn="${esc(b.label)}" style="cursor:pointer;border:none;font-family:inherit">${esc(b.label)}</button>`).join('')}
-                        </div>
+                    <div class="sg-v2-card" style="--v2-col:${v.col}">
+                        <div style="font-weight:800;font-size:0.98rem;color:#fff">${esc(v.title)}</div>
+                        <ul class="sg-v2-lines">
+                            ${v.lines.map(line => `<li>${esc(line)}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="sg-v2-actions">
+                        ${v.buttons.map(b => `<button type="button" class="sg-v2-btn ${b.cls}" data-demo-btn="${esc(b.label)}">${esc(b.label)}</button>`).join('')}
                     </div>
                 </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-                    <span class="muted small">⚡ ${isEn ? '100% real-time synced with your Discord server' : '100 % synchronisé en temps réel avec votre serveur Discord'}</span>
-                    <a href="#commands" class="btn btn-secondary btn-sm">${isEn ? 'Explore all Commands →' : 'Voir toutes les Commandes →'}</a>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.06)">
+                    <span class="muted small">⚡ ${isEn ? 'Synced in real time (1.2s) with your Discord server' : 'Synchronisé en direct (1.2s) avec votre serveur Discord'}</span>
+                    <button type="button" class="btn btn-secondary btn-sm" data-home-jump="${esc(v.tab)}">${isEn ? 'Open in Dashboard →' : 'Ouvrir ce Studio →'}</button>
                 </div>
             `;
             stage.querySelectorAll('[data-demo-btn]').forEach(b => {
                 b.addEventListener('click', () => {
-                    toast(`🖥️ Aperçu : "${b.getAttribute('data-demo-btn')}" — ${isEn ? 'Sign in to run live on your server!' : 'Connectez-vous pour l\'exécuter en direct sur votre serveur !'}`);
+                    toast(`🖥️ ${esc(b.getAttribute('data-demo-btn'))} — ${isEn ? 'Ready inside your Dashboard!' : 'Disponible en direct dans votre Dashboard !'}`);
+                });
+            });
+            stage.querySelectorAll('[data-home-jump]').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    activeTab = el.getAttribute('data-home-jump');
+                    if (activeGuildId) window.location.hash = `#dashboard/${activeGuildId}`;
+                    else if (session?.guilds?.length) {
+                        const first = session.guilds.find(g => g.botInGuild || g.botPresent);
+                        window.location.hash = first ? `#dashboard/${first.id}` : '#profile';
+                    } else openConnectModal();
                 });
             });
         };
 
-        renderShowcaseStage('security');
-        const stage3d = $('showcase-stage');
-        if (stage3d) {
-            stage3d.addEventListener('mousemove', (e) => {
-                const r = stage3d.getBoundingClientRect();
-                const x = (e.clientX - r.left) / r.width - 0.5;
-                const y = (e.clientY - r.top) / r.height - 0.5;
-                stage3d.style.transform = `perspective(1200px) rotateY(${(x * 7).toFixed(2)}deg) rotateX(${(-y * 6).toFixed(2)}deg) translateY(-2px)`;
-            });
-            stage3d.addEventListener('mouseleave', () => {
-                stage3d.style.transform = 'perspective(1200px) rotateY(0deg) rotateX(0deg) translateY(0)';
-            });
-        }
-        document.querySelectorAll('[data-sc]').forEach(btn => {
+        renderV2Showcase('cyberdefense');
+        $('sg-v2-tabs')?.querySelectorAll('[data-sc]').forEach(btn => {
             btn.addEventListener('click', () => {
-                document.querySelectorAll('[data-sc]').forEach(x => x.classList.remove('active'));
+                $('sg-v2-tabs').querySelectorAll('[data-sc]').forEach(x => x.classList.remove('active'));
                 btn.classList.add('active');
-                renderShowcaseStage(btn.getAttribute('data-sc'));
+                renderV2Showcase(btn.getAttribute('data-sc'));
             });
         });
 
@@ -863,7 +934,9 @@
         const coreServices = [
             ['🤖', isEn ? 'Discord Bot Gateway (Shard #0)' : 'Bot Discord Gateway 24/7 (Shard #0)', isEn ? 'Real-time events, slash commands & sync' : 'Événements live, commandes slash & synchro'],
             ['🌐', isEn ? 'Web Dashboard & Live Sync (1.2s)' : 'Dashboard Web & Synchro Live (1.2s)', isEn ? 'Bidirectional SSE & instant config apply' : 'Synchro bidirectionnelle temps réel & API'],
-            ['🛡️', isEn ? 'Anti-Raid & Anti-Nuke Shield' : 'Bouclier Anti-Raid & Anti-Nuke', isEn ? 'Instant nuke rollback & compromise purge' : 'Rollback instantané & purge anti-scam'],
+            ['🛡️', isEn ? 'Anti-Raid & Anti-Nuke Shield' : 'Bouclier Anti-Raid & Anti-Nuke', isEn ? 'Instant nuke rollback & clone-wave block' : 'Rollback instantané & blocage vagues clones'],
+            ['🔐', isEn ? 'CyberDefense DLP & Anti-Malware' : 'CyberDéfense DLP & Anti-Malware', isEn ? 'Secret leaks, .exe/.ps1 & 30+ IP-Loggers' : 'Fuites tokens/clés, .exe/.ps1 & IP-Loggers'],
+            ['✅', isEn ? 'Captcha V2 PNG & Auto-Lock' : 'Portail Captcha V2 PNG & Verrouillage', isEn ? 'Dark-Cyber PNG Captcha & Quick Math' : 'Captcha PNG Dark-Cyber & Calcul Rapide'],
             ['🧬', isEn ? 'Anti-Alt Pro & Ban Evasion' : 'Anti-Alt Pro & Ban Evasion', isEn ? 'Multi-signal risk scoring (0-100)' : 'Scoring de risque multi-signaux (0-100)'],
             ['🎫', isEn ? 'Tickets Pro Studio (Components V2)' : 'Tickets Pro Studio (Components V2)', isEn ? '6 templates, transcripts & anti-spam' : '6 modèles V2, transcripts & anti-spam'],
             ['🎵', isEn ? '48kHz HD Music & DAVE E2EE' : 'Studio Audio HD 48kHz & DAVE E2EE', isEn ? '15 Master Playlists + 10 Live Radios 24/7' : '15 Playlists Master + 10 Radios Live 24/7'],
@@ -896,6 +969,7 @@
                         <span class="badge badge-info">99.98% SLA</span>
                         ${db?.connected ? `<span class="badge badge-success">🗄️ MySQL ${db.latencyMs || 1}ms</span>` : ''}
                         <span class="badge ${s.connected ? 'badge-success' : 'badge-warning'}" id="stat-live-badge">${s.connected ? '🟢 BOT LIVE' : '⏳ SYNCHRO'}</span>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-status-ping-test">⚡ ${isEn ? 'Ping Test' : 'Test Ping API'}</button>
                         <button type="button" class="btn btn-secondary btn-sm" id="btn-status-refresh">🔄</button>
                     </div>
                 </div>
@@ -968,7 +1042,7 @@
                 <div class="card" style="margin-bottom:18px">
                     <div class="card-header">
                         <div>
-                            <h3 class="card-title">⚡ ${isEn ? '10 Core ShieldGuard Engines' : 'État des 10 Moteurs ShieldGuard'}</h3>
+                            <h3 class="card-title">⚡ ${isEn ? '12 Core ShieldGuard Engines' : 'État des 12 Moteurs ShieldGuard'}</h3>
                             <div class="muted small">${isEn ? 'Live operational status of every subsystem.' : 'Statut opérationnel en direct de chaque sous-système.'}</div>
                         </div>
                         <span class="mono small muted"><strong id="stat-commands">${s.commands || 54}</strong> cmd • <strong id="stat-events">${s.events || 26}</strong> events</span>
@@ -1008,6 +1082,26 @@
         $('btn-status-refresh')?.addEventListener('click', () => {
             toast(isEn ? '🔄 Refreshing live telemetry...' : '🔄 Actualisation de la télémétrie en direct...');
             renderStatus();
+        });
+
+        $('btn-status-ping-test')?.addEventListener('click', async () => {
+            const btn = $('btn-status-ping-test');
+            if (btn) btn.disabled = true;
+            const base = (CFG.API_URL || window.SHIELDGUARD_CONFIG?.API_URL || '').replace(/\/+$/, '');
+            const url = base ? `${base}/api/health` : '/api/health';
+            const t0 = performance.now();
+            try {
+                const res = await fetch(url, { cache: 'no-store' });
+                const ms = Math.max(1, Math.round(performance.now() - t0));
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const el = $('stat-ping');
+                if (el) el.textContent = `${ms} ms`;
+                toast(isEn ? `⚡ API RTT: ${ms} ms (Healthy)` : `⚡ Latence API mesurée : ${ms} ms (OK)`);
+            } catch {
+                toast(isEn ? 'API ping check unreachable' : 'Serveur API momentanément injoignable', 'error');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
         });
 
         if (window._sgStatusPngTimer) { clearInterval(window._sgStatusPngTimer); window._sgStatusPngTimer = null; }
@@ -1059,16 +1153,19 @@
         };
         const POPULAR_CMDS = new Set(['antiraid', 'antialt', 'ticket', 'music', 'economy', 'level', 'backup', 'setup', 'automod', 'logs', 'announce', 'giveaway', 'poll', 'voice']);
         const CMD_DASH_TAB = {
-            security: 'security', antiraid: 'security', antialt: 'security', protect: 'security', honeypot: 'security', scan: 'security', quarantine: 'security', invites: 'security',
+            security: 'security', protect: 'security', antialt: 'security', quarantine: 'security',
+            antiraid: 'cyberdefense', honeypot: 'cyberdefense',
             automod: 'automod', ticket: 'tickets',
             economy: 'economy', shop: 'economy', level: 'economy',
             music: 'music', join: 'music',
             voice: 'voicelogs', logs: 'voicelogs',
             autoroles: 'welcome', setting: 'welcome',
-            autoresponder: 'community', starboard: 'community', birthday: 'community', suggest: 'community', rolepanel: 'community',
+            autoresponder: 'community', starboard: 'community', birthday: 'community', suggest: 'community',
+            rolepanel: 'roles_invites', invites: 'roles_invites',
             announce: 'announce', embed: 'announce', say: 'announce', poll: 'announce', giveaway: 'announce',
             moderation: 'members', nick: 'members', addrole: 'members', removerole: 'members', nuke: 'members', clear: 'members', lock: 'members', unlock: 'members', slowmode: 'members',
-            setup: 'overview', backup: 'overview', stats: 'overview', panic: 'overview'
+            backup: 'backups', scan: 'backups',
+            setup: 'overview', stats: 'overview', panic: 'overview'
         };
         let cmdAccess = 'all'; // 'all' | 'popular' | 'staff' | 'public'
 
@@ -1315,6 +1412,8 @@
                             <a href="#home" class="active">${isEn ? 'Home' : 'Accueil'}</a>
                             <a href="#commands">${isEn ? 'Commands' : 'Commandes'}</a>
                             <a href="#status">${isEn ? 'Status' : 'Statut'}</a>
+                            <a href="#changelog">${isEn ? 'Changelog' : 'Nouveautés'}</a>
+                            <a href="#guides">Guides</a>
                             <a href="#premium">👑 Premium</a>
                             <button type="button" id="btn-auth-lang" class="btn btn-secondary btn-sm" style="padding:4px 10px;font-size:0.75rem">${isEn ? '🇬🇧 EN' : '🇫🇷 FR'}</button>
                         </nav>
@@ -1363,8 +1462,7 @@
                                 <div class="sg-auth-bento-item" style="--ab-col:#10B981">
                                     <div class="sg-auth-bento-ico">⚡</div>
                                     <div>
-                                        <strong>Synchro Temps Réel</strong>
-                                        <span>${isEn ? '1.2s bidirectional sync across 16 live modules' : 'Synchro bidirectionnelle 1.2s sur 16 modules'}</span>
+                                <div><span>⚡</span><span>${isEn ? '1.2s bidirectional sync across 19 live modules' : 'Synchro bidirectionnelle 1.2s sur 19 modules'}</span></div>
                                     </div>
                                 </div>
                             </div>
@@ -1407,7 +1505,7 @@
 
                             <div class="sg-auth-trust-list">
                                 <div><span>✅</span><span>${isEn ? 'Official Discord OAuth2 (zero password stored)' : 'Connexion officielle Discord OAuth2 (zéro mot de passe)'}</span></div>
-                                <div><span>⚡</span><span>${isEn ? 'Instant control of all 16 live studios & MySQL sync' : 'Pilotage instantané des 16 studios & synchro MySQL'}</span></div>
+                                <div><span>⚡</span><span>${isEn ? 'Instant control of all 19 live studios & MySQL sync' : 'Pilotage instantané des 19 studios & synchro MySQL'}</span></div>
                                 <div><span>👑</span><span>${isEn ? 'Auto-detects your Premium, VIP or Founder status' : 'Détection auto de votre statut Premium, VIP ou Fondateur'}</span></div>
                             </div>
 
@@ -1418,7 +1516,7 @@
                                 <span>${isEn ? 'Continue with Discord' : 'Continuer avec Discord'}</span>
                             </button>
 
-                            <a href="${liveStats?.inviteUrl || CONFIG.BOT_INVITE_URL || '#'}" target="_blank" rel="noopener" class="sg-auth-invite-btn">
+                            <a href="${liveStats?.inviteUrl || CFG.DEFAULT_INVITE_URL || '#'}" target="_blank" rel="noopener" class="sg-auth-invite-btn">
                                 <span>➕ ${isEn ? 'Add ShieldGuard to Discord' : 'Ajouter ShieldGuard sur un serveur'}</span>
                             </a>
 
@@ -2103,25 +2201,61 @@
                         </button>
                     </div>
 
-                    <div class="dash-charts-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:20px">
-                        <div style="background:#202225;border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:18px 20px">
-                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-                                <span style="font-size:12px;font-weight:700;letter-spacing:.08em;color:#F2F3F5;text-transform:uppercase">${isEn ? 'Recent Commands' : 'Commandes Récentes'}</span>
-                                <span style="font-size:11px;color:#949BA4"><span style="display:inline-block;width:10px;height:6px;background:#C94B6D;border-radius:2px;margin-right:4px"></span>All <span style="display:inline-block;width:10px;height:6px;background:#247BA0;border-radius:2px;margin:0 4px 0 10px"></span>Live</span>
+                    ${(() => {
+                        const shieldScorePct = Math.round((activeShieldsCount / 7) * 100);
+                        const cyberPct = (d.config?.antiTokenLeak !== false ? 50 : 0) + (d.config?.antiMalware !== false ? 50 : 0);
+                        const captchaPct = d.verification?.enabled ? 100 : (d.verification?.channelId ? 60 : 25);
+                        const automodPct = (d.config?.antiSpam ? 40 : 0) + (d.config?.antiLink ? 30 : 0) + ((d.config?.badWords?.length || 0) > 0 ? 30 : 15);
+                        const ticketsPct = (d.tickets?.categories?.length || 0) > 0 ? 100 : 30;
+                        const mediaPct = (musicLive ? 50 : 30) + ((d.economy?.shop?.length || 0) > 0 ? 50 : 20);
+                        const pillars = [
+                            [isEn ? 'Anti-Raid & Anti-Nuke Shields' : 'Boucliers Anti-Raid & Anti-Nuke', `${activeShieldsCount}/7`, shieldScorePct, '#EF4444'],
+                            [isEn ? 'CyberDefense DLP & Malware' : 'CyberDéfense DLP & Anti-Malware', `${cyberPct}%`, cyberPct, '#F43F5E'],
+                            [isEn ? 'Captcha V2 & Verification' : 'Portail Captcha V2 & Vérif', `${captchaPct}%`, captchaPct, '#10B981'],
+                            [isEn ? 'Auto-Moderation & Filters' : 'Auto-Modération & Filtres', `${Math.min(100, automodPct)}%`, Math.min(100, automodPct), '#F59E0B'],
+                            [isEn ? 'Tickets Pro V2 Studio' : 'Studio Tickets Pro V2', `${d.tickets?.categories?.length || 0} cat.`, ticketsPct, '#38BDF8'],
+                            [isEn ? '48kHz Audio & Economy' : 'Studio Musique 48kHz & Économie', `${Math.min(100, mediaPct)}%`, Math.min(100, mediaPct), '#A855F7']
+                        ];
+                        const logsFeed = (Array.isArray(d.recentLogs) && d.recentLogs.length ? d.recentLogs : (Array.isArray(d.activity) && d.activity.length ? d.activity : [
+                            { title: isEn ? 'ShieldGuard Live Telemetry Active' : 'Télémétrie ShieldGuard Active', actor: 'Watchdog', at: Date.now() },
+                            { title: isEn ? 'Hybrid MySQL Sync Verified' : 'Synchro Hybride MySQL Vérifiée', actor: 'Cloud', at: Date.now() - 45000 },
+                            { title: isEn ? 'CyberDefense DLP Ready' : 'Moteur CyberDéfense DLP Opérationnel', actor: 'Guard', at: Date.now() - 120000 }
+                        ])).slice(0, 4);
+                        return `
+                    <div class="dash-live-grid dash-charts-grid">
+                        <div class="dash-live-panel">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                                <span style="font-size:0.78rem;font-weight:800;letter-spacing:.06em;color:#F8FAFC;text-transform:uppercase">🛡️ ${isEn ? 'Live Security & Module Coverage' : 'Couverture Sécurité & Modules Live'}</span>
+                                <span class="badge badge-info">${auditScore}/100</span>
                             </div>
-                            <div style="display:flex;align-items:flex-end;gap:10px;height:96px;padding-top:10px">
-                                ${[18, 32, 24, 48, 36, 72, 54, 88].map((h, idx) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:100%;max-width:16px;height:${h}%;background:${idx % 3 === 0 ? '#247BA0' : '#C94B6D'};border-radius:3px 3px 0 0"></div><span style="font-size:10px;color:#949BA4">${idx + 1}</span></div>`).join('')}
+                            <div class="dash-pillar-list">
+                                ${pillars.map(([lbl, val, pct, col]) => `
+                                    <div class="dash-pillar-row">
+                                        <div class="dash-pillar-head"><span>${esc(lbl)}</span><span class="mono" style="color:${col}">${esc(val)}</span></div>
+                                        <div class="dash-pillar-track"><div class="dash-pillar-bar" style="width:${pct}%;background:${col}"></div></div>
+                                    </div>
+                                `).join('')}
                             </div>
                         </div>
-                        <div style="background:#202225;border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:18px 20px">
-                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-                                <span style="font-size:12px;font-weight:700;letter-spacing:.08em;color:#F2F3F5;text-transform:uppercase">${isEn ? 'Changes' : 'Changements & XP'}</span>
-                                <span style="font-size:11px;color:#247BA0;font-weight:600">LIVE</span>
+                        <div class="dash-live-panel">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+                                <span style="font-size:0.78rem;font-weight:800;letter-spacing:.06em;color:#F8FAFC;text-transform:uppercase">🧾 ${isEn ? 'Real-Time Activity Journal' : 'Journal d\'Activité Temps Réel'}</span>
+                                <button type="button" class="btn btn-secondary btn-sm" data-dash-tab-quick="activity" style="padding:3px 9px;font-size:0.72rem">${isEn ? 'Full Log →' : 'Tout voir →'}</button>
                             </div>
-                            <div style="display:grid;grid-template-columns:36px 1fr 72px;font-size:11px;color:#949BA4;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,0.06)"><span>#</span><span>BY</span><span style="text-align:right">AT</span></div>
-                            ${(d.recentLogs?.slice(0, 3) || [{ title: 'ShieldGuard Sync', at: Date.now() }, { title: 'AutoMod 24/7', at: Date.now() - 60000 }, { title: 'Leveling & XP', at: Date.now() - 120000 }]).map((l, i) => `<div style="display:grid;grid-template-columns:36px 1fr 72px;font-size:12px;color:#F2F3F5;padding:8px;border-bottom:1px solid rgba(255,255,255,0.04);background:${i % 2 === 0 ? 'rgba(255,255,255,0.02)' : 'transparent'}"><span style="color:#949BA4">${i + 1}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(l.title || 'Update')}</span><span style="text-align:right;color:#949BA4">${new Date(l.at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></div>`).join('')}
+                            <div style="display:flex;flex-direction:column;gap:8px">
+                                ${logsFeed.map((l, idx) => `
+                                    <div class="item-row" style="padding:9px 12px">
+                                        <div style="min-width:0">
+                                            <div style="font-size:0.82rem;font-weight:700;color:#F8FAFC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(l.title || l.action || 'Event')}</div>
+                                            <div class="muted" style="font-size:0.72rem">${esc(l.actor || l.author || 'ShieldGuard')}</div>
+                                        </div>
+                                        <span class="muted mono" style="font-size:0.72rem;flex-shrink:0">${new Date(l.at || l.ts || (Date.now() - idx * 30000)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
                         </div>
-                    </div>
+                    </div>`;
+                    })()}
 
                     <div id="dash-tab-body" style="display:flex;flex-direction:column;gap:20px"></div>
                 </section>
@@ -2162,11 +2296,25 @@
         };
         syncMee6DashTabUI();
 
+        document.querySelectorAll('[data-dash-tab-quick]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.getAttribute('data-dash-tab-quick');
+                if (target) switchDashTab(target);
+            });
+        });
+
         const switchDashTab = (tabId) => {
             if (!tabId) return;
             hideSaveBar();
             activeTab = tabId;
             syncMee6DashTabUI();
+
+        document.querySelectorAll('[data-dash-tab-quick]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.getAttribute('data-dash-tab-quick');
+                if (target) switchDashTab(target);
+            });
+        });
             document.querySelectorAll('.dash-sidebar [data-dash-tab]').forEach(b => {
                 b.classList.toggle('active', b.getAttribute('data-dash-tab') === activeTab);
             });
@@ -9877,6 +10025,17 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         $('cmdk-modal').classList.add('hidden');
     }
 
+    let _cmdkList = [];
+    let _cmdkIdx = 0;
+
+    function syncCmdkSelection() {
+        const box = $('cmdk-results');
+        if (!box) return;
+        const btns = box.querySelectorAll('.cmdk-item');
+        btns.forEach((b, i) => b.classList.toggle('is-selected', i === _cmdkIdx));
+        btns[_cmdkIdx]?.scrollIntoView({ block: 'nearest' });
+    }
+
     function renderCmdKResults(query) {
         const isEn = lang === 'en';
         const q = (query || '').trim().toLowerCase();
@@ -9906,8 +10065,10 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             ['voicelogs', '🔊', isEn ? 'Dashboard: Voice & 6-Flow Logs' : 'Panel : Vocaux & Logs 6 Flux'],
             ['welcome', '👋', isEn ? 'Dashboard: Welcome HD & Roles' : 'Panel : Cartes Bienvenue & Rôles'],
             ['community', '🏆', isEn ? 'Dashboard: Community' : 'Panel : Communauté & Starboard'],
+            ['notifications', '🔔', isEn ? 'Dashboard: Notifications & Alerts' : 'Panel : Notifications & Alertes Live'],
             ['roles_invites', '🎭', isEn ? 'Dashboard: Roles, Invites & Counters' : 'Panel : Rôles, Invites & Compteurs'],
             ['backups', '💾', isEn ? 'Dashboard: Backups & ServerGuard' : 'Panel : Backups, ServerGuard & Scan'],
+            ['activity', '🧾', isEn ? 'Dashboard: Audit Journal & Export' : 'Panel : Journal & Export JSON'],
             ['premium_config', '👑', isEn ? 'Dashboard: Premium, VIP & PayPal' : 'Panel : Premium, VIP & PayPal'],
             ['announce', '📢', isEn ? 'Dashboard: Embeds, Polls & Giveaways' : 'Panel : Annonces, Sondages & Giveaways']
         ].map(([tid, icon, title]) => ({
@@ -9957,11 +10118,13 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         const all = [...dashTabs, ...pages, ...themeActions, ...cmds].filter(item =>
             !q || item.title.toLowerCase().includes(q) || item.sub.toLowerCase().includes(q)
         ).slice(0, 14);
+        _cmdkList = all;
+        _cmdkIdx = 0;
 
         const box = $('cmdk-results');
         box.innerHTML = all.length
             ? all.map((it, idx) => `
-                <button class="cmdk-item" data-cmdk-idx="${idx}">
+                <button class="cmdk-item ${idx === 0 ? 'is-selected' : ''}" data-cmdk-idx="${idx}">
                     <span style="display:flex;align-items:center;gap:10px;min-width:0">
                         <span>${it.icon}</span>
                         <strong style="flex-shrink:0">${esc(it.title)}</strong>
@@ -10704,7 +10867,20 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             const isEn = lang === 'en';
             const releases = [
                 {
-                    ver: 'v10.0.5', badge: 'LIVE', col: '#38BDF8',
+                    ver: 'v10.1.0', cat: 'dashboard', badge: 'LATEST', col: '#10B981', date: isEn ? 'Today' : "Aujourd'hui",
+                    title: isEn ? 'Flagship Website v16.0 Overhaul, Ctrl+K Nav & Live Telemetry' : 'Refonte Flagship Site Web v16.0, Ctrl+K Clavier & Télémétrie Live',
+                    items: isEn ? [
+                        '🖥️ Complete Home, Profile Server Grid, Changelog Studio & Live Dashboard Pillars redesign with 5-theme coherence',
+                        '⚡ Automatic GET 5xx retry, upstream live cache fallback & instant RTT Ping Test button on Status page',
+                        '⌨️ Full Ctrl+K keyboard navigation (↑/↓/Enter), / quick search focus & Alt+1..7 instant shortcuts'
+                    ] : [
+                        '🖥️ Refonte complète Accueil (12 Studios + Comparatif + Vitrine V2), Grille Serveurs #profile, Nouveautés & Dashboard',
+                        '⚡ Bascule auto sur le cache live en cas de 5xx, retry GET 700 ms & bouton Test Ping API en direct sur Statut Live',
+                        '⌨️ Navigation clavier Ctrl+K (↑/↓/Entrée), raccourci / vers la recherche active & navigation instantanée Alt+1..7'
+                    ]
+                },
+                {
+                    ver: 'v10.0.5', cat: 'security', badge: 'SECURITY', col: '#38BDF8', date: 'v10.0.5',
                     title: isEn ? 'CyberDefense Pro, Captcha V2 & New Dashboard Studios' : 'CyberDéfense Pro, Captcha V2 & Nouveaux Studios Web',
                     items: isEn ? [
                         '🔐 New CyberDefense & DLP Engine: instant secret-leak deletion (Tokens, Webhooks, GitHub/OpenAI/Stripe/AWS/PEM)',
@@ -10719,7 +10895,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     ]
                 },
                 {
-                    ver: 'v10.0.4', badge: 'SECURITY', col: '#EF4444',
+                    ver: 'v10.0.4', cat: 'security', badge: 'ANTI-RAID', col: '#EF4444', date: 'v10.0.4',
                     title: isEn ? 'Anti-Raid Multi-Vector Pro & Official Staff Badge' : 'Anti-Raid Pro Multi-Vecteurs & Badge Staff Officiel',
                     items: isEn ? [
                         '🚨 Clone-Prefix Botnet & No-Avatar Wave detection + 3-minute Active Post-Wave Shield',
@@ -10734,7 +10910,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     ]
                 },
                 {
-                    ver: 'v10.0.0', badge: 'CORE', col: '#F5C443',
+                    ver: 'v10.0.0', cat: 'audio', badge: 'CORE', col: '#F5C443', date: 'v10.0.0',
                     title: isEn ? 'ShieldGuard v10.0 Flagship Suite & Hybrid MySQL' : 'Suite Flagship ShieldGuard v10.0 & MySQL Hybride',
                     items: isEn ? [
                         '🗄️ Hybrid MySQL Cloud + Local JSON atomic persistence with 1.2s bidirectional Bot ↔ Website sync',
@@ -10748,21 +10924,38 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 }
             ];
             $('app-root').innerHTML = `
-                <div class="fade-up" style="max-width:980px;margin:0 auto">
-                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:22px">
-                        <div>
-                            <h1 style="margin:0 0 4px;font-size:1.55rem;font-weight:900;color:#fff">📜 ${isEn ? 'ShieldGuard v10.0 Changelog & Releases' : 'Nouveautés & Mises à Jour ShieldGuard v10.0'}</h1>
-                            <div class="muted small">${isEn ? 'Continuous daily upgrades across the Discord Bot, Cybersecurity Engine & Web Dashboard.' : 'Améliorations quotidiennes sur le Bot Discord, le Moteur Cybersécurité et le Dashboard Web.'}</div>
+                <div class="fade-up" style="max-width:1040px;margin:0 auto">
+                    <section class="sg-cl-hero">
+                        <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px">
+                            <div>
+                                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                                    <span class="badge badge-success">🟢 AUTO-UPDATE 30S</span>
+                                    <span class="badge badge-info">ShieldGuard v10.1</span>
+                                </div>
+                                <h1 style="margin:0 0 6px;font-size:1.6rem;font-weight:900;color:#fff">📜 ${isEn ? 'ShieldGuard Changelog & Live Releases' : 'Nouveautés & Mises à Jour ShieldGuard'}</h1>
+                                <div class="muted small">${isEn ? 'Daily deployments synced directly from production GitHub & Discord Bot.' : 'Améliorations quotidiennes sur le Bot Discord, la Cybersécurité et le Dashboard Web.'}</div>
+                            </div>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                                <a href="#guides" class="btn btn-secondary btn-sm">📘 ${isEn ? 'Guides' : 'Guides'}</a>
+                                <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">💬 Support</a>
+                            </div>
                         </div>
-                        <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">💬 ${isEn ? 'Support Discord' : 'Serveur Support'}</a>
-                    </div>
-                    <div style="display:flex;flex-direction:column;gap:16px">
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.07)" id="cl-cat-filters">
+                            <button type="button" class="pill active" data-cl-cat="all">${isEn ? 'All Releases' : 'Toutes'}</button>
+                            <button type="button" class="pill" data-cl-cat="dashboard">🖥️ ${isEn ? 'Web & Dashboard' : 'Site & Dashboard'}</button>
+                            <button type="button" class="pill" data-cl-cat="security">🛡️ ${isEn ? 'Security & Anti-Raid' : 'Sécurité & Anti-Raid'}</button>
+                            <button type="button" class="pill" data-cl-cat="audio">🎵 ${isEn ? 'Audio, V2 & Core' : 'Audio, V2 & Core'}</button>
+                        </div>
+                    </section>
+
+                    <div class="sg-cl-timeline" id="cl-timeline">
                         ${releases.map(rel => `
-                            <article class="card" style="border-top:2px solid ${rel.col}">
+                            <article class="card sg-cl-card" data-cl-item-cat="${rel.cat}" style="border-top:2px solid ${rel.col};--cl-col:${rel.col}">
                                 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
                                     <span class="badge badge-info" style="background:${rel.col}22;color:${rel.col};border-color:${rel.col}55;font-family:var(--font-mono)">${rel.ver}</span>
                                     <span class="badge badge-success">${rel.badge}</span>
                                     <h2 style="margin:0;font-size:1.05rem;font-weight:800;color:#fff">${esc(rel.title)}</h2>
+                                    <span class="muted mono" style="margin-left:auto;font-size:0.74rem">${esc(rel.date)}</span>
                                 </div>
                                 <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px;color:#CBD5E1;font-size:0.86rem;line-height:1.5">
                                     ${rel.items.map(it => `<li>${esc(it)}</li>`).join('')}
@@ -10770,8 +10963,44 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             </article>
                         `).join('')}
                     </div>
+
+                    <div class="card" style="margin-top:22px">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">🚀 ${isEn ? 'Live Production Feed' : 'Flux Production Live (Derniers Commits)'}</h3>
+                                <div class="muted small">${isEn ? 'Automatic updates deployed via Pterodactyl watchdog.' : 'Mises à jour déployées automatiquement en production.'}</div>
+                            </div>
+                            <a href="#status" class="btn btn-secondary btn-sm">📡 ${isEn ? 'Status' : 'Statut Live'}</a>
+                        </div>
+                        <div id="cl-live-commits" class="item-list">
+                            <div class="muted small" style="padding:10px">${isEn ? 'Loading live commits...' : 'Chargement du flux production...'}</div>
+                        </div>
+                    </div>
                 </div>
             `;
+            $('cl-cat-filters')?.querySelectorAll('[data-cl-cat]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const cat = btn.getAttribute('data-cl-cat');
+                    $('cl-cat-filters').querySelectorAll('[data-cl-cat]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    $('cl-timeline')?.querySelectorAll('[data-cl-item-cat]').forEach(card => {
+                        const show = cat === 'all' || card.getAttribute('data-cl-item-cat') === cat;
+                        card.style.display = show ? '' : 'none';
+                    });
+                });
+            });
+            API.getRecentBotUpdates().then(updates => {
+                const box = $('cl-live-commits');
+                if (!box) return;
+                box.innerHTML = updates.length
+                    ? updates.slice(0, 6).map(u => `
+                        <div class="update-row">
+                            <span class="update-sha">${esc(u.sha)}</span>
+                            <span class="update-msg" title="${esc(u.message)}">${esc(u.message)}</span>
+                            <span class="muted mono" style="font-size:0.72rem;flex-shrink:0">${formatRelativeAgo(u.date)}</span>
+                        </div>`).join('')
+                    : `<div class="muted small">${isEn ? 'No recent commits.' : 'Aucun commit récent.'}</div>`;
+            }).catch(() => {});
             return;
         }
         if (route === 'guides') {
@@ -11086,6 +11315,25 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             if (e.target.id === 'cmdk-modal') closeCmdK();
         });
         $('cmdk-input')?.addEventListener('input', (e) => renderCmdKResults(e.target.value));
+        $('cmdk-input')?.addEventListener('keydown', (e) => {
+            if (!_cmdkList.length) return;
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                _cmdkIdx = (_cmdkIdx + 1) % _cmdkList.length;
+                syncCmdkSelection();
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                _cmdkIdx = (_cmdkIdx - 1 + _cmdkList.length) % _cmdkList.length;
+                syncCmdkSelection();
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                const picked = _cmdkList[_cmdkIdx];
+                if (picked) {
+                    closeCmdK();
+                    picked.action();
+                }
+            }
+        });
         window.addEventListener('keydown', (e) => {
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
                 e.preventDefault();
@@ -11360,7 +11608,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 _spotRaf = 0;
                 const ev = _spotEvt;
                 if (!ev) return;
-                const card = ev.target?.closest?.('.card, .pillar-card, .guild-card, .cmd-card, .bento-card, .dash-bento-tile, .kpi-card, .prem-card, .prem-feat-card');
+                const card = ev.target?.closest?.('.card, .pillar-card, .guild-card, .cmd-card, .bento-card, .dash-bento-tile, .kpi-card, .prem-card, .prem-feat-card, .home-mod-card, .sg-guide-card, .st-kpi-card, .cmd-card-pro, .sg-staff-card, .sg-cl-card, .sg-v2-card, .sg-compare-card');
                 if (!card) return;
                 const rect = card.getBoundingClientRect();
                 card.style.setProperty('--mx', `${Math.round(ev.clientX - rect.left)}px`);
