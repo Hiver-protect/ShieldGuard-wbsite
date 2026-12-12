@@ -632,6 +632,54 @@ function setCors(req, res) {
     }
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Sync-Secret, X-Discord-Token');
+    // OWASP Security Headers
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+    res.setHeader('X-XSS-Protection', '0');
+    if (String(req.headers['x-forwarded-proto'] || '').toLowerCase() === 'https') {
+        res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+}
+
+// WAF & Anti-Prototype Pollution & Sliding-Window Rate Limiter
+const webRateBuckets = new Map();
+const WEB_WAF_BAD_PATHS = /(?:\.\.|%2e%2e|%252e|\/\.env|\/\.git|\/wp-admin|\/wp-login|\/phpmyadmin|\/xmlrpc\.php|\/etc\/passwd|\/cgi-bin)/i;
+const WEB_WAF_INJECTION = /(?:union\s+select|drop\s+table|sleep\(\d+\)|<script\b|javascript:|onerror\s*=|\$\{jndi:)/i;
+const WEB_WAF_SCANNERS = /\b(?:sqlmap|nikto|acunetix|masscan|zgrab|dirbuster|gobuster|wpscan|nuclei|hydra|havij)\b/i;
+
+function getWebClientIp(req) {
+    const xff = req.headers['x-forwarded-for'];
+    if (typeof xff === 'string' && xff.trim()) return xff.split(',')[0].trim();
+    return req.socket?.remoteAddress || 'unknown';
+}
+
+function checkWebRateLimit(key, maxReqs, windowMs = 60000) {
+    const now = Date.now();
+    let b = webRateBuckets.get(key);
+    if (!b || now - b.start > windowMs) {
+        b = { count: 0, start: now };
+        webRateBuckets.set(key, b);
+    }
+    b.count += 1;
+    if (webRateBuckets.size > 4000) {
+        for (const [k, v] of webRateBuckets.entries()) {
+            if (now - v.start > 120000) webRateBuckets.delete(k);
+        }
+    }
+    return b.count <= maxReqs;
+}
+
+function sanitizeJsonDeep(val, depth = 0) {
+    if (depth > 12 || val === null || typeof val !== 'object') return val;
+    if (Array.isArray(val)) return val.map(x => sanitizeJsonDeep(x, depth + 1));
+    const out = {};
+    for (const k of Object.keys(val)) {
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+        out[k] = sanitizeJsonDeep(val[k], depth + 1);
+    }
+    return out;
 }
 
 function acceptsGzip(req) {
@@ -672,7 +720,7 @@ function readJson(req) {
         });
         req.on('end', () => {
             if (!body.trim()) return resolve({});
-            try { resolve(JSON.parse(body)); } catch { reject(new Error('Invalid JSON')); }
+            try { resolve(sanitizeJsonDeep(JSON.parse(body))); } catch { reject(new Error('Invalid JSON')); }
         });
         req.on('error', reject);
     });
@@ -697,6 +745,26 @@ async function handleRequest(req, res) {
     const baseUrl = getBaseUrl(req);
     const url = new URL(req.url, baseUrl);
     const pathname = url.pathname;
+
+    // 0. WAF Applicatif & Rate Limiter Global (Cybersécurité Edge)
+    const ua = String(req.headers['user-agent'] || '');
+    let decodedUrl = String(req.url || pathname);
+    try { decodedUrl = decodeURIComponent(decodedUrl); } catch {}
+    if (WEB_WAF_SCANNERS.test(ua) || WEB_WAF_BAD_PATHS.test(req.url || '') || WEB_WAF_BAD_PATHS.test(pathname)) {
+        return sendJson(req, res, 403, { error: 'WAF_BLOCKED' });
+    }
+    if (WEB_WAF_INJECTION.test(decodedUrl)) {
+        return sendJson(req, res, 400, { error: 'WAF_INJECTION_BLOCKED' });
+    }
+    if (pathname.startsWith('/api/') && pathname !== '/api/push-stats') {
+        const ip = getWebClientIp(req);
+        const isAuthOrBilling = pathname.startsWith('/api/auth/') || pathname.startsWith('/api/billing/');
+        const limit = isAuthOrBilling ? 25 : 150;
+        if (!checkWebRateLimit(`${isAuthOrBilling ? 'auth' : 'api'}:${ip}`, limit, 60000)) {
+            res.setHeader('Retry-After', '60');
+            return sendJson(req, res, 429, { error: 'RATE_LIMITED' });
+        }
+    }
 
     // 1. HEALTH CHECK RENDER
     if (req.method === 'GET' && pathname === '/api/health') {
