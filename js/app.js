@@ -1852,14 +1852,16 @@
                         ? (lang === 'en' ? 'Syncing with Discord...' : 'Synchro vers Discord...')
                         : (lang === 'en' ? `Live (${tTxt})` : `En direct (${tTxt})`);
                 }
-                const liveTabs = new Set(['overview', 'virtual', 'members', 'activity', 'music']);
+                const liveTabs = new Set(['overview', 'virtual', 'members', 'activity', 'music', 'cyberdefense', 'captcha', 'backups', 'roles_invites']);
                 const activeEl = document.activeElement;
                 const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
                 const changed = !prev
                     || JSON.stringify(prev.music) !== JSON.stringify(fresh.music)
                     || JSON.stringify(prev.activity?.slice(0, 3)) !== JSON.stringify(fresh.activity?.slice(0, 3))
                     || prev.audit?.score !== fresh.audit?.score
-                    || prev.lockdownActive !== fresh.lockdownActive;
+                    || prev.lockdownActive !== fresh.lockdownActive
+                    || prev.cyberDefense?.totalBlocked !== fresh.cyberDefense?.totalBlocked
+                    || (prev.backups?.length || 0) !== (fresh.backups?.length || 0);
                 if (liveTabs.has(activeTab) && !isTyping && changed) {
                     const sy = window.scrollY;
                     renderDashTabBody();
@@ -1912,36 +1914,6 @@
     let virtualSelectedChannelId = null;
     let sidebarCollapsed = localStorage.getItem('sg_sidebar_collapsed') === '1';
     const collapsedSidebarSections = new Set();
-    let guildLivePollTimer = null;
-
-    function startGuildLiveSync(guildId) {
-        if (guildLivePollTimer) { clearTimeout(guildLivePollTimer); guildLivePollTimer = null; }
-        if (!guildId) return;
-        const tick = async () => {
-            if (currentRoute !== 'dashboard' || activeGuildId !== guildId) {
-                guildLivePollTimer = null;
-                return;
-            }
-            const intervalMs = activeTab === 'music' ? 1800 : 3500;
-            if (document.visibilityState === 'visible' && !pendingChanges) {
-                try {
-                    const prevHash = JSON.stringify(activeGuildData?.config || {}) + '|' + JSON.stringify(activeGuildData?.tickets || {}) + '|' + JSON.stringify(activeGuildData?.music || {});
-                    const fresh = await API.getGuildOverview(guildId);
-                    if (fresh && fresh.guild) {
-                        const nextHash = JSON.stringify(fresh.config || {}) + '|' + JSON.stringify(fresh.tickets || {}) + '|' + JSON.stringify(fresh.music || {});
-                        activeGuildData = fresh;
-                        const syncEl = $('guild-sync-text');
-                        if (syncEl) syncEl.textContent = lang === 'en' ? 'Live Sync' : 'Synchro Direct';
-                        if (prevHash !== nextHash) {
-                            renderDashTabBody();
-                        }
-                    }
-                } catch {}
-            }
-            guildLivePollTimer = setTimeout(tick, intervalMs);
-        };
-        guildLivePollTimer = setTimeout(tick, activeTab === 'music' ? 1800 : 3500);
-    }
 
     function renderDashboardFrame() {
         const gid = activeGuildData?.guild?.id || activeGuildId;
@@ -2213,6 +2185,7 @@
                 tabBody.classList.add('dash-tab-anim');
             }
         };
+        window._sgSwitchDashTab = switchDashTab;
 
         document.querySelectorAll('[data-dash-tab]').forEach(btn => {
             btn.addEventListener('click', () => switchDashTab(btn.getAttribute('data-dash-tab')));
@@ -2289,6 +2262,19 @@
             const cy = d.cyberDefense || { totalBlocked: 0, byType: {}, recent: [] };
             const rt = d.antiRaidTelemetry || { raidActive: false, remainingSeconds: 0, wavesBlocked: 0, raidersNeutralized: 0, chatRaidsBlocked: 0, cloneWavesBlocked: 0, recent: [] };
             const roleOpts = (r.roles || []).map(rl => `<option value="${rl.id}" ${c.quarantineRole === rl.id ? 'selected' : ''}>@${esc(rl.name)}</option>`).join('');
+            const shieldsOn = ['antiRaid', 'antiLink', 'antiSpam', 'antiNuke', 'aiModEnabled'].filter(k => c[k] !== false).length;
+            const cyberScore = Math.min(100, Math.round((shieldsOn / 5) * 85 + (c.honeypotChannel ? 10 : 0) + (c.quarantineRole ? 5 : 0)));
+            const scoreCol = cyberScore >= 85 ? '#4ADE80' : (cyberScore >= 60 ? '#FBBF24' : '#F87171');
+            const feedItems = [...(cy.recent || []), ...(rt.recent || [])].sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 12);
+
+            const modCards = [
+                { id: 'cy-antispam', checked: c.antiSpam !== false, col: '#10B981', icon: '🔑', title: isEn ? 'DLP Secret-Leak Shield' : 'DLP Anti-Fuite de Secrets', desc: isEn ? 'Instantly deletes Discord Tokens, Webhooks, GitHub/OpenAI/Stripe/AWS keys & PEM private keys with DM alerts.' : 'Supprime instantanément Tokens Discord, Webhooks, clés GitHub/OpenAI/Stripe/AWS & clés privées PEM.' },
+                { id: 'cy-antispam-mal', syncWith: 'cy-antispam', col: '#EF4444', icon: '🦠', title: isEn ? 'Anti-Malware & Stealers' : 'Anti-Malware & Stealers', desc: isEn ? 'Blocks .exe/.scr/.ps1/.bat/.vbs/.jar/.apk, double extensions (.pdf.exe) & Unicode RLO spoofing.' : 'Bloque .exe/.scr/.ps1/.bat/.vbs/.jar/.apk, doubles extensions (.pdf.exe) & usurpation Unicode RLO.' },
+                { id: 'cy-antilink', checked: c.antiLink !== false, col: '#38BDF8', icon: '🌐', title: isEn ? 'Anti-IP-Logger & Punycode' : 'Anti-IP-Logger & Punycode', desc: isEn ? 'Intercepts 30+ Grabify/IPLogger grabbers, xn-- homograph phishing & rogue Admin OAuth2 bot links.' : 'Intercepte 30+ grabbers Grabify/IPLogger, phishing homographe xn-- et liens OAuth2 Admin.' },
+                { id: 'cy-antiraid', checked: c.antiRaid !== false, col: '#F59E0B', icon: '🤖', title: isEn ? 'Anti-Clones & Botnet Shield' : 'Anti-Clones & Bouclier 3m', desc: isEn ? 'Catches clone-prefix waves, fresh no-avatar botnets & arms a 3-minute Active Post-Wave Shield.' : 'Détecte vagues de clones, botnets sans avatar & arme automatiquement un bouclier actif 3 min.' },
+                { id: 'cy-aimod', checked: c.aiModEnabled !== false, col: '#A855F7', icon: '🧠', title: isEn ? 'Coordinated Raid & AI Mod' : 'Raid Chat & Auto-Mod IA', desc: isEn ? 'Neutralizes multi-account chat raids (bulk delete + 15s emergency slowmode) & AI toxic/scam checks.' : 'Neutralise raids chat multi-comptes (purge + slowmode 15s) et analyse IA toxicité/crypto-drainers.' },
+                { id: 'cy-antinuke', checked: c.antiNuke !== false, col: '#F43F5E', icon: '🛡️', title: isEn ? 'Anti-Bot & Anti-Nuke Guard' : 'Anti-Bot & Anti-Nuke Pro', desc: isEn ? 'Instant role strip/kick/ban on unauthorized bots, mass channel deletions, bans or role nukes.' : 'Révocation immédiate / kick / ban sur ajout de bot non autorisé ou destruction de salons/rôles.' }
+            ];
 
             body.innerHTML = `
                 <div class="kpi-row" style="margin-bottom:18px">
@@ -2311,77 +2297,62 @@
                 </div>
 
                 <div class="card" style="margin-bottom:16px;border-color:rgba(56,189,248,0.28)">
-                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
-                        <div>
-                            <h3 style="margin:0 0 3px">⚡ ${isEn ? 'Emergency Response & 1-Click Actions' : 'Réponse d\'Urgence & Actions 1-Clic'}</h3>
-                            <div class="muted small">${isEn ? 'Instant synchronization with Discord & ShieldGuard Bot.' : 'Synchronisation instantanée avec Discord et le bot ShieldGuard.'}</div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:12px">
+                        <div style="flex:1;min-width:240px">
+                            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+                                <h3 style="margin:0">⚡ ${isEn ? 'CyberDefense Posture & Emergency Hub' : 'Centre de Réponse CyberDéfense & Urgence'}</h3>
+                                <span class="badge badge-info" style="color:${scoreCol};border-color:${scoreCol}55;background:${scoreCol}18">${cyberScore}/100</span>
+                            </div>
+                            <div style="height:7px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;max-width:420px">
+                                <div style="width:${cyberScore}%;height:100%;background:linear-gradient(90deg,#38BDF8,${scoreCol});transition:width .3s"></div>
+                            </div>
                         </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap">
                             <button class="btn btn-success btn-sm" id="cy-btn-fullshield">⚡ ${isEn ? 'Full Shield 100%' : 'Bouclier Global 100%'}</button>
                             <button class="btn btn-danger btn-sm" id="cy-btn-pause">🔒 ${isEn ? 'Pause Invites & DMs (15m)' : 'Pause Invites & MPs (15m)'}</button>
-                            <button class="btn btn-secondary btn-sm" id="cy-btn-resume">🔓 ${isEn ? 'Resume Invites & DMs' : 'Reprendre Invites & MPs'}</button>
-                            <button class="btn btn-secondary btn-sm" id="cy-btn-staffbadge">🛡️ ${isEn ? 'Sync Staff Badge' : 'Sync Rôle Staff ShieldGuard'}</button>
+                            <button class="btn btn-secondary btn-sm" id="cy-btn-resume">🔓 ${isEn ? 'Resume' : 'Reprendre'}</button>
+                            <button class="btn btn-secondary btn-sm" id="cy-btn-testalert">🧪 ${isEn ? 'Test Alert' : 'Test Alerte'}</button>
+                            <button class="btn btn-secondary btn-sm" id="cy-btn-staffbadge">🛡️ ${isEn ? 'Sync Staff Role' : 'Sync Rôle Staff'}</button>
+                            <button class="btn btn-danger btn-sm" id="cy-btn-panic">🆘 ${isEn ? 'PANIC MODE' : 'MODE PANIQUE'}</button>
                         </div>
                     </div>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
-                        <div class="card" style="padding:12px;background:rgba(16,185,129,0.06);border-color:rgba(16,185,129,0.25)">
-                            <div style="font-weight:800;font-size:0.86rem;color:#4ADE80;margin-bottom:4px">🔑 DLP Anti-Fuite de Secrets</div>
-                            <div class="muted small">${isEn ? 'Instantly deletes Discord Tokens, Webhooks, GitHub/OpenAI/Stripe/AWS keys & PEM private keys.' : 'Supprime instantanément Tokens Discord, Webhooks, clés GitHub/OpenAI/Stripe/AWS et clés PEM.'}</div>
-                        </div>
-                        <div class="card" style="padding:12px;background:rgba(239,68,68,0.06);border-color:rgba(239,68,68,0.25)">
-                            <div style="font-weight:800;font-size:0.86rem;color:#F87171;margin-bottom:4px">🦠 Anti-Malware & Stealers</div>
-                            <div class="muted small">${isEn ? 'Blocks .exe/.scr/.ps1/.bat/.jar, double extensions (.pdf.exe) & RLO spoofing with auto-quarantine.' : 'Bloque .exe/.scr/.ps1/.bat/.jar, doubles extensions (.pdf.exe) & RLO avec quarantaine auto.'}</div>
-                        </div>
-                        <div class="card" style="padding:12px;background:rgba(56,189,248,0.06);border-color:rgba(56,189,248,0.25)">
-                            <div style="font-weight:800;font-size:0.86rem;color:#38BDF8;margin-bottom:4px">🌐 Anti-IP-Logger & Punycode</div>
-                            <div class="muted small">${isEn ? 'Intercepts 30+ Grabify/IPLogger domains, xn-- homograph phishing & rogue Admin OAuth2 links.' : 'Intercepte 30+ domaines Grabify/IPLogger, phishing xn-- homographe et liens OAuth2 Admin.'}</div>
-                        </div>
-                        <div class="card" style="padding:12px;background:rgba(245,158,11,0.06);border-color:rgba(245,158,11,0.25)">
-                            <div style="font-weight:800;font-size:0.86rem;color:#FBBF24;margin-bottom:4px">🤖 Anti-Clones & Raid Chat</div>
-                            <div class="muted small">${isEn ? 'Detects clone-prefix waves, no-avatar botnets, coordinated multi-user chat raids & 3m active shield.' : 'Détecte vagues de clones, botnets sans avatar, raids chat multi-comptes & bouclier actif 3 min.'}</div>
-                        </div>
+
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:14px">
+                        ${modCards.map(mc => {
+                            const isOn = mc.syncWith ? (c.antiSpam !== false) : mc.checked;
+                            return `
+                                <div style="padding:13px 14px;border-radius:12px;background:rgba(15,20,32,0.8);border:1px solid rgba(148,163,184,0.14);border-top:2px solid ${mc.col};display:flex;flex-direction:column;gap:8px">
+                                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                                        <span style="font-weight:800;font-size:0.88rem;color:#fff">${mc.icon} ${esc(mc.title)}</span>
+                                        ${mc.syncWith
+                                            ? `<span class="badge ${isOn ? 'badge-success' : 'badge-warning'}" style="font-size:0.64rem">${isOn ? 'AUTO ON' : 'OFF'}</span>`
+                                            : `<label class="switch" title="${esc(mc.title)}"><input type="checkbox" id="${mc.id}" ${isOn ? 'checked' : ''}><span class="slider"></span></label>`
+                                        }
+                                    </div>
+                                    <div class="muted small" style="line-height:1.45">${esc(mc.desc)}</div>
+                                </div>
+                            `;
+                        }).join('')}
                     </div>
                 </div>
 
                 <div class="card" style="margin-bottom:16px">
-                    <h3 style="margin:0 0 14px">⚙️ ${isEn ? 'CyberDefense & Anti-Raid Configuration' : 'Configuration CyberDéfense & Anti-Raid Pro'}</h3>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px">
-                        <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--surface-border)">
-                            <span>🚨 Anti-Raid Pro 24/7</span>
-                            <input type="checkbox" id="cy-antiraid" ${c.antiRaid !== false ? 'checked' : ''}>
-                        </label>
-                        <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--surface-border)">
-                            <span>🔗 Anti-Phishing & IP-Logger</span>
-                            <input type="checkbox" id="cy-antilink" ${c.antiLink !== false ? 'checked' : ''}>
-                        </label>
-                        <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--surface-border)">
-                            <span>📢 Anti-Spam, DLP & Malware</span>
-                            <input type="checkbox" id="cy-antispam" ${c.antiSpam !== false ? 'checked' : ''}>
-                        </label>
-                        <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--surface-border)">
-                            <span>🤖 Anti-Bot & Anti-Nuke</span>
-                            <input type="checkbox" id="cy-antinuke" ${c.antiNuke !== false ? 'checked' : ''}>
-                        </label>
-                        <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--surface-border)">
-                            <span>🧠 Auto-Mod IA Temps Réel</span>
-                            <input type="checkbox" id="cy-aimod" ${c.aiModEnabled !== false ? 'checked' : ''}>
-                        </label>
-                    </div>
+                    <h3 style="margin:0 0 14px">⚙️ ${isEn ? 'Sanction Policy & Thresholds' : 'Politique de Sanctions & Seuils Anti-Raid'}</h3>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px">
                         <div>
                             <label class="label">${isEn ? 'Raid Threshold (joins / 15s)' : 'Seuil Anti-Raid (arrivées / 15s)'}</label>
                             <input type="number" id="cy-threshold" class="input" min="2" max="30" value="${Number(c.raidThreshold || 6)}">
                         </div>
                         <div>
-                            <label class="label">${isEn ? 'Raid Sanction' : 'Sanction Anti-Raid'}</label>
+                            <label class="label">${isEn ? 'Raid Wave Sanction' : 'Sanction Vague de Raid'}</label>
                             <select id="cy-raid-action" class="select">
-                                ${['timeout','quarantine','kick','ban','lockdown'].map(a => `<option value="${a}" ${(c.raidAction || 'timeout') === a ? 'selected' : ''}>${a.toUpperCase()}</option>`).join('')}
+                                ${['timeout', 'quarantine', 'kick', 'ban', 'lockdown'].map(a => `<option value="${a}" ${(c.raidAction || 'timeout') === a ? 'selected' : ''}>${a.toUpperCase()}</option>`).join('')}
                             </select>
                         </div>
                         <div>
                             <label class="label">${isEn ? 'Anti-Nuke Sanction' : 'Sanction Anti-Nuke'}</label>
                             <select id="cy-nuke-action" class="select">
-                                ${['strip','kick','ban'].map(a => `<option value="${a}" ${(c.antiNukeAction || 'strip') === a ? 'selected' : ''}>${a.toUpperCase()}</option>`).join('')}
+                                ${['strip', 'kick', 'ban'].map(a => `<option value="${a}" ${(c.antiNukeAction || 'strip') === a ? 'selected' : ''}>${a.toUpperCase()}</option>`).join('')}
                             </select>
                         </div>
                         <div>
@@ -2393,15 +2364,18 @@
                 </div>
 
                 <div class="card">
-                    <h3 style="margin:0 0 10px">📡 ${isEn ? 'Live Threat & Raid Feed' : 'Flux Temps Réel des Menaces & Raids'}</h3>
-                    ${([...(cy.recent || []), ...(rt.recent || [])].sort((a,b) => (b.ts||0)-(a.ts||0)).slice(0,10)).length
-                        ? [...(cy.recent || []), ...(rt.recent || [])].sort((a,b) => (b.ts||0)-(a.ts||0)).slice(0,10).map(ev => `
-                            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.025);margin-bottom:6px;font-size:0.82rem">
-                                <span><strong style="color:#F87171">${esc(ev.type || 'alert')}</strong> — ${esc(ev.detail || '')}</span>
-                                <span class="muted mono" style="font-size:0.72rem">${ev.ts ? new Date(ev.ts).toLocaleTimeString() : ''}</span>
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:10px">
+                        <h3 style="margin:0">📡 ${isEn ? 'Live Threat & Raid Telemetry' : 'Flux Temps Réel des Menaces & Raids'}</h3>
+                        <span class="badge badge-info">${feedItems.length} ${isEn ? 'events' : 'événements'}</span>
+                    </div>
+                    ${feedItems.length
+                        ? feedItems.map(ev => `
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:9px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);margin-bottom:6px;font-size:0.82rem">
+                                <span><span class="badge badge-danger" style="font-size:0.65rem;margin-right:8px">${esc(ev.type || 'alert')}</span>${esc(ev.detail || '')}</span>
+                                <span class="muted mono" style="font-size:0.72rem;flex-shrink:0">${ev.ts ? new Date(ev.ts).toLocaleTimeString() : ''}</span>
                             </div>
                         `).join('')
-                        : `<div class="muted small">🟢 ${isEn ? 'No active threats detected — all shields standing guard 24/7.' : 'Aucune menace récente détectée — tous les boucliers veillent 24/7.'}</div>`
+                        : `<div style="padding:12px;border-radius:10px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.22);color:#6EE7B7;font-size:0.84rem">🟢 ${isEn ? 'All shields green — zero recent threats or raid waves detected on this server.' : 'Tous les voyants au vert — aucune menace ni vague de raid détectée récemment.'}</div>`
                     }
                 </div>
             `;
@@ -2416,15 +2390,20 @@
             $('cy-btn-fullshield')?.addEventListener('click', () => runCyAction({ action: 'cyber_full_shield' }, isEn ? '⚡ Full Shield 100% activated!' : '⚡ Bouclier Global 100% activé !'));
             $('cy-btn-pause')?.addEventListener('click', () => runCyAction({ action: 'pause_incidents', minutes: 15 }, isEn ? '🔒 Invites & DMs paused for 15m!' : '🔒 Invitations & MPs mis en pause 15 min !'));
             $('cy-btn-resume')?.addEventListener('click', () => runCyAction({ action: 'resume_incidents' }, isEn ? '🔓 Invites & DMs resumed!' : '🔓 Invitations & MPs réactivés !'));
+            $('cy-btn-testalert')?.addEventListener('click', () => runCyAction({ action: 'test_security_alert' }, isEn ? '🧪 Security alert test sent to Discord!' : '🧪 Alerte de test envoyée dans le salon Sécurité !'));
             $('cy-btn-staffbadge')?.addEventListener('click', () => runCyAction({ action: 'sync_staff_badge' }, isEn ? '🛡️ Official Staff ShieldGuard badge synced!' : '🛡️ Rôle officiel Staff ShieldGuard synchronisé !'));
+            $('cy-btn-panic')?.addEventListener('click', () => {
+                if (!confirm(isEn ? 'Activate PANIC MODE (locks all channels + 100% shields)?' : 'Activer le MODE PANIQUE (verrouille tout le serveur + boucliers 100%) ?')) return;
+                runCyAction({ action: 'panic_mode' }, isEn ? '🆘 PANIC MODE ACTIVATED!' : '🆘 MODE PANIQUE ACTIVÉ !');
+            });
             $('cy-btn-save')?.addEventListener('click', () => runCyAction({
                 action: 'save_cyber_config',
-                antiRaid: $('cy-antiraid')?.checked,
-                antiLink: $('cy-antilink')?.checked,
-                antiSpam: $('cy-antispam')?.checked,
-                antiBot: $('cy-antinuke')?.checked,
-                antiNuke: $('cy-antinuke')?.checked,
-                aiModEnabled: $('cy-aimod')?.checked,
+                antiRaid: Boolean($('cy-antiraid')?.checked),
+                antiLink: Boolean($('cy-antilink')?.checked),
+                antiSpam: Boolean($('cy-antispam')?.checked),
+                antiBot: Boolean($('cy-antinuke')?.checked),
+                antiNuke: Boolean($('cy-antinuke')?.checked),
+                aiModEnabled: Boolean($('cy-aimod')?.checked),
                 raidThreshold: Number($('cy-threshold')?.value || 6),
                 raidAction: $('cy-raid-action')?.value || 'timeout',
                 antiNukeAction: $('cy-nuke-action')?.value || 'strip',
@@ -2457,15 +2436,15 @@
                         <div class="metric-value">${vst.failed || 0}</div>
                     </div>
                     <div class="st-kpi-card" style="--st-col:#A855F7">
-                        <div class="metric-label">🖼️ ${isEn ? 'Engine' : 'Moteur'}</div>
-                        <div class="metric-value" style="font-size:1.05rem">HD PNG + Math</div>
+                        <div class="metric-label">📩 ${isEn ? 'Delivery Mode' : 'Mode d\'envoi'}</div>
+                        <div class="metric-value" style="font-size:1.05rem">${vConf.mode === 'DM' ? (isEn ? 'Private DM' : 'MP Privé') : (isEn ? 'Channel V2' : 'Salon V2')}</div>
                     </div>
                 </div>
 
-                <div style="display:grid;grid-template-columns:1.15fr 0.85fr;gap:16px;align-items:start">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;align-items:start">
                     <div class="card">
                         <h3 style="margin:0 0 12px">⚙️ ${isEn ? 'Deploy & Lock Captcha Pro Panel' : 'Déployer & Verrouiller le Salon Captcha Pro'}</h3>
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px">
                             <div>
                                 <label class="label">📢 ${isEn ? 'Captcha Channel' : 'Salon de Vérification'}</label>
                                 <select id="cap-channel" class="select"><option value="">— ${isEn ? 'Select channel' : 'Choisir un salon'} —</option>${textChOpts}</select>
@@ -2475,7 +2454,7 @@
                                 <select id="cap-role" class="select"><option value="">— ${isEn ? 'Select role' : 'Choisir un rôle'} —</option>${roleOpts}</select>
                             </div>
                         </div>
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px">
                             <div>
                                 <label class="label">📩 ${isEn ? 'Delivery Mode' : 'Mode d\'envoi'}</label>
                                 <select id="cap-mode" class="select">
@@ -2492,22 +2471,34 @@
                             <label class="label">📝 ${isEn ? 'Custom Description (optional)' : 'Description personnalisée (optionnel)'}</label>
                             <textarea id="cap-desc" class="input" rows="3" placeholder="${isEn ? 'Leave empty for the default Components V2 3-step guide...' : 'Laisse vide pour utiliser le guide Components V2 en 3 étapes...'}"></textarea>
                         </div>
-                        <div style="display:flex;gap:10px;flex-wrap:wrap">
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
                             <button class="btn btn-success" id="cap-btn-deploy">🚀 ${isEn ? 'Deploy V2 Panel & Auto-Lock' : 'Déployer Panneau V2 & Verrouiller'}</button>
                             <button class="btn btn-secondary" id="cap-btn-lock">🔒 ${isEn ? 'Lock Channel Permissions Only' : 'Verrouiller Permissions Salon'}</button>
+                        </div>
+                        <div style="padding:10px 12px;border-radius:10px;background:rgba(56,189,248,0.06);border:1px solid rgba(56,189,248,0.2);font-size:0.78rem;color:#CBD5E1;line-height:1.5">
+                            <div>✅ <strong>${isEn ? 'Auto Channel Hardening:' : 'Sécurisation auto du salon :'}</strong> ${isEn ? '@everyone read-only, anti-spam & custom topic.' : '@everyone en lecture seule, anti-messages & topic officiel.'}</div>
+                            <div>✅ <strong>${isEn ? 'Anti-Bot Protection:' : 'Défi HD Anti-Bot :'}</strong> ${isEn ? '540×190 dark-cyber PNG + 🔄 New Code button + Quick Math + 3/3 attempt log.' : 'Image PNG Dark-Cyber 540×190 + 🔄 Nouveau code + Calcul Rapide + logs 3/3 essais.'}</div>
                         </div>
                     </div>
 
                     <div class="card" style="background:linear-gradient(160deg,#111827,#0B1120);border-left:4px solid #38BDF8">
-                        <div style="font-size:0.7rem;font-weight:800;color:#38BDF8;letter-spacing:0.08em;margin-bottom:6px">APERÇU DISCORD COMPONENTS V2</div>
-                        <div style="font-size:1.02rem;font-weight:900;color:#fff;margin-bottom:4px">🛡️ ${isEn ? 'Verification Gateway' : 'Portail de Vérification'} • ${esc(d.guild?.name || 'Serveur')}</div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                            <span style="font-size:0.7rem;font-weight:800;color:#38BDF8;letter-spacing:0.08em">APERÇU DISCORD COMPONENTS V2</span>
+                            <span class="badge badge-info" id="cap-prev-ch">${esc((r.textChannels || []).find(x => x.id === vConf.channelId)?.name ? `#${(r.textChannels || []).find(x => x.id === vConf.channelId).name}` : '#vérification')}</span>
+                        </div>
+                        <div id="cap-prev-title" style="font-size:1.05rem;font-weight:900;color:#fff;margin-bottom:4px">🛡️ ${isEn ? 'Verification Gateway' : 'Portail de Vérification'} • ${esc(d.guild?.name || 'Serveur')}</div>
                         <div class="muted small" style="margin-bottom:10px">🔒 ShieldGuard v10.0 • Anti-Bot • Anti-Raid • Captcha HD</div>
-                        <div style="font-size:0.82rem;color:#CBD5E1;line-height:1.55;margin-bottom:12px">
+                        <div id="cap-prev-desc" style="font-size:0.82rem;color:#CBD5E1;line-height:1.55;margin-bottom:12px">
                             👋 <strong>${isEn ? 'Welcome!' : 'Bienvenue !'}</strong><br>
                             1. ${isEn ? 'Click Verify (HD Captcha) or Quick Math' : 'Clique sur Se Vérifier (Captcha HD) ou Calcul Rapide'}<br>
                             2. ${isEn ? 'Solve the 6-char HD dark-cyber image (Regenerate button included)' : 'Lis le code HD Dark-Cyber (bouton Nouveau code inclus)'}<br>
                             3. ${isEn ? 'Unlock all server channels immediately!' : 'Débloque tous les salons du serveur instantanément !'}
                         </div>
+                        <div style="margin-bottom:12px;padding:12px;border-radius:10px;background:radial-gradient(circle at 20% 20%,rgba(56,189,248,0.18),#070B14);border:1px solid rgba(56,189,248,0.35);text-align:center">
+                            <div style="font-size:0.62rem;letter-spacing:0.14em;color:#94A3B8;margin-bottom:4px">SHIELDGUARD HD VISUAL CAPTCHA</div>
+                            <div style="font-family:var(--font-mono);font-size:1.45rem;font-weight:900;letter-spacing:0.28em;color:#38BDF8;text-shadow:0 0 12px rgba(56,189,248,0.65)">S H 7 K 9 P</div>
+                        </div>
+                        <div style="font-size:0.75rem;color:#94A3B8;margin-bottom:10px">🏷️ ${isEn ? 'Role granted:' : 'Rôle débloqué :'} <strong id="cap-prev-role" style="color:#38BDF8">${esc((r.roles || []).find(x => x.id === vConf.roleId)?.name ? `@${(r.roles || []).find(x => x.id === vConf.roleId).name}` : '@Membre Vérifié')}</strong></div>
                         <div style="display:flex;gap:6px;flex-wrap:wrap">
                             <span style="padding:6px 10px;border-radius:8px;background:#10B981;color:#fff;font-weight:800;font-size:0.74rem">🛡️ ${isEn ? 'Verify (HD)' : 'Se Vérifier (HD)'}</span>
                             <span style="padding:6px 10px;border-radius:8px;background:#5865F2;color:#fff;font-weight:800;font-size:0.74rem">🧮 ${isEn ? 'Quick Math' : 'Calcul Rapide'}</span>
@@ -2516,6 +2507,31 @@
                     </div>
                 </div>
             `;
+
+            const updateCapPreview = () => {
+                const tEl = $('cap-prev-title');
+                const dEl = $('cap-prev-desc');
+                const rEl = $('cap-prev-role');
+                const cEl = $('cap-prev-ch');
+                const titleV = $('cap-title')?.value?.trim();
+                const descV = $('cap-desc')?.value?.trim();
+                const roleId = $('cap-role')?.value;
+                const chId = $('cap-channel')?.value;
+                if (tEl) tEl.textContent = titleV || `🛡️ ${isEn ? 'Verification Gateway' : 'Portail de Vérification'} • ${d.guild?.name || 'Serveur'}`;
+                if (dEl && descV) dEl.textContent = descV;
+                if (rEl) {
+                    const foundR = (r.roles || []).find(x => x.id === roleId);
+                    rEl.textContent = foundR ? `@${foundR.name}` : '@Membre Vérifié';
+                }
+                if (cEl) {
+                    const foundC = (r.textChannels || []).find(x => x.id === chId);
+                    cEl.textContent = foundC ? `#${foundC.name}` : '#vérification';
+                }
+            };
+            ['cap-title', 'cap-desc', 'cap-role', 'cap-channel'].forEach(fid => {
+                $(fid)?.addEventListener('input', updateCapPreview);
+                $(fid)?.addEventListener('change', updateCapPreview);
+            });
 
             $('cap-btn-deploy')?.addEventListener('click', async () => {
                 const chId = $('cap-channel')?.value;
@@ -6316,15 +6332,16 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             const ds = d.deepScan || { everyoneDangerous: [], adminRolesCount: 0, botsCount: 0, verificationLevel: 0, hasHoneypot: false, hasLogs: false };
             const protChSet = new Set(sg.protectedChannels || []);
             const protCatSet = new Set(sg.protectedCategories || []);
-            const scanWarnings = [];
-            if (Array.isArray(ds.everyoneDangerous) && ds.everyoneDangerous.length > 0) {
-                scanWarnings.push(isEn
-                    ? `⚠️ @everyone has sensitive permissions: ${ds.everyoneDangerous.join(', ')}`
-                    : `⚠️ @everyone possède des permissions sensibles : ${ds.everyoneDangerous.join(', ')}`);
-            }
-            if (!ds.hasHoneypot) scanWarnings.push(isEn ? '🍯 No Honeypot anti-selfbot trap configured' : '🍯 Aucun piège Honeypot anti-selfbot configuré');
-            if (!ds.hasLogs) scanWarnings.push(isEn ? '📜 Audit Log channel not configured' : '📜 Salon de Logs d\'Audit non configuré');
-            if ((ds.verificationLevel || 0) < 1) scanWarnings.push(isEn ? '🔓 Discord Verification Level is set to None' : '🔓 Niveau de vérification Discord sur Aucun');
+            const scanChecks = [
+                { ok: !(ds.everyoneDangerous?.length), label: isEn ? '@everyone Safe Permissions' : 'Permissions @everyone Sûres', detail: ds.everyoneDangerous?.length ? ds.everyoneDangerous.join(', ') : 'OK' },
+                { ok: ds.hasHoneypot, label: isEn ? 'Honeypot Anti-Selfbot Trap' : 'Piège Honeypot Anti-Selfbot', detail: ds.hasHoneypot ? 'ON' : 'OFF', fixAction: !ds.hasHoneypot ? 'honeypot_auto_setup' : null, fixLabel: '🍯 Auto-Setup' },
+                { ok: ds.hasLogs, label: isEn ? '6-Flow Security Audit Logs' : 'Logs Audit Sécurité (6 Flux)', detail: ds.hasLogs ? 'ON' : 'OFF', fixAction: !ds.hasLogs ? 'logs_auto_setup' : null, fixLabel: '📜 Auto-Setup' },
+                { ok: (ds.verificationLevel || 0) >= 1, label: isEn ? 'Discord Verification Level' : 'Niveau Vérification Discord', detail: `Lvl ${ds.verificationLevel || 0}` },
+                { ok: Boolean(sg.enabled), label: isEn ? 'ServerGuard Anti-Nuke Rollback' : 'Rollback ServerGuard Anti-Nuke', detail: sg.enabled ? 'ON' : 'OFF' },
+                { ok: (ds.adminRolesCount || 0) <= 5, label: isEn ? 'Administrator Roles Hygiene' : 'Hygiène Rôles Administrateur', detail: `${ds.adminRolesCount || 0} admin` }
+            ];
+            const alertsCount = scanChecks.filter(x => !x.ok).length;
+            const humanMembers = (d.members || []).filter(m => !m.bot);
 
             body.innerHTML = `
                 <div class="kpi-row" style="margin-bottom:18px">
@@ -6340,13 +6357,13 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         <div class="metric-label">🔒 ${isEn ? 'Protected Targets' : 'Cibles Protégées'}</div>
                         <div class="metric-value">${protChSet.size + protCatSet.size}</div>
                     </div>
-                    <div class="st-kpi-card" style="--st-col:${scanWarnings.length ? '#EF4444' : '#10B981'}">
+                    <div class="st-kpi-card" style="--st-col:${alertsCount ? '#EF4444' : '#10B981'}">
                         <div class="metric-label">🔎 ${isEn ? 'DeepScan Alerts' : 'Alertes Scan Sécu'}</div>
-                        <div class="metric-value" style="color:${scanWarnings.length ? '#F87171' : '#4ADE80'}">${scanWarnings.length}</div>
+                        <div class="metric-value" style="color:${alertsCount ? '#F87171' : '#4ADE80'}">${alertsCount}</div>
                     </div>
                 </div>
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin-bottom:16px">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;align-items:start;margin-bottom:16px">
                     <div class="card">
                         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
                             <div>
@@ -6372,20 +6389,18 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     </div>
 
                     <div class="card">
-                        <h3 style="margin:0 0 10px">🔎 ${isEn ? 'Live Vulnerability Scanner (/scan)' : 'Scanner de Vulnérabilités (/scan)'}</h3>
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
-                            <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--surface-border)">
-                                <div class="muted small">👑 ${isEn ? 'Admin Roles' : 'Rôles Admin'}</div>
-                                <div style="font-weight:900;font-size:1.1rem;color:#FBBF24">${ds.adminRolesCount || 0}</div>
-                            </div>
-                            <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--surface-border)">
-                                <div class="muted small">🤖 ${isEn ? 'Cached Bots' : 'Bots Détectés'}</div>
-                                <div style="font-weight:900;font-size:1.1rem;color:#38BDF8">${ds.botsCount || 0}</div>
-                            </div>
+                        <h3 style="margin:0 0 12px">🔎 ${isEn ? 'Live 6-Point Vulnerability Scan (/scan)' : 'Scanner de Vulnérabilités Live (/scan)'}</h3>
+                        <div style="display:flex;flex-direction:column;gap:8px">
+                            ${scanChecks.map(sc => `
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:10px;background:${sc.ok ? 'rgba(16,185,129,0.07)' : 'rgba(239,68,68,0.08)'};border:1px solid ${sc.ok ? 'rgba(16,185,129,0.25)' : 'rgba(239,68,68,0.28)'}">
+                                    <div style="min-width:0">
+                                        <div style="font-weight:700;font-size:0.83rem;color:#fff">${sc.ok ? '✅' : '⚠️'} ${esc(sc.label)}</div>
+                                        <div class="muted small mono">${esc(sc.detail)}</div>
+                                    </div>
+                                    ${sc.fixAction ? `<button class="btn btn-primary btn-sm" data-scan-fix="${sc.fixAction}">${sc.fixLabel}</button>` : ''}
+                                </div>
+                            `).join('')}
                         </div>
-                        ${scanWarnings.length
-                            ? scanWarnings.map(w => `<div style="padding:9px 11px;border-radius:9px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#FCA5A5;font-size:0.82rem;margin-bottom:7px">${esc(w)}</div>`).join('')
-                            : `<div style="padding:12px;border-radius:10px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:#6EE7B7;font-size:0.85rem">✅ ${isEn ? 'Zero critical permission flaws detected on this server!' : 'Aucune faille critique de permissions détectée sur ce serveur !'}</div>`}
                     </div>
                 </div>
 
@@ -6395,15 +6410,21 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             <h3 style="margin:0 0 2px">🛡️ ${isEn ? 'ServerGuard Anti-Nuke & Rollback (/protect)' : 'ServerGuard Anti-Nuke & Rollback (/protect)'}</h3>
                             <div class="muted small">${isEn ? 'Automatically restores deleted channels, categories, roles & server settings.' : 'Restaure automatiquement salons, catégories, nom, icône et bannière en cas de raid/nuke.'}</div>
                         </div>
-                        <label style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.28);font-weight:700;font-size:0.84rem">
-                            <input type="checkbox" id="sg-guard-enabled" ${sg.enabled ? 'checked' : ''}>
+                        <label style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.28);font-weight:700;font-size:0.84rem">
                             <span>${isEn ? 'Protect Server Global' : 'Activer ServerGuard Global'}</span>
+                            <label class="switch"><input type="checkbox" id="sg-guard-enabled" ${sg.enabled ? 'checked' : ''}><span class="slider"></span></label>
                         </label>
                     </div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:14px">
                         <div>
-                            <label class="label">💬 ${isEn ? 'Protected Channels' : 'Salons Protégés'}</label>
-                            <div style="max-height:170px;overflow-y:auto;padding:8px;border-radius:10px;background:rgba(0,0,0,0.22);border:1px solid var(--surface-border);display:flex;flex-direction:column;gap:5px">
+                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+                                <label class="label" style="margin:0">💬 ${isEn ? 'Protected Channels' : 'Salons Protégés'}</label>
+                                <div style="display:flex;gap:6px">
+                                    <button type="button" class="btn btn-secondary btn-sm" id="sg-ch-all" style="padding:2px 8px;font-size:0.7rem">${isEn ? 'All' : 'Tout'}</button>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="sg-ch-none" style="padding:2px 8px;font-size:0.7rem">${isEn ? 'None' : 'Aucun'}</button>
+                                </div>
+                            </div>
+                            <div style="max-height:175px;overflow-y:auto;padding:8px;border-radius:10px;background:rgba(0,0,0,0.22);border:1px solid var(--surface-border);display:flex;flex-direction:column;gap:5px">
                                 ${(r.textChannels || []).map(ch => `
                                     <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;cursor:pointer">
                                         <input type="checkbox" class="sg-prot-ch" value="${ch.id}" ${protChSet.has(ch.id) ? 'checked' : ''}>
@@ -6413,8 +6434,14 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             </div>
                         </div>
                         <div>
-                            <label class="label">📁 ${isEn ? 'Protected Categories' : 'Catégories Protégées'}</label>
-                            <div style="max-height:170px;overflow-y:auto;padding:8px;border-radius:10px;background:rgba(0,0,0,0.22);border:1px solid var(--surface-border);display:flex;flex-direction:column;gap:5px">
+                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+                                <label class="label" style="margin:0">📁 ${isEn ? 'Protected Categories' : 'Catégories Protégées'}</label>
+                                <div style="display:flex;gap:6px">
+                                    <button type="button" class="btn btn-secondary btn-sm" id="sg-cat-all" style="padding:2px 8px;font-size:0.7rem">${isEn ? 'All' : 'Tout'}</button>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="sg-cat-none" style="padding:2px 8px;font-size:0.7rem">${isEn ? 'None' : 'Aucun'}</button>
+                                </div>
+                            </div>
+                            <div style="max-height:175px;overflow-y:auto;padding:8px;border-radius:10px;background:rgba(0,0,0,0.22);border:1px solid var(--surface-border);display:flex;flex-direction:column;gap:5px">
                                 ${(r.categories || []).map(cat => `
                                     <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;cursor:pointer">
                                         <input type="checkbox" class="sg-prot-cat" value="${cat.id}" ${protCatSet.has(cat.id) ? 'checked' : ''}>
@@ -6425,12 +6452,41 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         </div>
                     </div>
                     <div style="margin-bottom:14px">
-                        <label class="label">🛡️ ${isEn ? 'Anti-Nuke Whitelist (Discord User IDs separated by commas)' : 'Whitelist Anti-Nuke (IDs Discord séparés par des virgules)'}</label>
+                        <label class="label">🛡️ ${isEn ? 'Anti-Nuke Whitelist (Pick member or paste IDs)' : 'Whitelist Anti-Nuke (Sélectionne un membre ou colle les IDs)'}</label>
+                        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+                            <select id="sg-wl-pick" class="select" style="flex:1;min-width:200px">
+                                <option value="">— ${isEn ? 'Add a trusted staff member...' : 'Ajouter un membre de confiance...'} —</option>
+                                ${humanMembers.map(m => `<option value="${m.id}">${esc(m.globalName || m.username)} (${m.id})</option>`).join('')}
+                            </select>
+                            <button type="button" class="btn btn-secondary btn-sm" id="sg-wl-add">➕ ${isEn ? 'Add' : 'Ajouter'}</button>
+                        </div>
                         <input type="text" id="sg-guard-wl" class="input mono" placeholder="741434579570655332, ..." value="${esc((sg.whitelist || []).join(', '))}">
                     </div>
                     <button class="btn btn-primary" id="sg-guard-save">💾 ${isEn ? 'Save ServerGuard Settings' : 'Enregistrer ServerGuard'}</button>
                 </div>
             `;
+
+            $('sg-ch-all')?.addEventListener('click', () => body.querySelectorAll('.sg-prot-ch').forEach(c2 => { c2.checked = true; }));
+            $('sg-ch-none')?.addEventListener('click', () => body.querySelectorAll('.sg-prot-ch').forEach(c2 => { c2.checked = false; }));
+            $('sg-cat-all')?.addEventListener('click', () => body.querySelectorAll('.sg-prot-cat').forEach(c2 => { c2.checked = true; }));
+            $('sg-cat-none')?.addEventListener('click', () => body.querySelectorAll('.sg-prot-cat').forEach(c2 => { c2.checked = false; }));
+            $('sg-wl-add')?.addEventListener('click', () => {
+                const uid = $('sg-wl-pick')?.value;
+                if (!uid) return;
+                const cur = ($('sg-guard-wl')?.value || '').split(/[\s,;]+/).map(s => s.trim()).filter(Boolean);
+                if (!cur.includes(uid)) cur.push(uid);
+                if ($('sg-guard-wl')) $('sg-guard-wl').value = cur.join(', ');
+            });
+
+            body.querySelectorAll('[data-scan-fix]').forEach(btn => btn.addEventListener('click', async () => {
+                const act = btn.getAttribute('data-scan-fix');
+                if (!act) return;
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: act });
+                    toast(isEn ? '✅ Auto-Setup applied to Discord!' : '✅ Auto-Setup appliqué sur Discord !');
+                    renderDashTabBody();
+                } catch (e) { toast(e.message || 'Erreur', 'error'); }
+            }));
 
             $('bk-btn-create')?.addEventListener('click', async () => {
                 try {
@@ -6481,22 +6537,47 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         // ------------------------------------------
         if (activeTab === 'roles_invites') {
             const textChOpts = (r.textChannels || []).map(ch => `<option value="${ch.id}">#${esc(ch.name)}</option>`).join('');
-            const assignableRoles = (r.roles || []).filter(rl => !rl.dangerous);
+            const allRoles = r.roles || [];
+            const assignableRoles = allRoles.filter(rl => !rl.dangerous);
+            const dangerRolesCount = allRoles.filter(rl => rl.dangerous).length;
             const topInv = Array.isArray(d.topInvites) ? d.topInvites : [];
             const memMap = new Map((d.members || []).map(m => [m.id, m]));
 
             body.innerHTML = `
-                <div style="display:grid;grid-template-columns:1.15fr 0.85fr;gap:16px;align-items:start;margin-bottom:16px">
+                <div class="kpi-row" style="margin-bottom:18px">
+                    <div class="st-kpi-card" style="--st-col:#38BDF8">
+                        <div class="metric-label">🎭 ${isEn ? 'Total Roles' : 'Total Rôles'}</div>
+                        <div class="metric-value">${allRoles.length}</div>
+                    </div>
+                    <div class="st-kpi-card" style="--st-col:${dangerRolesCount > 5 ? '#EF4444' : '#F59E0B'}">
+                        <div class="metric-label">⚠️ ${isEn ? 'Admin / Risk Roles' : 'Rôles Admin / Risque'}</div>
+                        <div class="metric-value">${dangerRolesCount}</div>
+                    </div>
+                    <div class="st-kpi-card" style="--st-col:#10B981">
+                        <div class="metric-label">✅ ${isEn ? 'Safe Self-Roles' : 'Rôles Attribuables'}</div>
+                        <div class="metric-value">${assignableRoles.length}</div>
+                    </div>
+                    <div class="st-kpi-card" style="--st-col:#A855F7">
+                        <div class="metric-label">📨 ${isEn ? 'Top Inviters' : 'Top Inviteurs'}</div>
+                        <div class="metric-value">${topInv.length}</div>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;align-items:start;margin-bottom:16px">
                     <div class="card">
                         <h3 style="margin:0 0 12px">🎛️ ${isEn ? 'Interactive Role Panel Builder (/rolepanel)' : 'Studio Panneaux de Rôles par Boutons (/rolepanel)'}</h3>
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+                        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;margin-bottom:12px;align-items:end">
                             <div>
-                                <label class="label">📢 ${isEn ? 'Target Channel' : 'Salon de Publication'}</label>
+                                <label class="label">📢 ${isEn ? 'Target Channel' : 'Salon cible'}</label>
                                 <select id="rp-channel" class="select">${textChOpts}</select>
                             </div>
                             <div>
                                 <label class="label">✏️ ${isEn ? 'Panel Title' : 'Titre du Panneau'}</label>
                                 <input type="text" id="rp-title" class="input" value="${isEn ? 'Choose your Roles' : 'Choisissez vos Rôles'}">
+                            </div>
+                            <div>
+                                <label class="label">🎨 ${isEn ? 'Color' : 'Couleur'}</label>
+                                <input type="color" id="rp-color" value="#38BDF8" style="width:44px;height:38px;border:none;border-radius:8px;background:transparent;cursor:pointer">
                             </div>
                         </div>
                         <div style="margin-bottom:12px">
@@ -6504,11 +6585,14 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             <textarea id="rp-desc" class="input" rows="2">${isEn ? 'Click a button below to toggle your roles instantly!' : 'Cliquez sur un bouton ci-dessous pour obtenir ou retirer votre rôle instantanément !'}</textarea>
                         </div>
                         <div style="margin-bottom:12px">
-                            <label class="label">🎨 ${isEn ? 'Select up to 5 safe roles' : 'Sélectionner jusqu\'à 5 rôles (rôles admin exclus)'}</label>
-                            <div style="max-height:165px;overflow-y:auto;padding:8px;border-radius:10px;background:rgba(0,0,0,0.22);border:1px solid var(--surface-border);display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px">
+                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+                                <label class="label" style="margin:0">🏷️ ${isEn ? 'Select up to 5 safe roles' : 'Sélectionner jusqu\'à 5 rôles (rôles admin exclus)'}</label>
+                                <span class="badge badge-info" id="rp-count-badge">0 / 5</span>
+                            </div>
+                            <div style="max-height:175px;overflow-y:auto;padding:8px;border-radius:10px;background:rgba(0,0,0,0.22);border:1px solid var(--surface-border);display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:6px">
                                 ${assignableRoles.map(rl => `
                                     <label style="display:flex;align-items:center;gap:7px;font-size:0.8rem;cursor:pointer;padding:4px 6px;border-radius:6px;background:rgba(255,255,255,0.03)">
-                                        <input type="checkbox" class="rp-role-chk" value="${rl.id}">
+                                        <input type="checkbox" class="rp-role-chk" value="${rl.id}" data-rname="${esc(rl.name)}">
                                         <span style="width:9px;height:9px;border-radius:50%;background:${esc(rl.color && rl.color !== '#000000' ? rl.color : '#38BDF8')};flex-shrink:0"></span>
                                         <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@${esc(rl.name)}</span>
                                     </label>
@@ -6518,23 +6602,32 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         <button class="btn btn-primary" id="rp-btn-deploy">🚀 ${isEn ? 'Deploy Role Panel to Discord' : 'Déployer le Panneau sur Discord'}</button>
                     </div>
 
-                    <div class="card">
-                        <h3 style="margin:0 0 10px">🎭 ${isEn ? 'Server Role Hierarchy Audit' : 'Audit Hiérarchie des Rôles'} (${(r.roles || []).length})</h3>
-                        <div style="max-height:330px;overflow-y:auto;display:flex;flex-direction:column;gap:6px">
-                            ${(r.roles || []).slice(0, 40).map(rl => `
-                                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,0.025);font-size:0.82rem">
-                                    <span style="display:flex;align-items:center;gap:8px;min-width:0">
-                                        <span style="width:10px;height:10px;border-radius:50%;background:${esc(rl.color && rl.color !== '#000000' ? rl.color : '#94A3B8')};flex-shrink:0"></span>
-                                        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@${esc(rl.name)}</span>
-                                    </span>
-                                    ${rl.dangerous ? `<span class="badge badge-danger" style="font-size:0.62rem">⚠️ ADMIN</span>` : `<span class="muted mono" style="font-size:0.7rem">#${rl.position}</span>`}
-                                </div>
-                            `).join('')}
+                    <div class="card" id="rp-preview-card" style="background:linear-gradient(160deg,#111827,#0B1120);border-left:4px solid #38BDF8">
+                        <div style="font-size:0.68rem;font-weight:800;color:#38BDF8;letter-spacing:0.08em;margin-bottom:6px">APERÇU EMBED DISCORD EN DIRECT</div>
+                        <div id="rp-prev-title" style="font-size:1.02rem;font-weight:900;color:#fff;margin-bottom:6px">🎭 ${isEn ? 'Choose your Roles' : 'Choisissez vos Rôles'}</div>
+                        <div id="rp-prev-desc" style="font-size:0.82rem;color:#CBD5E1;line-height:1.5;margin-bottom:10px">${isEn ? 'Click a button below to toggle your roles instantly!' : 'Cliquez sur un bouton ci-dessous pour obtenir ou retirer votre rôle instantanément !'}</div>
+                        <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:10px;margin-bottom:12px">
+                            <div style="font-size:0.75rem;font-weight:800;color:#E2E8F0;margin-bottom:6px">${isEn ? 'Available Roles:' : 'Rôles Disponibles :'}</div>
+                            <div id="rp-prev-list" class="muted small">${isEn ? 'Check up to 5 roles on the left...' : 'Coche jusqu\'à 5 rôles à gauche pour prévisualiser...'}</div>
                         </div>
+                        <div id="rp-prev-btns" style="display:flex;gap:6px;flex-wrap:wrap"></div>
                     </div>
                 </div>
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start">
+                <div class="card" style="margin-bottom:16px">
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+                        <h3 style="margin:0">🎭 ${isEn ? 'Server Role Hierarchy Audit' : 'Audit Hiérarchie des Rôles'} (${allRoles.length})</h3>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                            <input type="text" id="rp-audit-q" class="input" style="width:185px;padding:6px 10px;font-size:0.78rem" placeholder="${isEn ? 'Search role...' : 'Rechercher un rôle...'}">
+                            <button type="button" class="btn btn-primary btn-sm" data-ra-filter="all">${isEn ? 'All' : 'Tous'}</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-ra-filter="danger">⚠️ Admin</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-ra-filter="safe">✅ ${isEn ? 'Safe' : 'Sûrs'}</button>
+                        </div>
+                    </div>
+                    <div id="rp-audit-list" style="max-height:260px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px"></div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start">
                     <div class="card">
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap">
                             <h3 style="margin:0">📨 ${isEn ? 'Top 10 Inviters Live (/invites)' : 'Top 10 Inviteurs Live (/invites)'}</h3>
@@ -6544,10 +6637,15 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             ${topInv.length ? topInv.map((iv, idx) => {
                                 const mem = memMap.get(iv.userId);
                                 const label = mem ? (mem.globalName || mem.username) : `ID ${iv.userId.slice(-6)}`;
+                                const av = mem?.avatar || 'assets/logo.png';
                                 return `
-                                    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.03);font-size:0.82rem">
-                                        <span><strong>#${idx + 1}</strong> ${esc(label)}</span>
-                                        <span class="mono" style="color:#38BDF8"><strong>${iv.total}</strong> <span class="muted" style="font-size:0.72rem">(+${iv.regular} / -${iv.left})</span></span>
+                                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.03);font-size:0.82rem">
+                                        <span style="display:flex;align-items:center;gap:8px;min-width:0">
+                                            <strong style="min-width:22px">#${idx + 1}</strong>
+                                            <img src="${esc(av)}" alt="" style="width:24px;height:24px;border-radius:50%;object-fit:cover">
+                                            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(label)}</span>
+                                        </span>
+                                        <span class="mono" style="color:#38BDF8;flex-shrink:0"><strong>${iv.total}</strong> <span class="muted" style="font-size:0.72rem">(+${iv.regular} / -${iv.left}${iv.fake ? ` / ${iv.fake} fake` : ''})</span></span>
                                     </div>
                                 `;
                             }).join('') : `<div class="muted small">${isEn ? 'No tracked invites yet.' : 'Aucune invitation enregistrée pour le moment.'}</div>`}
@@ -6556,7 +6654,12 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
 
                     <div class="card">
                         <h3 style="margin:0 0 6px">📈 ${isEn ? 'Live Voice Stats Counters (/stats)' : 'Compteurs Vocaux Live (/stats)'}</h3>
-                        <p class="muted small" style="margin:0 0 14px">${isEn ? 'Create automatic voice channels displaying Members, Humans, Bots & Boosts.' : 'Crée automatiquement les salons vocaux affichant Membres, Humains, Bots & Boosts.'}</p>
+                        <p class="muted small" style="margin:0 0 12px">${isEn ? 'Create automatic voice channels displaying Members, Humans, Bots & Boosts.' : 'Crée automatiquement les salons vocaux affichant Membres, Humains, Bots & Boosts.'}</p>
+                        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;padding:10px;border-radius:10px;background:rgba(0,0,0,0.22);border:1px solid var(--surface-border);font-size:0.8rem;color:#CBD5E1">
+                            <div>🔊 👥 Membres : <strong>${(d.guild?.memberCount || 0).toLocaleString()}</strong></div>
+                            <div>🔊 👤 Humains : <strong>${(d.members || []).filter(m => !m.bot).length || (d.guild?.memberCount || 0)}</strong></div>
+                            <div>🔊 💎 Boosts : <strong>${d.guild?.boostCount || 0}</strong></div>
+                        </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap">
                             <button class="btn btn-success btn-sm" id="st-btn-setup">📈 ${isEn ? 'Create Counters' : 'Créer les Compteurs'}</button>
                             <button class="btn btn-secondary btn-sm" id="st-btn-refresh">🔄 ${isEn ? 'Refresh Now' : 'Actualiser'}</button>
@@ -6566,9 +6669,66 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 </div>
             `;
 
+            const updateRpPreview = () => {
+                const title = $('rp-title')?.value?.trim() || (isEn ? 'Choose your Roles' : 'Choisissez vos Rôles');
+                const desc = $('rp-desc')?.value?.trim() || '';
+                const col = $('rp-color')?.value || '#38BDF8';
+                const checked = [...body.querySelectorAll('.rp-role-chk:checked')];
+                if ($('rp-count-badge')) $('rp-count-badge').textContent = `${checked.length} / 5`;
+                if ($('rp-preview-card')) $('rp-preview-card').style.borderLeftColor = col;
+                if ($('rp-prev-title')) $('rp-prev-title').textContent = `🎭 ${title}`;
+                if ($('rp-prev-desc')) $('rp-prev-desc').textContent = desc;
+                if ($('rp-prev-list')) {
+                    $('rp-prev-list').innerHTML = checked.length
+                        ? checked.map(c2 => `<span style="display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:6px;background:rgba(88,101,242,0.22);color:#C7D2FE;font-size:0.75rem">@${esc(c2.getAttribute('data-rname') || 'Role')}</span>`).join('')
+                        : `<span class="muted small">${isEn ? 'Check up to 5 roles on the left...' : 'Coche jusqu\'à 5 rôles à gauche pour prévisualiser...'}</span>`;
+                }
+                if ($('rp-prev-btns')) {
+                    $('rp-prev-btns').innerHTML = checked.slice(0, 5).map(c2 => `<span style="padding:5px 10px;border-radius:7px;background:#5865F2;color:#fff;font-weight:700;font-size:0.74rem">🏷️ ${esc(c2.getAttribute('data-rname') || 'Role')}</span>`).join('');
+                }
+            };
+            body.querySelectorAll('.rp-role-chk').forEach(chk => chk.addEventListener('change', () => {
+                const checked = [...body.querySelectorAll('.rp-role-chk:checked')];
+                if (checked.length > 5) {
+                    chk.checked = false;
+                    toast(isEn ? 'Max 5 roles per panel!' : 'Maximum 5 rôles par panneau !', 'warning');
+                }
+                updateRpPreview();
+            }));
+            ['rp-title', 'rp-desc', 'rp-color'].forEach(fid => $(fid)?.addEventListener('input', updateRpPreview));
+
+            let raFilter = 'all';
+            const renderRoleAudit = () => {
+                const listEl = $('rp-audit-list');
+                if (!listEl) return;
+                const q = ($('rp-audit-q')?.value || '').trim().toLowerCase();
+                const rows = allRoles.filter(rl => {
+                    if (raFilter === 'danger' && !rl.dangerous) return false;
+                    if (raFilter === 'safe' && rl.dangerous) return false;
+                    if (q && !String(rl.name || '').toLowerCase().includes(q)) return false;
+                    return true;
+                });
+                listEl.innerHTML = rows.map(rl => `
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,0.025);font-size:0.82rem">
+                        <span style="display:flex;align-items:center;gap:8px;min-width:0">
+                            <span style="width:10px;height:10px;border-radius:50%;background:${esc(rl.color && rl.color !== '#000000' ? rl.color : '#94A3B8')};flex-shrink:0"></span>
+                            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@${esc(rl.name)}</span>
+                        </span>
+                        ${rl.dangerous ? `<span class="badge badge-danger" style="font-size:0.62rem">⚠️ ADMIN</span>` : `<span class="muted mono" style="font-size:0.7rem">#${rl.position}</span>`}
+                    </div>
+                `).join('') || `<div class="muted small">${isEn ? 'No matching roles.' : 'Aucun rôle trouvé.'}</div>`;
+            };
+            renderRoleAudit();
+            $('rp-audit-q')?.addEventListener('input', renderRoleAudit);
+            body.querySelectorAll('[data-ra-filter]').forEach(btn => btn.addEventListener('click', () => {
+                raFilter = btn.getAttribute('data-ra-filter') || 'all';
+                body.querySelectorAll('[data-ra-filter]').forEach(b => { b.className = b === btn ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'; });
+                renderRoleAudit();
+            }));
+
             $('rp-btn-deploy')?.addEventListener('click', async () => {
                 const chId = $('rp-channel')?.value;
-                const roleIds = [...body.querySelectorAll('.rp-role-chk:checked')].map(c => c.value).slice(0, 5);
+                const roleIds = [...body.querySelectorAll('.rp-role-chk:checked')].map(c2 => c2.value).slice(0, 5);
                 if (!chId || !roleIds.length) {
                     return toast(isEn ? 'Select a channel and at least 1 role!' : 'Choisis un salon et au moins 1 rôle !', 'error');
                 }
@@ -6578,6 +6738,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         channelId: chId,
                         title: $('rp-title')?.value?.trim(),
                         description: $('rp-desc')?.value?.trim(),
+                        color: $('rp-color')?.value || '#38BDF8',
                         roleIds
                     });
                     toast(isEn ? '🚀 Interactive Role Panel deployed!' : '🚀 Panneau de Rôles déployé sur Discord !');
@@ -9754,8 +9915,12 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             title,
             sub: 'Dashboard',
             action: () => {
-                if (!window.location.hash.startsWith('#dashboard/')) window.location.hash = `#dashboard/${activeGuildId}`;
-                setTimeout(() => switchDashTab(tid), 40);
+                if (typeof window._sgJumpToDashTab === 'function') {
+                    window._sgJumpToDashTab(tid);
+                } else {
+                    localStorage.setItem('sg_pending_dash_tab', tid);
+                    window.location.hash = `#dashboard/${activeGuildId}`;
+                }
             }
         })) : [];
 
@@ -10493,6 +10658,26 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
 
         await renderModalContent();
     }
+
+    window._sgJumpToDashTab = (tabId, clickedEl) => {
+        if (!tabId) return;
+        document.querySelectorAll('.mee6-nav-item').forEach(n => n.classList.remove('active'));
+        if (clickedEl) clickedEl.classList.add('active');
+        if (activeGuildId && activeGuildData && $('dash-tab-body') && typeof window._sgSwitchDashTab === 'function' && window.location.hash.startsWith('#dashboard/')) {
+            window._sgSwitchDashTab(tabId);
+            return;
+        }
+        localStorage.setItem('sg_pending_dash_tab', tabId);
+        const targetGid = activeGuildId
+            || localStorage.getItem('sg_last_guild_id')
+            || (session?.guilds || []).find(g => g.botPresent)?.id
+            || null;
+        if (targetGid) {
+            window.location.hash = `#dashboard/${targetGid}`;
+        } else {
+            window.location.hash = '#profile';
+        }
+    };
 
     // ==========================================
     // 🚦 SPA ROUTER & INIT
