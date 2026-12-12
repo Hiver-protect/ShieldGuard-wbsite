@@ -5700,7 +5700,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             <!-- SUB-TAB: DESIGN & THEMES -->
                             <div style="${tkSubTab === 'design' ? '' : 'display:none'}">
                                 <div class="form-group">
-                                    <label class="form-label">✨ ${isEn ? '6 Visual Pro Themes (1-Click)' : '6 Thèmes Visuels Pro (1 Clic)'}</label>
+                                    <label class="form-label">✨ ${isEn ? '10 Visual Pro Themes (1-Click)' : '10 Thèmes Visuels Pro (1 Clic)'}</label>
                                     <div class="tk-theme-grid">
                                         ${Object.entries(TK_THEMES).map(([k, th]) => `
                                             <button type="button" class="tk-theme-card" data-tk-preset="${k}">

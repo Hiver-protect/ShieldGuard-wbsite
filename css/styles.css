@@ -6940,3 +6940,57 @@ input[type="range"] {
         position: static !important;
     }
 }
+
+
+/* ============================================================
+   🎫 TICKETS STUDIO & THEME CARDS PRO v10.11
+   ============================================================ */
+.tk-theme-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+}
+.tk-theme-card {
+    padding: 12px 13px !important;
+    border-radius: 12px !important;
+    background: linear-gradient(180deg, rgba(26, 31, 46, 0.9) 0%, rgba(17, 21, 32, 0.96) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+.tk-theme-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(56, 189, 248, 0.5) !important;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(56, 189, 248, 0.15) !important;
+}
+.tk-theme-card.active {
+    border-color: #38BDF8 !important;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3), 0 10px 24px rgba(56, 189, 248, 0.16) !important;
+}
+.tk-theme-swatch {
+    height: 6px !important;
+    border-radius: 999px !important;
+    margin-bottom: 9px !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+.tk-theme-name {
+    font-weight: 800 !important;
+    font-size: 0.85rem !important;
+    color: #F1F5F9 !important;
+}
+.dc-embed {
+    border-radius: 8px !important;
+    background: #23252A !important;
+    border: 1px solid rgba(255, 255, 255, 0.05) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+.dc-select {
+    background: #1E1F22 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 8px !important;
+    padding: 10px 14px !important;
+    transition: border-color 0.16s ease, background 0.16s ease;
+}
+.dc-select:hover {
+    border-color: rgba(56, 189, 248, 0.45) !important;
+    background: #191B1F !important;
+}
