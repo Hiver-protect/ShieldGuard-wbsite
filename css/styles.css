@@ -9187,3 +9187,71 @@ body.has-sg-banner .sg-auth-split {
     border-color: #10B981 !important;
     color: #fff !important;
 }
+
+/* ── SERVER SWITCHER DROPDOWN LUXE (v14.7) ──────────────────────────────── */
+.mee6-server-menu {
+    background: linear-gradient(180deg, #131927 0%, #0C1018 100%) !important;
+    border: 1px solid rgba(56, 189, 248, 0.28) !important;
+    border-radius: 13px !important;
+    padding: 8px !important;
+    max-height: 330px !important;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.72) !important;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(56, 189, 248, 0.35) transparent;
+}
+.mee6-server-menu::-webkit-scrollbar { width: 5px; }
+.mee6-server-menu::-webkit-scrollbar-track { background: transparent; }
+.mee6-server-menu::-webkit-scrollbar-thumb {
+    background: rgba(56, 189, 248, 0.35);
+    border-radius: 999px;
+}
+.srv-dd-search {
+    width: 100%;
+    padding: 6px 9px;
+    margin-bottom: 6px;
+    border-radius: 8px;
+    background: rgba(8, 11, 18, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    color: #F1F5F9;
+    font-size: 0.75rem;
+    outline: none;
+}
+.srv-dd-search:focus { border-color: #38BDF8; }
+.srv-dd-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 8px;
+    border-radius: 9px;
+    text-decoration: none;
+    color: #CBD5E1;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: all 0.14s ease;
+    border: 1px solid transparent;
+}
+.srv-dd-item:hover {
+    background: rgba(56, 189, 248, 0.12);
+    color: #fff;
+}
+.srv-dd-item.is-cur {
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(56, 189, 248, 0.05));
+    border-color: rgba(56, 189, 248, 0.36);
+    color: #fff;
+}
+.srv-dd-av {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.srv-dd-foot {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    margin-top: 6px;
+    padding-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}

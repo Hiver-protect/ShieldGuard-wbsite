@@ -95,16 +95,49 @@
             const cur = activeServers.find(g => g.id === (activeGuildId || localStorage.getItem('sg_last_guild_id'))) || activeServers[0];
             if (cur && pillName) pillName.textContent = cur.name;
             if (cur && pillIcon && cur.icon) pillIcon.src = cur.icon;
+            const accSub = session.accountSubscription || {};
+            const isOwnerAcc = Boolean(accSub.isFounder || session.user?.isOwner || String(session.user?.id) === '741434579570655332');
+            const assignedSlots = new Set(Array.isArray(accSub.assignedGuilds) ? accSub.assignedGuilds : []);
             const inviteHref = API.getStats()?.inviteUrl || CFG.DEFAULT_INVITE_URL;
-            const inviteLinkHtml = `<a href="${esc(inviteHref)}" target="_blank" rel="noopener" class="mee6-nav-item" style="padding:7px 9px;font-size:0.82rem;color:#38BDF8;border-top:1px solid rgba(255,255,255,0.08);margin-top:4px;padding-top:8px"><span>➕</span><span>${lang === 'en' ? 'Add Bot' : 'Ajouter le bot'}</span></a>`;
-            serverMenu.innerHTML = (activeServers.length
-                ? activeServers.map(g => `
-                    <a href="#dashboard/${esc(g.id)}" class="mee6-nav-item" style="padding:7px 9px;font-size:0.82rem" onclick="document.getElementById('mee6-server-menu')?.classList.add('hidden')">
-                        <img src="${esc(g.icon || 'assets/logo.png')}" alt="" style="width:20px;height:20px;border-radius:5px;flex-shrink:0;object-fit:cover">
-                        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.name)}</span>
+            const footHtml = `
+                <div class="srv-dd-foot">
+                    <a href="#profile" class="srv-dd-item" style="color:#94A3B8" onclick="document.getElementById('mee6-server-menu')?.classList.add('hidden')">
+                        <span>🗂️</span><span>${lang === 'en' ? 'All My Servers' : 'Tous mes serveurs'} (${activeServers.length})</span>
                     </a>
-                `).join('')
-                : '') + inviteLinkHtml;
+                    <a href="${esc(inviteHref)}" target="_blank" rel="noopener" class="srv-dd-item" style="color:#38BDF8">
+                        <span>➕</span><span>${lang === 'en' ? 'Add Bot to a Server' : 'Ajouter sur un serveur'}</span>
+                    </a>
+                </div>`;
+            serverMenu.innerHTML = `
+                <div style="font-size:0.64rem;font-weight:800;color:#64748B;letter-spacing:0.06em;text-transform:uppercase;padding:2px 4px 5px">
+                    ${lang === 'en' ? 'MY SERVERS' : 'MES SERVEURS'} (${activeServers.length})
+                </div>
+                ${activeServers.length > 4 ? `<input type="search" id="srv-dd-filter" class="srv-dd-search" placeholder="🔍 ${lang === 'en' ? 'Search server...' : 'Filtrer un serveur...'}">` : ''}
+                <div id="srv-dd-list" style="display:flex;flex-direction:column;gap:2px">
+                    ${activeServers.map(g => {
+                        const isCur = cur && g.id === cur.id;
+                        const hasVip = isOwnerAcc || assignedSlots.has(g.id);
+                        return `
+                        <a href="#dashboard/${esc(g.id)}" class="srv-dd-item ${isCur ? 'is-cur' : ''}" data-srv-name="${esc((g.name || '').toLowerCase())}" onclick="document.getElementById('mee6-server-menu')?.classList.add('hidden')">
+                            <img src="${esc(g.icon || 'assets/logo.png')}" alt="" class="srv-dd-av">
+                            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1">${esc(g.name)}</span>
+                            ${hasVip ? '<span title="VIP / Premium" style="font-size:0.7rem">👑</span>' : ''}
+                            ${isCur ? '<span style="color:#38BDF8;font-size:0.72rem;font-weight:900">✓</span>' : ''}
+                        </a>`;
+                    }).join('')}
+                </div>
+                ${footHtml}
+            `;
+            const srvFilter = $('srv-dd-filter');
+            if (srvFilter) {
+                srvFilter.addEventListener('click', (e) => e.stopPropagation());
+                srvFilter.addEventListener('input', (e) => {
+                    const q = e.target.value.trim().toLowerCase();
+                    serverMenu.querySelectorAll('[data-srv-name]').forEach(el => {
+                        el.style.display = !q || el.getAttribute('data-srv-name').includes(q) ? '' : 'none';
+                    });
+                });
+            }
         }
         const area = $('auth-area');
         $('lang-toggle').textContent = lang.toUpperCase();
