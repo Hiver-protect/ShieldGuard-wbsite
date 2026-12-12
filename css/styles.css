@@ -7707,3 +7707,216 @@ body.has-sg-banner .sg-auth-split {
     border-color: rgba(56, 189, 248, 0.48) !important;
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(56, 189, 248, 0.15) !important;
 }
+
+/* ── STUDIO CARTE DE RANG & XP IMMERSIF (v12.4) ─────────────────────────── */
+.rk-section-box {
+    background: rgba(15, 20, 32, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 14px;
+    padding: 14px 15px;
+    margin-bottom: 14px;
+}
+.rk-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #E2E8F0;
+}
+.rk-color-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(10, 14, 24, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 10px;
+    padding: 5px 10px;
+    height: 40px;
+}
+.rk-color-pill input[type="color"] {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 7px;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.rk-color-pill input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.rk-color-pill input[type="color"]::-webkit-color-swatch {
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 6px;
+}
+.rk-color-hex {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #E2E8F0;
+    background: transparent;
+    border: none;
+    outline: none;
+    width: 82px;
+    text-transform: uppercase;
+}
+.rk-var-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+.rk-var-chip {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    color: #7DD3FC;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.rk-var-chip:hover {
+    background: rgba(56, 189, 248, 0.24);
+    transform: translateY(-1px);
+}
+.rk-excl-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+.rk-excl-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #FCA5A5;
+}
+.rk-excl-tag button {
+    background: none;
+    border: none;
+    color: #FCA5A5;
+    cursor: pointer;
+    font-weight: 900;
+    padding: 0 2px;
+    line-height: 1;
+}
+
+/* Realistic Discord Message Simulator for Rank Studio */
+.rk-discord-stage {
+    background: #313338;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48);
+}
+.rk-discord-bar {
+    background: #2B2D31;
+    padding: 9px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 0.78rem;
+    color: #B5BAC1;
+}
+.rk-discord-body {
+    padding: 14px 16px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+.rk-discord-bot-av {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.rk-discord-embed {
+    background: #2B2D31;
+    border-left: 4px solid #F5C443;
+    border-radius: 4px 8px 8px 4px;
+    padding: 10px 12px;
+    margin: 6px 0 10px;
+    font-size: 0.78rem;
+    color: #DBDEE1;
+}
+.rk-png-canvas {
+    position: relative;
+    border-radius: 16px;
+    padding: 16px;
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    transition: all 0.25s ease;
+}
+.rk-png-glow {
+    position: absolute;
+    inset: -30%;
+    pointer-events: none;
+    opacity: 0.42;
+    filter: blur(42px);
+    transition: background 0.3s ease;
+}
+.rk-png-glass {
+    position: relative;
+    z-index: 2;
+    background: rgba(8, 12, 24, 0.76);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 15px 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.rk-png-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    position: relative;
+    overflow: hidden;
+    transition: width 0.25s ease, background 0.25s ease;
+}
+.rk-png-bar-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+    animation: rkShimmer 2.4s infinite linear;
+}
+@keyframes rkShimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+.rk-sim-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: rgba(15, 20, 32, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+}
+.rk-stat-tile {
+    padding: 6px 8px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}

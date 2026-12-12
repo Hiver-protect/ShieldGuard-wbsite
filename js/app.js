@@ -2540,6 +2540,13 @@
             let ecoSub = window._sgEcoSub || 'rank'; // 'rank' | 'currency' | 'shop' | 'admin'
             let rankStyle = c.rankCardStyle || 'sapphire';
             let xpMult = Number(c.xpMultiplier || 1);
+            let xpIgnoredChannels = Array.isArray(c.xpIgnoredChannels) ? [...c.xpIgnoredChannels] : [];
+            let xpIgnoredRoles = Array.isArray(c.xpIgnoredRoles) ? [...c.xpIgnoredRoles] : [];
+            const allChannels = [...(r.textChannels || []), ...(r.voiceChannels || [])];
+            const chLabel = (id) => {
+                const f = allChannels.find(x => x.id === id);
+                return f ? (f.type === 2 ? '🔊 ' : '#') + f.name : id;
+            };
 
             const RANK_STYLES = {
                 sapphire: { name: '🌌 Sapphire', bg: 'linear-gradient(135deg,#050914,#0D1730,#140B1C)', a1: '#3B82F6', a2: '#ED4245' },
@@ -2575,117 +2582,240 @@
                         <div class="card">
                             <div class="card-header">
                                 <div>
-                                    <h3 class="card-title">🎨 ${isEn ? 'Rank Card Style, Voice XP & AFK' : 'Studio Carte de Rang, XP Vocal & AFK'}</h3>
-                                    <div class="muted small">${isEn ? 'Synced 1:1 with /level rank PNG on Discord.' : 'Synchronisé 1:1 avec la carte PNG /level rank sur Discord.'}</div>
+                                    <h3 class="card-title">🎨 ${isEn ? 'Rank Card Studio, XP Engine & Channels' : 'Studio Carte de Rang, Moteur XP & Salons'}</h3>
+                                    <div class="muted small">${isEn ? '1:1 synced with Discord /level rank 1024×340 PNG & real-time level-ups.' : 'Synchronisé 1:1 avec la carte PNG /level rank 1024×340 et les annonces Discord.'}</div>
                                 </div>
-                                <span class="badge ${c.levelsEnabled !== false ? 'badge-success' : 'badge-danger'}">${c.levelsEnabled !== false ? 'ON' : 'OFF'}</span>
+                                <span class="badge ${c.levelsEnabled !== false ? 'badge-success' : 'badge-danger'}" id="rk-status-pill">${c.levelsEnabled !== false ? 'ON' : 'OFF'}</span>
                             </div>
 
-                            <div class="form-group">
-                                <label class="form-label">✨ ${isEn ? '10 Custom Rank Card Styles (1-Click)' : '10 Styles de Carte de Rang (1 Clic)'}</label>
-                                <div class="tk-theme-grid">
+                            <!-- BLOCK A: VISUAL DESIGN -->
+                            <div class="rk-section-box">
+                                <div class="rk-section-head">
+                                    <span>✨ ${isEn ? '10 HD Rank Card Themes (1-Click)' : '10 Styles de Carte de Rang HD (1 Clic)'}</span>
+                                    <span class="badge badge-info">1024×340 PNG</span>
+                                </div>
+                                <div class="tk-theme-grid" style="margin-bottom:12px">
                                     ${Object.entries(RANK_STYLES).map(([k, st]) => `
-                                        <button type="button" class="tk-theme-card ${rankStyle === k ? 'active' : ''}" data-rk-style="${k}" style="${rankStyle === k ? `border-color:${st.a1}` : ''}">
+                                        <button type="button" class="tk-theme-card ${rankStyle === k ? 'active' : ''}" data-rk-style="${k}" style="${rankStyle === k ? `border-color:${st.a1};box-shadow:0 0 18px ${st.a1}33` : ''}">
                                             <div class="tk-theme-swatch" style="background:linear-gradient(90deg,${st.a1},${st.a2})"></div>
                                             <span class="tk-theme-name">${st.name}</span>
                                         </button>
                                     `).join('')}
                                 </div>
-                            </div>
 
-                            <div class="two-col" style="gap:10px">
-                                <div class="form-group">
-                                    <label class="form-label">🌈 ${isEn ? 'Custom Accent (optional)' : 'Accent Custom (optionnel)'}</label>
-                                    <input type="color" id="rk-accent" value="${esc(c.rankCardAccent || RANK_STYLES[rankStyle]?.a1 || '#3B82F6')}" style="width:100%;height:38px;border:none;background:none;cursor:pointer">
+                                <div class="two-col" style="gap:10px;margin-bottom:10px">
+                                    <div class="form-group" style="margin:0">
+                                        <label class="form-label">🌈 ${isEn ? 'Custom Accent Color' : 'Couleur d\'Accent Custom'}</label>
+                                        <div class="rk-color-pill">
+                                            <input type="color" id="rk-accent" value="${esc(c.rankCardAccent || RANK_STYLES[rankStyle]?.a1 || '#3B82F6')}">
+                                            <input type="text" id="rk-accent-hex" class="rk-color-hex" maxlength="7" value="${esc(c.rankCardAccent || RANK_STYLES[rankStyle]?.a1 || '#3B82F6')}">
+                                            <button type="button" class="btn btn-ghost btn-sm" id="rk-accent-reset" style="margin-left:auto;padding:2px 7px;font-size:0.7rem" title="Reset">↺</button>
+                                        </div>
+                                    </div>
+                                    <div class="form-group" style="margin:0">
+                                        <label class="form-label">⚡ ${isEn ? 'XP Event Multiplier' : 'Multiplicateur XP (Event)'}</label>
+                                        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;height:40px">
+                                            ${[1, 1.5, 2, 3].map(mv => `<button type="button" class="pill ${xpMult === mv ? 'active' : ''}" data-xp-mult="${mv}" style="padding:6px 4px;justify-content:center;font-size:0.76rem;font-weight:800">×${mv}</button>`).join('')}
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="form-group">
-                                    <label class="form-label">⚡ ${isEn ? 'XP Event Multiplier' : 'Multiplicateur XP (Event)'}</label>
-                                    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">
-                                        ${[1, 1.5, 2, 3].map(mv => `<button type="button" class="pill ${xpMult === mv ? 'active' : ''}" data-xp-mult="${mv}" style="padding:6px 4px;justify-content:center;font-size:0.74rem">×${mv}</button>`).join('')}
+
+                                <div class="form-group" style="margin:0">
+                                    <label class="form-label">🖼️ ${isEn ? 'Custom HD Background Image (URL)' : 'Image de Fond HD Personnalisée (URL)'}</label>
+                                    <div style="display:flex;gap:6px">
+                                        <input type="url" id="rk-bg" class="input" value="${esc(c.rankCardBg || '')}" placeholder="${isEn ? 'https://... (leave empty for theme gradient)' : 'https://... (vide = dégradé du thème)'}">
+                                        <button type="button" class="btn btn-secondary btn-sm" id="rk-bg-clear" title="${isEn ? 'Clear background' : 'Retirer le fond'}">✕</button>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="form-group">
-                                <label class="form-label">🖼️ ${isEn ? 'Rank Card Background URL (optional)' : 'Fond HD Carte de Rang (URL optionnel)'}</label>
-                                <input type="url" id="rk-bg" class="input" value="${esc(c.rankCardBg || '')}" placeholder="https://... (vide = fond du thème)">
+                            <!-- BLOCK B: XP ENGINE (TEXT, VOICE, COOLDOWN, BOOSTERS) -->
+                            <div class="rk-section-box">
+                                <div class="rk-section-head">
+                                    <span>⚙️ ${isEn ? 'Text & Voice XP Engine' : 'Moteur XP Texte, Vocal & Boosters'}</span>
+                                    <span class="muted small">${isEn ? 'Anti-spam & Anti-farm' : 'Anti-spam & Anti-farm'}</span>
+                                </div>
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+                                    <label class="toggle-row" style="margin:0"><span style="font-weight:700;font-size:0.8rem">🏆 ${isEn ? 'XP System Active' : 'XP Actif'}</span><input type="checkbox" id="lvl-enabled" ${c.levelsEnabled !== false ? 'checked' : ''}></label>
+                                    <label class="toggle-row" style="margin:0"><span style="font-weight:700;font-size:0.8rem">🎙️ ${isEn ? 'Voice XP' : 'XP Vocal'}</span><input type="checkbox" id="lvl-voice-enabled" ${c.voiceXpEnabled !== false ? 'checked' : ''}></label>
+                                    <label class="toggle-row" style="margin:0"><span style="font-weight:700;font-size:0.8rem">👤 ${isEn ? 'Solo Voice XP' : 'XP Vocal Solo'}</span><input type="checkbox" id="lvl-voice-solo" ${c.voiceSoloXp === true ? 'checked' : ''}></label>
+                                    <label class="toggle-row" style="margin:0"><span style="font-weight:700;font-size:0.8rem">✉️ ${isEn ? 'DM on Level-Up' : 'MP au Level-Up'}</span><input type="checkbox" id="lvl-dm" ${c.levelUpDm === true ? 'checked' : ''}></label>
+                                </div>
+                                <div class="form-grid" style="grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px">
+                                    <div class="form-group" style="margin:0"><label>🎙️ XP/min</label><input type="number" class="input" id="lvl-voice-rate" min="1" max="200" value="${c.voiceXpPerMin || 12}"></div>
+                                    <div class="form-group" style="margin:0"><label>💬 Msg Min</label><input type="number" class="input" id="lvl-msg-min" min="1" max="200" value="${c.msgXpMin || 15}"></div>
+                                    <div class="form-group" style="margin:0"><label>💬 Msg Max</label><input type="number" class="input" id="lvl-msg-max" min="1" max="500" value="${c.msgXpMax || 25}"></div>
+                                </div>
+                                <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:8px">
+                                    <div class="form-group" style="margin:0">
+                                        <label>⏱️ ${isEn ? 'XP Cooldown (sec)' : 'Cooldown XP (sec)'}</label>
+                                        <select class="select" id="lvl-cooldown">
+                                            <option value="15" ${Number(c.xpCooldownSec) === 15 ? 'selected' : ''}>15s (${isEn ? 'Fast' : 'Rapide'})</option>
+                                            <option value="30" ${Number(c.xpCooldownSec) === 30 ? 'selected' : ''}>30s (${isEn ? 'Active' : 'Actif'})</option>
+                                            <option value="60" ${!c.xpCooldownSec || Number(c.xpCooldownSec) === 60 ? 'selected' : ''}>60s (${isEn ? 'Balanced' : 'Équilibré'})</option>
+                                            <option value="120" ${Number(c.xpCooldownSec) === 120 ? 'selected' : ''}>120s (${isEn ? 'Strict' : 'Strict'})</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" style="margin:0">
+                                        <label>💎 ${isEn ? 'Server Booster Bonus' : 'Bonus Server Boosters'}</label>
+                                        <select class="select" id="lvl-booster-bonus">
+                                            <option value="0" ${Number(c.boosterXpBonus) === 0 ? 'selected' : ''}>0% (${isEn ? 'Disabled' : 'Désactivé'})</option>
+                                            <option value="25" ${c.boosterXpBonus === undefined || Number(c.boosterXpBonus) === 25 ? 'selected' : ''}>+25% XP</option>
+                                            <option value="50" ${Number(c.boosterXpBonus) === 50 ? 'selected' : ''}>+50% XP</option>
+                                            <option value="100" ${Number(c.boosterXpBonus) === 100 ? 'selected' : ''}>+100% XP (×2)</option>
+                                        </select>
+                                    </div>
+                                </div>
                             </div>
 
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
-                                <label class="toggle-row" style="margin:0"><span style="font-weight:700;font-size:0.8rem">🏆 XP Actif</span><input type="checkbox" id="lvl-enabled" ${c.levelsEnabled !== false ? 'checked' : ''}></label>
-                                <label class="toggle-row" style="margin:0"><span style="font-weight:700;font-size:0.8rem">🎙️ XP Vocal</span><input type="checkbox" id="lvl-voice-enabled" ${c.voiceXpEnabled !== false ? 'checked' : ''}></label>
+                            <!-- BLOCK C: CHANNELS (LEVEL-UP & AFK VOICE) -->
+                            <div class="rk-section-box">
+                                <div class="rk-section-head">
+                                    <span>📢 ${isEn ? 'Level-Up Announcements & AFK Channel' : 'Salons d\'Annonces Level-Up & Vocal AFK'}</span>
+                                </div>
+                                <div class="form-group" style="margin-bottom:8px">
+                                    <label>🎉 ${isEn ? 'Level-Up Announcement Channel' : 'Salon d\'Annonce Level-Up'}</label>
+                                    <select class="select" id="lvl-ch">${chOptions(r.textChannels, c.levelChannel, isEn ? '— Current message channel (auto-delete 15s) —' : '— Salon du message (auto-suppression 15s) —')}</select>
+                                </div>
+                                <div class="form-group" style="margin-bottom:10px">
+                                    <label>💬 ${isEn ? 'Custom Level-Up Message' : 'Message Personnalisé Level-Up'}</label>
+                                    <input class="input" id="lvl-msg" maxlength="250" placeholder="Bravo {user} ! Tu viens d'atteindre le Niveau {level} 🏆" value="${esc(c.levelUpMessage || '')}">
+                                    <div class="rk-var-chips">
+                                        <button type="button" class="rk-var-chip" data-lvl-var="{user}">+ {user}</button>
+                                        <button type="button" class="rk-var-chip" data-lvl-var="{level}">+ {level}</button>
+                                        <button type="button" class="rk-var-chip" data-lvl-var="{xp}">+ {xp}</button>
+                                        <button type="button" class="rk-var-chip" data-lvl-var="{server}">+ {server}</button>
+                                    </div>
+                                </div>
+                                <div class="form-group" style="margin-bottom:8px">
+                                    <label>💤 ${isEn ? 'AFK Voice Channel (Excluded from XP & Coins)' : 'Salon Vocal AFK (Exclu de l\'XP & Coins)'}</label>
+                                    <select class="select" id="lvl-afk-ch">${chOptions(r.voiceChannels, c.afkVoiceChannelId, isEn ? '— No AFK channel —' : '— Aucun salon AFK —')}</select>
+                                </div>
+                                <div class="form-grid" style="grid-template-columns:1.5fr 1fr;gap:8px;align-items:center">
+                                    <label style="display:flex;align-items:center;gap:7px;font-size:0.78rem;cursor:pointer">
+                                        <input type="checkbox" id="lvl-sync-discord-afk" checked>
+                                        <span>${isEn ? 'Sync Discord official AFK' : 'Synchro salon AFK Discord'}</span>
+                                    </label>
+                                    <select class="select" id="lvl-afk-timeout">
+                                        <option value="60" ${c.discordAfkTimeout === 60 ? 'selected' : ''}>⏱️ 1 min</option>
+                                        <option value="300" ${!c.discordAfkTimeout || c.discordAfkTimeout === 300 ? 'selected' : ''}>⏱️ 5 min</option>
+                                        <option value="900" ${c.discordAfkTimeout === 900 ? 'selected' : ''}>⏱️ 15 min</option>
+                                        <option value="1800" ${c.discordAfkTimeout === 1800 ? 'selected' : ''}>⏱️ 30 min</option>
+                                        <option value="3600" ${c.discordAfkTimeout === 3600 ? 'selected' : ''}>⏱️ 1 ${isEn ? 'hour' : 'heure'}</option>
+                                    </select>
+                                </div>
                             </div>
 
-                            <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
-                                <div class="form-group" style="margin:0"><label>🎙️ XP/min</label><input type="number" class="input" id="lvl-voice-rate" min="1" max="200" value="${c.voiceXpPerMin || 12}"></div>
-                                <div class="form-group" style="margin:0"><label>💬 Msg Min</label><input type="number" class="input" id="lvl-msg-min" min="1" max="200" value="${c.msgXpMin || 15}"></div>
-                                <div class="form-group" style="margin:0"><label>💬 Msg Max</label><input type="number" class="input" id="lvl-msg-max" min="1" max="500" value="${c.msgXpMax || 25}"></div>
+                            <!-- BLOCK D: ANTI-FARM EXCLUSIONS (NO-XP CHANNELS & ROLES) -->
+                            <div class="rk-section-box">
+                                <div class="rk-section-head">
+                                    <span>🚫 ${isEn ? 'No-XP Channels & Roles (Anti-Farm)' : 'Salons & Rôles sans XP (Anti-Farm)'}</span>
+                                </div>
+                                <div class="two-col" style="gap:8px">
+                                    <div>
+                                        <div style="display:flex;gap:5px">
+                                            <select class="select" id="rk-excl-ch-sel" style="font-size:0.78rem">${chOptions(allChannels, null, isEn ? '+ Exclude channel...' : '+ Exclure un salon...')}</select>
+                                            <button type="button" class="btn btn-secondary btn-sm" id="btn-rk-add-excl-ch">➕</button>
+                                        </div>
+                                        <div class="rk-excl-tags" id="rk-excl-ch-list"></div>
+                                    </div>
+                                    <div>
+                                        <div style="display:flex;gap:5px">
+                                            <select class="select" id="rk-excl-role-sel" style="font-size:0.78rem">${roleOptions(r.roles || [], null, isEn ? '+ Exclude role...' : '+ Exclure un rôle...')}</select>
+                                            <button type="button" class="btn btn-secondary btn-sm" id="btn-rk-add-excl-role">➕</button>
+                                        </div>
+                                        <div class="rk-excl-tags" id="rk-excl-role-list"></div>
+                                    </div>
+                                </div>
                             </div>
 
-                            <div class="form-group" style="margin-bottom:8px">
-                                <label>💤 ${isEn ? 'AFK Voice Channel (Excluded from XP & Coins)' : 'Salon Vocal AFK (Exclu de l\'XP & Coins)'}</label>
-                                <select class="select" id="lvl-afk-ch">${chOptions(r.voiceChannels, c.afkVoiceChannelId, isEn ? '— No AFK channel —' : '— Aucun salon AFK —')}</select>
-                            </div>
-                            <div class="form-grid" style="grid-template-columns:1.5fr 1fr;gap:8px;margin-bottom:10px;align-items:center">
-                                <label style="display:flex;align-items:center;gap:7px;font-size:0.78rem;cursor:pointer">
-                                    <input type="checkbox" id="lvl-sync-discord-afk" checked>
-                                    <span>${isEn ? 'Sync Discord official AFK' : 'Synchro salon AFK Discord'}</span>
-                                </label>
-                                <select class="select" id="lvl-afk-timeout">
-                                    <option value="60" ${c.discordAfkTimeout === 60 ? 'selected' : ''}>⏱️ 1 min</option>
-                                    <option value="300" ${!c.discordAfkTimeout || c.discordAfkTimeout === 300 ? 'selected' : ''}>⏱️ 5 min</option>
-                                    <option value="900" ${c.discordAfkTimeout === 900 ? 'selected' : ''}>⏱️ 15 min</option>
-                                    <option value="1800" ${c.discordAfkTimeout === 1800 ? 'selected' : ''}>⏱️ 30 min</option>
-                                    <option value="3600" ${c.discordAfkTimeout === 3600 ? 'selected' : ''}>⏱️ 1 heure</option>
-                                </select>
-                            </div>
-                            <div class="two-col" style="gap:8px;margin-bottom:12px">
-                                <select class="select" id="lvl-ch">${chOptions(r.textChannels, c.levelChannel, isEn ? '— Level-Up Channel —' : '— Salon Level-Up —')}</select>
-                                <input class="input" id="lvl-msg" maxlength="250" placeholder="Bravo {user} ! Niveau {level} 🏆" value="${esc(c.levelUpMessage || '')}">
-                            </div>
-                            <button class="btn btn-primary btn-full" id="btn-save-levels">💾 ${isEn ? 'Save Rank Card, XP & AFK' : 'Enregistrer Carte Rang, XP & AFK'}</button>
+                            <button class="btn btn-primary btn-full" id="btn-save-levels">💾 ${isEn ? 'Save Rank Card, XP & Channels' : 'Enregistrer Carte Rang, XP & Salons'}</button>
                         </div>
 
-                        <!-- LIVE RANK CARD PREVIEW -->
+                        <!-- IMMERSIVE LIVE DISCORD + PNG RANK CARD SIMULATOR -->
                         <div class="card tk-preview-sticky">
-                            <div class="card-header">
+                            <div class="card-header" style="flex-wrap:wrap;gap:8px">
                                 <div>
-                                    <h3 class="card-title">👁️ ${isEn ? 'Live /level rank Preview' : 'Aperçu /level rank en Direct'}</h3>
-                                    <div class="muted small">${isEn ? 'Exact replica of the 1024×340 PNG generated on Discord.' : 'Rendu fidèle 1:1 de la carte PNG 1024×340 sur Discord.'}</div>
+                                    <h3 class="card-title">👁️ ${isEn ? 'Live Discord & /level rank Simulator' : 'Simulateur Discord & /level rank HD'}</h3>
+                                    <div class="muted small">${isEn ? 'Real-time 1:1 preview of announcements + 1024×340 PNG card.' : 'Aperçu réaliste en direct de l\'annonce + carte PNG 1024×340.'}</div>
                                 </div>
-                                <span class="badge badge-success">PNG HD</span>
+                                <button type="button" class="btn btn-secondary btn-sm" id="btn-rk-test-discord">🧪 ${isEn ? 'Test on Discord' : 'Tester sur Discord'}</button>
                             </div>
-                            <div id="rk-live-preview" style="border-radius:16px;padding:18px;border:1px solid rgba(148,185,255,0.2);background-size:cover;background-position:center;position:relative;overflow:hidden">
-                                <div style="position:relative;z-index:1;background:rgba(8,12,24,0.74);border:1px solid rgba(255,255,255,0.16);border-radius:14px;padding:16px;display:flex;align-items:center;gap:16px">
-                                    <div style="position:relative;flex-shrink:0">
-                                        <img src="${esc(session.user.avatar)}" id="rk-prev-av" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid #3B82F6">
-                                        <span style="position:absolute;right:2px;bottom:2px;width:13px;height:13px;border-radius:50%;background:#2ECC71;border:2px solid #090E1C"></span>
-                                    </div>
+
+                            <div class="rk-discord-stage">
+                                <div class="rk-discord-bar">
+                                    <span id="rk-sim-channel-name" style="font-weight:700;color:#F2F3F5"># ${esc((r.textChannels || []).find(x => x.id === c.levelChannel)?.name || 'niveaux-general')}</span>
+                                    <span style="font-size:0.7rem;color:#23A55A;font-weight:700">● ${isEn ? 'LIVE SYNC' : 'SYNCHRO LIVE'}</span>
+                                </div>
+                                <div class="rk-discord-body">
+                                    <img src="assets/logo.png" class="rk-discord-bot-av" alt="ShieldGuard">
                                     <div style="flex:1;min-width:0">
-                                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
-                                            <div style="min-width:0">
-                                                <div style="font-weight:900;font-size:1.05rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(session.user.globalName || session.user.username)}</div>
-                                                <div style="font-size:0.68rem;color:#8FA4C9;text-transform:uppercase">${esc(d.guild.name)}</div>
+                                        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+                                            <strong style="color:#fff;font-size:0.86rem">ShieldGuard</strong>
+                                            <span style="background:#5865F2;color:#fff;font-size:0.62rem;font-weight:800;padding:1px 5px;border-radius:4px">APP</span>
+                                            <span style="color:#949BA4;font-size:0.68rem">${isEn ? 'Today at 14:20' : 'Aujourd\'hui à 14:20'}</span>
+                                        </div>
+
+                                        <!-- Realistic Level-Up Embed Preview -->
+                                        <div class="rk-discord-embed" id="rk-sim-embed">
+                                            <div style="font-weight:800;color:#fff;margin-bottom:4px;font-size:0.8rem">🎉 ${isEn ? 'LEVEL UP! • 💬 Chat XP' : 'NIVEAU SUPÉRIEUR ! • 💬 Chat XP'}</div>
+                                            <div id="rk-sim-msg" style="line-height:1.45;color:#DBDEE1"></div>
+                                        </div>
+
+                                        <!-- Realistic 1024x340 HD PNG Card Preview -->
+                                        <div id="rk-live-preview" class="rk-png-canvas">
+                                            <div class="rk-png-glow" id="rk-prev-glow"></div>
+                                            <div class="rk-png-glass">
+                                                <div style="position:relative;flex-shrink:0">
+                                                    <img src="${esc(session.user.avatar)}" id="rk-prev-av" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #3B82F6;box-shadow:0 0 20px rgba(59,130,246,0.45)">
+                                                    <span style="position:absolute;right:2px;bottom:2px;width:14px;height:14px;border-radius:50%;background:#23A55A;border:2.5px solid #090E1C"></span>
+                                                </div>
+                                                <div style="flex:1;min-width:0">
+                                                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+                                                        <div style="min-width:0">
+                                                            <div style="font-weight:900;font-size:1.05rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(session.user.globalName || session.user.username)}</div>
+                                                            <div style="font-size:0.66rem;color:#94A3B8;text-transform:uppercase;letter-spacing:0.06em">${esc(d.guild.name)}</div>
+                                                        </div>
+                                                        <div style="display:flex;gap:6px;flex-shrink:0">
+                                                            <span style="padding:4px 9px;border-radius:8px;background:rgba(253,224,71,0.1);border:1px solid #FDE047;color:#FDE047;font-weight:800;font-size:0.74rem">#1</span>
+                                                            <span id="rk-prev-lvl" style="padding:4px 10px;border-radius:8px;background:#3B82F6;color:#fff;font-weight:800;font-size:0.74rem">LVL 12</span>
+                                                        </div>
+                                                    </div>
+                                                    <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:#CBD5E1;margin-bottom:4px">
+                                                        <span id="rk-prev-pct"><strong>68%</strong></span>
+                                                        <span id="rk-prev-xp" class="mono">960 / 1,420 XP</span>
+                                                    </div>
+                                                    <div style="height:11px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;margin-bottom:10px;box-shadow:inset 0 1px 3px rgba(0,0,0,0.6)">
+                                                        <div id="rk-prev-bar" class="rk-png-bar-fill" style="width:68%;background:linear-gradient(90deg,#3B82F6,#ED4245)"></div>
+                                                    </div>
+                                                    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:0.68rem">
+                                                        <div class="rk-stat-tile"><div style="color:#7E90B2;font-size:0.56rem;font-weight:700">MESSAGES</div><strong style="color:#93C5FD">342</strong></div>
+                                                        <div class="rk-stat-tile"><div style="color:#7E90B2;font-size:0.56rem;font-weight:700">${isEn ? 'VOICE' : 'VOCAL'}</div><strong style="color:#6EE7B7">185m</strong></div>
+                                                        <div class="rk-stat-tile"><div style="color:#7E90B2;font-size:0.56rem;font-weight:700">TOTAL XP</div><strong style="color:#C4B5FD">8,920</strong></div>
+                                                        <div class="rk-stat-tile"><div style="color:#7E90B2;font-size:0.56rem;font-weight:700">${isEn ? 'BANK' : 'BANQUE'}</div><strong style="color:#FDE047">2,450</strong></div>
+                                                    </div>
+                                                </div>
                                             </div>
-                                            <div style="display:flex;gap:6px;flex-shrink:0">
-                                                <span style="padding:4px 9px;border-radius:8px;border:1px solid #FDE047;color:#FDE047;font-weight:800;font-size:0.76rem">#1</span>
-                                                <span id="rk-prev-lvl" style="padding:4px 10px;border-radius:8px;background:#3B82F6;color:#fff;font-weight:800;font-size:0.76rem">LVL 12</span>
-                                            </div>
-                                        </div>
-                                        <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:#CBD5E1;margin-bottom:4px">
-                                            <span><strong>68%</strong></span>
-                                            <span>960 / 1,420 XP</span>
-                                        </div>
-                                        <div style="height:10px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;margin-bottom:10px">
-                                            <div id="rk-prev-bar" style="width:68%;height:100%;border-radius:999px;background:linear-gradient(90deg,#3B82F6,#ED4245)"></div>
-                                        </div>
-                                        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:0.68rem">
-                                            <div style="padding:5px 7px;border-radius:8px;background:rgba(255,255,255,0.04)"><div style="color:#7E90B2;font-size:0.58rem">MESSAGES</div><strong style="color:#93C5FD">342</strong></div>
-                                            <div style="padding:5px 7px;border-radius:8px;background:rgba(255,255,255,0.04)"><div style="color:#7E90B2;font-size:0.58rem">VOCAL</div><strong style="color:#6EE7B7">185m</strong></div>
-                                            <div style="padding:5px 7px;border-radius:8px;background:rgba(255,255,255,0.04)"><div style="color:#7E90B2;font-size:0.58rem">TOTAL XP</div><strong style="color:#C4B5FD">8,920</strong></div>
-                                            <div style="padding:5px 7px;border-radius:8px;background:rgba(255,255,255,0.04)"><div style="color:#7E90B2;font-size:0.58rem">BANQUE</div><strong style="color:#FDE047">2,450</strong></div>
                                         </div>
                                     </div>
+                                </div>
+                            </div>
+
+                            <!-- Interactive Simulator Sliders -->
+                            <div class="rk-sim-controls">
+                                <div>
+                                    <div style="display:flex;justify-content:space-between;font-size:0.72rem;margin-bottom:4px">
+                                        <span class="muted">🎚️ ${isEn ? 'Simulated Level' : 'Niveau Simulé'}</span>
+                                        <strong id="rk-sim-lvl-val">LVL 12</strong>
+                                    </div>
+                                    <input type="range" id="rk-sim-lvl" min="1" max="100" value="12" style="width:100%;accent-color:#38BDF8">
+                                </div>
+                                <div>
+                                    <div style="display:flex;justify-content:space-between;font-size:0.72rem;margin-bottom:4px">
+                                        <span class="muted">📊 ${isEn ? 'Progress Bar %' : 'Barre XP %'}</span>
+                                        <strong id="rk-sim-pct-val">68%</strong>
+                                    </div>
+                                    <input type="range" id="rk-sim-pct" min="5" max="99" value="68" style="width:100%;accent-color:#38BDF8">
                                 </div>
                             </div>
                         </div>
@@ -2833,19 +2963,84 @@
                 const st = RANK_STYLES[rankStyle] || RANK_STYLES.sapphire;
                 const acc = $('rk-accent')?.value || st.a1;
                 const bgUrl = ($('rk-bg')?.value || '').trim();
+                const simLvl = Number($('rk-sim-lvl')?.value || 12);
+                const simPct = Number($('rk-sim-pct')?.value || 68);
+                const needed = 5 * (simLvl * simLvl) + 50 * simLvl + 100;
+                const curXp = Math.round((needed * simPct) / 100);
+
+                if ($('rk-accent-hex') && document.activeElement !== $('rk-accent-hex')) $('rk-accent-hex').value = acc.toUpperCase();
+                if ($('rk-sim-lvl-val')) $('rk-sim-lvl-val').textContent = 'LVL ' + simLvl;
+                if ($('rk-sim-pct-val')) $('rk-sim-pct-val').textContent = simPct + '%';
+
                 const holder = $('rk-live-preview');
                 if (holder) {
                     holder.style.background = bgUrl && /^https?:\/\//i.test(bgUrl) ? `url("${bgUrl.replace(/"/g, '')}") center/cover` : st.bg;
                     holder.style.borderColor = acc;
                 }
-                if ($('rk-prev-av')) $('rk-prev-av').style.borderColor = acc;
-                if ($('rk-prev-lvl')) {
-                    $('rk-prev-lvl').style.background = `linear-gradient(90deg,${acc},${st.a2})`;
-                    $('rk-prev-lvl').style.color = (rankStyle === 'gold' || rankStyle === 'minimal') ? '#090C14' : '#fff';
+                if ($('rk-prev-glow')) $('rk-prev-glow').style.background = `radial-gradient(circle at 20% 25%, ${acc}, transparent 55%), radial-gradient(circle at 85% 80%, ${st.a2}, transparent 55%)`;
+                if ($('rk-prev-av')) {
+                    $('rk-prev-av').style.borderColor = acc;
+                    $('rk-prev-av').style.boxShadow = `0 0 22px ${acc}66`;
                 }
-                if ($('rk-prev-bar')) $('rk-prev-bar').style.background = `linear-gradient(90deg,${acc},${st.a2})`;
+                if ($('rk-prev-lvl')) {
+                    $('rk-prev-lvl').textContent = 'LVL ' + simLvl;
+                    $('rk-prev-lvl').style.background = `linear-gradient(90deg,${acc},${st.a2})`;
+                    $('rk-prev-lvl').style.color = (rankStyle === 'gold' || rankStyle === 'minimal' || rankStyle === 'obsidian') ? '#090C14' : '#fff';
+                }
+                if ($('rk-prev-bar')) {
+                    $('rk-prev-bar').style.width = simPct + '%';
+                    $('rk-prev-bar').style.background = `linear-gradient(90deg,${acc},${st.a2})`;
+                }
+                if ($('rk-prev-pct')) $('rk-prev-pct').innerHTML = `<strong>${simPct}%</strong>`;
+                if ($('rk-prev-xp')) $('rk-prev-xp').textContent = `${curXp.toLocaleString()} / ${needed.toLocaleString()} XP`;
+
+                const rawMsg = ($('lvl-msg')?.value || '').trim() || (isEn
+                    ? 'Congratulations {user}! You just reached **Level {level}**! 🏆'
+                    : 'Félicitations {user} ! Tu viens d\'atteindre le **Niveau {level}** ! 🏆');
+                const renderedMsg = esc(rawMsg)
+                    .replace(/\{user\}/gi, `<span style="background:rgba(88,101,242,0.28);color:#C9CDFB;padding:0 4px;border-radius:4px;font-weight:600">@${esc(session.user.globalName || session.user.username)}</span>`)
+                    .replace(/\{level\}/gi, `<strong>${simLvl}</strong>`)
+                    .replace(/\{xp\}/gi, '8,920')
+                    .replace(/\{server\}/gi, esc(d.guild.name))
+                    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+                if ($('rk-sim-msg')) $('rk-sim-msg').innerHTML = renderedMsg;
+                if ($('rk-sim-embed')) $('rk-sim-embed').style.borderLeftColor = acc;
+
+                const selChId = $('lvl-ch')?.value;
+                const selChObj = (r.textChannels || []).find(x => x.id === selChId);
+                if ($('rk-sim-channel-name')) $('rk-sim-channel-name').textContent = '# ' + (selChObj ? selChObj.name : (isEn ? 'current-channel' : 'salon-du-message'));
+                if ($('rk-status-pill')) {
+                    const on = $('lvl-enabled')?.checked;
+                    $('rk-status-pill').textContent = on ? 'ON' : 'OFF';
+                    $('rk-status-pill').className = 'badge ' + (on ? 'badge-success' : 'badge-danger');
+                }
             };
+
+            const renderExclTags = () => {
+                const chBox = $('rk-excl-ch-list');
+                if (chBox) {
+                    chBox.innerHTML = xpIgnoredChannels.length
+                        ? xpIgnoredChannels.map(id => `<span class="rk-excl-tag">${esc(chLabel(id))} <button type="button" data-rm-excl-ch="${esc(id)}">×</button></span>`).join('')
+                        : `<span class="muted small">${isEn ? 'No excluded channel' : 'Aucun salon exclu'}</span>`;
+                    chBox.querySelectorAll('[data-rm-excl-ch]').forEach(b => b.addEventListener('click', () => {
+                        xpIgnoredChannels = xpIgnoredChannels.filter(x => x !== b.getAttribute('data-rm-excl-ch'));
+                        renderExclTags();
+                    }));
+                }
+                const roleBox = $('rk-excl-role-list');
+                if (roleBox) {
+                    roleBox.innerHTML = xpIgnoredRoles.length
+                        ? xpIgnoredRoles.map(id => `<span class="rk-excl-tag">${esc(roleName(id))} <button type="button" data-rm-excl-role="${esc(id)}">×</button></span>`).join('')
+                        : `<span class="muted small">${isEn ? 'No excluded role' : 'Aucun rôle exclu'}</span>`;
+                    roleBox.querySelectorAll('[data-rm-excl-role]').forEach(b => b.addEventListener('click', () => {
+                        xpIgnoredRoles = xpIgnoredRoles.filter(x => x !== b.getAttribute('data-rm-excl-role'));
+                        renderExclTags();
+                    }));
+                }
+            };
+
             paintRankPreview();
+            renderExclTags();
 
             body.querySelectorAll('[data-eco-sub]').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -2864,12 +3059,68 @@
                         const on = b === btn;
                         b.classList.toggle('active', on);
                         b.style.borderColor = on ? st.a1 : '';
+                        b.style.boxShadow = on ? `0 0 18px ${st.a1}33` : '';
                     });
                     paintRankPreview();
                 });
             });
             $('rk-accent')?.addEventListener('input', paintRankPreview);
+            $('rk-accent-hex')?.addEventListener('input', (e) => {
+                const v = e.target.value.trim();
+                if (/^#[0-9A-Fa-f]{6}$/.test(v) && $('rk-accent')) {
+                    $('rk-accent').value = v;
+                    paintRankPreview();
+                }
+            });
+            $('rk-accent-reset')?.addEventListener('click', () => {
+                const st = RANK_STYLES[rankStyle] || RANK_STYLES.sapphire;
+                if ($('rk-accent')) $('rk-accent').value = st.a1;
+                paintRankPreview();
+            });
             $('rk-bg')?.addEventListener('input', paintRankPreview);
+            $('rk-bg-clear')?.addEventListener('click', () => { if ($('rk-bg')) $('rk-bg').value = ''; paintRankPreview(); });
+            $('rk-sim-lvl')?.addEventListener('input', paintRankPreview);
+            $('rk-sim-pct')?.addEventListener('input', paintRankPreview);
+            $('lvl-msg')?.addEventListener('input', paintRankPreview);
+            $('lvl-ch')?.addEventListener('change', paintRankPreview);
+            $('lvl-enabled')?.addEventListener('change', paintRankPreview);
+
+            body.querySelectorAll('[data-lvl-var]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const inp = $('lvl-msg');
+                    if (!inp) return;
+                    const v = btn.getAttribute('data-lvl-var');
+                    inp.value = (inp.value ? inp.value + ' ' : '') + v;
+                    inp.focus();
+                    paintRankPreview();
+                });
+            });
+            $('btn-rk-add-excl-ch')?.addEventListener('click', () => {
+                const id = $('rk-excl-ch-sel')?.value;
+                if (id && !xpIgnoredChannels.includes(id)) { xpIgnoredChannels.push(id); renderExclTags(); }
+            });
+            $('btn-rk-add-excl-role')?.addEventListener('click', () => {
+                const id = $('rk-excl-role-sel')?.value;
+                if (id && !xpIgnoredRoles.includes(id)) { xpIgnoredRoles.push(id); renderExclTags(); }
+            });
+            $('btn-rk-test-discord')?.addEventListener('click', async () => {
+                const btn = $('btn-rk-test-discord');
+                if (btn) btn.disabled = true;
+                try {
+                    await API.saveGuildSection(activeGuildId, 'actions', {
+                        action: 'test_rank_card',
+                        channelId: $('lvl-ch')?.value || null,
+                        userId: session?.user?.id || null,
+                        cardStyle: rankStyle,
+                        accentColor: $('rk-accent')?.value || null,
+                        backgroundUrl: ($('rk-bg')?.value || '').trim(),
+                        levelUpMessage: ($('lvl-msg')?.value || '').trim()
+                    });
+                    toast(isEn ? '🧪 Live HD Rank Card sent to Discord!' : '🧪 Aperçu Carte de Rang HD envoyé sur Discord !');
+                } catch (err) { toast(err.message, 'error'); }
+                finally { if (btn) btn.disabled = false; }
+            });
+
             body.querySelectorAll('[data-xp-mult]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     xpMult = Number(btn.getAttribute('data-xp-mult')) || 1;
@@ -2881,7 +3132,7 @@
                     const [nm, sm] = btn.getAttribute('data-cur-preset').split('|');
                     if ($('eco-cur-name')) $('eco-cur-name').value = nm;
                     if ($('eco-cur-sym')) $('eco-cur-sym').value = sm;
-                    toast(`${sm} Devise "${nm}" sélectionnée ! Cliquez Enregistrer.`);
+                    toast(`${sm} ${isEn ? `Currency "${nm}" selected! Click Save.` : `Devise "${nm}" sélectionnée ! Cliquez Enregistrer.`}`);
                 });
             });
 
@@ -2910,10 +3161,16 @@
                     activeGuildData = await API.saveGuildSection(activeGuildId, 'levels', {
                         levelsEnabled: $('lvl-enabled').checked,
                         voiceXpEnabled: $('lvl-voice-enabled').checked,
+                        voiceSoloXp: $('lvl-voice-solo').checked,
+                        levelUpDm: $('lvl-dm').checked,
                         voiceXpPerMin: Number($('lvl-voice-rate').value) || 12,
                         msgXpMin: Number($('lvl-msg-min').value) || 15,
                         msgXpMax: Number($('lvl-msg-max').value) || 25,
+                        xpCooldownSec: Number($('lvl-cooldown').value) || 60,
+                        boosterXpBonus: Number($('lvl-booster-bonus').value) || 0,
                         xpMultiplier: xpMult,
+                        xpIgnoredChannels,
+                        xpIgnoredRoles,
                         rankCardStyle: rankStyle,
                         rankCardAccent: $('rk-accent')?.value || '',
                         rankCardBg: ($('rk-bg')?.value || '').trim(),
@@ -2923,7 +3180,7 @@
                         levelChannel: $('lvl-ch').value || null,
                         levelUpMessage: $('lvl-msg').value.trim()
                     });
-                    toast(isEn ? '✅ Rank Card, XP & AFK Voice saved live!' : '✅ Carte de Rang, XP & Vocal AFK synchronisés sur Discord !');
+                    toast(isEn ? '✅ Rank Card, XP & Channels synced live on Discord!' : '✅ Carte de Rang, XP & Salons synchronisés sur Discord !');
                     renderDashTabBody();
                 } catch (err) { toast(err.message, 'error'); }
             });
