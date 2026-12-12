@@ -593,45 +593,6 @@
                     </div>
                 </section>
             </div>
-
-            <footer class="site-footer">
-                <div class="footer-inner">
-                    <div>
-                        <div class="brand" style="margin-bottom:10px">
-                            <div class="brand-logo brand-logo-img" style="width:34px;height:34px"><img src="assets/logo.png" alt="ShieldGuard"></div>
-                            <span class="brand-name">ShieldGuard</span>
-                            <span class="brand-badge">v10.0</span>
-                        </div>
-                        <p class="muted small" style="margin:0;line-height:1.6;max-width:300px">
-                            ${isEn ? 'Next-generation Discord protection, Pro Ticketing, HD Music, Economy & Real-Time Web Dashboard.' : 'Protection Discord nouvelle génération, Tickets Pro, Musique HD, Économie & Dashboard Web Temps Réel.'}
-                        </p>
-                    </div>
-                    <div class="footer-col">
-                        <h4>${isEn ? 'Navigation' : 'Navigation'}</h4>
-                        <a href="#home">${isEn ? 'Home' : 'Accueil'}</a>
-                        <a href="#commands">${cmdCount} ${isEn ? 'Commands' : 'Commandes'}</a>
-                        <a href="#status">${isEn ? 'Live Status' : 'Statut Temps Réel'}</a>
-                        <a href="#premium" style="color:#FDE047">👑 Premium & VIP</a>
-                        <a href="#profile">Dashboard</a>
-                    </div>
-                    <div class="footer-col">
-                        <h4>${isEn ? 'Core Modules' : 'Modules Clés'}</h4>
-                        <a href="#commands">Anti-Raid & ServerGuard</a>
-                        <a href="#commands">Tickets Pro Studio V3</a>
-                        <a href="#commands">Économie & Carte Rang PNG</a>
-                        <a href="#commands">Studio Musique & Playlists</a>
-                    </div>
-                    <div class="footer-col">
-                        <h4>${isEn ? 'Community' : 'Communauté'}</h4>
-                        <a href="${esc(CFG.SUPPORT_URL)}" target="_blank" rel="noopener">${isEn ? 'Support Server' : 'Serveur Support'}</a>
-                        <a href="${esc(inviteUrl)}" target="_blank" rel="noopener">${isEn ? 'Invite ShieldGuard' : 'Inviter ShieldGuard'}</a>
-                    </div>
-                </div>
-                <div class="footer-bottom">
-                    <span>© ${new Date().getFullYear()} ShieldGuard Core Security. ${isEn ? 'All rights reserved.' : 'Tous droits réservés.'}</span>
-                    <span class="mono">ShieldGuard v10.0 • ${cmdCount} Commands • 24/7</span>
-                </div>
-            </footer>
         `;
 
         const renderShowcaseStage = (key) => {

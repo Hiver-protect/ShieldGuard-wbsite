@@ -9255,3 +9255,25 @@ body.has-sg-banner .sg-auth-split {
     flex-direction: column;
     gap: 3px;
 }
+
+/* ── GLOBAL FINITION STUDIO v10.0 (v14.8) ───────────────────────────────── */
+html {
+    scroll-behavior: smooth;
+}
+body::-webkit-scrollbar { width: 8px; height: 8px; }
+body::-webkit-scrollbar-track { background: #090C13; }
+body::-webkit-scrollbar-thumb {
+    background: rgba(56, 189, 248, 0.28);
+    border-radius: 999px;
+}
+body::-webkit-scrollbar-thumb:hover {
+    background: rgba(56, 189, 248, 0.5);
+}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid rgba(56, 189, 248, 0.65);
+    outline-offset: 2px;
+}
+.sg-footer {
+    border-top: 1px solid rgba(56, 189, 248, 0.16) !important;
+    background: linear-gradient(180deg, rgba(11, 15, 25, 0.72), rgba(7, 10, 16, 0.95)) !important;
+}
