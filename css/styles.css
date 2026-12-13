@@ -11535,3 +11535,272 @@ h1, h2, h3, h4, .sidebar-brand-title, .sg-owner-title {
         grid-template-columns: 1fr;
     }
 }
+
+/* =========================================================================
+   SHIELDGUARD v18.2 — COMPLETE SITE-WIDE POLISH (ALL PAGES & CATEGORIES)
+   Unifies Form Controls, Toggles, Sidebar Categories, Dashboard Tabs,
+   Commands, Status, Profile, Premium, Checkout, Modals & Toasts.
+   ========================================================================= */
+
+/* 1. Custom Thin Scrollbars */
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+/* 2. Refined Form Controls (Inputs, Selects, Textareas) */
+.input,
+.select,
+.textarea,
+input[type="text"],
+input[type="number"],
+input[type="search"],
+input[type="url"],
+input[type="email"],
+select,
+textarea {
+    background-color: #0C0E12 !important;
+    border: 1px solid var(--sg-hairline-strong) !important;
+    border-radius: 8px !important;
+    color: #F3F4F6 !important;
+    font-family: var(--sg-font-body);
+    font-size: 0.86rem;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease !important;
+}
+.input:hover,
+.select:hover,
+.textarea:hover {
+    border-color: rgba(255, 255, 255, 0.22) !important;
+}
+.input:focus,
+.select:focus,
+.textarea:focus,
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none !important;
+    border-color: var(--sg-indigo) !important;
+    box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.18) !important;
+}
+.form-label,
+.label {
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    color: #B6BDCB !important;
+    margin-bottom: 6px !important;
+    letter-spacing: 0.005em;
+}
+
+/* 3. Tactile Linear/iOS Toggle Switches (Replaces jarring red toggles) */
+.toggle-row {
+    background: #0C0E12 !important;
+    border: 1px solid var(--sg-hairline) !important;
+    border-radius: 10px !important;
+    padding: 12px 14px !important;
+    transition: border-color 0.14s ease, background 0.14s ease !important;
+}
+.toggle-row:hover {
+    border-color: var(--sg-hairline-strong) !important;
+    background: var(--sg-surface-2) !important;
+}
+.toggle-row input[type="checkbox"],
+.sg-notif-trig-tile input[type="checkbox"] {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    width: 40px !important;
+    height: 22px !important;
+    min-width: 40px !important;
+    border-radius: 999px !important;
+    background: #252934 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    position: relative !important;
+    cursor: pointer !important;
+    transition: background 0.18s ease, border-color 0.18s ease !important;
+    box-shadow: none !important;
+    flex-shrink: 0;
+}
+.toggle-row input[type="checkbox"]::after,
+.sg-notif-trig-tile input[type="checkbox"]::after {
+    content: '' !important;
+    position: absolute !important;
+    top: 2px !important;
+    left: 2px !important;
+    width: 16px !important;
+    height: 16px !important;
+    border-radius: 50% !important;
+    background: #D1D5DB !important;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+}
+.toggle-row input[type="checkbox"]:checked,
+.sg-notif-trig-tile input[type="checkbox"]:checked {
+    background: #22C55E !important;
+    border-color: #22C55E !important;
+}
+.toggle-row input[type="checkbox"]:checked::after,
+.sg-notif-trig-tile input[type="checkbox"]:checked::after {
+    transform: translateX(18px) !important;
+    background: #FFFFFF !important;
+}
+
+/* 4. Sidebar Categories & Server Switcher */
+.sidebar-section-header {
+    font-family: var(--sg-font-mono) !important;
+    font-size: 0.67rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.08em !important;
+    color: var(--sg-ink-dim) !important;
+    padding: 8px 10px 4px !important;
+}
+.sidebar-section-header:hover {
+    color: var(--sg-ink-muted) !important;
+}
+.mee6-server-pill {
+    background: var(--sg-surface) !important;
+    border: 1px solid var(--sg-hairline-strong) !important;
+    border-radius: 9px !important;
+    box-shadow: none !important;
+}
+.mee6-server-pill:hover {
+    background: var(--sg-surface-2) !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+}
+.mee6-server-menu,
+.sg-user-dropdown {
+    background: #101217 !important;
+    border: 1px solid var(--sg-hairline-strong) !important;
+    border-radius: 11px !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* 5. Dashboard Shell, Headers, Quick-Launch & Module Cards */
+.card-header {
+    padding-bottom: 14px !important;
+    margin-bottom: 16px !important;
+    border-bottom: 1px solid var(--sg-hairline) !important;
+}
+.card-title {
+    font-family: var(--sg-font-display) !important;
+    font-size: 1.02rem !important;
+    font-weight: 700 !important;
+    color: #FFFFFF !important;
+    letter-spacing: -0.015em !important;
+}
+.dash-sidebar {
+    background: var(--sg-surface) !important;
+    border: 1px solid var(--sg-hairline) !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+}
+.quick-launch-btn {
+    background: var(--sg-surface) !important;
+    border: 1px solid var(--sg-hairline) !important;
+    border-radius: 11px !important;
+    box-shadow: none !important;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.14s ease !important;
+}
+.quick-launch-btn:hover {
+    background: var(--sg-surface-2) !important;
+    border-color: var(--sg-hairline-strong) !important;
+    transform: translateY(-1px) !important;
+}
+.dash-bento-ico {
+    background: #161922 !important;
+    border: 1px solid var(--sg-hairline) !important;
+    border-radius: 9px !important;
+    box-shadow: none !important;
+}
+
+/* 6. Commands Explorer Page (#commands) */
+.cmd-name {
+    color: #93C5FD !important;
+    font-family: var(--sg-font-mono) !important;
+    font-size: 0.92rem !important;
+    font-weight: 600 !important;
+}
+.cmd-card {
+    padding: 16px 18px !important;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.14s ease !important;
+}
+.cmd-card:hover {
+    transform: translateY(-1px) !important;
+}
+
+/* 7. Live Status Page (#status) */
+.status-hero-banner {
+    background: var(--sg-surface) !important;
+    border: 1px solid var(--sg-hairline-strong) !important;
+    border-radius: 14px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+.status-node {
+    background: #0C0E12 !important;
+    border: 1px solid var(--sg-hairline) !important;
+    border-radius: 10px !important;
+}
+
+/* 8. Profile & My Servers Page (#profile) */
+.profile-banner-card {
+    background: var(--sg-surface) !important;
+    border: 1px solid var(--sg-hairline-strong) !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+}
+.profile-kpi-chip {
+    background: #0C0E12 !important;
+    border: 1px solid var(--sg-hairline) !important;
+    border-radius: 9px !important;
+}
+.guild-card {
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.14s ease !important;
+}
+.guild-card:hover {
+    transform: translateY(-2px) !important;
+}
+
+/* 9. Premium, Subscription Manager & Checkout Studio (#premium) */
+.sg-checkout-studio,
+.prem-plan-card,
+.sg-sub-kpi {
+    background: var(--sg-surface) !important;
+    border-color: var(--sg-hairline) !important;
+}
+.sg-sub-kpi {
+    background: #0C0E12 !important;
+    border-radius: 10px !important;
+}
+
+/* 10. Modals (Ctrl+K, Connect, PayPal, Bug Report) & Toasts */
+.modal-backdrop {
+    background: rgba(5, 6, 9, 0.78) !important;
+    backdrop-filter: blur(8px) !important;
+}
+.modal-card {
+    background: #101217 !important;
+    border: 1px solid var(--sg-hairline-strong) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65) !important;
+}
+.toast {
+    background: #13161E !important;
+    border: 1px solid var(--sg-hairline-strong) !important;
+    border-left: 3px solid #22C55E !important;
+    border-radius: 10px !important;
+    color: #F3F4F6 !important;
+    font-size: 0.84rem !important;
+    font-weight: 500 !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5) !important;
+}
+.toast.error {
+    border-left-color: #EF4444 !important;
+}
