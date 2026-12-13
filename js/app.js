@@ -230,12 +230,6 @@
                             <span>👑 ${uTier === 'starter' ? (lang === 'en' ? 'Upgrade to VIP' : 'Passer Premium / VIP') : (lang === 'en' ? 'Manage Subscription' : 'Gérer mon Abonnement')}</span>
                             <span style="font-size:0.68rem;opacity:0.8">${isFounder ? '♾️' : '→'}</span>
                         </a>
-                        ${isFounder ? `
-                            <button type="button" id="btn-dd-owner-panel" class="sg-user-dd-item" style="color:#FDE047;background:rgba(250,204,21,0.08);border:1px solid rgba(250,204,21,0.22);border-radius:10px;margin:4px 0">
-                                <span>💎 ${lang === 'en' ? 'Owner Command Center' : 'Panel Owner Command Center'}</span>
-                                <span class="badge" style="font-size:0.58rem;padding:2px 6px;background:linear-gradient(135deg,#F59E0B,#EAB308);color:#090D16;font-weight:800">OWNER</span>
-                            </button>
-                        ` : ''}
 
                         <div class="sg-user-dd-sep"></div>
 
@@ -268,14 +262,14 @@
                 window._sgUserMenuCloseBound = true;
                 document.addEventListener('click', () => $('user-dropdown-menu')?.classList.add('hidden'));
             }
+            const sidebarOwnerLink = $('sidebar-owner-link');
+            if (sidebarOwnerLink) {
+                sidebarOwnerLink.classList.toggle('hidden', !isFounder);
+            }
             $('btn-dd-copy-id')?.addEventListener('click', (e) => {
                 e.stopPropagation();
                 navigator.clipboard?.writeText(String(session.user.id)).catch(() => {});
                 toast('📋 ID Discord copié : ' + session.user.id);
-            });
-            $('btn-dd-owner-panel')?.addEventListener('click', () => {
-                uMenu?.classList.add('hidden');
-                window.location.hash = '#owner';
             });
             $('btn-nav-logout')?.addEventListener('click', () => {
                 API.logout();
@@ -291,6 +285,7 @@
                 router();
             });
         } else {
+            $('sidebar-owner-link')?.classList.add('hidden');
             area.innerHTML = `
                 <button class="btn btn-discord btn-sm" id="btn-login-nav">
                     ${lang === 'en' ? 'Sign In' : 'Se connecter'}
@@ -6602,10 +6597,6 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     </div>
                     <div class="st-kpi-card" style="--st-col:#A855F7">
                         <div class="metric-label">📨 ${isEn ? 'Top Inviters' : 'Top Inviteurs'}</div>
-                        <div class="metric-value">${topInv.length}</div>
-                    </div>
-                </div>
-
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;align-items:start;margin-bottom:16px">
                     <div class="card">
                         <h3 style="margin:0 0 12px">🎛️ ${isEn ? 'Interactive Role Panel Builder (/rolepanel)' : 'Studio Panneaux de Rôles par Boutons (/rolepanel)'}</h3>
@@ -11412,6 +11403,11 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         let activeTab = 'fleet';
         let fleetSearch = '';
         let fleetFilter = 'all';
+        let autoRefreshOn = true;
+        if (window._sgOwnerRefreshTimer) {
+            clearInterval(window._sgOwnerRefreshTimer);
+            window._sgOwnerRefreshTimer = null;
+        }
 
         const runOwnerAction = async (payload, successMsg) => {
             try {
@@ -11475,7 +11471,8 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             <div class="sg-owner-emergency-bar">
                                 <button type="button" class="btn btn-primary sg-owner-btn-shield" id="owner-btn-shield-all">⚡ ${isEn ? 'Arm 100% Shields (ALL)' : 'Armer 100% Boucliers (TOUS)'}</button>
                                 <button type="button" class="btn btn-secondary" id="owner-btn-sync-staff">🛡️ ${isEn ? 'Sync Staff Badges' : 'Sync Badge Staff'}</button>
-                                <button type="button" class="btn btn-secondary" id="owner-btn-refresh">🔄 ${isEn ? 'Refresh Live' : 'Actualiser'}</button>
+                                <button type="button" class="btn btn-secondary" id="owner-btn-autorefresh" title="${isEn ? 'Toggle 15s live auto-refresh' : 'Activer/Désactiver actualisation auto 15s'}">${autoRefreshOn ? '🟢 Auto 15s' : '⏸️ Auto Off'}</button>
+                                <button type="button" class="btn btn-secondary" id="owner-btn-refresh">🔄 ${isEn ? 'Refresh' : 'Actualiser'}</button>
                             </div>
                         </div>
 
@@ -11767,6 +11764,11 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 });
             });
             $('owner-btn-refresh')?.addEventListener('click', refreshOverview);
+            $('owner-btn-autorefresh')?.addEventListener('click', () => {
+                autoRefreshOn = !autoRefreshOn;
+                paintOwnerUI();
+                toast(autoRefreshOn ? '🟢 Actualisation temps réel (15s) activée' : '⏸️ Actualisation automatique mise en pause');
+            });
             $('owner-btn-shield-all')?.addEventListener('click', async () => {
                 if (!confirm(isEn ? 'Arm 100% of shields (Anti-Raid, Anti-Nuke, ServerGuard, AI-Mod) on ALL servers?' : 'Armer 100% des boucliers (Anti-Raid, Anti-Nuke, ServerGuard, Auto-Mod IA) sur TOUS les serveurs de la flotte ?')) return;
                 const r = await runOwnerAction({ action: 'full_shield_all' }, (res) => `⚡ Boucliers 100% armés sur ${res.count || guilds.length} serveur(s) !`);
@@ -11877,6 +11879,17 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         };
 
         paintOwnerUI();
+        window._sgOwnerRefreshTimer = setInterval(() => {
+            if (!autoRefreshOn) return;
+            const h = (window.location.hash || '').split('/')[0].replace('#', '');
+            if (h !== 'owner') {
+                clearInterval(window._sgOwnerRefreshTimer);
+                window._sgOwnerRefreshTimer = null;
+                return;
+            }
+            if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+            refreshOverview();
+        }, 15000);
     }
 
     async function router() {
