@@ -1,11 +1,11 @@
 {
-  "name": "ShieldGuard v7.0 — Dashboard & Sécurité Discord",
+  "name": "ShieldGuard v10.0 — Sécurité Discord & Dashboard Live",
   "short_name": "ShieldGuard",
-  "description": "Suite complète Anti-Raid IA 24/7, Musique HD 48kHz, Tickets Pro & Dashboard Web Temps Réel pour Discord.",
+  "description": "Bouclier tout-en-un pour Discord : Anti-Raid & Anti-Nuke 24/7, CyberDéfense DLP, Captcha V2, Tickets Pro V2, Musique HD 48kHz & Dashboard Temps Réel.",
   "start_url": "/#home",
   "display": "standalone",
-  "background_color": "#09090B",
-  "theme_color": "#ED4245",
+  "background_color": "#090D16",
+  "theme_color": "#38BDF8",
   "icons": [
     {
       "src": "assets/logo.png",
