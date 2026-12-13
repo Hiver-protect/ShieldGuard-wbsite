@@ -2272,7 +2272,7 @@
                             <div class="dash-bento-ico green">🎵</div>
                             <div style="min-width:0;flex:1">
                                 <div class="dash-bento-label">${isEn ? 'Audio & Tickets' : 'Audio & Tickets'}</div>
-                                <div class="dash-bento-val">${musicLive ? '🟢 Radio LIVE' : (isEn ? '105+ Radios Ready' : '105+ Radios Prêtes')}</div>
+                                <div class="dash-bento-val">${musicLive ? 'Radio LIVE' : (isEn ? '10 Radios & 15 Playlists' : '10 Radios & 15 Playlists')}</div>
                                 <div class="dash-bento-sub">🎫 ${d.tickets?.categories?.length || 0} ${isEn ? 'ticket cat.' : 'cat. tickets'} • 🤖 ${(d.autoResponder || []).length} auto</div>
                             </div>
                         </button>
@@ -2285,13 +2285,14 @@
                         const automodPct = (d.config?.antiSpam ? 40 : 0) + (d.config?.antiLink ? 30 : 0) + ((d.config?.badWords?.length || 0) > 0 ? 30 : 15);
                         const ticketsPct = (d.tickets?.categories?.length || 0) > 0 ? 100 : 30;
                         const mediaPct = (musicLive ? 50 : 30) + ((d.economy?.shop?.length || 0) > 0 ? 50 : 20);
+                        const barColor = (pct) => pct >= 75 ? '#22C55E' : (pct >= 40 ? '#5865F2' : '#F59E0B');
                         const pillars = [
-                            [isEn ? 'Anti-Raid & Anti-Nuke Shields' : 'Boucliers Anti-Raid & Anti-Nuke', `${activeShieldsCount}/7`, shieldScorePct, '#EF4444'],
-                            [isEn ? 'CyberDefense DLP & Malware' : 'CyberDéfense DLP & Anti-Malware', `${cyberPct}%`, cyberPct, '#F43F5E'],
-                            [isEn ? 'Captcha V2 & Verification' : 'Portail Captcha V2 & Vérif', `${captchaPct}%`, captchaPct, '#10B981'],
-                            [isEn ? 'Auto-Moderation & Filters' : 'Auto-Modération & Filtres', `${Math.min(100, automodPct)}%`, Math.min(100, automodPct), '#F59E0B'],
-                            [isEn ? 'Tickets Pro V2 Studio' : 'Studio Tickets Pro V2', `${d.tickets?.categories?.length || 0} cat.`, ticketsPct, '#38BDF8'],
-                            [isEn ? '48kHz Audio & Economy' : 'Studio Musique 48kHz & Économie', `${Math.min(100, mediaPct)}%`, Math.min(100, mediaPct), '#A855F7']
+                            [isEn ? 'Anti-Raid & Anti-Nuke Shields' : 'Boucliers Anti-Raid & Anti-Nuke', `${activeShieldsCount}/7`, shieldScorePct, barColor(shieldScorePct)],
+                            [isEn ? 'CyberDefense DLP & Malware' : 'CyberDéfense DLP & Anti-Malware', `${cyberPct}%`, cyberPct, barColor(cyberPct)],
+                            [isEn ? 'Captcha V2 & Verification' : 'Portail Captcha V2 & Vérif', `${captchaPct}%`, captchaPct, barColor(captchaPct)],
+                            [isEn ? 'Auto-Moderation & Filters' : 'Auto-Modération & Filtres', `${Math.min(100, automodPct)}%`, Math.min(100, automodPct), barColor(automodPct)],
+                            [isEn ? 'Tickets Pro V2 Studio' : 'Studio Tickets Pro V2', `${d.tickets?.categories?.length || 0} cat.`, ticketsPct, barColor(ticketsPct)],
+                            [isEn ? '48kHz Audio & Economy' : 'Studio Musique 48kHz & Économie', `${Math.min(100, mediaPct)}%`, Math.min(100, mediaPct), barColor(mediaPct)]
                         ];
                         const logsFeed = (Array.isArray(d.recentLogs) && d.recentLogs.length ? d.recentLogs : (Array.isArray(d.activity) && d.activity.length ? d.activity : [
                             { title: isEn ? 'ShieldGuard Live Telemetry Active' : 'Télémétrie ShieldGuard Active', actor: 'Watchdog', at: Date.now() },
@@ -12573,9 +12574,9 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
 
         const STATIC_I18N = {
             fr: {
-                'banner.pill': '⚡ MIS À JOUR QUOTIDIENNEMENT',
-                'banner.text': 'Ce site web est amélioré chaque jour — il peut encore contenir quelques bugs temporaires.',
-                'banner.report': '🐛 Signaler un bug',
+                'banner.pill': 'Mise à jour continue',
+                'banner.text': 'Le site évolue chaque jour — certains ajustements peuvent encore survenir.',
+                'banner.report': 'Signaler un bug',
                 'nav.home': 'Accueil',
                 'nav.commands': 'Commandes',
                 'nav.status': 'Statut Live',
@@ -12632,9 +12633,9 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 'cmdk_placeholder': 'Rechercher une page ou une commande (/ticket, /protect, /backup...)'
             },
             en: {
-                'banner.pill': '⚡ UPDATED DAILY',
-                'banner.text': 'This website is actively improved every day — some temporary bugs may occur.',
-                'banner.report': '🐛 Report a bug',
+                'banner.pill': 'Continuous updates',
+                'banner.text': 'This site evolves daily — minor adjustments may occasionally occur.',
+                'banner.report': 'Report a bug',
                 'nav.home': 'Home',
                 'nav.commands': 'Commands',
                 'nav.status': 'Live Status',
