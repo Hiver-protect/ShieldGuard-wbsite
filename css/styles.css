@@ -9063,10 +9063,9 @@ body.has-sg-banner .sg-auth-split {
     transform: translateX(2px);
 }
 .mee6-nav-item.active {
-    background: linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(56, 189, 248, 0.04)) !important;
-    border: 1px solid rgba(56, 189, 248, 0.32) !important;
-    border-left: 3px solid #38BDF8 !important;
-    box-shadow: 0 6px 18px rgba(56, 189, 248, 0.12) !important;
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.16), rgba(56, 189, 248, 0.04)) !important;
+    border: 1px solid rgba(56, 189, 248, 0.34) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
     color: #fff !important;
 }
 .mee6-nav-item.active .mee6-ico {
@@ -9782,12 +9781,12 @@ body.has-sg-banner .mee6-main-wrap {
     padding-top: 26px !important;
 }
 
-/* Cohérence des 5 thèmes sur les éléments phares */
+/* Cohérence des 5 thèmes sur les éléments phares (pill active propre sans croissant gauche) */
 .mee6-nav-item.active {
-    background: linear-gradient(90deg, var(--sg-accent-soft), transparent) !important;
-    border-color: var(--sg-accent-border) !important;
-    border-left-color: var(--sg-accent) !important;
-    box-shadow: inset 3px 0 0 var(--sg-accent), 0 6px 18px rgba(0, 0, 0, 0.25) !important;
+    background: linear-gradient(90deg, var(--sg-accent-soft), rgba(15, 21, 35, 0.45)) !important;
+    border: 1px solid var(--sg-accent-border) !important;
+    border-left: 1px solid var(--sg-accent-border) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
 }
 .mee6-nav-item.active .mee6-ico,
 .mee6-nav-item.active svg {

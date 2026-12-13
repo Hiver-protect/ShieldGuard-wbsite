@@ -564,8 +564,8 @@
         const inviteUrl = s.inviteUrl || CFG.DEFAULT_INVITE_URL;
 
         const features = [
-            { group: 'security', tab: 'security', col: '#EF4444', tag: 'SECURITY', icon: '🛡️', title: isEn ? 'Anti-Raid & Anti-Nuke 24/7' : 'Anti-Raid & Anti-Nuke 24/7', desc: isEn ? 'Instant raid wave lock, Ban Evasion 0-100 scoring, Quarantine & Anti-Nuke defense.' : 'Verrouillage anti-raid, score Anti-Alt 0-100, Quarantaine & défense Anti-Nuke.' },
-            { group: 'security', tab: 'cyberdefense', col: '#F43F5E', tag: 'CYBER DLP', icon: '🔐', title: isEn ? 'CyberDefense Pro & DLP' : 'CyberDéfense Pro & DLP', desc: isEn ? 'Auto-deletes leaked tokens/API keys, .exe/.ps1 malware, IP-Loggers, clone-waves & chat raids.' : 'Supprime tokens/clés API, malwares .exe/.ps1, IP-Loggers, vagues de clones & raids chat.' },
+            { group: 'security', tab: 'security', col: '#EF4444', tag: 'SECURITY & DLP', icon: '🛡️', title: isEn ? 'Anti-Raid, Anti-Nuke & DLP 24/7' : 'Sécurité, Anti-Raid & DLP 24/7', desc: isEn ? 'Raid wave lock, Anti-Nuke, DLP secret/malware shield, Anti-Alt 0-100 & Emergency Hub.' : 'Verrouillage anti-raid, Anti-Nuke, DLP tokens/malwares, Anti-Alt 0-100 & Centre d\'Urgence.' },
+            { group: 'security', tab: 'automod', col: '#F43F5E', tag: 'AUTO-MOD IA', icon: '🤖', title: isEn ? 'Auto-Moderation & Filters' : 'Auto-Modération & Filtres IA', desc: isEn ? 'Bad words filter, anti-spam, anti-links, anti-mention & role/channel bypass rules.' : 'Filtre mots interdits, anti-spam, anti-liens, anti-mentions & exceptions par rôles/salons.' },
             { group: 'security', tab: 'captcha', col: '#10B981', tag: 'CAPTCHA V2', icon: '✅', title: isEn ? 'Captcha & Verify Pro V2' : 'Captcha & Vérif Pro V2', desc: isEn ? 'HD Dark-Cyber PNG Captcha, Quick Math mode, New Code button & auto read-only channel lock.' : 'Captcha PNG HD Dark-Cyber, mode Calcul Rapide, bouton Nouveau Code & verrouillage auto.' },
             { group: 'security', tab: 'members', col: '#F97316', tag: 'LIVE MOD', icon: '👥', title: isEn ? 'Members, Purge & /nuke' : 'Membres, Purge & /nuke', desc: isEn ? 'Multi-select raid purge, Suspect Alt filter, custom mutes, member inspector & Staff DMs.' : 'Purge multi-sélection anti-raid, filtre Alts suspects, mutes précis & inspecteur live.' },
             { group: 'studios', tab: 'tickets', col: '#F59E0B', tag: 'COMPONENTS V2', icon: '🎫', title: isEn ? 'Tickets Pro Studio (6 V2)' : 'Tickets Pro Studio (6 V2)', desc: isEn ? '6 distinct Discord Components V2 templates, 10 themes, live simulator, anti-spam & transcripts.' : '6 modèles Discord Components V2 distincts, 10 thèmes, simulateur interactif & archives.' },
@@ -807,7 +807,7 @@
             if (!stage) return;
             const views = {
                 cyberdefense: {
-                    tab: 'cyberdefense',
+                    tab: 'security',
                     col: '#F43F5E',
                     badge: '🔐 /protect • /antiraid • /honeypot',
                     title: isEn ? 'CyberDefense Pro DLP & Anti-Raid Shield' : 'CyberDéfense Pro DLP & Bouclier Anti-Raid',
@@ -1210,7 +1210,7 @@
         const POPULAR_CMDS = new Set(['antiraid', 'antialt', 'ticket', 'music', 'economy', 'level', 'backup', 'setup', 'automod', 'logs', 'announce', 'giveaway', 'poll', 'voice']);
         const CMD_DASH_TAB = {
             security: 'security', protect: 'security', antialt: 'security', quarantine: 'security',
-            antiraid: 'cyberdefense', honeypot: 'cyberdefense',
+            antiraid: 'security', honeypot: 'security',
             automod: 'automod', ticket: 'tickets',
             economy: 'economy', shop: 'economy', level: 'economy',
             music: 'music', join: 'music',
@@ -2095,8 +2095,7 @@
             {
                 title: isEn ? 'PROTECTION' : 'PROTECTION',
                 items: [
-                    { id: 'security', icon: '🛡️', label: isEn ? 'Security & Guard' : 'Sécurité & Guard', desc: isEn ? 'Anti-Raid, Anti-Nuke, Honeypot & Night Mode' : 'Anti-Raid, Anti-Nuke, Honeypot et Mode Nuit' },
-                    { id: 'cyberdefense', icon: '🔐', label: isEn ? 'CyberDefense Pro' : 'CyberDéfense Pro', desc: isEn ? 'DLP secrets, Anti-Malware, IP-Logger, Clone-Wave & Raid Chat' : 'DLP secrets, Anti-Malware, IP-Logger, Clones & Raid Chat', badge: 'NEW' },
+                    { id: 'security', icon: '🛡️', label: isEn ? 'Security & Guard' : 'Sécurité & Guard', desc: isEn ? 'Anti-Raid, Anti-Nuke, DLP Secrets/Malware, Honeypot & Emergency Hub' : 'Anti-Raid, Anti-Nuke, DLP Secrets/Malwares, Honeypot & Centre d\'Urgence' },
                     { id: 'captcha', icon: '✅', label: isEn ? 'Captcha & Verify Pro' : 'Captcha & Vérif Pro', desc: isEn ? 'Components V2 Gateway, HD PNG Captcha, Math & Channel Lock' : 'Portail Components V2, Captcha PNG HD, Calcul & Verrouillage', badge: 'V2' },
                     { id: 'members', icon: '👥', label: isEn ? 'Members & Mod' : 'Membres & Mod', desc: isEn ? 'Roles, nicknames, mute, quarantine & sanctions' : 'Rôles, pseudos, mute, quarantaine et sanctions', badge: `${(d.members || []).length}` },
                     { id: 'automod', icon: '🤖', label: isEn ? 'Auto-Mod' : 'Auto-Modération', desc: isEn ? 'Bad words filter, anti-spam & bypass rules' : 'Filtre mots interdits, anti-spam et exceptions', badge: d.config?.badWords?.length ? `${d.config.badWords.length}` : '' }
@@ -2456,157 +2455,7 @@
         // TAB: CYBERDEFENSE & ANTI-RAID PRO v10.0
         // ------------------------------------------
         if (activeTab === 'cyberdefense') {
-            const cy = d.cyberDefense || { totalBlocked: 0, byType: {}, recent: [] };
-            const rt = d.antiRaidTelemetry || { raidActive: false, remainingSeconds: 0, wavesBlocked: 0, raidersNeutralized: 0, chatRaidsBlocked: 0, cloneWavesBlocked: 0, recent: [] };
-            const roleOpts = (r.roles || []).map(rl => `<option value="${rl.id}" ${c.quarantineRole === rl.id ? 'selected' : ''}>@${esc(rl.name)}</option>`).join('');
-            const shieldsOn = ['antiRaid', 'antiLink', 'antiSpam', 'antiNuke', 'aiModEnabled'].filter(k => c[k] !== false).length;
-            const cyberScore = Math.min(100, Math.round((shieldsOn / 5) * 85 + (c.honeypotChannel ? 10 : 0) + (c.quarantineRole ? 5 : 0)));
-            const scoreCol = cyberScore >= 85 ? '#4ADE80' : (cyberScore >= 60 ? '#FBBF24' : '#F87171');
-            const feedItems = [...(cy.recent || []), ...(rt.recent || [])].sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 12);
-
-            const modCards = [
-                { id: 'cy-antispam', checked: c.antiSpam !== false, col: '#10B981', icon: '🔑', title: isEn ? 'DLP Secret-Leak Shield' : 'DLP Anti-Fuite de Secrets', desc: isEn ? 'Instantly deletes Discord Tokens, Webhooks, GitHub/OpenAI/Stripe/AWS keys & PEM private keys with DM alerts.' : 'Supprime instantanément Tokens Discord, Webhooks, clés GitHub/OpenAI/Stripe/AWS & clés privées PEM.' },
-                { id: 'cy-antispam-mal', syncWith: 'cy-antispam', col: '#EF4444', icon: '🦠', title: isEn ? 'Anti-Malware & Stealers' : 'Anti-Malware & Stealers', desc: isEn ? 'Blocks .exe/.scr/.ps1/.bat/.vbs/.jar/.apk, double extensions (.pdf.exe) & Unicode RLO spoofing.' : 'Bloque .exe/.scr/.ps1/.bat/.vbs/.jar/.apk, doubles extensions (.pdf.exe) & usurpation Unicode RLO.' },
-                { id: 'cy-antilink', checked: c.antiLink !== false, col: '#38BDF8', icon: '🌐', title: isEn ? 'Anti-IP-Logger & Punycode' : 'Anti-IP-Logger & Punycode', desc: isEn ? 'Intercepts 30+ Grabify/IPLogger grabbers, xn-- homograph phishing & rogue Admin OAuth2 bot links.' : 'Intercepte 30+ grabbers Grabify/IPLogger, phishing homographe xn-- et liens OAuth2 Admin.' },
-                { id: 'cy-antiraid', checked: c.antiRaid !== false, col: '#F59E0B', icon: '🤖', title: isEn ? 'Anti-Clones & Botnet Shield' : 'Anti-Clones & Bouclier 3m', desc: isEn ? 'Catches clone-prefix waves, fresh no-avatar botnets & arms a 3-minute Active Post-Wave Shield.' : 'Détecte vagues de clones, botnets sans avatar & arme automatiquement un bouclier actif 3 min.' },
-                { id: 'cy-aimod', checked: c.aiModEnabled !== false, col: '#A855F7', icon: '🧠', title: isEn ? 'Coordinated Raid & AI Mod' : 'Raid Chat & Auto-Mod IA', desc: isEn ? 'Neutralizes multi-account chat raids (bulk delete + 15s emergency slowmode) & AI toxic/scam checks.' : 'Neutralise raids chat multi-comptes (purge + slowmode 15s) et analyse IA toxicité/crypto-drainers.' },
-                { id: 'cy-antinuke', checked: c.antiNuke !== false, col: '#F43F5E', icon: '🛡️', title: isEn ? 'Anti-Bot & Anti-Nuke Guard' : 'Anti-Bot & Anti-Nuke Pro', desc: isEn ? 'Instant role strip/kick/ban on unauthorized bots, mass channel deletions, bans or role nukes.' : 'Révocation immédiate / kick / ban sur ajout de bot non autorisé ou destruction de salons/rôles.' }
-            ];
-
-            body.innerHTML = `
-                <div class="kpi-row" style="margin-bottom:18px">
-                    <div class="st-kpi-card" style="--st-col:${rt.raidActive ? '#EF4444' : '#10B981'}">
-                        <div class="metric-label">${rt.raidActive ? '🚨' : '🛡️'} ${isEn ? 'Shield Status' : 'Statut Bouclier'}</div>
-                        <div class="metric-value" style="font-size:1.15rem;color:${rt.raidActive ? '#F87171' : '#4ADE80'}">${rt.raidActive ? `RAID (${rt.remainingSeconds}s)` : (isEn ? '24/7 ARMED' : 'ARMÉ 24/7')}</div>
-                    </div>
-                    <div class="st-kpi-card" style="--st-col:#38BDF8">
-                        <div class="metric-label">🔐 ${isEn ? 'Cyber Threats Blocked' : 'Menaces Cyber Bloquées'}</div>
-                        <div class="metric-value">${cy.totalBlocked || 0}</div>
-                    </div>
-                    <div class="st-kpi-card" style="--st-col:#F59E0B">
-                        <div class="metric-label">🚨 ${isEn ? 'Raid Waves & Clones' : 'Vagues Raid & Clones'}</div>
-                        <div class="metric-value">${(rt.wavesBlocked || 0) + (rt.chatRaidsBlocked || 0)}</div>
-                    </div>
-                    <div class="st-kpi-card" style="--st-col:#A855F7">
-                        <div class="metric-label">⚔️ ${isEn ? 'Raiders Neutralized' : 'Raiders Neutralisés'}</div>
-                        <div class="metric-value">${rt.raidersNeutralized || 0}</div>
-                    </div>
-                </div>
-
-                <div class="card" style="margin-bottom:16px;border-color:rgba(56,189,248,0.28)">
-                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:12px">
-                        <div style="flex:1;min-width:240px">
-                            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
-                                <h3 style="margin:0">⚡ ${isEn ? 'CyberDefense Posture & Emergency Hub' : 'Centre de Réponse CyberDéfense & Urgence'}</h3>
-                                <span class="badge badge-info" style="color:${scoreCol};border-color:${scoreCol}55;background:${scoreCol}18">${cyberScore}/100</span>
-                            </div>
-                            <div style="height:7px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;max-width:420px">
-                                <div style="width:${cyberScore}%;height:100%;background:linear-gradient(90deg,#38BDF8,${scoreCol});transition:width .3s"></div>
-                            </div>
-                        </div>
-                        <div style="display:flex;gap:8px;flex-wrap:wrap">
-                            <button class="btn btn-success btn-sm" id="cy-btn-fullshield">⚡ ${isEn ? 'Full Shield 100%' : 'Bouclier Global 100%'}</button>
-                            <button class="btn btn-danger btn-sm" id="cy-btn-pause">🔒 ${isEn ? 'Pause Invites & DMs (15m)' : 'Pause Invites & MPs (15m)'}</button>
-                            <button class="btn btn-secondary btn-sm" id="cy-btn-resume">🔓 ${isEn ? 'Resume' : 'Reprendre'}</button>
-                            <button class="btn btn-secondary btn-sm" id="cy-btn-testalert">🧪 ${isEn ? 'Test Alert' : 'Test Alerte'}</button>
-                            <button class="btn btn-secondary btn-sm" id="cy-btn-staffbadge">🛡️ ${isEn ? 'Sync Staff Role' : 'Sync Rôle Staff'}</button>
-                            <button class="btn btn-danger btn-sm" id="cy-btn-panic">🆘 ${isEn ? 'PANIC MODE' : 'MODE PANIQUE'}</button>
-                        </div>
-                    </div>
-
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:14px">
-                        ${modCards.map(mc => {
-                            const isOn = mc.syncWith ? (c.antiSpam !== false) : mc.checked;
-                            return `
-                                <div style="padding:13px 14px;border-radius:12px;background:rgba(15,20,32,0.8);border:1px solid rgba(148,163,184,0.14);border-top:2px solid ${mc.col};display:flex;flex-direction:column;gap:8px">
-                                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-                                        <span style="font-weight:800;font-size:0.88rem;color:#fff">${mc.icon} ${esc(mc.title)}</span>
-                                        ${mc.syncWith
-                                            ? `<span class="badge ${isOn ? 'badge-success' : 'badge-warning'}" style="font-size:0.64rem">${isOn ? 'AUTO ON' : 'OFF'}</span>`
-                                            : `<label class="switch" title="${esc(mc.title)}"><input type="checkbox" id="${mc.id}" ${isOn ? 'checked' : ''}><span class="slider"></span></label>`
-                                        }
-                                    </div>
-                                    <div class="muted small" style="line-height:1.45">${esc(mc.desc)}</div>
-                                </div>
-                            `;
-                        }).join('')}
-                    </div>
-                </div>
-
-                <div class="card" style="margin-bottom:16px">
-                    <h3 style="margin:0 0 14px">⚙️ ${isEn ? 'Sanction Policy & Thresholds' : 'Politique de Sanctions & Seuils Anti-Raid'}</h3>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px">
-                        <div>
-                            <label class="label">${isEn ? 'Raid Threshold (joins / 15s)' : 'Seuil Anti-Raid (arrivées / 15s)'}</label>
-                            <input type="number" id="cy-threshold" class="input" min="2" max="30" value="${Number(c.raidThreshold || 6)}">
-                        </div>
-                        <div>
-                            <label class="label">${isEn ? 'Raid Wave Sanction' : 'Sanction Vague de Raid'}</label>
-                            <select id="cy-raid-action" class="select">
-                                ${['timeout', 'quarantine', 'kick', 'ban', 'lockdown'].map(a => `<option value="${a}" ${(c.raidAction || 'timeout') === a ? 'selected' : ''}>${a.toUpperCase()}</option>`).join('')}
-                            </select>
-                        </div>
-                        <div>
-                            <label class="label">${isEn ? 'Anti-Nuke Sanction' : 'Sanction Anti-Nuke'}</label>
-                            <select id="cy-nuke-action" class="select">
-                                ${['strip', 'kick', 'ban'].map(a => `<option value="${a}" ${(c.antiNukeAction || 'strip') === a ? 'selected' : ''}>${a.toUpperCase()}</option>`).join('')}
-                            </select>
-                        </div>
-                        <div>
-                            <label class="label">☣️ ${isEn ? 'Quarantine Role' : 'Rôle Quarantaine'}</label>
-                            <select id="cy-qrole" class="select"><option value="">— ${isEn ? 'None' : 'Aucun'} —</option>${roleOpts}</select>
-                        </div>
-                    </div>
-                    <button class="btn btn-primary" id="cy-btn-save">💾 ${isEn ? 'Save & Sync Live' : 'Enregistrer & Synchroniser en Direct'}</button>
-                </div>
-
-                <div class="card">
-                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:10px">
-                        <h3 style="margin:0">📡 ${isEn ? 'Live Threat & Raid Telemetry' : 'Flux Temps Réel des Menaces & Raids'}</h3>
-                        <span class="badge badge-info">${feedItems.length} ${isEn ? 'events' : 'événements'}</span>
-                    </div>
-                    ${feedItems.length
-                        ? feedItems.map(ev => `
-                            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:9px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);margin-bottom:6px;font-size:0.82rem">
-                                <span><span class="badge badge-danger" style="font-size:0.65rem;margin-right:8px">${esc(ev.type || 'alert')}</span>${esc(ev.detail || '')}</span>
-                                <span class="muted mono" style="font-size:0.72rem;flex-shrink:0">${ev.ts ? new Date(ev.ts).toLocaleTimeString() : ''}</span>
-                            </div>
-                        `).join('')
-                        : `<div style="padding:12px;border-radius:10px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.22);color:#6EE7B7;font-size:0.84rem">🟢 ${isEn ? 'All shields green — zero recent threats or raid waves detected on this server.' : 'Tous les voyants au vert — aucune menace ni vague de raid détectée récemment.'}</div>`
-                    }
-                </div>
-            `;
-
-            const runCyAction = async (payload, okMsg) => {
-                try {
-                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', payload);
-                    toast(okMsg);
-                    renderDashTabBody();
-                } catch (e) { toast(e.message || 'Erreur', 'error'); }
-            };
-            $('cy-btn-fullshield')?.addEventListener('click', () => runCyAction({ action: 'cyber_full_shield' }, isEn ? '⚡ Full Shield 100% activated!' : '⚡ Bouclier Global 100% activé !'));
-            $('cy-btn-pause')?.addEventListener('click', () => runCyAction({ action: 'pause_incidents', minutes: 15 }, isEn ? '🔒 Invites & DMs paused for 15m!' : '🔒 Invitations & MPs mis en pause 15 min !'));
-            $('cy-btn-resume')?.addEventListener('click', () => runCyAction({ action: 'resume_incidents' }, isEn ? '🔓 Invites & DMs resumed!' : '🔓 Invitations & MPs réactivés !'));
-            $('cy-btn-testalert')?.addEventListener('click', () => runCyAction({ action: 'test_security_alert' }, isEn ? '🧪 Security alert test sent to Discord!' : '🧪 Alerte de test envoyée dans le salon Sécurité !'));
-            $('cy-btn-staffbadge')?.addEventListener('click', () => runCyAction({ action: 'sync_staff_badge' }, isEn ? '🛡️ Official Staff ShieldGuard badge synced!' : '🛡️ Rôle officiel Staff ShieldGuard synchronisé !'));
-            $('cy-btn-panic')?.addEventListener('click', () => {
-                if (!confirm(isEn ? 'Activate PANIC MODE (locks all channels + 100% shields)?' : 'Activer le MODE PANIQUE (verrouille tout le serveur + boucliers 100%) ?')) return;
-                runCyAction({ action: 'panic_mode' }, isEn ? '🆘 PANIC MODE ACTIVATED!' : '🆘 MODE PANIQUE ACTIVÉ !');
-            });
-            $('cy-btn-save')?.addEventListener('click', () => runCyAction({
-                action: 'save_cyber_config',
-                antiRaid: Boolean($('cy-antiraid')?.checked),
-                antiLink: Boolean($('cy-antilink')?.checked),
-                antiSpam: Boolean($('cy-antispam')?.checked),
-                antiBot: Boolean($('cy-antinuke')?.checked),
-                antiNuke: Boolean($('cy-antinuke')?.checked),
-                aiModEnabled: Boolean($('cy-aimod')?.checked),
-                raidThreshold: Number($('cy-threshold')?.value || 6),
-                raidAction: $('cy-raid-action')?.value || 'timeout',
-                antiNukeAction: $('cy-nuke-action')?.value || 'strip',
-                quarantineRole: $('cy-qrole')?.value || null
-            }, isEn ? '✅ CyberDefense config synced live!' : '✅ Configuration CyberDéfense synchronisée en direct !'));
-            return;
+            activeTab = 'security';
         }
 
         // ------------------------------------------
@@ -7752,8 +7601,13 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         // ------------------------------------------
         // TAB 2: SECURITY & SERVERGUARD
         // ------------------------------------------
+        if (activeTab === 'cyberdefense') {
+            activeTab = 'security';
+        }
         if (activeTab === 'security') {
             const state = { ...c };
+            const cy = d.cyberDefense || { totalBlocked: 0, byType: {}, recent: [] };
+            const rt = d.antiRaidTelemetry || { raidActive: false, remainingSeconds: 0, wavesBlocked: 0, raidersNeutralized: 0, chatRaidsBlocked: 0, cloneWavesBlocked: 0, recent: [] };
             const toggles = [
                 ['antiRaid', '🚨 Anti-Raid 24/7', isEn ? 'Detects mass joins and automatically protects the server' : 'Détecte les vagues d\'arrivées massives et bloque les raids'],
                 ['antiNuke', '💣 Anti-Nuke', isEn ? 'Stops mass channel/role deletions via audit logs' : 'Bloque les destructions massives via les logs d\'audit'],
@@ -7771,6 +7625,38 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 : { cls: 'badge-danger', txt: isEn ? '⚠️ Low Protection' : '⚠️ Protection Faible' });
 
             body.innerHTML = `
+                <div class="kpi-row" style="margin-bottom:16px">
+                    <div class="st-kpi-card" style="--st-col:${rt.raidActive ? '#EF4444' : '#10B981'}">
+                        <div class="metric-label">${rt.raidActive ? '🚨' : '🛡️'} ${isEn ? 'Shield Status' : 'Statut Bouclier'}</div>
+                        <div class="metric-value" style="font-size:1.15rem;color:${rt.raidActive ? '#F87171' : '#4ADE80'}">${rt.raidActive ? `RAID (${rt.remainingSeconds}s)` : (isEn ? '24/7 ARMED' : 'ARMÉ 24/7')}</div>
+                    </div>
+                    <div class="st-kpi-card" style="--st-col:#38BDF8">
+                        <div class="metric-label">🔐 ${isEn ? 'DLP & Malware Blocked' : 'Menaces DLP Bloquées'}</div>
+                        <div class="metric-value">${cy.totalBlocked || 0}</div>
+                    </div>
+                    <div class="st-kpi-card" style="--st-col:#F59E0B">
+                        <div class="metric-label">🚨 ${isEn ? 'Raid Waves & Clones' : 'Vagues Raid & Clones'}</div>
+                        <div class="metric-value">${(rt.wavesBlocked || 0) + (rt.chatRaidsBlocked || 0)}</div>
+                    </div>
+                    <div class="st-kpi-card" style="--st-col:#A855F7">
+                        <div class="metric-label">⚔️ ${isEn ? 'Raiders Neutralized' : 'Raiders Neutralisés'}</div>
+                        <div class="metric-value">${rt.raidersNeutralized || 0}</div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom:16px;padding:14px 16px">
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+                        <div style="font-weight:800;font-size:0.88rem;color:#F8FAFC">⚡ ${isEn ? 'Emergency Response & DLP Hub' : 'Centre d\'Urgence & Actions Rapides'}</div>
+                        <div style="display:flex;gap:7px;flex-wrap:wrap">
+                            <button type="button" class="btn btn-success btn-sm" id="sec-btn-fullshield">⚡ ${isEn ? 'Full Shield 100%' : 'Bouclier 100%'}</button>
+                            <button type="button" class="btn btn-danger btn-sm" id="sec-btn-pause">🔒 ${isEn ? 'Pause Invites/DMs (15m)' : 'Pause Invites & MPs (15m)'}</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="sec-btn-resume">🔓 ${isEn ? 'Resume' : 'Reprendre'}</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="sec-btn-staffbadge">🛡️ ${isEn ? 'Sync Staff Role' : 'Sync Rôle Staff'}</button>
+                            <button type="button" class="btn btn-danger btn-sm" id="sec-btn-panic">🆘 ${isEn ? 'PANIC MODE' : 'MODE PANIQUE'}</button>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="tk-toolbar">
                     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
                         <span class="badge ${secTier.cls}">${secTier.txt}</span>
@@ -8266,6 +8152,22 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     renderDashTabBody();
                 } catch (err) { toast(err.message, 'error'); }
             });
+            const runSecQuick = async (payload, okMsg) => {
+                try {
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', payload);
+                    toast(okMsg);
+                    renderDashTabBody();
+                } catch (e) { toast(e.message || 'Erreur', 'error'); }
+            };
+            $('sec-btn-fullshield')?.addEventListener('click', () => runSecQuick({ action: 'cyber_full_shield' }, isEn ? '⚡ Full Shield 100% activated!' : '⚡ Bouclier Global 100% activé !'));
+            $('sec-btn-pause')?.addEventListener('click', () => runSecQuick({ action: 'pause_incidents', minutes: 15 }, isEn ? '🔒 Invites & DMs paused for 15m!' : '🔒 Invitations & MPs mis en pause 15 min !'));
+            $('sec-btn-resume')?.addEventListener('click', () => runSecQuick({ action: 'resume_incidents' }, isEn ? '🔓 Invites & DMs resumed!' : '🔓 Invitations & MPs réactivés !'));
+            $('sec-btn-staffbadge')?.addEventListener('click', () => runSecQuick({ action: 'sync_staff_badge' }, isEn ? '🛡️ Official Staff ShieldGuard badge synced!' : '🛡️ Rôle officiel Staff ShieldGuard synchronisé !'));
+            $('sec-btn-panic')?.addEventListener('click', () => {
+                if (!confirm(isEn ? 'Activate PANIC MODE (locks all channels + 100% shields)?' : 'Activer le MODE PANIQUE (verrouille tout le serveur + boucliers 100%) ?')) return;
+                runSecQuick({ action: 'panic_mode' }, isEn ? '🆘 PANIC MODE ACTIVATED!' : '🆘 MODE PANIQUE ACTIVÉ !');
+            });
+
             verifCard.querySelectorAll('[data-rm-sg-wl]').forEach(btn => {
                 btn.addEventListener('click', async () => {
                     try {
@@ -10103,8 +10005,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             ['overview', '📊', isEn ? 'Dashboard: Overview' : 'Panel : Vue d\'Ensemble'],
             ['analytics', '📈', isEn ? 'Dashboard: Analytics & Health' : 'Panel : Analytique & Santé'],
             ['virtual', '🖥️', isEn ? 'Dashboard: Virtual Discord' : 'Panel : Client Virtuel Discord'],
-            ['security', '🛡️', isEn ? 'Dashboard: Security & Guard' : 'Panel : Sécurité & Guard'],
-            ['cyberdefense', '🔐', isEn ? 'Dashboard: CyberDefense Pro & DLP' : 'Panel : CyberDéfense Pro & Anti-Raid'],
+            ['security', '🛡️', isEn ? 'Dashboard: Security, Anti-Raid & DLP' : 'Panel : Sécurité, Anti-Raid & DLP'],
             ['captcha', '✅', isEn ? 'Dashboard: Captcha V2 & Verify' : 'Panel : Captcha & Vérif Pro V2'],
             ['members', '👥', isEn ? 'Dashboard: Members & Mod' : 'Panel : Membres & Modération'],
             ['automod', '🤖', isEn ? 'Dashboard: Auto-Mod' : 'Panel : Auto-Modération'],
@@ -10873,6 +10774,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
 
     window._sgJumpToDashTab = (tabId, clickedEl) => {
         if (!tabId) return;
+        if (tabId === 'cyberdefense') tabId = 'security';
         document.querySelectorAll('.mee6-nav-item').forEach(n => n.classList.remove('active'));
         if (clickedEl) clickedEl.classList.add('active');
         if (activeGuildId && activeGuildData && $('dash-tab-body') && typeof window._sgSwitchDashTab === 'function' && window.location.hash.startsWith('#dashboard/')) {
