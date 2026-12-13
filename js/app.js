@@ -10096,6 +10096,41 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
     // ==========================================
     // 👑 PAGE PREMIUM & VIP (BIENTÔT DISPONIBLE)
     // ==========================================
+    const SITE_CURRENCIES = {
+        CAD: { code: 'CAD', flag: '🇨🇦', symbol: '$', suffix: ' CAD', rate: 1.38, after: true, label: '🇨🇦 CAD' },
+        EUR: { code: 'EUR', flag: '🇪🇺', symbol: '€', suffix: '', rate: 0.92, after: true, label: '🇪🇺 EUR' },
+        USD: { code: 'USD', flag: '🇺🇸', symbol: '$', suffix: ' USD', rate: 1.00, after: false, label: '🇺🇸 USD' },
+        CHF: { code: 'CHF', flag: '🇨🇭', symbol: 'CHF ', suffix: '', rate: 0.88, after: false, label: '🇨🇭 CHF' },
+        GBP: { code: 'GBP', flag: '🇬🇧', symbol: '£', suffix: '', rate: 0.79, after: false, label: '🇬🇧 GBP' }
+    };
+    function detectDefaultCurrency() {
+        const saved = localStorage.getItem('sg_currency');
+        if (saved && SITE_CURRENCIES[saved]) return saved;
+        try {
+            const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+            const loc = (navigator.language || '').toLowerCase();
+            if (tz.includes('Toronto') || tz.includes('Montreal') || tz.includes('Vancouver') || loc === 'fr-ca' || loc === 'en-ca') return 'CAD';
+            if (tz.includes('Zurich') || loc.endsWith('-ch')) return 'CHF';
+            if (tz.includes('London') || loc === 'en-gb') return 'GBP';
+            if (tz.startsWith('Europe/') || loc === 'fr-fr' || loc === 'fr-be') return 'EUR';
+        } catch {}
+        return 'CAD';
+    }
+    let activeCurrency = detectDefaultCurrency();
+    function getCurrencyMeta(code = activeCurrency) {
+        return SITE_CURRENCIES[code] || SITE_CURRENCIES.CAD;
+    }
+    function convertUsd(usdVal, code = activeCurrency) {
+        const meta = getCurrencyMeta(code);
+        return Number((Number(usdVal || 0) * meta.rate).toFixed(2));
+    }
+    function formatMoney(usdVal, code = activeCurrency) {
+        const meta = getCurrencyMeta(code);
+        const num = convertUsd(usdVal, code);
+        const s = num === 0 ? '0' : num.toFixed(2);
+        return meta.after ? `${s}${meta.symbol}${meta.suffix}` : `${meta.symbol}${s}${meta.suffix}`;
+    }
+
     function renderPremium() {
         const root = $('app-root');
         if (!root) return;
@@ -10117,25 +10152,41 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         ];
 
         const draw = () => {
-            const pPrice = billing === 'lifetime' ? '89.99$' : (billing === 'yearly' ? '33.74$' : (billing === 'weekly' ? '3.00$' : '3.74$'));
-            const pOld = billing === 'lifetime' ? '119.99$' : (billing === 'yearly' ? '44.99$' : (billing === 'weekly' ? '' : '4.99$'));
-            const vPrice = billing === 'lifetime' ? '179.99$' : (billing === 'yearly' ? '67.49$' : (billing === 'weekly' ? '4.49$' : '7.49$'));
-            const vOld = billing === 'lifetime' ? '249.99$' : (billing === 'yearly' ? '89.99$' : (billing === 'weekly' ? '5.99$' : '9.99$'));
+            const cur = getCurrencyMeta(activeCurrency);
+            const pBase = billing === 'lifetime' ? 89.99 : (billing === 'yearly' ? 33.74 : (billing === 'weekly' ? 3.00 : 3.74));
+            const pOldBase = billing === 'lifetime' ? 119.99 : (billing === 'yearly' ? 44.99 : (billing === 'weekly' ? 0 : 4.99));
+            const vBase = billing === 'lifetime' ? 179.99 : (billing === 'yearly' ? 67.49 : (billing === 'weekly' ? 4.49 : 7.49));
+            const vOldBase = billing === 'lifetime' ? 249.99 : (billing === 'yearly' ? 89.99 : (billing === 'weekly' ? 5.99 : 9.99));
+
+            const pPrice = formatMoney(pBase);
+            const pOld = pOldBase ? formatMoney(pOldBase) : '';
+            const vPrice = formatMoney(vBase);
+            const vOld = vOldBase ? formatMoney(vOldBase) : '';
+            const key7Price = formatMoney(3.00);
+            const premLtPrice = formatMoney(89.99);
+            const vipLtPrice = formatMoney(179.99);
+            const freePrice = formatMoney(0);
             const perLbl = billing === 'lifetime' ? (isEn ? 'one-time • forever' : 'paiement unique • à vie') : (billing === 'yearly' ? (isEn ? '/ year' : '/ an') : (billing === 'weekly' ? (isEn ? '/ 7 days' : '/ 7 jours') : (isEn ? '/ month' : '/ mois')));
 
             root.innerHTML = `
                 <div class="container">
                     <section class="prem-hero">
-                        <div class="prem-soon-pill">⚡ ${isEn ? 'PAYPAL & CARD LIVE — INSTANT ACTIVATION & 7-DAY KEY ($3)' : 'PAIEMENT PAYPAL / CARTE ACTIF — CLÉ 7 JOURS À 3$ & ACTIVATION INSTANTANÉE'}</div>
+                        <div class="prem-soon-pill">⚡ ${isEn ? `PAYPAL & CARD LIVE — MULTI-CURRENCY (${cur.code}) & 7-DAY KEY (${key7Price})` : `PAIEMENT PAYPAL / CARTE MULTI-DEVISES (${cur.code}) — CLÉ 7 JOURS À ${key7Price}`}</div>
                         <h1 class="prem-title">${isEn ? 'Unlock ShieldGuard Premium & VIP Elite' : 'Passez au Niveau Supérieur : Premium & VIP'}</h1>
                         <p class="prem-sub">${isEn
-                            ? 'Try Premium for 7 days with a $3 license key, or upgrade monthly/yearly with instant PayPal & Card checkout.'
-                            : 'Testez Premium pendant 7 jours avec une clé à 3$, ou passez au mensuel/annuel avec paiement sécurisé PayPal & Carte Bancaire.'}</p>
+                            ? `Pay in your local currency (${cur.flag} ${cur.code}) via PayPal or Card with instant activation across all your servers.`
+                            : `Payez directement dans votre devise (${cur.flag} ${cur.code}) par PayPal ou Carte Bancaire avec activation instantanée.`}</p>
                         <div class="prem-billing-toggle">
-                            <button type="button" class="prem-bill-btn ${billing === 'weekly' ? 'active' : ''}" data-bill="weekly">🔑 ${isEn ? '7-Day Key' : 'Clé 7 Jours'} <span style="color:#4ADE80;margin-left:4px">3$</span></button>
+                            <button type="button" class="prem-bill-btn ${billing === 'weekly' ? 'active' : ''}" data-bill="weekly">🔑 ${isEn ? '7-Day Key' : 'Clé 7 Jours'} <span style="color:#4ADE80;margin-left:4px">${key7Price}</span></button>
                             <button type="button" class="prem-bill-btn ${billing === 'monthly' ? 'active' : ''}" data-bill="monthly">${isEn ? 'Monthly' : 'Mensuel'}</button>
                             <button type="button" class="prem-bill-btn ${billing === 'yearly' ? 'active' : ''}" data-bill="yearly">${isEn ? 'Yearly' : 'Annuel'} <span style="color:#4ADE80;margin-left:4px">-25%</span></button>
                             <button type="button" class="prem-bill-btn ${billing === 'lifetime' ? 'active' : ''}" data-bill="lifetime">💎 ${isEn ? 'Lifetime' : 'À Vie'} <span style="color:#FDE047;margin-left:4px">♾️</span></button>
+                        </div>
+                        <div class="sg-currency-bar" role="group" aria-label="${isEn ? 'Select currency' : 'Choisir la devise'}">
+                            <span class="muted" style="font-size:0.74rem;font-weight:700;margin-right:4px">🌍 ${isEn ? 'Currency:' : 'Devise :'}</span>
+                            ${Object.values(SITE_CURRENCIES).map(c => `
+                                <button type="button" class="sg-cur-pill ${activeCurrency === c.code ? 'active' : ''}" data-set-currency="${c.code}">${c.label}</button>
+                            `).join('')}
                         </div>
                     </section>
 
@@ -10218,7 +10269,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             </div>
                             <div class="muted small">${isEn ? 'Everything included today, 100% free.' : 'Déjà inclus aujourd\'hui, 100% gratuit.'}</div>
                             <div class="prem-price-row">
-                                <span class="prem-price">0$</span>
+                                <span class="prem-price">${freePrice}</span>
                                 <span class="muted small">${isEn ? 'forever' : 'pour toujours'}</span>
                             </div>
                             <ul class="prem-perks">
@@ -10255,7 +10306,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             </ul>
                             <div style="display:flex;flex-direction:column;gap:8px">
                                 <button type="button" class="btn btn-primary btn-full" data-open-paypal="premium">💳 ${isEn ? 'Pay with PayPal / Card' : 'Payer avec PayPal / Carte'} (${pPrice})</button>
-                                <button type="button" class="btn btn-secondary btn-full" data-open-paypal-7d="premium" style="border-color:rgba(74,222,128,0.45);color:#4ADE80">🔑 ${isEn ? 'Buy 7-Day License Key — $3.00' : 'Acheter une Clé 7 Jours — 3.00$'}</button>
+                                <button type="button" class="btn btn-secondary btn-full" data-open-paypal-7d="premium" style="border-color:rgba(74,222,128,0.45);color:#4ADE80">🔑 ${isEn ? `Buy 7-Day License Key — ${key7Price}` : `Acheter une Clé 7 Jours — ${key7Price}`}</button>
                             </div>
                         </div>
 
@@ -10293,13 +10344,13 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             <h2 style="margin:0 0 6px;font-size:1.35rem;font-weight:900;color:#fff">♾️ ${isEn ? 'Pay Once, Keep ShieldGuard Forever' : 'Payez Une Seule Fois, Gardez ShieldGuard À Vie'}</h2>
                             <p class="muted small" style="margin:0;line-height:1.55">
                                 ${isEn
-                                    ? 'Lock in permanent account access with every future update included — unlock 5 servers forever (Premium Lifetime $89.99) or 25 servers forever with Zero Watermark, Diamond Lifetime Badge, Beta v11+, 2 Gift Keys & Priority VIP 24/7 (VIP Elite Lifetime $179.99).'
-                                    : 'Débloquez un accès permanent à vie avec toutes les futures mises à jour incluses — débloquez 5 serveurs à vie (Premium À Vie 89.99$) ou 25 serveurs à vie avec Zero Watermark, Badge Diamant 💎, Bêta v11+, 2 Clés Cadeaux & Support VIP 24/7 (VIP Elite À Vie 179.99$).'}
+                                    ? `Lock in permanent account access with every future update included — unlock 5 servers forever (Premium Lifetime ${premLtPrice}) or 25 servers forever with Zero Watermark, Diamond Lifetime Badge, Beta v11+, 2 Gift Keys & Priority VIP 24/7 (VIP Elite Lifetime ${vipLtPrice}).`
+                                    : `Débloquez un accès permanent à vie avec toutes les futures mises à jour incluses — débloquez 5 serveurs à vie (Premium À Vie ${premLtPrice}) ou 25 serveurs à vie avec Zero Watermark, Badge Diamant 💎, Bêta v11+, 2 Clés Cadeaux & Support VIP 24/7 (VIP Elite À Vie ${vipLtPrice}).`}
                             </p>
                         </div>
                         <div class="prem-lifetime-actions">
-                            <button type="button" class="btn btn-primary" data-open-lifetime="premium">⚡ ${isEn ? 'Premium Lifetime' : 'Premium À Vie'} — 89.99$</button>
-                            <button type="button" class="btn btn-vip-gold" data-open-lifetime="vip">👑 ${isEn ? 'VIP Elite Lifetime' : 'VIP Elite À Vie'} — 179.99$</button>
+                            <button type="button" class="btn btn-primary" data-open-lifetime="premium">⚡ ${isEn ? 'Premium Lifetime' : 'Premium À Vie'} — ${premLtPrice}</button>
+                            <button type="button" class="btn btn-vip-gold" data-open-lifetime="vip">👑 ${isEn ? 'VIP Elite Lifetime' : 'VIP Elite À Vie'} — ${vipLtPrice}</button>
                         </div>
                     </section>
 
@@ -10431,6 +10482,15 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     draw();
                 });
             });
+            root.querySelectorAll('[data-set-currency]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const nextCur = btn.getAttribute('data-set-currency');
+                    if (!nextCur || !SITE_CURRENCIES[nextCur]) return;
+                    activeCurrency = nextCur;
+                    localStorage.setItem('sg_currency', nextCur);
+                    draw();
+                });
+            });
             root.querySelectorAll('[data-open-paypal]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const tier = btn.getAttribute('data-open-paypal');
@@ -10498,15 +10558,21 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
     // 💳 PAYPAL SMART PAYMENTS CHECKOUT (LIVE)
     // ==========================================
     let paypalSdkPromise = null;
-    function loadPayPalSdk(clientId, currency = 'USD') {
-        if (window.paypal?.Buttons) return Promise.resolve(window.paypal);
-        if (paypalSdkPromise) return paypalSdkPromise;
+    let paypalSdkCurrency = null;
+    function loadPayPalSdk(clientId, currency = 'CAD') {
+        const curCode = SITE_CURRENCIES[currency]?.code || 'USD';
+        if (window.paypal?.Buttons && paypalSdkCurrency === curCode) return Promise.resolve(window.paypal);
+        if (paypalSdkPromise && paypalSdkCurrency === curCode) return paypalSdkPromise;
+        document.querySelectorAll('script[data-sg-paypal-sdk]').forEach(el => el.remove());
+        try { delete window.paypal; } catch { window.paypal = undefined; }
+        paypalSdkCurrency = curCode;
         paypalSdkPromise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(clientId)}&currency=${encodeURIComponent(currency)}&intent=capture&disable-funding=paylater,credit`;
+            s.setAttribute('data-sg-paypal-sdk', curCode);
+            s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(clientId)}&currency=${encodeURIComponent(curCode)}&intent=capture&disable-funding=paylater,credit`;
             s.async = true;
             s.onload = () => (window.paypal?.Buttons ? resolve(window.paypal) : reject(new Error('PayPal SDK indisponible')));
-            s.onerror = () => { paypalSdkPromise = null; reject(new Error('Impossible de charger le SDK PayPal (vérifiez votre bloqueur de pub).')); };
+            s.onerror = () => { paypalSdkPromise = null; paypalSdkCurrency = null; reject(new Error('Impossible de charger le SDK PayPal (vérifiez votre bloqueur de pub).')); };
             document.head.appendChild(s);
         });
         return paypalSdkPromise;
@@ -10551,14 +10617,20 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
         const renderModalContent = async () => {
+            const curMeta = getCurrencyMeta(activeCurrency);
             const planMeta = prices[tier] || prices.premium;
-            const baseNum = Number(planMeta[currentCycle] || 3.74);
+            const baseUsd = Number(planMeta[currentCycle] || 3.74);
+            const baseNum = convertUsd(baseUsd, curMeta.code);
             const promoObj = PROMO_CODES[appliedPromo];
             const discountPct = (promoObj && promoObj.cycles.includes(currentCycle)) ? promoObj.pct : 0;
             const finalNum = Number((baseNum * (1 - discountPct / 100)).toFixed(2));
             const amount = finalNum.toFixed(2);
-            const eurApprox = (finalNum * 0.92).toFixed(2);
-            const cadApprox = (finalNum * 1.38).toFixed(2);
+            const finalUsd = Number((baseUsd * (1 - discountPct / 100)).toFixed(2));
+            const otherRates = ['CAD', 'EUR', 'USD', 'CHF', 'GBP']
+                .filter(code => code !== curMeta.code)
+                .slice(0, 3)
+                .map(code => formatMoney(finalUsd, code))
+                .join(' • ');
             const slotsCount = currentCycle === 'lifetime' ? (tier === 'vip' ? 25 : 5) : (tier === 'vip' ? 10 : 3);
 
             const periodTxt = currentCycle === 'lifetime'
@@ -10568,7 +10640,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     : (currentCycle === 'weekly'
                         ? (isEn ? '7-Day Pass / License Key' : 'Clé / Pass 7 Jours')
                         : (isEn ? '1 Month (30 days)' : '1 Mois (30 jours)')));
-            const fallbackDirectUrl = `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(ppEmail)}&item_name=${encodeURIComponent(`${planMeta.label} (${periodTxt})`)}&amount=${encodeURIComponent(amount)}&currency_code=USD`;
+            const fallbackDirectUrl = `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(ppEmail)}&item_name=${encodeURIComponent(`${planMeta.label} (${periodTxt})`)}&amount=${encodeURIComponent(amount)}&currency_code=${encodeURIComponent(curMeta.code)}`;
 
             modal.innerHTML = `
                 <div class="modal-card sg-checkout-card" style="max-width:510px;width:95%;max-height:92vh;overflow-y:auto;border-color:${tier === 'vip' ? 'rgba(245,196,67,0.52)' : 'rgba(56,189,248,0.45)'}">
@@ -10606,6 +10678,13 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             </div>
                         ` : ''}
 
+                        <!-- Multi-Currency Selector -->
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;justify-content:center">
+                            ${Object.values(SITE_CURRENCIES).map(c => `
+                                <button type="button" class="sg-cur-pill ${activeCurrency === c.code ? 'active' : ''}" data-pp-cur="${c.code}" style="padding:4px 9px;font-size:0.71rem">${c.label}</button>
+                            `).join('')}
+                        </div>
+
                         <!-- Payment Method Tabs -->
                         <div class="pill-group" style="width:100%;display:grid;grid-template-columns:1fr 1fr">
                             <button type="button" class="pill ${payTab === 'paypal' ? 'active' : ''}" data-pp-tab="paypal">💳 PayPal / Carte</button>
@@ -10627,9 +10706,9 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                                         ${discountPct > 0 ? `<span class="badge badge-success" style="font-size:0.65rem;margin-top:3px">🎟️ ${esc(appliedPromo)} (-${discountPct}%)</span>` : ''}
                                     </div>
                                     <div style="text-align:right">
-                                        ${discountPct > 0 ? `<span class="muted small" style="text-decoration:line-through;margin-right:6px">$${baseNum.toFixed(2)}</span>` : ''}
-                                        <span class="mono" style="font-size:1.3rem;font-weight:900;color:${tier === 'vip' ? '#FDE047' : '#fff'}">${amount} USD</span>
-                                        <div class="muted" style="font-size:0.68rem">≈ ${eurApprox} € • ${cadApprox} $ CAD</div>
+                                        ${discountPct > 0 ? `<span class="muted small" style="text-decoration:line-through;margin-right:6px">${formatMoney(baseUsd, curMeta.code)}</span>` : ''}
+                                        <span class="mono" style="font-size:1.3rem;font-weight:900;color:${tier === 'vip' ? '#FDE047' : '#fff'}">${amount} ${curMeta.code}</span>
+                                        <div class="muted" style="font-size:0.68rem">≈ ${otherRates}</div>
                                     </div>
                                 </div>
                             </div>
@@ -10672,6 +10751,15 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             modal.querySelectorAll('[data-pp-cycle]').forEach(b => {
                 b.addEventListener('click', () => { currentCycle = b.getAttribute('data-pp-cycle'); renderModalContent(); });
             });
+            modal.querySelectorAll('[data-pp-cur]').forEach(b => {
+                b.addEventListener('click', () => {
+                    const nextCur = b.getAttribute('data-pp-cur');
+                    if (!nextCur || !SITE_CURRENCIES[nextCur]) return;
+                    activeCurrency = nextCur;
+                    localStorage.setItem('sg_currency', nextCur);
+                    renderModalContent();
+                });
+            });
             $('btn-pp-apply-promo')?.addEventListener('click', () => {
                 const code = ($('pp-promo-input')?.value || '').trim().toUpperCase();
                 if (!code) { appliedPromo = ''; renderModalContent(); return; }
@@ -10703,24 +10791,23 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
 
             if (!clientId) {
                 const box = $('sg-paypal-buttons');
-                if (box) box.innerHTML = `<a href="${esc(fallbackDirectUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-full">💳 ${isEn ? 'Pay via PayPal' : 'Payer via PayPal'} ($${amount})</a>`;
+                if (box) box.innerHTML = `<a href="${esc(fallbackDirectUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-full">💳 ${isEn ? 'Pay via PayPal' : 'Payer via PayPal'} (${amount} ${curMeta.code})</a>`;
                 return;
             }
 
             try {
-                const paypal = await loadPayPalSdk(clientId, CFG.PAYPAL_CURRENCY || 'USD');
+                const paypal = await loadPayPalSdk(clientId, curMeta.code);
                 const box = $('sg-paypal-buttons');
                 if (!box) return;
                 box.innerHTML = '';
                 paypal.Buttons({
                     style: { layout: 'vertical', color: tier === 'vip' ? 'gold' : 'blue', shape: 'rect', label: 'paypal', height: 42 },
                     createOrder: (_data, actions) => {
-                        // Abonnement lie au compte utilisateur (serveur initial optionnel)
                         return actions.order.create({
                             purchase_units: [{
                                 description: `${planMeta.label} (${periodTxt}) — Guild ${selectedGuild}`,
                                 custom_id: `${selectedGuild}:${tier}:${currentCycle}`,
-                                amount: { currency_code: 'USD', value: amount }
+                                amount: { currency_code: curMeta.code, value: amount }
                             }]
                         });
                     },
@@ -10728,18 +10815,21 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         try {
                             const details = await actions.order.capture();
                             const tok = localStorage.getItem('sg_auth_token') || '';
+                            const dTok = localStorage.getItem('sg_discord_access_token') || '';
                             const capRes = await fetch(`${CFG.API_URL}/api/billing/paypal/capture`, {
                                 method: 'POST',
                                 credentials: 'include',
                                 headers: {
                                     'Content-Type': 'application/json',
-                                    ...(tok ? { Authorization: `Bearer ${tok}` } : {})
+                                    ...(tok ? { Authorization: `Bearer ${tok}` } : {}),
+                                    ...(dTok ? { 'X-Discord-Token': dTok } : {})
                                 },
                                 body: JSON.stringify({
                                     orderId: details.id || data.orderID,
                                     guildId: selectedGuild || '',
                                     tier,
                                     billing: currentCycle,
+                                    currency: curMeta.code,
                                     promoCode: appliedPromo || '',
                                     payerEmail: details?.payer?.email_address || ''
                                 })
