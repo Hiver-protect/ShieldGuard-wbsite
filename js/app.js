@@ -191,7 +191,7 @@
             const expTxt = uTier === 'starter'
                 ? (lang === 'en' ? 'Free Plan' : 'Plan Gratuit')
                 : (acc.expiresAt ? (lang === 'en' ? `Until ${new Date(acc.expiresAt).toLocaleDateString('en-US')}` : `Expire le ${new Date(acc.expiresAt).toLocaleDateString('fr-FR')}`) : (lang === 'en' ? '♾️ Lifetime' : '♾️ À Vie'));
-            const slotTxt = isFounder ? ' • ♾️ Illimité' : (uTier === 'starter' ? '' : ` • ${(acc.assignedGuilds || []).length}/${acc.maxServers || (uTier === 'vip' ? 10 : 3)} srv`);
+            const slotTxt = isFounder ? (lang === 'en' ? ' • ♾️ Unlimited' : ' • ♾️ Illimité') : (uTier === 'starter' ? '' : ` • ${(acc.assignedGuilds || []).length}/${acc.maxServers || (uTier === 'vip' ? 10 : 3)} srv`);
 
             area.innerHTML = `
                 <div style="position:relative">
@@ -215,8 +215,8 @@
 
                         <div class="sg-user-dd-plan ${isFounder ? 'is-founder' : (uTier === 'vip' ? 'is-vip' : (uTier === 'premium' ? 'is-prem' : ''))}">
                             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px">
-                                <strong style="font-size:0.8rem;color:${isFounder || uTier === 'vip' ? '#FDE047' : (uTier === 'premium' ? '#38BDF8' : '#E2E8F0')}">${isFounder ? '💎 Fondateur Owner' : (uTier === 'vip' ? '👑 VIP Elite' : (uTier === 'premium' ? '⚡ Premium' : '🛡️ Starter'))}</strong>
-                                <span style="font-size:0.64rem;color:#4ADE80;font-weight:800">${uTier === 'starter' ? (lang === 'en' ? 'FREE' : 'GRATUIT') : '● ACTIF'}</span>
+                                <strong style="font-size:0.8rem;color:${isFounder || uTier === 'vip' ? '#FDE047' : (uTier === 'premium' ? '#38BDF8' : '#E2E8F0')}">${isFounder ? (lang === 'en' ? '💎 Founder Owner' : '💎 Fondateur Owner') : (uTier === 'vip' ? '👑 VIP Elite' : (uTier === 'premium' ? '⚡ Premium' : '🛡️ Starter'))}</strong>
+                                <span style="font-size:0.64rem;color:#4ADE80;font-weight:800">${uTier === 'starter' ? (lang === 'en' ? 'FREE' : 'GRATUIT') : (lang === 'en' ? '● ACTIVE' : '● ACTIF')}</span>
                             </div>
                             <div class="muted" style="font-size:0.71rem">${expTxt}${slotTxt}</div>
                             <div class="muted" style="font-size:0.68rem;margin-top:2px">🏰 ${(session.guilds || []).filter(g => g.botInGuild || g.botPresent).length} ${lang === 'en' ? 'active servers' : 'serveurs actifs'}</div>
@@ -2034,7 +2034,7 @@
         hideSaveBar();
         if (activeGuildId !== guildId || !activeGuildData) {
             activeGuildId = guildId;
-            $('app-root').innerHTML = `<div class="container" style="text-align:center;padding-top:90px"><p class="muted">⏳ Chargement du serveur en temps réel...</p></div>`;
+            $('app-root').innerHTML = `<div class="container" style="text-align:center;padding-top:90px"><p class="muted">⏳ ${lang === 'en' ? 'Loading server in real time...' : 'Chargement du serveur en temps réel...'}</p></div>`;
             try {
                 activeGuildData = await API.getGuildOverview(guildId);
             } catch (err) {
@@ -2235,7 +2235,7 @@
                             <div style="min-width:0;flex:1">
                                 <div class="dash-bento-label">${isEn ? 'Server Scope' : 'Serveur Live'}</div>
                                 <div class="dash-bento-val">${(g.memberCount || 0).toLocaleString()} ${isEn ? 'members' : 'membres'}</div>
-                                <div class="dash-bento-sub">${totalChannelsCount} salons • ${d.resources?.roles?.length || 0} rôles • 💎 ${g.boostCount || 0}</div>
+                                <div class="dash-bento-sub">${totalChannelsCount} ${isEn ? 'channels' : 'salons'} • ${d.resources?.roles?.length || 0} ${isEn ? 'roles' : 'rôles'} • 💎 ${g.boostCount || 0}</div>
                             </div>
                         </button>
                         <button class="dash-bento-tile" data-bento-jump="economy">
@@ -2243,7 +2243,7 @@
                             <div style="min-width:0;flex:1">
                                 <div class="dash-bento-label">${isEn ? 'Economy & XP' : 'Économie & XP'}</div>
                                 <div class="dash-bento-val">${shopCount} ${isEn ? 'shop items' : 'articles shop'}</div>
-                                <div class="dash-bento-sub">${d.config?.voiceXpEnabled !== false ? '🎙️ XP Vocal ON' : '🔇 XP Vocal OFF'} • ${d.config?.afkVoiceChannelId ? '💤 AFK configuré' : 'AFK libre'}</div>
+                                <div class="dash-bento-sub">${d.config?.voiceXpEnabled !== false ? (isEn ? '🎙️ Voice XP ON' : '🎙️ XP Vocal ON') : (isEn ? '🔇 Voice XP OFF' : '🔇 XP Vocal OFF')} • ${d.config?.afkVoiceChannelId ? (isEn ? '💤 AFK set' : '💤 AFK configuré') : (isEn ? 'No AFK limit' : 'AFK libre')}</div>
                             </div>
                         </button>
                         <button class="dash-bento-tile" data-bento-jump="music">
@@ -2251,7 +2251,7 @@
                             <div style="min-width:0;flex:1">
                                 <div class="dash-bento-label">${isEn ? 'Audio & Tickets' : 'Audio & Tickets'}</div>
                                 <div class="dash-bento-val">${musicLive ? '🟢 Radio LIVE' : (isEn ? '105+ Radios Ready' : '105+ Radios Prêtes')}</div>
-                                <div class="dash-bento-sub">🎫 ${d.tickets?.categories?.length || 0} cat. tickets • 🤖 ${(d.autoResponder || []).length} auto</div>
+                                <div class="dash-bento-sub">🎫 ${d.tickets?.categories?.length || 0} ${isEn ? 'ticket cat.' : 'cat. tickets'} • 🤖 ${(d.autoResponder || []).length} auto</div>
                             </div>
                         </button>
                     </div>
@@ -10036,11 +10036,11 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         })) : [];
 
         const themeActions = [
-            ['carbon', '◆', 'Thème Carbon Pro'],
-            ['aurora', '🌅', 'Thème Aurora Glass'],
-            ['frost', '❄️', 'Thème Frost Arctic'],
-            ['emerald', '🌿', 'Thème Emerald Noir'],
-            ['cyber', '⚡', 'Thème Cyber Néon']
+            ['carbon', '◆', isEn ? 'Carbon Pro Theme' : 'Thème Carbon Pro'],
+            ['aurora', '🌅', isEn ? 'Aurora Glass Theme' : 'Thème Aurora Glass'],
+            ['frost', '❄️', isEn ? 'Frost Arctic Theme' : 'Thème Frost Arctic'],
+            ['emerald', '🌿', isEn ? 'Emerald Dark Theme' : 'Thème Emerald Noir'],
+            ['cyber', '⚡', isEn ? 'Cyber Neon Theme' : 'Thème Cyber Néon']
         ].map(([tid, icon, title]) => ({
             icon,
             title,
@@ -10049,8 +10049,8 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 document.documentElement.setAttribute('data-theme', tid);
                 localStorage.setItem('sg_site_theme_v5', tid);
                 if ($('theme-cycle-ico')) $('theme-cycle-ico').textContent = icon;
-                if ($('theme-cycle-lbl')) $('theme-cycle-lbl').textContent = title.replace('Thème ', '').split(' ')[0];
-                toast(`${icon} ${title} activé !`);
+                if ($('theme-cycle-lbl')) $('theme-cycle-lbl').textContent = tid.charAt(0).toUpperCase() + tid.slice(1);
+                toast(`${icon} ${title} ${isEn ? 'enabled!' : 'activé !'}`);
             }
         }));
 
@@ -10273,12 +10273,12 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                                 <span class="muted small">${isEn ? 'forever' : 'pour toujours'}</span>
                             </div>
                             <ul class="prem-perks">
-                                <li><span>✅</span><span>55+ Commandes FR/EN & Setup 1-Clic</span></li>
-                                <li><span>✅</span><span>Anti-Raid, Anti-Nuke, Anti-Alt Pro & Anti-Scam Crypto/Nitro</span></li>
-                                <li><span>✅</span><span>Studio Musique HD 48kHz (15 Playlists + 10 Radios Live)</span></li>
-                                <li><span>✅</span><span>Tickets Components V2 (6 Modèles) & Économie/XP</span></li>
-                                <li><span>✅</span><span>Cartes PNG HD (Bienvenue/Rang) & InviteLogger Pro</span></li>
-                                <li><span>✅</span><span>Logs 6 Flux + Vocaux Privés + Dashboard Live 1.2s</span></li>
+                                <li><span>✅</span><span>${isEn ? '54+ Bilingual FR/EN Commands & 1-Click Setup' : '54+ Commandes FR/EN & Setup 1-Clic'}</span></li>
+                                <li><span>✅</span><span>${isEn ? 'Anti-Raid, Anti-Nuke, DLP & Anti-Scam Crypto/Nitro' : 'Anti-Raid, Anti-Nuke, DLP & Anti-Scam Crypto/Nitro'}</span></li>
+                                <li><span>✅</span><span>${isEn ? '48kHz HD Music Studio (15 Playlists + 10 Live Radios)' : 'Studio Musique HD 48kHz (15 Playlists + 10 Radios Live)'}</span></li>
+                                <li><span>✅</span><span>${isEn ? 'Components V2 Tickets (6 Templates) & Economy/XP' : 'Tickets Components V2 (6 Modèles) & Économie/XP'}</span></li>
+                                <li><span>✅</span><span>${isEn ? 'HD PNG Welcome & Rank Cards + InviteLogger Pro' : 'Cartes PNG HD (Bienvenue/Rang) & InviteLogger Pro'}</span></li>
+                                <li><span>✅</span><span>${isEn ? '6-Flow Audit Logs + TempVoice + 1.2s Live Dashboard' : 'Logs 6 Flux + Vocaux Privés + Dashboard Live 1.2s'}</span></li>
                             </ul>
                             <a href="#profile" class="btn btn-secondary btn-full">${isEn ? 'Open Free Dashboard' : 'Ouvrir le Dashboard Gratuit'}</a>
                         </div>
@@ -10288,7 +10288,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             <div class="prem-pop-ribbon">⭐ ${isEn ? 'MOST POPULAR' : 'LE PLUS POPULAIRE'}</div>
                             <div class="prem-tier-head">
                                 <strong style="font-size:1.08rem">⚡ Premium</strong>
-                                ${session?.accountSubscription?.tier === 'premium' ? `<span class="badge badge-success">✅ ${isEn ? 'YOUR ACTIVE PLAN' : 'VOTRE PLAN ACTIF'}</span>` : (billing === 'lifetime' ? '<span class="badge badge-success">♾️ À VIE • -25%</span>' : '<span class="badge badge-success">🔥 -25%</span>')}
+                                ${session?.accountSubscription?.tier === 'premium' ? `<span class="badge badge-success">✅ ${isEn ? 'YOUR ACTIVE PLAN' : 'VOTRE PLAN ACTIF'}</span>` : (billing === 'lifetime' ? `<span class="badge badge-success">♾️ ${isEn ? 'LIFETIME' : 'À VIE'} • -25%</span>` : '<span class="badge badge-success">🔥 -25%</span>')}
                             </div>
                             <div class="muted small">${isEn ? 'AI moderation, Hi-Fi DSP audio & cloud automation.' : 'Modération IA, Audio Hi-Fi DSP & automatisation Cloud.'}</div>
                             <div class="prem-price-row">
@@ -10297,12 +10297,12 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             </div>
                             <ul class="prem-perks">
                                 <li><span>⚡</span><span><strong>${billing === 'lifetime' ? (isEn ? 'Lifetime Account • Up to 5 servers forever (+2 bonus!)' : 'Compte À Vie • Jusqu\'à 5 serveurs (+2 bonus !)') : (isEn ? 'Account Plan • Up to 3 servers' : 'Abonnement Compte • Jusqu\'à 3 serveurs au choix')}</strong></span></li>
-                                ${billing === 'lifetime' ? `<li class="prem-lt-perk"><span>💎</span><span><strong>EXCLUSIF À VIE :</strong> Badge Diamant À Vie + Accès Bêta v11+ + Zero Watermark</span></li>` : ''}
-                                <li><span>🧠</span><span>Auto-Modération IA (Anti-Toxicité & Anti-Scam FR/EN)</span></li>
-                                <li><span>🎧</span><span>Auto-DJ IA 24/7 + Audio Studio 48kHz & Filtres EQ</span></li>
-                                <li><span>💾</span><span>Backups Cloud Automatiques (toutes les 6h)</span></li>
-                                <li><span>📄</span><span>Transcripts Tickets HTML Cloud Illimités</span></li>
-                                <li><span>🎨</span><span>Cartes Bienvenue & Rang Animées (GIF Custom)</span></li>
+                                ${billing === 'lifetime' ? `<li class="prem-lt-perk"><span>💎</span><span><strong>${isEn ? 'LIFETIME EXCLUSIVE:' : 'EXCLUSIF À VIE :'}</strong> ${isEn ? 'Diamond Lifetime Badge + Beta v11+ Access + Zero Watermark' : 'Badge Diamant À Vie + Accès Bêta v11+ + Zero Watermark'}</span></li>` : ''}
+                                <li><span>🧠</span><span>${isEn ? 'AI Auto-Moderation (Anti-Toxicity & Anti-Scam FR/EN)' : 'Auto-Modération IA (Anti-Toxicité & Anti-Scam FR/EN)'}</span></li>
+                                <li><span>🎧</span><span>${isEn ? '24/7 AI Auto-DJ + 48kHz Audio Studio & EQ Filters' : 'Auto-DJ IA 24/7 + Audio Studio 48kHz & Filtres EQ'}</span></li>
+                                <li><span>💾</span><span>${isEn ? 'Automatic Cloud Backups (every 6h)' : 'Backups Cloud Automatiques (toutes les 6h)'}</span></li>
+                                <li><span>📄</span><span>${isEn ? 'Unlimited Cloud HTML Ticket Transcripts' : 'Transcripts Tickets HTML Cloud Illimités'}</span></li>
+                                <li><span>🎨</span><span>${isEn ? 'Animated GIF Welcome & Rank Cards' : 'Cartes Bienvenue & Rang Animées (GIF Custom)'}</span></li>
                             </ul>
                             <div style="display:flex;flex-direction:column;gap:8px">
                                 <button type="button" class="btn btn-primary btn-full" data-open-paypal="premium">💳 ${isEn ? 'Pay with PayPal / Card' : 'Payer avec PayPal / Carte'} (${pPrice})</button>
@@ -10314,7 +10314,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         <div class="prem-card is-vip">
                             <div class="prem-tier-head">
                                 <strong style="font-size:1.08rem;color:#FDE047">👑 VIP Elite</strong>
-                                ${session?.accountSubscription?.tier === 'vip' ? `<span class="badge" style="background:linear-gradient(135deg,#F59E0B,#FDE047);color:#090D16;font-weight:900">✅ ${isEn ? 'YOUR ACTIVE PLAN' : 'VOTRE PLAN ACTIF'}</span>` : (billing === 'lifetime' ? '<span class="badge" style="background:rgba(245,196,67,0.22);color:#FDE047;border:1px solid rgba(245,196,67,0.5)">💎 À VIE • -28%</span>' : '<span class="badge" style="background:rgba(245,196,67,0.18);color:#FDE047;border:1px solid rgba(245,196,67,0.45)">🔥 -25%</span>')}
+                                ${session?.accountSubscription?.tier === 'vip' ? `<span class="badge" style="background:linear-gradient(135deg,#F59E0B,#FDE047);color:#090D16;font-weight:900">✅ ${isEn ? 'YOUR ACTIVE PLAN' : 'VOTRE PLAN ACTIF'}</span>` : (billing === 'lifetime' ? `<span class="badge" style="background:rgba(245,196,67,0.22);color:#FDE047;border:1px solid rgba(245,196,67,0.5)">💎 ${isEn ? 'LIFETIME' : 'À VIE'} • -28%</span>` : '<span class="badge" style="background:rgba(245,196,67,0.18);color:#FDE047;border:1px solid rgba(245,196,67,0.45)">🔥 -25%</span>')}
                             </div>
                             <div class="muted small">${isEn ? 'Custom bot branding, private shard & API access.' : 'Bot 100% à votre image, Global Banlist & API privée.'}</div>
                             <div class="prem-price-row">
@@ -10323,12 +10323,12 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             </div>
                             <ul class="prem-perks">
                                 <li><span>👑</span><span><strong>${billing === 'lifetime' ? (isEn ? 'Lifetime Account • Up to 25 servers forever!' : 'Compte À Vie • Jusqu\'à 25 serveurs à vie !') : (isEn ? 'Account Plan • Up to 10 servers' : 'Abonnement Compte • Jusqu\'à 10 serveurs au choix')}</strong></span></li>
-                                ${billing === 'lifetime' ? `<li class="prem-lt-perk"><span>💎</span><span><strong>EXCLUSIF À VIE :</strong> Badge Diamant + Zero Watermark + Bêta IA v11+ + 2 Clés 7j offertes + Support 1-on-1</span></li>` : ''}
-                                <li><span>🤖</span><span><strong>Bot Personnalisé</strong> (Surnom, Couleur & Footer)</span></li>
-                                <li><span>⚡</span><span>Backups Cloud Auto 1h + Priorité Serveur Dédié</span></li>
-                                <li><span>🛡️</span><span>Anti-Raid IA Prédictif + Global Banlist Inter-Serveurs</span></li>
-                                <li><span>🔗</span><span>API REST Privée & Webhooks (Tebex, FiveM, Roblox)</span></li>
-                                <li><span>🎙️</span><span>Récapitulatif Vocal Auto + Support VIP Prioritaire 24/7</span></li>
+                                ${billing === 'lifetime' ? `<li class="prem-lt-perk"><span>💎</span><span><strong>${isEn ? 'LIFETIME EXCLUSIVE:' : 'EXCLUSIF À VIE :'}</strong> ${isEn ? 'Diamond Badge + Zero Watermark + AI Beta v11+ + 2 Free 7d Keys + Priority VIP' : 'Badge Diamant + Zero Watermark + Bêta IA v11+ + 2 Clés 7j offertes + Support VIP'}</span></li>` : ''}
+                                <li><span>🤖</span><span><strong>${isEn ? 'Custom Bot Branding' : 'Bot Personnalisé'}</strong> (${isEn ? 'Nickname, Color & Footer' : 'Surnom, Couleur & Footer'})</span></li>
+                                <li><span>⚡</span><span>${isEn ? 'Hourly Cloud Auto-Backups + Dedicated Priority' : 'Backups Cloud Auto 1h + Priorité Serveur Dédié'}</span></li>
+                                <li><span>🛡️</span><span>${isEn ? 'Predictive AI Anti-Raid + Cross-Server Global Banlist' : 'Anti-Raid IA Prédictif + Global Banlist Inter-Serveurs'}</span></li>
+                                <li><span>🔗</span><span>${isEn ? 'Private REST API & Webhooks (Tebex, FiveM, Roblox)' : 'API REST Privée & Webhooks (Tebex, FiveM, Roblox)'}</span></li>
+                                <li><span>🎙️</span><span>${isEn ? 'Auto Voice Recap + 24/7 Priority VIP Support' : 'Récapitulatif Vocal Auto + Support VIP Prioritaire 24/7'}</span></li>
                             </ul>
                             <button type="button" class="btn btn-vip-gold btn-full" data-open-paypal="vip">👑 ${isEn ? 'Unlock VIP Elite' : 'Activer VIP Elite'} (${vPrice})</button>
                         </div>
@@ -10418,14 +10418,14 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                                 ${[
                                     [isEn ? 'Account-Linked Servers' : 'Serveurs liés au Compte', isEn ? 'Unlimited (Base)' : 'Illimité (Base)', isEn ? '3 Premium Servers' : '3 serveurs Premium', isEn ? '10 VIP Servers' : '10 serveurs VIP'],
                                     [isEn ? 'AI Auto-Moderation (Toxicity & Scam)' : 'Auto-Modération IA (Toxicité & Arnaques)', '—', '✅', '✅'],
-                                    [isEn ? 'Audio Quality & Live DSP Filters' : 'Qualité Audio & Filtres DSP (BassBoost/8D)', 'Standard', '320 kbps + DSP', '320 kbps + Prioritaire'],
-                                    [isEn ? 'Custom Playlists Limit' : 'Playlists Custom par serveur', '15', 'Illimitées', 'Illimitées'],
-                                    [isEn ? 'Cloud Auto-Backups' : 'Backups Cloud Automatiques', 'Manuel (15)', 'Auto 6h (Illimité)', 'Auto 1h + Sélectif'],
-                                    [isEn ? 'Animated GIF Welcome & Rank Cards' : 'Cartes Bienvenue & Rang GIF Animées', 'PNG HD', '✅ GIF HD', '✅ GIF 4K + Polices'],
-                                    [isEn ? 'Custom Bot Branding (Name & Avatar)' : 'Bot Personnalisé (Nom, Avatar, Statut)', '—', '—', '✅ Complet'],
+                                    [isEn ? 'Audio Quality & Live DSP Filters' : 'Qualité Audio & Filtres DSP (BassBoost/8D)', 'Standard', '320 kbps + DSP', isEn ? '320 kbps + Priority' : '320 kbps + Prioritaire'],
+                                    [isEn ? 'Custom Playlists Limit' : 'Playlists Custom par serveur', '15', isEn ? 'Unlimited' : 'Illimitées', isEn ? 'Unlimited' : 'Illimitées'],
+                                    [isEn ? 'Cloud Auto-Backups' : 'Backups Cloud Automatiques', isEn ? 'Manual (15)' : 'Manuel (15)', isEn ? 'Auto 6h (Unlimited)' : 'Auto 6h (Illimité)', isEn ? 'Auto 1h + Selective' : 'Auto 1h + Sélectif'],
+                                    [isEn ? 'Animated GIF Welcome & Rank Cards' : 'Cartes Bienvenue & Rang GIF Animées', 'PNG HD', '✅ GIF HD', isEn ? '✅ 4K GIF + Fonts' : '✅ GIF 4K + Polices'],
+                                    [isEn ? 'Custom Bot Branding (Name & Avatar)' : 'Bot Personnalisé (Nom, Avatar, Statut)', '—', '—', isEn ? '✅ Full' : '✅ Complet'],
                                     [isEn ? 'Dedicated Private Shard (<15ms)' : 'Shard Privé Dédié (<15ms)', '—', '—', '✅ 99.99% SLA'],
-                                    [isEn ? 'Private API & FiveM / Roblox Webhooks' : 'API Privée & Webhooks FiveM / Roblox', '—', '—', '✅ Illimité'],
-                                    [isEn ? 'Priority Support 24/7' : 'Support Prioritaire 24/7', 'Standard', 'Prioritaire', '👑 VIP Direct']
+                                    [isEn ? 'Private API & FiveM / Roblox Webhooks' : 'API Privée & Webhooks FiveM / Roblox', '—', '—', isEn ? '✅ Unlimited' : '✅ Illimité'],
+                                    [isEn ? 'Priority Support 24/7' : 'Support Prioritaire 24/7', 'Standard', isEn ? 'Priority' : 'Prioritaire', '👑 VIP Direct']
                                 ].map(([name, a, b, c]) => `
                                     <tr>
                                         <td style="font-weight:600;color:#f4f4f5">${name}</td>
@@ -10658,7 +10658,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             <button type="button" class="pill ${tier === 'vip' ? 'active' : ''}" data-pp-tier="vip" style="justify-content:center;padding:7px;${tier === 'vip' ? 'border-color:#F5C443;color:#FDE047' : ''}">👑 VIP Elite</button>
                         </div>
                         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">
-                            <button type="button" class="pill ${currentCycle === 'weekly' ? 'active' : ''}" data-pp-cycle="weekly" style="justify-content:center;padding:5px 4px;font-size:0.72rem">🔑 7j</button>
+                            <button type="button" class="pill ${currentCycle === 'weekly' ? 'active' : ''}" data-pp-cycle="weekly" style="justify-content:center;padding:5px 4px;font-size:0.72rem">🔑 ${isEn ? '7d' : '7j'}</button>
                             <button type="button" class="pill ${currentCycle === 'monthly' ? 'active' : ''}" data-pp-cycle="monthly" style="justify-content:center;padding:5px 4px;font-size:0.72rem">${isEn ? 'Monthly' : 'Mensuel'}</button>
                             <button type="button" class="pill ${currentCycle === 'yearly' ? 'active' : ''}" data-pp-cycle="yearly" style="justify-content:center;padding:5px 4px;font-size:0.72rem">${isEn ? 'Yearly' : 'Annuel'}</button>
                             <button type="button" class="pill ${currentCycle === 'lifetime' ? 'active' : ''}" data-pp-cycle="lifetime" style="justify-content:center;padding:5px 4px;font-size:0.72rem;color:#FDE047">💎 ${isEn ? 'Lifetime' : 'À Vie'}</button>
@@ -10687,7 +10687,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
 
                         <!-- Payment Method Tabs -->
                         <div class="pill-group" style="width:100%;display:grid;grid-template-columns:1fr 1fr">
-                            <button type="button" class="pill ${payTab === 'paypal' ? 'active' : ''}" data-pp-tab="paypal">💳 PayPal / Carte</button>
+                            <button type="button" class="pill ${payTab === 'paypal' ? 'active' : ''}" data-pp-tab="paypal">💳 ${isEn ? 'PayPal / Card' : 'PayPal / Carte'}</button>
                             <button type="button" class="pill ${payTab === 'key' ? 'active' : ''}" data-pp-tab="key">🔑 ${isEn ? 'License Key' : 'Clé de Licence'}</button>
                         </div>
 
@@ -10726,7 +10726,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             </div>
 
                             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);font-size:0.74rem" class="muted">
-                                <span>🔒 TLS 256-bit • Sans prélèvement caché</span>
+                                <span>🔒 ${isEn ? 'TLS 256-bit • No hidden recurring charges' : 'TLS 256-bit • Sans prélèvement caché'}</span>
                                 <a href="${esc(fallbackDirectUrl)}" target="_blank" rel="noopener" style="color:#60a5fa;text-decoration:none">🔗 PayPal Direct →</a>
                             </div>
                         ` : `
@@ -11405,6 +11405,10 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 'nav.guides': 'Guides & Setup',
                 'nav.support': 'Support',
                 'nav.search': 'Rechercher...',
+                'nav.online': 'En ligne',
+                'nav.login': 'Se connecter',
+                'nav.profile': '👤 Mon Profil',
+                'sidebar.sync_live': 'Sync Live 1.2s',
                 'grp.general': 'GÉNÉRAL',
                 'grp.protection': 'PROTECTION',
                 'grp.modules': 'MODULES',
@@ -11460,6 +11464,10 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 'nav.guides': 'Guides & Setup',
                 'nav.support': 'Support',
                 'nav.search': 'Search...',
+                'nav.online': 'Online',
+                'nav.login': 'Sign In',
+                'nav.profile': '👤 My Profile',
+                'sidebar.sync_live': 'Live Sync 1.2s',
                 'grp.general': 'GENERAL',
                 'grp.protection': 'PROTECTION',
                 'grp.modules': 'MODULES',
@@ -11638,7 +11646,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             const cur = document.documentElement.getAttribute('data-theme') || 'carbon';
             const idx = SITE_THEMES.findIndex(x => x.id === cur);
             const next = applySiteTheme(SITE_THEMES[(idx + 1) % SITE_THEMES.length].id);
-            toast(`${next.ico} Thème ${next.lbl} activé !`);
+            toast(lang === 'en' ? `${next.ico} ${next.lbl} theme enabled!` : `${next.ico} Thème ${next.lbl} activé !`);
         });
 
         // Effet Spotlight Curseur fluide 60fps (throttlé rAF pour zéro lag CPU)

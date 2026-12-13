@@ -19,13 +19,13 @@
     <link rel="manifest" href="manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="css/styles.css?v=16.5">
+    <link rel="preload" as="style" href="css/styles.css?v=16.6">
     <link rel="preload" as="image" href="assets/logo.png">
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
         rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"></noscript>
-    <link rel="stylesheet" href="css/styles.css?v=16.5">
+    <link rel="stylesheet" href="css/styles.css?v=16.6">
 </head>
 
 <body class="mee6-mode has-sg-banner">
@@ -210,7 +210,7 @@
         <a href="#status" class="sidebar-live-footer" title="Statut ShieldGuard en temps réel">
             <span style="display:flex;align-items:center;gap:7px;font-size:0.72rem;font-weight:700;color:#CBD5E1">
                 <span style="width:7px;height:7px;border-radius:50%;background:#10B981;box-shadow:0 0 8px #10B981;flex-shrink:0"></span>
-                <span>Sync Live 1.2s</span>
+                <span data-i18n="sidebar.sync_live">Sync Live 1.2s</span>
             </span>
             <span style="font-size:0.65rem;font-weight:800;color:#64748B;font-family:var(--font-mono)">v10.0</span>
         </a>
@@ -229,7 +229,7 @@
             <div class="nav-actions">
                 <a href="#status" class="live-pill" id="live-status-pill" title="Statut ShieldGuard en temps réel">
                     <span class="pulse-dot" id="live-dot"></span>
-                    <span id="live-pill-text">En ligne</span>
+                    <span id="live-pill-text" data-i18n="nav.online">En ligne</span>
                 </a>
 
                 <button class="theme-cycle-btn" id="btn-theme-cycle"
@@ -242,7 +242,7 @@
 
                 <div id="auth-area">
                     <button class="btn btn-discord btn-sm" id="btn-login-nav">
-                        <span>Se connecter</span>
+                        <span data-i18n="nav.login">Se connecter</span>
                     </button>
                 </div>
 
@@ -258,7 +258,7 @@
             <a href="#changelog" class="mobile-link" data-route="changelog" data-i18n="nav.changelog">📜 Nouveautés v10</a>
             <a href="#guides" class="mobile-link" data-route="guides" data-i18n="nav.guides">📘 Guides &amp; Setup</a>
             <a href="#premium" class="mobile-link" data-route="premium">👑 Premium &amp; VIP</a>
-            <a href="#profile" class="mobile-link" data-route="profile">👤 Mon Profil</a>
+            <a href="#profile" class="mobile-link" data-route="profile" data-i18n="nav.profile">👤 Mon Profil</a>
             <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="mobile-link"
                 data-i18n="nav.support">Serveur Support</a>
         </div>
@@ -372,10 +372,10 @@
     <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
     <!-- Scripts -->
-    <script src="js/config.js?v=16.5"></script>
-    <script src="js/api.js?v=16.5"></script>
-    <script src="js/app.js?v=16.5"></script>
-    <script src="js/proStudio.js?v=16.5"></script>
+    <script src="js/config.js?v=16.6"></script>
+    <script src="js/api.js?v=16.6"></script>
+    <script src="js/app.js?v=16.6"></script>
+    <script src="js/proStudio.js?v=16.6"></script>
     <script>
         (function () {
             // Hauteur dynamique réelle de la bannière globale (--sg-banner-h)

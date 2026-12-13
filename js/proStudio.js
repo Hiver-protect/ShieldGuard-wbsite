@@ -50,7 +50,8 @@
         const txt = (cmdEl.textContent || '').trim();
         if (!txt || !txt.startsWith('/')) return;
         navigator.clipboard?.writeText(txt).then(() => {
-            showMiniToast(`📋 Commande ${txt} copiée !`);
+            const isEn = document.documentElement.lang === 'en';
+            showMiniToast(isEn ? `📋 Command ${txt} copied!` : `📋 Commande ${txt} copiée !`);
         }).catch(() => {});
     });
 
@@ -98,7 +99,11 @@
         btn.type = 'button';
         btn.id = 'sg-open-shortcuts-btn';
         btn.className = 'sg-footer-shortcut-btn';
-        btn.textContent = '⌨️ Raccourcis (?)';
+        const syncShortcutBtn = () => {
+            btn.textContent = document.documentElement.lang === 'en' ? '⌨️ Shortcuts (?)' : '⌨️ Raccourcis (?)';
+        };
+        syncShortcutBtn();
+        new MutationObserver(syncShortcutBtn).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
         btn.addEventListener('click', () => toggleHud(true));
         footerLinks.appendChild(btn);
     }
@@ -115,7 +120,7 @@
             if (saveBtn && (!saveBar || !saveBar.classList.contains('hidden') || saveBtn.id === 'btn-save-premium')) {
                 e.preventDefault();
                 saveBtn.click();
-                showMiniToast('💾 Sauvegarde rapide déclenchée...');
+                showMiniToast(document.documentElement.lang === 'en' ? '💾 Quick save triggered...' : '💾 Sauvegarde rapide déclenchée...');
             }
             return;
         }
@@ -189,7 +194,9 @@
             const res = await fetch(`${window.SHIELDGUARD_CONFIG.API_URL}/api/health`, { cache: 'no-store' });
             const ms = Math.round(performance.now() - t0);
             if (res.ok) {
-                pill.title = `ShieldGuard API opérationnelle • Latence : ${ms} ms`;
+                pill.title = document.documentElement.lang === 'en'
+                    ? `ShieldGuard API operational • Latency: ${ms} ms`
+                    : `ShieldGuard API opérationnelle • Latence : ${ms} ms`;
             }
         } catch {}
     }
