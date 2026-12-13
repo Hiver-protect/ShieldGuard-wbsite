@@ -7207,110 +7207,235 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         // ------------------------------------------
         if (activeTab === 'notifications') {
             const n = d.notifications || { enabled: false, channelId: null, mentionRoleId: null, raidAlerts: true, nukeAlerts: true, banKickAlerts: true, boostAlerts: true, ticketAlerts: true, levelUpAlerts: false };
+            const trigItems = [
+                { id: 'notif-raid', checked: n.raidAlerts !== false, title: isEn ? 'Anti-Raid Alerts' : 'Alertes Anti-Raid', desc: isEn ? 'Join waves, clone bursts & automatic locks' : 'Vagues de joins, clones et verrouillages auto' },
+                { id: 'notif-nuke', checked: n.nukeAlerts !== false, title: isEn ? 'Anti-Nuke Alerts' : 'Alertes Anti-Nuke', desc: isEn ? 'Mass channel, role or ban actions blocked' : 'Suppressions massives de salons, rôles et bans' },
+                { id: 'notif-dlp', checked: n.dlpAlerts !== false, title: isEn ? 'CyberDefense DLP' : 'CyberDéfense DLP', desc: isEn ? 'Token leaks, API keys & malicious files' : 'Fuites de tokens, clés API et fichiers malveillants' },
+                { id: 'notif-bankick', checked: n.banKickAlerts !== false, title: isEn ? 'Bans & Kicks' : 'Bans & Expulsions', desc: isEn ? 'Moderation sanctions & audit triggers' : 'Sanctions de modération et expulsions staff' },
+                { id: 'notif-boost', checked: n.boostAlerts !== false, title: isEn ? 'Server Boosts' : 'Boosts Serveur', desc: isEn ? 'New Nitro boosts & tier upgrades' : 'Nouveaux Nitro Boosts et paliers atteints' },
+                { id: 'notif-ticket', checked: n.ticketAlerts !== false, title: isEn ? 'Ticket Openings' : 'Ouverture Tickets', desc: isEn ? 'New support tickets awaiting staff' : 'Nouveaux tickets en attente de prise en charge' },
+                { id: 'notif-joinleave', checked: Boolean(n.memberJoinLeaveAlerts), title: isEn ? 'Suspect Joins & Leaves' : 'Arrivées & Départs suspects', desc: isEn ? 'New accounts (<7d) or flagged profiles' : 'Comptes récents (<7j) ou profils à risque' },
+                { id: 'notif-level', checked: Boolean(n.levelUpAlerts), title: isEn ? 'Level-Up Promotions' : 'Passages de Niveau', desc: isEn ? 'XP milestones & rank role rewards' : 'Paliers d\'XP et attribution des rôles de rang' }
+            ];
+            const activeTrigCount = trigItems.filter(x => x.checked).length;
+            const feeds = Array.isArray(n.socialFeeds) ? n.socialFeeds : [];
+
             body.innerHTML = `
-                <div class="card" style="margin-bottom:16px">
-                    <div class="card-header">
+                <div class="card sg-notif-card" style="margin-bottom:18px">
+                    <div class="card-header" style="align-items:flex-start;gap:12px">
                         <div>
-                            <h3 class="card-title">🔔 ${isEn ? 'Advanced Real-Time Notifications' : 'Notifications Avancées Temps Réel'}</h3>
-                            <div class="muted small">${isEn ? 'Configure instant Discord alerts, staff pings & event triggers.' : 'Configurez les alertes Discord instantanées, mentions staff et déclencheurs en direct.'}</div>
+                            <div class="sg-ed-sec-kicker" style="margin-bottom:2px">${isEn ? 'EVENT ALERTS ENGINE' : 'MOTEUR D\'ALERTES TEMPS RÉEL'}</div>
+                            <h3 class="card-title" style="margin:0">${isEn ? 'Server Notifications' : 'Notifications du Serveur'}</h3>
+                            <div class="muted small" style="margin-top:3px">${isEn ? 'Route security, moderation and community events to Discord in real time.' : 'Routez vos alertes sécurité, modération et communauté en direct sur Discord.'}</div>
                         </div>
-                        <span class="badge ${n.enabled ? 'badge-success' : 'badge-info'}">${n.enabled ? '🟢 ACTIF' : '⚪ INACTIF'}</span>
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                            <span class="badge badge-info">${activeTrigCount} / ${trigItems.length} ${isEn ? 'triggers' : 'actifs'}</span>
+                            <span class="badge ${n.enabled ? 'badge-success' : 'badge-info'}">${n.enabled ? (isEn ? 'Active' : 'Actif') : (isEn ? 'Inactive' : 'Inactif')}</span>
+                        </div>
                     </div>
-                    <label class="toggle-row" style="margin-bottom:14px">
-                        <span style="font-weight:700">⚡ ${isEn ? 'Enable Advanced Notifications System' : 'Activer le système de Notifications Avancées'}</span>
+
+                    <label class="toggle-row sg-notif-master">
+                        <div>
+                            <div style="font-weight:700;color:#F3F4F6">${isEn ? 'Enable Real-Time Notifications' : 'Activer le système de Notifications'}</div>
+                            <div class="muted small">${isEn ? 'Master switch for all Discord alerts on this server' : 'Interrupteur principal pour toutes les alertes Discord de ce serveur'}</div>
+                        </div>
                         <input type="checkbox" id="notif-enabled" ${n.enabled ? 'checked' : ''}>
                     </label>
-                    <div class="two-col" style="gap:12px;margin-bottom:14px">
+
+                    <div class="sg-notif-routing-grid">
                         <div class="form-group" style="margin:0">
-                            <label class="form-label">📺 ${isEn ? 'Notification Channel' : 'Salon de Notifications'}</label>
+                            <label class="form-label">${isEn ? 'Notification Channel' : 'Salon principal'}</label>
                             <select id="notif-channel" class="select">
                                 <option value="">-- ${isEn ? 'Select a channel' : 'Choisir un salon'} --</option>
                                 ${(r.textChannels || []).map(ch => `<option value="${esc(ch.id)}" ${n.channelId === ch.id ? 'selected' : ''}>#${esc(ch.name)}</option>`).join('')}
                             </select>
                         </div>
                         <div class="form-group" style="margin:0">
-                            <label class="form-label">🏷️ ${isEn ? 'Role to Ping (optional)' : 'Rôle à Mentionner (optionnel)'}</label>
+                            <label class="form-label">${isEn ? 'Role to Mention (optional)' : 'Rôle à mentionner (optionnel)'}</label>
                             <select id="notif-role" class="select">
-                                <option value="">-- ${isEn ? 'No ping' : 'Aucune mention'} --</option>
+                                <option value="">-- ${isEn ? 'No mention' : 'Aucune mention'} --</option>
                                 ${(r.roles || []).map(rl => `<option value="${esc(rl.id)}" ${n.mentionRoleId === rl.id ? 'selected' : ''}>@${esc(rl.name)}</option>`).join('')}
                             </select>
                         </div>
+                        <div class="form-group" style="margin:0">
+                            <label class="form-label">${isEn ? 'Anti-Spam Cooldown' : 'Délai anti-spam'}</label>
+                            <select id="notif-cooldown" class="select">
+                                <option value="0" ${Number(n.cooldownSeconds || 0) === 0 ? 'selected' : ''}>${isEn ? 'Instant (0s)' : 'Instantané (0s)'}</option>
+                                <option value="15" ${Number(n.cooldownSeconds || 0) === 15 ? 'selected' : ''}>15 ${isEn ? 'seconds' : 'secondes'}</option>
+                                <option value="30" ${Number(n.cooldownSeconds || 0) === 30 ? 'selected' : ''}>30 ${isEn ? 'seconds' : 'secondes'}</option>
+                                <option value="60" ${Number(n.cooldownSeconds || 0) === 60 ? 'selected' : ''}>60 ${isEn ? 'seconds' : 'secondes'}</option>
+                            </select>
+                        </div>
                     </div>
-                    <div class="grid-2" style="gap:10px;margin-bottom:16px">
-                        <label class="toggle-row" style="margin:0"><span>🚨 ${isEn ? 'Anti-Raid Alerts' : 'Alertes Anti-Raid'}</span><input type="checkbox" id="notif-raid" ${n.raidAlerts !== false ? 'checked' : ''}></label>
-                        <label class="toggle-row" style="margin:0"><span>☢️ ${isEn ? 'Anti-Nuke Alerts' : 'Alertes Anti-Nuke'}</span><input type="checkbox" id="notif-nuke" ${n.nukeAlerts !== false ? 'checked' : ''}></label>
-                        <label class="toggle-row" style="margin:0"><span>🔨 ${isEn ? 'Bans & Kicks' : 'Bans & Kicks'}</span><input type="checkbox" id="notif-bankick" ${n.banKickAlerts !== false ? 'checked' : ''}></label>
-                        <label class="toggle-row" style="margin:0"><span>💎 ${isEn ? 'Server Boosts' : 'Boosts Serveur'}</span><input type="checkbox" id="notif-boost" ${n.boostAlerts !== false ? 'checked' : ''}></label>
-                        <label class="toggle-row" style="margin:0"><span>🎫 ${isEn ? 'New Tickets' : 'Ouverture Tickets'}</span><input type="checkbox" id="notif-ticket" ${n.ticketAlerts !== false ? 'checked' : ''}></label>
-                        <label class="toggle-row" style="margin:0"><span>🏆 ${isEn ? 'Level-Up Alerts' : 'Passages de Niveau'}</span><input type="checkbox" id="notif-level" ${n.levelUpAlerts ? 'checked' : ''}></label>
+
+                    <div class="sg-notif-presets">
+                        <span class="muted small">${isEn ? 'Quick presets:' : 'Préréglages :'}</span>
+                        <button type="button" class="pill" id="notif-preset-sec">${isEn ? 'Security Only' : 'Sécurité uniquement'}</button>
+                        <button type="button" class="pill" id="notif-preset-all">${isEn ? 'Enable All' : 'Tout activer'}</button>
+                        <button type="button" class="pill" id="notif-preset-off">${isEn ? 'Disable All' : 'Tout désactiver'}</button>
                     </div>
-                    <div style="display:flex;gap:10px;flex-wrap:wrap">
-                        <button type="button" class="btn btn-primary" id="btn-save-notif">💾 ${isEn ? 'Save Notifications' : 'Enregistrer'}</button>
-                        <button type="button" class="btn btn-secondary" id="btn-test-notif">🔔 ${isEn ? 'Send Test Notification' : 'Tester sur Discord'}</button>
+
+                    <div class="sg-notif-triggers-grid">
+                        ${trigItems.map(item => `
+                            <label class="sg-notif-trig-tile">
+                                <div style="min-width:0">
+                                    <div class="sg-notif-trig-title">${esc(item.title)}</div>
+                                    <div class="muted small" style="line-height:1.4">${esc(item.desc)}</div>
+                                </div>
+                                <input type="checkbox" id="${item.id}" ${item.checked ? 'checked' : ''}>
+                            </label>
+                        `).join('')}
+                    </div>
+
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--sg-hairline)">
+                        <button type="button" class="btn btn-primary" id="btn-save-notif">${isEn ? 'Save Changes' : 'Enregistrer'}</button>
+                        <button type="button" class="btn btn-secondary" id="btn-test-notif">${isEn ? 'Send Test to Discord' : 'Tester sur Discord'}</button>
                     </div>
                 </div>
-                <div class="card">
-                    <div class="card-header">
+
+                <div class="card sg-notif-card">
+                    <div class="card-header" style="align-items:flex-start;gap:12px">
                         <div>
-                            <h3 class="card-title">📡 ${isEn ? 'Social, Streamers & Website Alerts' : 'Notifications Sociales, Streamers & Sites Web'}</h3>
-                            <div class="muted small">${isEn ? 'Twitch, YouTube, TikTok, Kick, Steam & Website/RSS feeds.' : 'Twitch, YouTube, TikTok, Kick, Steam & Sites Web / RSS en direct sur Discord.'}</div>
+                            <div class="sg-ed-sec-kicker" style="margin-bottom:2px">${isEn ? 'SOCIAL & RSS FEEDS' : 'FLUX SOCIAUX & RSS'}</div>
+                            <h3 class="card-title" style="margin:0">${isEn ? 'Streamers, Socials & Websites' : 'Notifications Sociales, Streamers & Sites Web'}</h3>
+                            <div class="muted small" style="margin-top:3px">${isEn ? 'Automatic announcements for Twitch, YouTube, TikTok, Kick, Steam and RSS feeds.' : 'Annonces automatiques pour Twitch, YouTube, TikTok, Kick, Steam et flux RSS.'}</div>
                         </div>
-                        <span class="badge badge-info">${(n.socialFeeds || []).length} / 25</span>
+                        <span class="badge badge-info">${feeds.length} / 25</span>
                     </div>
-                    <div class="two-col" style="gap:10px;margin-bottom:10px">
-                        <select id="soc-platform" class="select">
-                            <option value="twitch">🟣 Twitch (Live Stream)</option>
-                            <option value="youtube">🔴 YouTube (Vidéo / Live)</option>
-                            <option value="tiktok">🎵 TikTok (Nouvelle Vidéo / Live)</option>
-                            <option value="kick">🟢 Kick (Live Stream)</option>
-                            <option value="steam">🎮 Steam (Jeu / News / Promo)</option>
-                            <option value="website">🌐 Site Web / Flux RSS</option>
-                        </select>
-                        <input type="text" id="soc-target" class="input" placeholder="Pseudo, @chaine, AppID Steam ou URL https://...">
+
+                    <div class="sg-soc-form">
+                        <div class="two-col" style="gap:10px">
+                            <div class="form-group" style="margin:0">
+                                <label class="form-label">${isEn ? 'Platform' : 'Plateforme'}</label>
+                                <select id="soc-platform" class="select">
+                                    <option value="twitch">Twitch — Live Stream</option>
+                                    <option value="youtube">YouTube — Vidéo / Live</option>
+                                    <option value="tiktok">TikTok — Vidéo / Live</option>
+                                    <option value="kick">Kick — Live Stream</option>
+                                    <option value="steam">Steam — Jeu / News</option>
+                                    <option value="website">Site Web — Flux RSS / Atom</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin:0">
+                                <label class="form-label">${isEn ? 'Creator / Channel / URL' : 'Pseudo, @chaîne, AppID ou URL'}</label>
+                                <input type="text" id="soc-target" class="input" placeholder="ex: @shieldguard.officiel ou https://...">
+                            </div>
+                        </div>
+
+                        <div class="two-col" style="gap:10px">
+                            <div class="form-group" style="margin:0">
+                                <label class="form-label">${isEn ? 'Target Channel' : 'Salon d\'annonce'}</label>
+                                <select id="soc-channel" class="select">
+                                    <option value="">-- ${isEn ? 'Default channel above' : 'Salon principal ci-dessus'} --</option>
+                                    ${(r.textChannels || []).map(ch => `<option value="${esc(ch.id)}">#${esc(ch.name)}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin:0">
+                                <label class="form-label">${isEn ? 'Role to Ping (optional)' : 'Rôle à mentionner (optionnel)'}</label>
+                                <select id="soc-role" class="select">
+                                    <option value="">-- ${isEn ? 'Default role / None' : 'Rôle par défaut / Aucun'} --</option>
+                                    ${(r.roles || []).map(rl => `<option value="${esc(rl.id)}">@${esc(rl.name)}</option>`).join('')}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin:0">
+                            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+                                <label class="form-label" style="margin:0">${isEn ? 'Custom Announcement Message' : 'Message personnalisé'}</label>
+                                <div class="sg-soc-vars">
+                                    ${['{creator}', '{title}', '{platform}', '{url}'].map(v => `<button type="button" class="sg-var-chip" data-soc-var="${v}">${v}</button>`).join('')}
+                                </div>
+                            </div>
+                            <input type="text" id="soc-msg" class="input" placeholder="${isEn ? 'Ex: {creator} just went live on {platform}!' : 'Ex : {creator} vient de publier sur {platform} !'}">
+                        </div>
+
+                        <div>
+                            <button type="button" class="btn btn-primary btn-sm" id="btn-soc-add">${isEn ? '+ Add Social Feed' : '+ Ajouter cette notification'}</button>
+                        </div>
                     </div>
-                    <div class="two-col" style="gap:10px;margin-bottom:10px">
-                        <select id="soc-channel" class="select">
-                            <option value="">-- Salon d'annonce (défaut ci-dessus) --</option>
-                            ${(r.textChannels || []).map(ch => `<option value="${esc(ch.id)}">#${esc(ch.name)}</option>`).join('')}
-                        </select>
-                        <input type="text" id="soc-msg" class="input" placeholder="Message custom (ex: 🔴 {creator} est en live !)">
-                    </div>
-                    <button type="button" class="btn btn-primary btn-sm" id="btn-soc-add" style="margin-bottom:14px">➕ ${isEn ? 'Add Social Alert' : 'Ajouter cette Notification Sociale'}</button>
-                    <div style="display:grid;gap:8px">
-                        ${(n.socialFeeds || []).length ? (n.socialFeeds || []).map(f => {
-                            const icons = { twitch: '🟣 Twitch', youtube: '🔴 YouTube', tiktok: '🎵 TikTok', kick: '🟢 Kick', steam: '🎮 Steam', website: '🌐 Site Web' };
+
+                    <div class="sg-soc-list">
+                        ${feeds.length ? feeds.map(f => {
+                            const labels = { twitch: 'Twitch', youtube: 'YouTube', tiktok: 'TikTok', kick: 'Kick', steam: 'Steam', website: 'RSS / Web' };
                             const chName = (r.textChannels || []).find(c2 => c2.id === f.channelId)?.name;
-                            return `<div class="toggle-row" style="margin:0;justify-content:space-between;gap:10px"><div><strong>${icons[f.platform] || esc(f.platform)}</strong> • <span class="mono">${esc(f.target)}</span>${chName ? ` <span class="muted small">→ #${esc(chName)}</span>` : ''}</div><div style="display:flex;gap:6px;flex-shrink:0"><button type="button" class="btn btn-secondary btn-sm" data-test-soc="${esc(f.id)}">🧪 Tester</button><button type="button" class="btn btn-danger btn-sm" data-rm-soc="${esc(f.id)}">✕</button></div></div>`;
-                        }).join('') : `<div class="muted small">${isEn ? 'No social alerts configured yet.' : 'Aucune alerte Twitch, YouTube, TikTok, Steam ou Site Web configurée.'}</div>`}
+                            const roleName = (r.roles || []).find(rl => rl.id === f.mentionRoleId)?.name;
+                            const isPaused = Boolean(f.paused);
+                            return `
+                                <div class="sg-soc-row ${isPaused ? 'is-paused' : ''}">
+                                    <div style="min-width:0;flex:1">
+                                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                                            <span class="sg-soc-plat plat-${esc(f.platform)}">${labels[f.platform] || esc(f.platform)}</span>
+                                            <strong class="mono" style="color:#F3F4F6;font-size:0.86rem">${esc(f.target)}</strong>
+                                            <span class="badge ${isPaused ? 'badge-warning' : 'badge-success'}" style="font-size:0.64rem">${isPaused ? (isEn ? 'Paused' : 'En pause') : (isEn ? 'Active' : 'Actif')}</span>
+                                        </div>
+                                        <div class="muted small" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
+                                            ${chName ? `<span>#${esc(chName)}</span>` : `<span>${isEn ? 'Default channel' : 'Salon principal'}</span>`}
+                                            ${roleName ? `<span>@${esc(roleName)}</span>` : ''}
+                                            ${f.message ? `<span style="opacity:0.8">« ${esc(f.message)} »</span>` : ''}
+                                        </div>
+                                    </div>
+                                    <div style="display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap">
+                                        <button type="button" class="btn btn-secondary btn-sm" data-test-soc="${esc(f.id)}">${isEn ? 'Test' : 'Tester'}</button>
+                                        <button type="button" class="btn btn-secondary btn-sm" data-toggle-soc="${esc(f.id)}">${isPaused ? (isEn ? 'Resume' : 'Reprendre') : (isEn ? 'Pause' : 'Pause')}</button>
+                                        <button type="button" class="btn btn-danger btn-sm" data-rm-soc="${esc(f.id)}" title="${isEn ? 'Remove' : 'Supprimer'}">✕</button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('') : `<div class="muted small" style="text-align:center;padding:24px;border:1px dashed var(--sg-hairline);border-radius:10px">${isEn ? 'No social feeds configured yet.' : 'Aucune notification Twitch, YouTube, TikTok, Kick, Steam ou RSS configurée.'}</div>`}
                     </div>
                 </div>
             `;
+
+            const setTriggers = (ids) => {
+                trigItems.forEach(item => {
+                    const el = $(item.id);
+                    if (el) el.checked = ids.includes(item.id);
+                });
+            };
+            $('notif-preset-sec')?.addEventListener('click', () => setTriggers(['notif-raid', 'notif-nuke', 'notif-dlp', 'notif-bankick']));
+            $('notif-preset-all')?.addEventListener('click', () => setTriggers(trigItems.map(x => x.id)));
+            $('notif-preset-off')?.addEventListener('click', () => setTriggers([]));
+
+            body.querySelectorAll('[data-soc-var]').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const inp = $('soc-msg');
+                    if (!inp) return;
+                    const v = chip.getAttribute('data-soc-var');
+                    inp.value = (inp.value ? inp.value.trimEnd() + ' ' : '') + v;
+                    inp.focus();
+                });
+            });
+
             $('btn-save-notif')?.addEventListener('click', async () => {
                 try {
                     activeGuildData = await API.saveGuildSection(activeGuildId, 'notifications', {
                         enabled: Boolean($('notif-enabled')?.checked),
                         channelId: $('notif-channel')?.value || null,
                         mentionRoleId: $('notif-role')?.value || null,
+                        cooldownSeconds: Number($('notif-cooldown')?.value || 0),
                         raidAlerts: Boolean($('notif-raid')?.checked),
                         nukeAlerts: Boolean($('notif-nuke')?.checked),
+                        dlpAlerts: Boolean($('notif-dlp')?.checked),
                         banKickAlerts: Boolean($('notif-bankick')?.checked),
                         boostAlerts: Boolean($('notif-boost')?.checked),
                         ticketAlerts: Boolean($('notif-ticket')?.checked),
+                        memberJoinLeaveAlerts: Boolean($('notif-joinleave')?.checked),
                         levelUpAlerts: Boolean($('notif-level')?.checked)
                     });
-                    toast(isEn ? '🔔 Notifications saved!' : '🔔 Notifications avancées enregistrées !');
+                    toast(isEn ? 'Notifications saved!' : 'Notifications enregistrées !');
                     renderDashTabBody();
                 } catch (err) { toast(err.message, 'error'); }
             });
-                        $('btn-soc-add')?.addEventListener('click', async () => {
+            $('btn-soc-add')?.addEventListener('click', async () => {
                 const platform = $('soc-platform')?.value || 'twitch';
                 const target = $('soc-target')?.value.trim();
                 const channelId = $('soc-channel')?.value || $('notif-channel')?.value || null;
+                const mentionRoleId = $('soc-role')?.value || null;
                 const message = $('soc-msg')?.value.trim() || '';
-                if (!target) return toast('Entrez un pseudo, @chaine ou URL.', 'error');
+                if (!target) return toast(isEn ? 'Enter a creator handle, AppID or URL.' : 'Entrez un pseudo, @chaîne ou URL.', 'error');
                 try {
-                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'social_notif_add', platform, target, channelId, message });
-                    toast('📡 Notification sociale ajoutée !');
+                    activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'social_notif_add', platform, target, channelId, mentionRoleId, message });
+                    toast(isEn ? 'Social feed added!' : 'Notification sociale ajoutée !');
                     renderDashTabBody();
                 } catch (err) { toast(err.message, 'error'); }
             });
@@ -7318,7 +7443,16 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 btn.addEventListener('click', async () => {
                     try {
                         await API.saveGuildSection(activeGuildId, 'actions', { action: 'social_notif_test', id: btn.getAttribute('data-test-soc') });
-                        toast('🧪 Alerte sociale de test envoyée sur Discord !');
+                        toast(isEn ? 'Test social alert sent to Discord!' : 'Alerte sociale de test envoyée sur Discord !');
+                    } catch (err) { toast(err.message, 'error'); }
+                });
+            });
+            body.querySelectorAll('[data-toggle-soc]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    try {
+                        activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'social_notif_toggle', id: btn.getAttribute('data-toggle-soc') });
+                        toast(isEn ? 'Feed status updated.' : 'Statut du flux mis à jour.');
+                        renderDashTabBody();
                     } catch (err) { toast(err.message, 'error'); }
                 });
             });
@@ -7326,18 +7460,19 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 btn.addEventListener('click', async () => {
                     try {
                         activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'social_notif_remove', id: btn.getAttribute('data-rm-soc') });
-                        toast('🗑️ Notification sociale supprimée.');
+                        toast(isEn ? 'Social feed removed.' : 'Notification sociale supprimée.');
                         renderDashTabBody();
                     } catch (err) { toast(err.message, 'error'); }
                 });
-            });$('btn-test-notif')?.addEventListener('click', async () => {
+            });
+            $('btn-test-notif')?.addEventListener('click', async () => {
                 try {
                     await API.saveGuildSection(activeGuildId, 'actions', {
                         action: 'test_notification',
                         channelId: $('notif-channel')?.value || null,
                         mentionRoleId: $('notif-role')?.value || null
                     });
-                    toast(isEn ? '🔔 Test notification sent to Discord!' : '🔔 Notification test envoyée sur Discord !');
+                    toast(isEn ? 'Test notification sent to Discord!' : 'Notification test envoyée sur Discord !');
                 } catch (err) { toast(err.message, 'error'); }
             });
             return;
