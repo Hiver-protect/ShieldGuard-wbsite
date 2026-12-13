@@ -11925,3 +11925,164 @@ textarea:focus {
     color: #FFFFFF !important;
     border-color: rgba(255, 255, 255, 0.24) !important;
 }
+
+/* =========================================================================
+   VIRTUAL DISCORD PRO CLIENT (v18.4 — True Discord Dark + Real-Time 4s)
+   ========================================================================= */
+.vdiscord-pro {
+    border: 1px solid var(--sg-hairline-strong) !important;
+    border-radius: 14px !important;
+    overflow: hidden;
+    background: #313338 !important;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45) !important;
+}
+.vdiscord-pro .vdiscord-channels {
+    background: #2B2D31 !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+.vdiscord-pro .vdiscord-chat {
+    background: #313338 !important;
+}
+.vdiscord-pro .vdiscord-chat-head {
+    background: #313338 !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.28) !important;
+    padding: 10px 16px !important;
+}
+.vdiscord-pro .vdiscord-roles {
+    background: #2B2D31 !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+.vdiscord-tool-btn {
+    background: #232428 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #DBDEE1 !important;
+    border-radius: 7px !important;
+    padding: 4px 9px !important;
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease !important;
+}
+.vdiscord-tool-btn:hover {
+    background: #383A40 !important;
+    color: #FFFFFF !important;
+}
+.vdiscord-binding-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 7px 16px;
+    background: #2B2D31;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.22);
+}
+.vdiscord-bind-pill {
+    padding: 2px 9px;
+    border-radius: 6px;
+    background: rgba(88, 101, 242, 0.18);
+    border: 1px solid rgba(88, 101, 242, 0.35);
+    color: #C7D2FE;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.vdiscord-bind-pill:hover {
+    background: rgba(88, 101, 242, 0.3);
+    color: #FFFFFF;
+}
+.vdiscord-msg-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 6px 10px;
+    border-radius: 8px;
+    position: relative;
+    transition: background 0.1s ease;
+}
+.vdiscord-msg-row:hover {
+    background: rgba(255, 255, 255, 0.035);
+}
+.vdiscord-msg-av {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+.vdiscord-msg-text {
+    font-size: 0.87rem;
+    color: #DBDEE1;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.45;
+}
+.vdiscord-app-tag {
+    background: #5865F2;
+    color: #FFFFFF;
+    font-size: 0.58rem;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    letter-spacing: 0.03em;
+}
+.vdiscord-v2-card {
+    border-left-color: #5865F2 !important;
+    background: #2B2D31 !important;
+    margin-top: 6px;
+    padding: 10px 12px;
+}
+.vdiscord-v2-badge {
+    font-family: var(--sg-font-mono);
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: #93C5FD;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+}
+.vdiscord-msg-actions {
+    opacity: 0;
+    transition: opacity 0.12s ease;
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+}
+.vdiscord-msg-row:hover .vdiscord-msg-actions {
+    opacity: 1;
+}
+.vdiscord-msg-act {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: #232428;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #949BA4;
+    cursor: pointer;
+    font-size: 0.72rem;
+}
+.vdiscord-msg-act:hover {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #FCA5A5;
+}
+.vdiscord-rail-lbl {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #949BA4;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+.vdiscord-pro .vdiscord-input-bar {
+    background: #313338 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+    padding: 12px 14px !important;
+}
+.vdiscord-pro .vdiscord-input {
+    background: #383A40 !important;
+    border: 1px solid transparent !important;
+    border-radius: 8px !important;
+    color: #F2F3F5 !important;
+}
+.vdiscord-pro .vdiscord-input:focus {
+    border-color: rgba(88, 101, 242, 0.5) !important;
+}

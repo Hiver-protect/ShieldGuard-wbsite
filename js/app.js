@@ -3311,32 +3311,35 @@
                     </div>
                 </div>
 
-                <div class="card">
-                    <div class="card-header">
-                        <h3 class="card-title">➕ ${isEn ? 'Create a Real Channel on Discord' : 'Créer un Salon sur Discord en Direct'}</h3>
-                        <span class="badge badge-info">SYNC 3s</span>
+                <div class="card" style="padding:18px 20px;margin-bottom:16px">
+                    <div class="card-header" style="margin-bottom:12px;padding-bottom:10px">
+                        <div>
+                            <div class="sg-ed-sec-kicker" style="margin-bottom:2px">${isEn ? 'REAL-TIME DISCORD SYNC' : 'SYNCHRO DISCORD EN DIRECT'}</div>
+                            <h3 class="card-title" style="margin:0">${isEn ? 'Create a Channel on Discord' : 'Créer un Salon sur Discord'}</h3>
+                        </div>
+                        <span class="badge badge-success">LIVE · 1.2s</span>
                     </div>
-                    <div class="input-row" style="flex-wrap:wrap">
+                    <div class="input-row" style="flex-wrap:wrap;gap:8px">
                         <input type="text" id="vch-new-name" class="input" style="flex:1;min-width:180px" placeholder="${isEn ? 'Channel name (e.g. announcements, vip-voice)' : 'Nom du salon (ex: annonces, vocal-vip)'}" maxlength="40">
                         <select id="vch-new-type" class="select" style="max-width:150px">
                             <option value="text"># Texte</option>
-                            <option value="voice">🔊 Vocal</option>
+                            <option value="voice">Vocal</option>
                         </select>
                         <select id="vch-new-parent" class="select" style="max-width:210px">${channelOptions(allCats, '', '')}</select>
-                        <button class="btn btn-primary btn-sm" id="btn-vch-create">➕ ${isEn ? 'Create' : 'Créer'}</button>
+                        <button class="btn btn-primary btn-sm" id="btn-vch-create">+ ${isEn ? 'Create' : 'Créer'}</button>
                     </div>
                 </div>
 
-                <div class="vdiscord-shell">
+                <div class="vdiscord-shell vdiscord-pro">
                     <div class="vdiscord-channels">
                         <div class="vdiscord-srv-head">
                             <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.guild.name)}</span>
-                            <span style="opacity:0.6;font-size:0.75rem">${allChannels.length}</span>
+                            <span style="opacity:0.55;font-size:0.74rem;font-family:var(--sg-font-mono)">${allChannels.length}</span>
                         </div>
-                        <input type="search" id="vch-filter" class="vdiscord-ch-search" placeholder="🔍 ${isEn ? 'Filter channels...' : 'Filtrer un salon...'}">
+                        <input type="search" id="vch-filter" class="vdiscord-ch-search" placeholder="${isEn ? 'Filter channels...' : 'Filtrer un salon...'}">
                         ${d.music?.connected ? `
-                            <div style="margin:8px;padding:8px 10px;border-radius:8px;background:rgba(46,204,113,0.1);border:1px solid rgba(46,204,113,0.32);font-size:0.74rem;cursor:pointer" data-jump-tab="music">
-                                <div style="display:flex;align-items:center;gap:6px;color:#7CF5AC;font-weight:700"><span class="eq-bars"><span></span><span></span><span></span></span><span>🔊 ${esc(d.music.channelName || 'Vocal')}</span></div>
+                            <div style="margin:8px;padding:8px 10px;border-radius:8px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.28);font-size:0.74rem;cursor:pointer" data-jump-tab="music">
+                                <div style="display:flex;align-items:center;gap:6px;color:#86EFAC;font-weight:700"><span class="eq-bars"><span></span><span></span><span></span></span><span>${esc(d.music.channelName || 'Vocal')}</span></div>
                                 ${d.music.current ? `<div style="color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">${esc(d.music.current.nowPlaying || d.music.current.title)}</div>` : ''}
                             </div>
                         ` : ''}
@@ -3345,88 +3348,109 @@
 
                     <div class="vdiscord-chat">
                         <div class="vdiscord-chat-head">
-                            <span style="font-weight:800;color:#F2F3F5">${selectedCh ? `${selectedCh.isVoice ? '🔊' : '#'} ${esc(selectedCh.name)}` : 'Discord'}</span>
+                            <div style="display:flex;align-items:center;gap:8px;min-width:0">
+                                <span style="color:#80848E;font-weight:700;font-size:1.05rem">${selectedCh?.isVoice ? '🔊' : '#'}</span>
+                                <span style="font-weight:700;color:#F2F3F5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${selectedCh ? esc(selectedCh.name) : 'Discord'}</span>
+                            </div>
                             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
                                 ${selectedCh && !selectedCh.isVoice ? `
-                                    <button type="button" class="vdiscord-tool-btn" id="btn-vch-fetch">📥 ${isEn ? 'Load' : 'Messages'}</button>
-                                    <button type="button" class="vdiscord-tool-btn" id="btn-vch-lock" title="Verrouiller">🔒 Lock</button>
-                                    <button type="button" class="vdiscord-tool-btn" id="btn-vch-unlock" title="Déverrouiller">🔓 Unlock</button>
-                                    <button type="button" class="vdiscord-tool-btn" id="btn-vch-purge" title="Purger 10 messages">🧹 10</button>
-                                    <select id="vch-slowmode" class="select" style="width:auto;padding:4px 22px 4px 8px;font-size:0.72rem;height:28px">
-                                        <option value="">⏱️ Slow</option>
+                                    <button type="button" class="vdiscord-tool-btn" id="btn-vch-live-toggle" title="${isEn ? 'Toggle 4s live auto-sync' : 'Activer/Désactiver synchro auto 4s'}">
+                                        <span class="sg-ed-dot" style="width:6px;height:6px;display:inline-block;margin-right:4px;background:${window._sgVirtualLiveSync !== false ? '#22C55E' : '#64748B'}"></span>${window._sgVirtualLiveSync !== false ? 'LIVE 4s' : 'PAUSE'}
+                                    </button>
+                                    <button type="button" class="vdiscord-tool-btn" id="btn-vch-fetch">${isEn ? 'Refresh' : 'Actualiser'}</button>
+                                    <button type="button" class="vdiscord-tool-btn" id="btn-vch-lock" title="Verrouiller">Lock</button>
+                                    <button type="button" class="vdiscord-tool-btn" id="btn-vch-unlock" title="Déverrouiller">Unlock</button>
+                                    <button type="button" class="vdiscord-tool-btn" id="btn-vch-purge" title="Purger 10 messages">Purge 10</button>
+                                    <select id="vch-slowmode" class="select" style="width:auto;padding:3px 22px 3px 8px;font-size:0.72rem;height:28px">
+                                        <option value="">Slowmode</option>
                                         <option value="0">0s</option>
                                         <option value="5">5s</option>
                                         <option value="15">15s</option>
                                         <option value="60">60s</option>
                                     </select>
                                 ` : ''}
-                                <span class="badge badge-success" style="font-size:0.65rem">🟢 LIVE</span>
-                                ${selectedTags.map(tg => `<button class="btn btn-primary btn-sm" data-jump-tab="${tg.tab}">✏️ ${esc(tg.label)}</button>`).join('')}
                             </div>
                         </div>
-                        <div class="vdiscord-chat-body">
+
+                        ${selectedTags.length ? `
+                            <div class="vdiscord-binding-strip">
+                                <span style="font-size:0.72rem;color:#949BA4;font-weight:600">${isEn ? 'Active modules:' : 'Modules actifs sur ce salon :'}</span>
+                                ${selectedTags.map(tg => `<button type="button" class="vdiscord-bind-pill" data-jump-tab="${tg.tab}">${esc(tg.label)} →</button>`).join('')}
+                            </div>
+                        ` : ''}
+
+                        <div class="vdiscord-chat-body" id="vdiscord-chat-body">
                             ${(() => {
                                 const realMsgs = (selectedCh && !selectedCh.isVoice && d.channelMessages?.[selectedCh.id]) || [];
-                                const msgsHtml = realMsgs.length ? `
-                                    <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px">
+                                if (!realMsgs.length) {
+                                    return `<div class="muted small" style="text-align:center;padding:42px 20px">${selectedCh?.isVoice ? (isEn ? 'Voice channel selected.' : 'Salon vocal sélectionné.') : (isEn ? 'No cached messages yet — syncing live from Discord...' : 'Aucun message récent en cache — synchronisation en direct depuis Discord...')}</div>`;
+                                }
+                                return `
+                                    <div style="display:flex;flex-direction:column;gap:4px">
                                         ${realMsgs.map(m => `
-                                            <div style="display:flex;gap:10px;align-items:flex-start">
-                                                <img src="${esc(m.avatar || 'https://cdn.discordapp.com/embed/avatars/0.png')}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0">
+                                            <div class="vdiscord-msg-row">
+                                                <img src="${esc(m.avatar || 'https://cdn.discordapp.com/embed/avatars/0.png')}" alt="" class="vdiscord-msg-av">
                                                 <div style="flex:1;min-width:0">
                                                     <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
-                                                        <strong style="font-size:0.86rem;color:#F2F3F5">${esc(m.author)}</strong>
-                                                        ${m.bot ? '<span style="background:#5865F2;color:#fff;font-size:0.58rem;font-weight:700;padding:1px 5px;border-radius:4px">APP</span>' : ''}
+                                                        <strong style="font-size:0.88rem;color:#F2F3F5">${esc(m.author)}</strong>
+                                                        ${m.bot ? '<span class="vdiscord-app-tag">APP</span>' : ''}
                                                         <span style="font-size:0.7rem;color:#949BA4">${new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                                                     </div>
-                                                    ${m.content ? `<div style="font-size:0.85rem;color:#DBDEE1;white-space:pre-wrap;word-break:break-word;line-height:1.45">${renderVirtMd(m.content)}</div>` : ''}
+                                                    ${m.content ? `<div class="vdiscord-msg-text">${renderVirtMd(m.content)}</div>` : ''}
+                                                    ${m.v2Text ? `
+                                                        <div class="discord-embed vdiscord-v2-card">
+                                                            <div class="vdiscord-v2-badge">COMPONENTS V2</div>
+                                                            <div style="font-size:0.81rem;color:#DBDEE1;white-space:pre-wrap;line-height:1.48">${renderVirtMd(m.v2Text)}</div>
+                                                        </div>
+                                                    ` : ''}
                                                     ${(m.embeds || []).map(e => `
-                                                        <div class="discord-embed" style="border-left-color:${esc(e.color || '#38BDF8')};margin-top:6px;padding:9px 12px">
-                                                            ${e.title ? `<div style="font-weight:800;font-size:0.85rem;color:#fff">${renderVirtMd(e.title)}</div>` : ''}
-                                                            ${e.description ? `<div style="font-size:0.8rem;color:#DBDEE1;margin-top:3px;white-space:pre-wrap;line-height:1.45">${renderVirtMd(e.description)}</div>` : ''}
+                                                        <div class="discord-embed" style="border-left-color:${esc(e.color || '#5865F2')};margin-top:6px;padding:9px 12px">
+                                                            ${e.title ? `<div style="font-weight:700;font-size:0.85rem;color:#fff">${renderVirtMd(e.title)}</div>` : ''}
+                                                            ${e.description ? `<div style="font-size:0.81rem;color:#DBDEE1;margin-top:3px;white-space:pre-wrap;line-height:1.45">${renderVirtMd(e.description)}</div>` : ''}
                                                         </div>
                                                     `).join('')}
-                                                    ${m.image ? `<img src="${esc(m.image)}" alt="" style="max-width:100%;max-height:220px;border-radius:8px;margin-top:6px;display:block">` : ''}
+                                                    ${m.image ? `<img src="${esc(m.image)}" alt="" style="max-width:100%;max-height:240px;border-radius:8px;margin-top:6px;display:block">` : ''}
+                                                    ${!m.content && !m.v2Text && !(m.embeds || []).length && !m.image ? `<div class="muted small" style="font-style:italic">${isEn ? '[Interactive Discord Component]' : '[Composant Discord interactif]'}</div>` : ''}
+                                                </div>
+                                                <div class="vdiscord-msg-actions">
+                                                    <button type="button" class="vdiscord-msg-act" data-vmsg-del="${esc(m.id)}" title="${isEn ? 'Delete message on Discord' : 'Supprimer ce message sur Discord'}">✕</button>
                                                 </div>
                                             </div>
                                         `).join('')}
                                     </div>
-                                ` : '';
-                                return msgsHtml + (realMsgs.length && !selectedTags.length ? '' : chatPreviewHtml);
+                                `;
                             })()}
                         </div>
                         ${selectedCh && !selectedCh.isVoice ? `
                             <div class="vdiscord-input-bar">
-                                <input type="text" id="vch-quick-msg" class="vdiscord-input" maxlength="1500" placeholder="${isEn ? `Send a live message to #${selectedCh.name}...` : `Envoyer un message en direct dans #${selectedCh.name}...`}">
-                                <button class="btn btn-primary btn-sm" id="btn-vch-send">🚀 ${isEn ? 'Send' : 'Envoyer'}</button>
+                                <input type="text" id="vch-quick-msg" class="vdiscord-input" maxlength="1500" placeholder="${isEn ? `Message #${selectedCh.name}` : `Envoyer un message dans #${selectedCh.name}`}">
+                                <button class="btn btn-primary btn-sm" id="btn-vch-send">${isEn ? 'Send' : 'Envoyer'}</button>
                             </div>
                         ` : ''}
                     </div>
 
                     <div class="vdiscord-roles">
-                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-                            <span style="font-size:0.72rem;font-weight:800;color:#949BA4;text-transform:uppercase;letter-spacing:0.06em">
-                                👥 ${isEn ? 'Live Members' : 'Membres'} (${(d.members || []).length})
-                            </span>
-                            <button class="btn btn-ghost btn-sm" style="padding:2px 7px;font-size:0.7rem" data-jump-tab="members">${isEn ? 'Manage' : 'Gérer'}</button>
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                            <span class="vdiscord-rail-lbl">${isEn ? 'Members' : 'Membres'} — ${(d.members || []).length}</span>
+                            <button class="btn btn-ghost btn-sm" style="padding:2px 6px;font-size:0.7rem" data-jump-tab="members">${isEn ? 'Manage' : 'Gérer'}</button>
                         </div>
-                        <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:16px">
-                            ${(d.members || []).slice(0, 12).map(m => `
+                        <input type="search" id="vmem-filter" class="vdiscord-ch-search" style="margin:0 0 8px;width:100%" placeholder="${isEn ? 'Filter members...' : 'Filtrer un membre...'}">
+                        <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:16px" id="vdiscord-members-list">
+                            ${(d.members || []).slice(0, 18).map(m => `
                                 <div class="vdiscord-member-row" data-jump-tab="members" title="@${esc(m.username || '')}">
                                     <img class="vdiscord-member-av" src="${esc(m.avatar)}" alt="">
-                                    <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;font-size:0.8rem;font-weight:600">${esc(m.globalName || m.displayName || m.username)}</span>
-                                    ${m.isQuarantined ? '<span title="Quarantaine">🔒</span>' : (m.timedOutUntil ? '<span title="Mute">🔇</span>' : (m.bot ? '<span class="badge badge-info" style="font-size:0.58rem;padding:1px 4px">BOT</span>' : ''))}
+                                    <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;font-size:0.8rem;font-weight:500">${esc(m.globalName || m.displayName || m.username)}</span>
+                                    ${m.isQuarantined ? '<span class="badge badge-danger" style="font-size:0.56rem;padding:1px 4px">QUAR</span>' : (m.timedOutUntil ? '<span class="badge badge-warning" style="font-size:0.56rem;padding:1px 4px">MUTE</span>' : (m.bot ? '<span class="vdiscord-app-tag">APP</span>' : ''))}
                                 </div>
                             `).join('') || `<div class="muted small">${isEn ? 'Syncing members...' : 'Synchro des membres...'}</div>`}
                         </div>
-                        <div style="font-size:0.72rem;font-weight:800;color:#949BA4;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">
-                            🏷️ ${isEn ? 'Server Roles' : 'Rôles'} (${allRoles.length})
+                        <div class="vdiscord-rail-lbl" style="margin-bottom:8px">${isEn ? 'Roles' : 'Rôles'} — ${allRoles.length}</div>
+                        <div style="display:flex;gap:5px;margin-bottom:10px;align-items:center">
+                            <input type="text" id="vrole-new-name" class="input" maxlength="40" style="padding:5px 8px;font-size:0.76rem;flex:1;min-width:0" placeholder="${isEn ? 'New role...' : 'Nouveau rôle...'}">
+                            <input type="color" id="vrole-new-color" value="#5865F2" style="width:26px;height:26px;border:none;background:none;cursor:pointer;padding:0;border-radius:6px">
+                            <button class="btn btn-primary btn-sm" id="btn-vrole-create" style="padding:4px 9px;font-size:0.76rem">+</button>
                         </div>
-                        <div style="display:flex;gap:5px;margin-bottom:10px">
-                            <input type="text" id="vrole-new-name" class="input" maxlength="40" style="padding:5px 8px;font-size:0.76rem;flex:1;min-width:0" placeholder="${isEn ? '+ New role...' : '+ Nouveau rôle...'}">
-                            <input type="color" id="vrole-new-color" value="#ED4245" style="width:28px;height:28px;border:none;background:none;cursor:pointer;padding:0">
-                            <button class="btn btn-primary btn-sm" id="btn-vrole-create" style="padding:4px 8px;font-size:0.74rem">+</button>
-                        </div>
-                        ${allRoles.slice(0, 14).map(role => {
+                        ${allRoles.slice(0, 16).map(role => {
                             const isSup = t.supportRoleId === role.id;
                             const isAr = (c.autoroles?.members || []).includes(role.id);
                             return `
@@ -3435,7 +3459,7 @@
                                         <span class="vdiscord-role-dot" style="background:${esc(role.color && role.color !== '#000000' ? role.color : '#99AAB5')}"></span>
                                         <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(role.name)}</span>
                                     </span>
-                                    ${isSup ? '<span class="badge badge-info" style="font-size:0.62rem;padding:1px 5px">Support</span>' : (isAr ? '<span class="badge badge-success" style="font-size:0.62rem;padding:1px 5px">Auto</span>' : '')}
+                                    ${isSup ? '<span class="badge badge-info" style="font-size:0.6rem;padding:1px 5px">Support</span>' : (isAr ? '<span class="badge badge-success" style="font-size:0.6rem;padding:1px 5px">Auto</span>' : '')}
                                 </div>
                             `;
                         }).join('')}
@@ -3443,9 +3467,62 @@
                 </div>
             `;
 
+            const chatBodyEl = $('vdiscord-chat-body');
+            if (chatBodyEl) chatBodyEl.scrollTop = chatBodyEl.scrollHeight;
+
+            if (window._sgVirtualLiveTimer) {
+                clearInterval(window._sgVirtualLiveTimer);
+                window._sgVirtualLiveTimer = null;
+            }
+            if (window._sgVirtualLiveSync === undefined) window._sgVirtualLiveSync = true;
+
+            const syncSelectedChannelLive = async (silent = true) => {
+                if (!selectedCh || selectedCh.isVoice || activeTab !== 'virtual') return;
+                const targetId = selectedCh.id;
+                try {
+                    const fresh = await API.saveGuildSection(activeGuildId, 'actions', { action: 'fetch_channel_messages', channelId: targetId });
+                    if (fresh && fresh.channelMessages) {
+                        const prevLen = (activeGuildData?.channelMessages?.[targetId] || []).length;
+                        const prevLast = (activeGuildData?.channelMessages?.[targetId] || []).slice(-1)[0]?.id;
+                        const nextList = fresh.channelMessages[targetId] || [];
+                        const nextLast = nextList.slice(-1)[0]?.id;
+                        activeGuildData = fresh;
+                        if (!silent || nextList.length !== prevLen || nextLast !== prevLast) {
+                            if (activeTab === 'virtual' && virtualSelectedChannelId === targetId) {
+                                const typing = document.activeElement?.id === 'vch-quick-msg' && document.activeElement.value;
+                                if (!typing) renderDashTabBody();
+                            }
+                        }
+                    }
+                } catch {}
+            };
+
+            if (selectedCh && !selectedCh.isVoice && window._sgVirtualLiveSync) {
+                window._sgVirtualLiveTimer = setInterval(() => {
+                    if (activeTab !== 'virtual') {
+                        clearInterval(window._sgVirtualLiveTimer);
+                        window._sgVirtualLiveTimer = null;
+                        return;
+                    }
+                    syncSelectedChannelLive(true);
+                }, 4000);
+            }
+
+            $('btn-vch-live-toggle')?.addEventListener('click', () => {
+                window._sgVirtualLiveSync = !window._sgVirtualLiveSync;
+                toast(window._sgVirtualLiveSync ? 'Synchro temps réel (4s) activée.' : 'Synchro auto mise en pause.');
+                renderDashTabBody();
+            });
+
             $('vch-filter')?.addEventListener('input', (e) => {
                 const q = e.target.value.trim().toLowerCase();
                 body.querySelectorAll('.vdiscord-ch').forEach(el => {
+                    el.style.display = !q || el.textContent.toLowerCase().includes(q) ? '' : 'none';
+                });
+            });
+            $('vmem-filter')?.addEventListener('input', (e) => {
+                const q = e.target.value.trim().toLowerCase();
+                $('vdiscord-members-list')?.querySelectorAll('.vdiscord-member-row').forEach(el => {
                     el.style.display = !q || el.textContent.toLowerCase().includes(q) ? '' : 'none';
                 });
             });
@@ -3459,39 +3536,47 @@
                         channelId: selectedCh.id,
                         title: '',
                         message,
-                        color: '#ED4245'
+                        color: '#5865F2'
                     });
                     input.value = '';
-                    toast(isEn ? `✅ Sent to #${selectedCh.name}!` : `✅ Envoyé dans #${selectedCh.name} !`);
+                    toast(isEn ? `Sent to #${selectedCh.name}` : `Envoyé dans #${selectedCh.name}`);
+                    setTimeout(() => syncSelectedChannelLive(false), 600);
                 } catch (err) { toast(err.message, 'error'); }
             };
             $('btn-vch-send')?.addEventListener('click', sendQuickMsg);
             $('vch-quick-msg')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendQuickMsg(); });
             $('btn-vch-fetch')?.addEventListener('click', async () => {
                 if (!selectedCh) return;
-                try {
-                    await API.saveGuildSection(activeGuildId, 'actions', { action: 'fetch_channel_messages', channelId: selectedCh.id });
-                    toast(isEn ? `📥 Fetching live messages from #${selectedCh.name}...` : `📥 Chargement des vrais messages de #${selectedCh.name} (~3s)...`);
-                    setTimeout(async () => {
-                        try {
-                            activeGuildData = await API.getGuildOverview(activeGuildId);
-                            if (activeTab === 'virtual') renderDashTabBody();
-                        } catch {}
-                    }, 3800);
-                } catch (err) { toast(err.message, 'error'); }
+                await syncSelectedChannelLive(false);
+                toast(isEn ? `Synced #${selectedCh.name}` : `#${selectedCh.name} actualisé en direct.`);
+            });
+            body.querySelectorAll('[data-vmsg-del]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    if (!selectedCh) return;
+                    const msgId = btn.getAttribute('data-vmsg-del');
+                    try {
+                        activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', {
+                            action: 'delete_channel_message',
+                            channelId: selectedCh.id,
+                            messageId: msgId
+                        });
+                        toast(isEn ? 'Message deleted on Discord.' : 'Message supprimé sur Discord.');
+                        renderDashTabBody();
+                    } catch (err) { toast(err.message, 'error'); }
+                });
             });
             $('btn-vch-lock')?.addEventListener('click', async () => {
                 if (!selectedCh) return;
                 try {
                     await API.saveGuildSection(activeGuildId, 'actions', { action: 'channel_lock', channelId: selectedCh.id, locked: true });
-                    toast(isEn ? `🔒 #${selectedCh.name} locked on Discord!` : `🔒 #${selectedCh.name} verrouillé sur Discord !`);
+                    toast(isEn ? `#${selectedCh.name} locked on Discord` : `#${selectedCh.name} verrouillé sur Discord`);
                 } catch (err) { toast(err.message, 'error'); }
             });
             $('btn-vch-unlock')?.addEventListener('click', async () => {
                 if (!selectedCh) return;
                 try {
                     await API.saveGuildSection(activeGuildId, 'actions', { action: 'channel_lock', channelId: selectedCh.id, locked: false });
-                    toast(isEn ? `🔓 #${selectedCh.name} unlocked on Discord!` : `🔓 #${selectedCh.name} déverrouillé sur Discord !`);
+                    toast(isEn ? `#${selectedCh.name} unlocked on Discord` : `#${selectedCh.name} déverrouillé sur Discord`);
                 } catch (err) { toast(err.message, 'error'); }
             });
             $('btn-vch-purge')?.addEventListener('click', async () => {
@@ -3499,7 +3584,8 @@
                 if (!confirm(isEn ? `Delete the last 10 messages in #${selectedCh.name}?` : `Supprimer les 10 derniers messages dans #${selectedCh.name} ?`)) return;
                 try {
                     await API.saveGuildSection(activeGuildId, 'actions', { action: 'channel_purge', channelId: selectedCh.id, amount: 10 });
-                    toast(isEn ? `🧹 Purging 10 messages in #${selectedCh.name}...` : `🧹 Suppression des 10 derniers messages dans #${selectedCh.name}...`);
+                    toast(isEn ? `Purging 10 messages in #${selectedCh.name}...` : `Purge de 10 messages dans #${selectedCh.name}...`);
+                    setTimeout(() => syncSelectedChannelLive(false), 1200);
                 } catch (err) { toast(err.message, 'error'); }
             });
             $('vch-slowmode')?.addEventListener('change', async (e) => {
@@ -3507,7 +3593,7 @@
                 const seconds = Number(e.target.value);
                 try {
                     await API.saveGuildSection(activeGuildId, 'actions', { action: 'channel_slowmode', channelId: selectedCh.id, seconds });
-                    toast(isEn ? `⏱️ Slowmode set to ${seconds}s on #${selectedCh.name}!` : `⏱️ Slowmode réglé à ${seconds}s sur #${selectedCh.name} !`);
+                    toast(isEn ? `Slowmode set to ${seconds}s on #${selectedCh.name}` : `Slowmode réglé à ${seconds}s sur #${selectedCh.name}`);
                 } catch (err) { toast(err.message, 'error'); }
             });
 
@@ -3518,18 +3604,20 @@
                 if (!name) return toast(isEn ? 'Enter a channel name.' : 'Entrez un nom de salon.', 'error');
                 try {
                     activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'channel_create', name, type, parentId });
-                    toast(isEn ? `✅ Channel "${name}" queued to Discord!` : `✅ Salon "${name}" en cours de création sur Discord !`);
+                    toast(isEn ? `Channel "${name}" created on Discord!` : `Salon "${name}" créé sur Discord !`);
                     $('vch-new-name').value = '';
+                    renderDashTabBody();
                 } catch (err) { toast(err.message, 'error'); }
             });
             $('btn-vrole-create')?.addEventListener('click', async () => {
                 const name = $('vrole-new-name')?.value.trim();
-                const color = $('vrole-new-color')?.value || '#ED4245';
+                const color = $('vrole-new-color')?.value || '#5865F2';
                 if (!name) return toast(isEn ? 'Enter a role name.' : 'Entrez un nom de rôle.', 'error');
                 try {
                     activeGuildData = await API.saveGuildSection(activeGuildId, 'actions', { action: 'role_create', name, color });
-                    toast(isEn ? `✅ Role "${name}" created on Discord!` : `✅ Rôle "${name}" créé en temps réel sur Discord !`);
+                    toast(isEn ? `Role "${name}" created on Discord!` : `Rôle "${name}" créé sur Discord !`);
                     $('vrole-new-name').value = '';
+                    renderDashTabBody();
                 } catch (err) { toast(err.message, 'error'); }
             });
             const realMsgsNow = (selectedCh && !selectedCh.isVoice && d.channelMessages?.[selectedCh.id]) || [];
@@ -3538,16 +3626,7 @@
                 const fetchKey = `${activeGuildId}:${selectedCh.id}`;
                 if (!window._sgAutoFetchedChs.has(fetchKey)) {
                     window._sgAutoFetchedChs.add(fetchKey);
-                    const chIdToFetch = selectedCh.id;
-                    API.saveGuildSection(activeGuildId, 'actions', { action: 'fetch_channel_messages', channelId: chIdToFetch }).catch(() => {});
-                    setTimeout(async () => {
-                        try {
-                            activeGuildData = await API.getGuildOverview(activeGuildId);
-                            if (activeTab === 'virtual' && virtualSelectedChannelId === chIdToFetch) {
-                                renderDashTabBody();
-                            }
-                        } catch {}
-                    }, 2600);
+                    syncSelectedChannelLive(false);
                 }
             }
 
