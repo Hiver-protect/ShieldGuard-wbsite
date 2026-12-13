@@ -1503,6 +1503,104 @@ async function handleRequest(req, res) {
         }
     }
 
+    if (req.method === 'GET' && pathname === '/api/owner/overview') {
+        const sess = await resolveSession(req);
+        if (!isFounderSession(sess)) return sendJson(req, res, 403, { error: 'FOUNDER_ONLY' });
+        const upstream = (process.env.BOT_API_URL || 'http://2.25.123.95:25565').trim().replace(/\/+$/, '');
+        if (upstream) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 7000);
+            try {
+                const upRes = await fetch(`${upstream}/api/owner/overview`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(process.env.SYNC_SECRET ? { 'X-Sync-Secret': process.env.SYNC_SECRET.trim() } : {}),
+                        'X-Actor-Id': String(sess.user?.id || '')
+                    },
+                    signal: ctrl.signal
+                });
+                const upData = await upRes.json().catch(() => ({}));
+                if (upRes.ok && upData.ok) {
+                    return sendJson(req, res, 200, upData);
+                }
+            } catch {} finally {
+                clearTimeout(timer);
+            }
+        }
+        // Fallback gracieux depuis le cache liveBotGuilds si le bot redémarre
+        await hydrateFromUpstreamBot().catch(() => {});
+        const guilds = Array.from(liveBotGuilds.values()).map((g) => ({
+            id: g.id,
+            name: g.name || g.overview?.guild?.name || g.id,
+            icon: g.icon || g.overview?.guild?.icon || null,
+            ownerId: g.overview?.guild?.ownerId || null,
+            memberCount: g.memberCount || g.overview?.guild?.memberCount || 0,
+            channelsCount: g.overview?.guild?.channelCount || 0,
+            rolesCount: g.overview?.guild?.roleCount || 0,
+            securityScore: g.securityScore ?? g.overview?.audit?.score ?? 0,
+            antiRaid: g.overview?.config?.antiRaid !== false,
+            antiNuke: g.overview?.config?.antiNuke !== false,
+            protectServer: Boolean(g.overview?.config?.protectServer),
+            lockdownActive: Boolean(g.overview?.lockdownActive),
+            raidActive: Boolean(g.overview?.antiRaidTelemetry?.raidActive),
+            cyberBlocked: Number(g.overview?.cyberDefense?.totalBlocked || 0),
+            raidersNeutralized: Number(g.overview?.antiRaidTelemetry?.raidersNeutralized || 0),
+            wavesBlocked: Number(g.overview?.antiRaidTelemetry?.wavesBlocked || 0),
+            planTier: g.overview?.subscription?.tier || 'starter'
+        }));
+        return sendJson(req, res, 200, {
+            ok: true,
+            fallback: true,
+            stats: buildPublicStatsPayload(),
+            fleetSummary: {
+                totalGuilds: guilds.length,
+                totalMembers: guilds.reduce((a, x) => a + (x.memberCount || 0), 0),
+                activeRaidsCount: guilds.filter(x => x.raidActive).length,
+                lowScoreCount: guilds.filter(x => (x.securityScore || 0) < 70).length,
+                totalCyberBlocked: guilds.reduce((a, x) => a + (x.cyberBlocked || 0), 0),
+                totalRaidersNeutralized: guilds.reduce((a, x) => a + (x.raidersNeutralized || 0), 0),
+                totalWavesBlocked: guilds.reduce((a, x) => a + (x.wavesBlocked || 0), 0),
+                globalBanCount: 0,
+                globalBanBlocks: 0
+            },
+            guilds,
+            globalBans: [],
+            globalBanStats: { totalEntries: 0, totalBlocked: 0, categories: {} },
+            timestamp: Date.now()
+        });
+    }
+
+    if (req.method === 'POST' && pathname === '/api/owner/action') {
+        const sess = await resolveSession(req);
+        if (!isFounderSession(sess)) return sendJson(req, res, 403, { error: 'FOUNDER_ONLY' });
+        try {
+            const body = await readJson(req);
+            const upstream = (process.env.BOT_API_URL || 'http://2.25.123.95:25565').trim().replace(/\/+$/, '');
+            if (!upstream) return sendJson(req, res, 503, { error: 'BOT_API_UNAVAILABLE' });
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 12000);
+            try {
+                const upRes = await fetch(`${upstream}/api/owner/action`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(process.env.SYNC_SECRET ? { 'X-Sync-Secret': process.env.SYNC_SECRET.trim() } : {}),
+                        'X-Actor-Id': String(sess.user?.id || '')
+                    },
+                    body: JSON.stringify(body || {}),
+                    signal: ctrl.signal
+                });
+                const upData = await upRes.json().catch(() => ({}));
+                return sendJson(req, res, upRes.status, upData);
+            } finally {
+                clearTimeout(timer);
+            }
+        } catch (err) {
+            return sendJson(req, res, 502, { error: err?.message || 'BOT_UPSTREAM_TIMEOUT' });
+        }
+    }
+
     // 9. LOGOUT
     if (req.method === 'POST' && pathname === '/api/auth/logout') {
         const sess = getSession(req);
