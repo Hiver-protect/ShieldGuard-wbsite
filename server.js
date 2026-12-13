@@ -939,6 +939,78 @@ async function handleRequest(req, res) {
         return sendJson(req, res, 200, buildPublicStatsPayload());
     }
 
+    // 3B. SIGNALEMENT DE BUG SITE WEB -> ENVOI INSTANTANÉ DISCORD (1577049234677567693)
+    if (req.method === 'POST' && pathname === '/api/bug-report') {
+        const ip = getWebClientIp(req);
+        if (!checkWebRateLimit(`bugreport:${ip}`, 5, 10 * 60 * 1000)) {
+            return sendJson(req, res, 429, { error: 'RATE_LIMITED', message: 'Trop de signalements envoyés récemment, patientez quelques minutes.' });
+        }
+        try {
+            const body = await readJson(req);
+            const title = String(body?.title || '').trim().slice(0, 120);
+            const description = String(body?.description || '').trim().slice(0, 1600);
+            if (title.length < 3 || description.length < 8) {
+                return sendJson(req, res, 400, { error: 'INVALID_REPORT', message: 'Titre (min 3 car.) et description détaillée (min 8 car.) requis.' });
+            }
+            const sess = await resolveSession(req).catch(() => null);
+            const reportId = `BUG-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+            const report = {
+                id: reportId,
+                category: String(body?.category || 'website').trim().slice(0, 32),
+                severity: String(body?.severity || 'medium').trim().slice(0, 20),
+                title,
+                description,
+                screenshotUrl: String(body?.screenshotUrl || '').trim().slice(0, 500),
+                contact: String(body?.contact || '').trim().slice(0, 80),
+                pageUrl: String(body?.pageUrl || '#home').trim().slice(0, 180),
+                viewport: String(body?.viewport || '').trim().slice(0, 40),
+                theme: String(body?.theme || 'carbon').trim().slice(0, 24),
+                lang: String(body?.lang || 'fr').trim().slice(0, 8),
+                guildId: String(body?.guildId || '').trim().slice(0, 24),
+                userId: sess?.user?.id || null,
+                userTag: sess?.user ? (sess.user.global_name || sess.user.username || '') : ''
+            };
+
+            const upstream = (process.env.BOT_API_URL || 'http://2.25.123.95:25565').trim().replace(/\/+$/, '');
+            let deliveredDirect = false;
+            if (upstream) {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 6000);
+                try {
+                    const upRes = await fetch(`${upstream}/api/bug-report`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            ...(process.env.SYNC_SECRET ? { 'X-Sync-Secret': process.env.SYNC_SECRET.trim() } : {})
+                        },
+                        body: JSON.stringify(report),
+                        signal: ctrl.signal
+                    });
+                    if (upRes.ok) deliveredDirect = true;
+                } catch {} finally {
+                    clearTimeout(timer);
+                }
+            }
+
+            if (!deliveredDirect) {
+                const fallbackGuildId = Array.from(liveBotGuilds.keys())[0] || '1577049234048417885';
+                pendingCommands.push({
+                    id: `bug_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`,
+                    guildId: fallbackGuildId,
+                    section: 'actions',
+                    payload: { action: 'web_bug_report', report },
+                    actorId: report.userId || 'web-guest',
+                    actorName: report.userTag || report.contact || 'Web Guest',
+                    createdAt: Date.now()
+                });
+            }
+
+            return sendJson(req, res, 200, { ok: true, id: reportId, delivered: deliveredDirect ? 'instant' : 'queued' });
+        } catch (err) {
+            return sendJson(req, res, 400, { error: 'BAD_REQUEST', message: err.message });
+        }
+    }
+
     // 4. FLUX SSE TEMPS RÉEL (3s)
     if (req.method === 'GET' && pathname === '/api/stream') {
         res.writeHead(200, {

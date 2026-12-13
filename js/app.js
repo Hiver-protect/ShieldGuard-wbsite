@@ -9998,6 +9998,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             { icon: '📘', title: isEn ? 'Quick Setup & Guides' : 'Guides & Démarrage Rapide', sub: '#guides', action: () => { window.location.hash = '#guides'; } },
             { icon: '📦', title: isEn ? '54 Slash Commands Explorer' : 'Explorateur 54 Commandes', sub: '#commands', action: () => { window.location.hash = '#commands'; } },
             { icon: '👤', title: isEn ? 'My Profile & Servers' : 'Mon Profil & Mes Serveurs', sub: '#profile', action: () => { window.location.hash = '#profile'; } },
+            { icon: '🐛', title: isEn ? 'Report a Bug' : 'Signaler un Bug', sub: isEn ? 'Send directly to ShieldGuard Staff' : 'Envoyer en direct au Staff ShieldGuard', action: openBugReportModal },
             { icon: '🔐', title: isEn ? 'Sign in with Discord' : 'Se connecter avec Discord', sub: 'OAuth2', action: openConnectModal }
         ];
 
@@ -10965,6 +10966,196 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         await renderModalContent();
     }
 
+    // ==========================================
+    // 🐛 STUDIO SIGNALEMENT DE BUG (ENVOI DIRECT DISCORD)
+    // ==========================================
+    function openBugReportModal() {
+        const isEn = lang === 'en';
+        $('sg-bug-modal')?.remove();
+        const modal = document.createElement('div');
+        modal.id = 'sg-bug-modal';
+        modal.className = 'modal-backdrop';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        document.body.appendChild(modal);
+
+        const closeModal = () => modal.remove();
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+        const curRoute = window.location.hash || '#home';
+        const curTheme = document.documentElement.getAttribute('data-theme') || 'carbon';
+        const viewport = `${window.innerWidth}x${window.innerHeight}`;
+        let severity = 'medium';
+
+        const sevList = [
+            { id: 'low', col: '#10B981', ico: '🟢', label: isEn ? 'Minor' : 'Mineur', sub: isEn ? 'Visual / typo' : 'Visuel / texte' },
+            { id: 'medium', col: '#F59E0B', ico: '🟡', label: isEn ? 'Medium' : 'Moyen', sub: isEn ? 'Annoying bug' : 'Bug gênant' },
+            { id: 'high', col: '#F97316', ico: '🟠', label: isEn ? 'High' : 'Important', sub: isEn ? 'Feature broken' : 'Fonction cassée' },
+            { id: 'critical', col: '#EF4444', ico: '🔴', label: isEn ? 'Critical' : 'Critique', sub: isEn ? 'Crash / 500' : 'Blocage / 500' }
+        ];
+
+        modal.innerHTML = `
+            <div class="modal-card sg-bug-modal">
+                <div class="sg-ck-topbar">
+                    <div style="display:flex;align-items:center;gap:10px">
+                        <span style="width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.4);font-size:1.15rem">🐛</span>
+                        <div>
+                            <h3 style="margin:0;font-size:1.05rem;font-weight:900;color:#fff">${isEn ? 'Report a Bug to ShieldGuard Staff' : 'Signaler un Bug au Staff ShieldGuard'}</h3>
+                            <div class="muted" style="font-size:0.74rem">${isEn ? 'Sent instantly to our official Discord developer channel.' : 'Envoyé instantanément dans le salon officiel des développeurs Discord.'}</div>
+                        </div>
+                    </div>
+                    <button type="button" class="modal-close" id="close-bug-modal">&times;</button>
+                </div>
+
+                <div class="modal-body" id="sg-bug-body" style="padding:18px 22px;display:flex;flex-direction:column;gap:13px">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                        <div>
+                            <label class="form-label" style="margin-bottom:5px">${isEn ? 'Category' : 'Catégorie'}</label>
+                            <select id="bug-category" class="select">
+                                <option value="website">🌐 ${isEn ? 'Website / Dashboard' : 'Site Web / Dashboard'}</option>
+                                <option value="bot">🤖 ${isEn ? 'Discord Bot / Commands' : 'Bot Discord / Commandes'}</option>
+                                <option value="security">🛡️ ${isEn ? 'Security / Anti-Raid' : 'Sécurité / Anti-Raid'}</option>
+                                <option value="music">🎵 ${isEn ? 'HD Music Studio' : 'Studio Musique HD'}</option>
+                                <option value="tickets">🎫 ${isEn ? 'Tickets / Economy' : 'Tickets / Économie'}</option>
+                                <option value="billing">👑 ${isEn ? 'Premium / Billing' : 'Premium / Paiement'}</option>
+                                <option value="other">✨ ${isEn ? 'Suggestion / Other' : 'Suggestion / Autre'}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label" style="margin-bottom:5px">${isEn ? 'Discord Contact (optional)' : 'Votre Pseudo Discord (optionnel)'}</label>
+                            <input type="text" id="bug-contact" class="input" maxlength="80" value="${esc(session?.user ? (session.user.globalName || session.user.username) : '')}" placeholder="${isEn ? '@username' : 'ex: @pseudo'}">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="form-label" style="margin-bottom:6px">${isEn ? 'Severity' : 'Niveau de gravité'}</label>
+                        <div class="sg-bug-sev-grid" id="bug-sev-grid">
+                            ${sevList.map(s => `
+                                <button type="button" class="sg-bug-sev-btn ${s.id === severity ? 'active' : ''}" data-bug-sev="${s.id}" style="--sev-col:${s.col}">
+                                    <strong>${s.ico} ${s.label}</strong>
+                                    <span>${s.sub}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="form-label" style="margin-bottom:5px">${isEn ? 'Short Title *' : 'Titre du bug *'}</label>
+                        <input type="text" id="bug-title" class="input" maxlength="100" placeholder="${isEn ? 'e.g. Button not responding on Tickets page' : 'ex: Un bouton ne répond pas sur la page Tickets'}">
+                    </div>
+
+                    <div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+                            <label class="form-label" style="margin:0">${isEn ? 'Detailed Description & Steps to Reproduce *' : 'Description détaillée & étapes pour reproduire *'}</label>
+                            <span class="muted mono" id="bug-desc-cnt" style="font-size:0.68rem">0 / 1500</span>
+                        </div>
+                        <textarea id="bug-desc" class="textarea" rows="4" maxlength="1500" placeholder="${isEn ? 'Explain what happened, what you expected, and how to reproduce it...' : 'Expliquez ce qui s\'est passé, sur quelle action et ce que vous attendiez...'}"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="form-label" style="margin-bottom:5px">🖼️ ${isEn ? 'Screenshot URL (optional)' : 'Lien vers une capture d\'écran (optionnel)'}</label>
+                        <input type="url" id="bug-screenshot" class="input" maxlength="500" placeholder="https://...">
+                    </div>
+
+                    <div class="sg-bug-ctx-strip">
+                        <span>🔍 <strong>${isEn ? 'Auto-attached:' : 'Contexte auto :'}</strong></span>
+                        <span class="mono">${esc(curRoute)}</span>
+                        <span>•</span>
+                        <span class="mono">${esc(lang.toUpperCase())}</span>
+                        <span>•</span>
+                        <span class="mono">${esc(curTheme)}</span>
+                        <span>•</span>
+                        <span class="mono">${esc(viewport)}</span>
+                    </div>
+
+                    <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:6px">
+                        <button type="button" class="btn btn-ghost" id="btn-bug-cancel">${isEn ? 'Cancel' : 'Annuler'}</button>
+                        <button type="button" class="btn btn-primary" id="btn-bug-submit">🚀 ${isEn ? 'Send Bug Report' : 'Envoyer le Signalement'}</button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        $('close-bug-modal')?.addEventListener('click', closeModal);
+        $('btn-bug-cancel')?.addEventListener('click', closeModal);
+        $('bug-sev-grid')?.querySelectorAll('[data-bug-sev]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                severity = btn.getAttribute('data-bug-sev') || 'medium';
+                $('bug-sev-grid').querySelectorAll('[data-bug-sev]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+        $('bug-desc')?.addEventListener('input', (e) => {
+            const cnt = $('bug-desc-cnt');
+            if (cnt) cnt.textContent = `${e.target.value.length} / 1500`;
+        });
+        $('btn-bug-submit')?.addEventListener('click', async () => {
+            const title = ($('bug-title')?.value || '').trim();
+            const description = ($('bug-desc')?.value || '').trim();
+            const category = $('bug-category')?.value || 'website';
+            const contact = ($('bug-contact')?.value || '').trim();
+            const screenshotUrl = ($('bug-screenshot')?.value || '').trim();
+
+            if (title.length < 3) return toast(isEn ? 'Please enter a short title (min 3 chars).' : 'Veuillez saisir un titre (3 caractères minimum).', 'error');
+            if (description.length < 8) return toast(isEn ? 'Please describe the bug (min 8 chars).' : 'Veuillez décrire le bug (8 caractères minimum).', 'error');
+            if (screenshotUrl && !/^https?:\/\//i.test(screenshotUrl)) return toast(isEn ? 'Screenshot URL must start with https://' : 'Le lien de capture doit commencer par https://', 'error');
+
+            const btn = $('btn-bug-submit');
+            if (btn) { btn.disabled = true; btn.textContent = isEn ? '⏳ Sending...' : '⏳ Envoi en cours...'; }
+            try {
+                const tok = localStorage.getItem('sg_auth_token') || '';
+                const dTok = localStorage.getItem('sg_discord_access_token') || '';
+                const base = (CFG.API_URL || window.SHIELDGUARD_CONFIG?.API_URL || '').replace(/\/+$/, '');
+                const res = await fetch(`${base}/api/bug-report`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(tok ? { Authorization: `Bearer ${tok}` } : {}),
+                        ...(dTok ? { 'X-Discord-Token': dTok } : {})
+                    },
+                    body: JSON.stringify({
+                        category,
+                        severity,
+                        title,
+                        description,
+                        screenshotUrl,
+                        contact,
+                        pageUrl: curRoute,
+                        viewport,
+                        theme: curTheme,
+                        lang,
+                        guildId: activeGuildId || ''
+                    })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.message || data.error || `HTTP ${res.status}`);
+
+                const bodyEl = $('sg-bug-body');
+                if (bodyEl) {
+                    bodyEl.innerHTML = `
+                        <div style="text-align:center;padding:24px 12px;display:flex;flex-direction:column;align-items:center;gap:12px">
+                            <div style="width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:rgba(16,185,129,0.16);border:2px solid #10B981;font-size:1.7rem">✅</div>
+                            <h3 style="margin:0;color:#fff;font-size:1.2rem">${isEn ? 'Bug Report Sent Successfully!' : 'Signalement envoyé avec succès !'}</h3>
+                            <span class="badge badge-success mono" style="font-size:0.84rem;padding:5px 14px">${esc(data.id || 'BUG-OK')}</span>
+                            <p class="muted small" style="margin:0;max-width:420px;line-height:1.55">
+                                ${isEn
+                                    ? 'Thank you! Your report has been transmitted directly to the ShieldGuard development channel on Discord.'
+                                    : 'Merci ! Votre signalement a été transmis en direct dans le salon dédié des développeurs ShieldGuard sur Discord.'}
+                            </p>
+                            <button type="button" class="btn btn-primary" id="btn-bug-done" style="margin-top:6px">${isEn ? 'Back to Website' : 'Retour au site'}</button>
+                        </div>
+                    `;
+                    $('btn-bug-done')?.addEventListener('click', closeModal);
+                }
+                toast(isEn ? `🐛 Report ${data.id || ''} sent to Discord!` : `🐛 Signalement ${data.id || ''} envoyé sur Discord !`);
+            } catch (err) {
+                toast(err.message || (isEn ? 'Failed to send report' : 'Impossible d\'envoyer le signalement'), 'error');
+                if (btn) { btn.disabled = false; btn.textContent = isEn ? '🚀 Send Bug Report' : '🚀 Envoyer le Signalement'; }
+            }
+        });
+    }
+    window._sgOpenBugModal = openBugReportModal;
+
     window._sgJumpToDashTab = (tabId, clickedEl) => {
         if (!tabId) return;
         if (tabId === 'cyberdefense') tabId = 'security';
@@ -11491,6 +11682,12 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         });
 
         // Global Event Listeners
+        document.querySelectorAll('[data-open-bug-modal]').forEach(el => {
+            el.addEventListener('click', (e) => {
+                e.preventDefault();
+                openBugReportModal();
+            });
+        });
         $('close-connect-modal')?.addEventListener('click', closeConnectModal);
         $('connect-modal')?.addEventListener('click', (e) => {
             if (e.target.id === 'connect-modal') closeConnectModal();
@@ -11500,7 +11697,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             fr: {
                 'banner.pill': '⚡ MIS À JOUR QUOTIDIENNEMENT',
                 'banner.text': 'Ce site web est amélioré chaque jour — il peut encore contenir quelques bugs temporaires.',
-                'banner.report': '💬 Signaler un bug',
+                'banner.report': '🐛 Signaler un bug',
                 'nav.home': 'Accueil',
                 'nav.commands': 'Commandes',
                 'nav.status': 'Statut Live',
@@ -11559,7 +11756,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
             en: {
                 'banner.pill': '⚡ UPDATED DAILY',
                 'banner.text': 'This website is actively improved every day — some temporary bugs may occur.',
-                'banner.report': '💬 Report a bug',
+                'banner.report': '🐛 Report a bug',
                 'nav.home': 'Home',
                 'nav.commands': 'Commands',
                 'nav.status': 'Live Status',
