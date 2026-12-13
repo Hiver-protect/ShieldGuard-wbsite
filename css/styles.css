@@ -9093,29 +9093,21 @@ body.has-sg-banner .sg-auth-split {
 [data-mee6-group="tools"] .sidebar-section-header { color: #6EE7B7 !important; }
 .sidebar-live-footer {
     margin-top: auto;
-    padding: 10px 11px;
-    border-radius: 12px;
-    background: rgba(15, 20, 32, 0.78);
-    border: 1px solid rgba(148, 163, 184, 0.14);
-}
-.sidebar-invite-mini {
     display: flex;
     align-items: center;
-    justify-content: center;
-    width: 100%;
-    padding: 7px 10px;
-    border-radius: 8px;
-    background: rgba(88, 101, 242, 0.18);
-    border: 1px solid rgba(88, 101, 242, 0.42);
-    color: #C9CDFB;
-    font-size: 0.74rem;
-    font-weight: 700;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 11px;
+    background: rgba(15, 20, 32, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.14);
     text-decoration: none;
-    transition: all 0.15s ease;
+    transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease;
 }
-.sidebar-invite-mini:hover {
-    background: #5865F2;
-    color: #fff;
+.sidebar-live-footer:hover {
+    border-color: var(--sg-accent-border, rgba(56, 189, 248, 0.36));
+    background: rgba(20, 28, 44, 0.88);
+    transform: translateY(-1px);
 }
 body.mee6-sidebar-collapsed .mee6-sidebar .sidebar-ver-pill,
 body.mee6-sidebar-collapsed .mee6-sidebar .sidebar-prem-dot,
