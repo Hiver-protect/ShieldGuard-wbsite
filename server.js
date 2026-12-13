@@ -1169,7 +1169,18 @@ async function handleRequest(req, res) {
             if (r.expiresAt && Date.now() > r.expiresAt) return { tier: 'starter', maxServers: 1, assignedGuilds: [], expiresAt: null };
             const isLifetime = !r.expiresAt;
             const maxServers = isLifetime ? (r.tier === 'vip' ? 25 : 5) : (r.tier === 'vip' ? 10 : 3);
-            return { tier: r.tier, isLifetime, maxServers, assignedGuilds: Array.isArray(r.assignedGuilds) ? r.assignedGuilds.slice(0, maxServers) : [], expiresAt: r.expiresAt || null, source: r.source || 'bot' };
+            return {
+                tier: r.tier,
+                isLifetime,
+                maxServers,
+                assignedGuilds: Array.isArray(r.assignedGuilds) ? r.assignedGuilds.slice(0, maxServers) : [],
+                expiresAt: r.expiresAt || null,
+                activatedAt: r.activatedAt || null,
+                cancelAtPeriodEnd: Boolean(r.cancelAtPeriodEnd),
+                cancelledAt: r.cancelledAt || null,
+                orderId: r.orderId || null,
+                source: r.source || 'bot'
+            };
         };
 
         const freshSessionToken = (!sess.sid && (sess.guilds || []).length > 0)
@@ -1210,11 +1221,11 @@ async function handleRequest(req, res) {
             let all = {};
             try { all = fs.existsSync(USER_SUBS_PATH) ? JSON.parse(fs.readFileSync(USER_SUBS_PATH, 'utf8') || '{}') : {}; } catch {}
             const uid = String(sess.user.id);
-            const rec = all[uid];
+            const rec = liveUserSubscriptions[uid] || all[uid];
             if (!rec || !['premium', 'vip'].includes(rec.tier) || (rec.expiresAt && Date.now() > rec.expiresAt)) {
                 return sendJson(req, res, 400, { error: 'Vous devez posséder un abonnement Premium ou VIP Elite actif sur votre compte.' });
             }
-            const maxServers = rec.tier === 'vip' ? 10 : 3;
+            const maxServers = rec.maxServers || (!rec.expiresAt ? (rec.tier === 'vip' ? 25 : 5) : (rec.tier === 'vip' ? 10 : 3));
             let list = Array.isArray(rec.assignedGuilds) ? [...rec.assignedGuilds] : [];
             if (active) {
                 if (!list.includes(guildId)) {
@@ -1241,7 +1252,78 @@ async function handleRequest(req, res) {
                 createdAt: Date.now()
             });
             broadcast('guild_updated', { guildId, section: 'premium', source: 'account_slot' });
-            return sendJson(req, res, 200, { ok: true, accountSubscription: { tier: rec.tier, maxServers, assignedGuilds: list, expiresAt: rec.expiresAt || null } });
+            return sendJson(req, res, 200, { ok: true, accountSubscription: { tier: rec.tier, isLifetime: !rec.expiresAt, maxServers, assignedGuilds: list, expiresAt: rec.expiresAt || null, cancelAtPeriodEnd: Boolean(rec.cancelAtPeriodEnd), cancelledAt: rec.cancelledAt || null } });
+        } catch (err) {
+            return sendJson(req, res, 400, { error: err.message });
+        }
+    }
+
+    // 8A-BIS. ANNULER / REPRENDRE SON ABONNEMENT À TOUT MOMENT
+    if (req.method === 'POST' && (pathname === '/api/account/cancel-subscription' || pathname === '/api/account/resume-subscription')) {
+        const sess = await resolveSession(req);
+        if (!sess) return sendJson(req, res, 401, { error: 'UNAUTHORIZED' });
+        try {
+            const body = await readJson(req);
+            const uid = String(sess.user.id);
+            const isCancel = pathname === '/api/account/cancel-subscription';
+            const ownerIds = new Set(['741434579570655332', ...(process.env.OWNER_IDS || '').split(',').map(s => s.trim()).filter(Boolean)]);
+            if (isCancel && ownerIds.has(uid)) {
+                return sendJson(req, res, 400, { error: 'Votre compte Fondateur Owner dispose d\'un accès permanent non annulable.' });
+            }
+
+            const USER_SUBS_PATH = path.join(DATA_DIR, 'user_subs.json');
+            let all = {};
+            try { all = fs.existsSync(USER_SUBS_PATH) ? JSON.parse(fs.readFileSync(USER_SUBS_PATH, 'utf8') || '{}') : {}; } catch {}
+            const existing = liveUserSubscriptions[uid] || all[uid];
+            if (!existing || !['premium', 'vip'].includes(existing.tier)) {
+                return sendJson(req, res, 400, { error: 'Aucun abonnement Premium ou VIP actif sur ce compte.' });
+            }
+
+            const immediate = Boolean(body?.immediate);
+            const reason = String(body?.reason || '').trim().slice(0, 120);
+            let nextSub;
+
+            if (isCancel) {
+                if (immediate || !existing.expiresAt) {
+                    delete all[uid];
+                    delete liveUserSubscriptions[uid];
+                    nextSub = { tier: 'starter', maxServers: 1, assignedGuilds: [], expiresAt: null, cancelAtPeriodEnd: false, cancelledAt: Date.now() };
+                } else {
+                    const updated = { ...existing, cancelAtPeriodEnd: true, cancelledAt: Date.now(), cancelReason: reason };
+                    all[uid] = updated;
+                    liveUserSubscriptions[uid] = updated;
+                    const maxS = updated.maxServers || (updated.tier === 'vip' ? 10 : 3);
+                    nextSub = { ...updated, isLifetime: false, maxServers: maxS, assignedGuilds: Array.isArray(updated.assignedGuilds) ? updated.assignedGuilds : [] };
+                }
+            } else {
+                const updated = { ...existing, cancelAtPeriodEnd: false, cancelledAt: null };
+                all[uid] = updated;
+                liveUserSubscriptions[uid] = updated;
+                const maxS = updated.maxServers || (!updated.expiresAt ? (updated.tier === 'vip' ? 25 : 5) : (updated.tier === 'vip' ? 10 : 3));
+                nextSub = { ...updated, isLifetime: !updated.expiresAt, maxServers: maxS, assignedGuilds: Array.isArray(updated.assignedGuilds) ? updated.assignedGuilds : [] };
+            }
+
+            try {
+                if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+                fs.writeFileSync(USER_SUBS_PATH, JSON.stringify(all, null, 2), 'utf8');
+            } catch {}
+
+            const syncGuildId = (existing.assignedGuilds && existing.assignedGuilds[0]) || Array.from(liveBotGuilds.keys())[0] || '1577049234048417885';
+            pendingCommands.push({
+                id: `subm_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`,
+                guildId: syncGuildId,
+                section: 'actions',
+                payload: {
+                    action: isCancel ? 'cancel_user_subscription' : 'resume_user_subscription',
+                    userId: uid,
+                    immediate,
+                    reason
+                },
+                actorId: uid,
+                actorName: sess.user.global_name || sess.user.username,
+                createdAt: Date.now()
+            });
+            return sendJson(req, res, 200, { ok: true, accountSubscription: nextSub });
         } catch (err) {
             return sendJson(req, res, 400, { error: err.message });
         }

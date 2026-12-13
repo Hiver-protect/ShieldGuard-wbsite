@@ -226,7 +226,7 @@
                             <span>👤 ${lang === 'en' ? 'My Profile & Servers' : 'Mon Profil & Serveurs'}</span>
                             <span class="muted" style="font-size:0.72rem">→</span>
                         </a>
-                        <a href="#premium" class="sg-user-dd-item" style="color:#FDE047" onclick="document.getElementById('user-dropdown-menu')?.classList.add('hidden')">
+                        <a href="#premium" class="sg-user-dd-item" style="color:#FDE047" onclick="document.getElementById('user-dropdown-menu')?.classList.add('hidden');setTimeout(()=>document.getElementById('sg-sub-manager-card')?.scrollIntoView({behavior:'smooth',block:'start'}),220)">
                             <span>👑 ${uTier === 'starter' ? (lang === 'en' ? 'Upgrade to VIP' : 'Passer Premium / VIP') : (lang === 'en' ? 'Manage Subscription' : 'Gérer mon Abonnement')}</span>
                             <span style="font-size:0.68rem;opacity:0.8">${isFounder ? '♾️' : '→'}</span>
                         </a>
@@ -10191,73 +10191,120 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         </div>
                     </section>
 
-                    <!-- ACCOUNT STATUS & INLINE LICENSE KEY REDEEM -->
+                    <!-- CENTRE COMPLET : GÉRER MON ABONNEMENT & SLOTS SERVEURS -->
                     ${(() => {
                         const acc = session?.accountSubscription || { tier: 'starter', maxServers: 1, assignedGuilds: [], expiresAt: null };
                         const isFounder = Boolean(acc.isFounder || session?.user?.isOwner || String(session?.user?.id) === '741434579570655332');
                         const curTier = isFounder ? 'vip' : (acc.tier || 'starter');
+                        const isPaid = curTier === 'premium' || curTier === 'vip';
+                        const isCancelScheduled = Boolean(acc.cancelAtPeriodEnd && !isFounder && isPaid);
+                        const assigned = Array.isArray(acc.assignedGuilds) ? acc.assignedGuilds : [];
+                        const maxS = isFounder ? 999 : (acc.maxServers || (curTier === 'vip' ? 10 : (curTier === 'premium' ? 3 : 1)));
+                        const slotPct = isFounder ? 100 : Math.min(100, Math.round((assigned.length / Math.max(1, maxS)) * 100));
+                        const daysLeft = acc.expiresAt ? Math.max(0, Math.ceil((acc.expiresAt - Date.now()) / 86400000)) : null;
+                        const expDateStr = acc.expiresAt ? new Date(acc.expiresAt).toLocaleDateString(isEn ? 'en-US' : 'fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) : null;
                         const expLabel = curTier === 'starter'
                             ? (isEn ? 'Free Forever' : 'Gratuit à vie')
-                            : (acc.expiresAt ? (isEn ? `Expires ${new Date(acc.expiresAt).toLocaleDateString('en-US')}` : `Actif jusqu'au ${new Date(acc.expiresAt).toLocaleDateString('fr-FR')}`) : (isEn ? '♾️ Lifetime (Permanent)' : '♾️ À Vie (Permanent)'));
+                            : (expDateStr
+                                ? (isEn ? `${daysLeft}d left • Ends ${expDateStr}` : `${daysLeft}j restants • Jusqu'au ${expDateStr}`)
+                                : (isEn ? '♾️ Lifetime (Permanent)' : '♾️ À Vie (Permanent)'));
                         const tierBadge = isFounder
-                            ? '<span class="badge" style="background:linear-gradient(135deg,#F59E0B,#FDE047,#38BDF8);color:#090D16;font-weight:900">💎 FONDATEUR OWNER • VIP À VIE ILLIMITÉ</span>'
-                            : (curTier === 'vip'
-                                ? `<span class="badge" style="background:linear-gradient(135deg,#F59E0B,#FDE047);color:#090D16;font-weight:900">👑 VIP ELITE ACTIF • ${(acc.assignedGuilds || []).length}/${acc.maxServers || 10} srv</span>`
-                            : (curTier === 'premium'
-                                ? `<span class="badge badge-info" style="font-weight:900">⚡ PREMIUM ACTIF • ${(acc.assignedGuilds || []).length}/${acc.maxServers || 3} srv</span>`
-                                : `<span class="badge badge-success">🛡️ ${isEn ? 'STARTER (FREE)' : 'PLAN STARTER (GRATUIT)'}</span>`));
-                        return `
-                    <div class="prem-redeem-bar" style="${curTier === 'vip' ? 'border-color:rgba(245,196,67,0.55);background:linear-gradient(90deg,rgba(245,196,67,0.12),rgba(15,20,32,0.88))' : (curTier === 'premium' ? 'border-color:rgba(56,189,248,0.5);background:linear-gradient(90deg,rgba(56,189,248,0.12),rgba(15,20,32,0.88))' : '')}">
-                        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-                            ${session?.user ? `<img src="${esc(session.user.avatar)}" alt="" style="width:38px;height:38px;border-radius:50%;border:2px solid ${curTier === 'vip' ? '#FDE047' : '#38BDF8'}">` : '<span style="font-size:1.3rem">👑</span>'}
-                            <div>
-                                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px">
-                                    <span style="font-weight:800;font-size:0.9rem;color:#fff">${session?.user ? esc(session.user.globalName || session.user.username) : (isEn ? 'Account-Linked Subscription' : 'Abonnement lié à votre Compte Discord')}</span>
-                                    ${session?.user ? tierBadge : ''}
-                                </div>
-                                <div class="muted small">${session?.user ? `${expLabel} • ${isEn ? 'Switch active servers below anytime.' : 'Gérez vos serveurs actifs ci-dessous en 1 clic.'}` : (isEn ? 'Sign in with Discord to see your active VIP / Premium status.' : 'Connectez-vous avec Discord pour voir votre statut VIP / Premium actif.')}</div>
-                            </div>
-                        </div>`;
-                    })()}
-                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                            <input type="text" id="prem-page-key" class="input mono" style="width:220px;padding:7px 10px;font-size:0.78rem" placeholder="SG-PREM-... / SG-VIP-...">
-                            <button type="button" class="btn btn-secondary btn-sm" id="btn-prem-page-redeem">🔑 ${isEn ? 'Activate Key' : 'Activer Clé'}</button>
-                        </div>
-                    </div>
-
-                    ${(() => {
-                        const acc = session?.accountSubscription;
+                            ? '<span class="badge" style="background:linear-gradient(135deg,#F59E0B,#FDE047,#38BDF8);color:#090D16;font-weight:900">💎 FONDATEUR OWNER • VIP ♾️</span>'
+                            : (isCancelScheduled
+                                ? `<span class="badge badge-warning" style="font-weight:900">⏳ ${isEn ? 'CANCELLATION SCHEDULED' : 'ANNULATION PROGRAMMÉE'}</span>`
+                                : (curTier === 'vip'
+                                    ? `<span class="badge" style="background:linear-gradient(135deg,#F59E0B,#FDE047);color:#090D16;font-weight:900">👑 ${isEn ? 'VIP ELITE ACTIVE' : 'VIP ELITE ACTIF'}</span>`
+                                    : (curTier === 'premium'
+                                        ? `<span class="badge badge-info" style="font-weight:900">⚡ ${isEn ? 'PREMIUM ACTIVE' : 'PREMIUM ACTIF'}</span>`
+                                        : `<span class="badge badge-success">🛡️ ${isEn ? 'STARTER (FREE)' : 'PLAN STARTER (GRATUIT)'}</span>`)));
                         const myBotGuilds = (session?.guilds || []).filter(g => g.botPresent || g.botInGuild);
-                        if (!acc || acc.tier === 'starter' || !myBotGuilds.length) return '';
-                        const assigned = Array.isArray(acc.assignedGuilds) ? acc.assignedGuilds : [];
-                        const maxS = acc.maxServers || (acc.tier === 'vip' ? 10 : 3);
+
                         return `
-                        <div class="card" style="margin-bottom:24px;border-color:${acc.tier === 'vip' ? 'rgba(245,196,67,0.45)' : 'rgba(56,189,248,0.45)'}">
-                            <div class="card-header" style="flex-wrap:wrap;gap:8px">
-                                <div>
-                                    <h3 class="card-title">🎛️ ${isEn ? 'Manage Your Server Slots' : 'Gérer mes Slots Serveurs'} (${assigned.length} / ${maxS})</h3>
-                                    <div class="muted small">${isEn ? `Pick which servers receive your ${acc.tier === 'vip' ? 'VIP Elite (max 10)' : 'Premium (max 3)'} perks. Switch anytime!` : `Choisissez quels serveurs profitent de votre ${acc.tier === 'vip' ? 'VIP Elite (10 serveurs max)' : 'Premium (3 serveurs max)'}. Modifiable à tout moment !`}</div>
+                    <section id="sg-sub-manager-card" class="sg-sub-manager ${curTier === 'vip' ? 'is-vip' : (curTier === 'premium' ? 'is-prem' : '')}">
+                        <div class="sg-sub-head">
+                            <div style="display:flex;align-items:center;gap:13px;min-width:0">
+                                ${session?.user ? `<img src="${esc(session.user.avatar)}" alt="" style="width:44px;height:44px;border-radius:50%;border:2px solid ${curTier === 'vip' ? '#FDE047' : '#38BDF8'};flex-shrink:0">` : '<span style="font-size:1.5rem">👑</span>'}
+                                <div style="min-width:0">
+                                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px">
+                                        <h3 style="margin:0;font-size:1.05rem;font-weight:900;color:#fff">${isEn ? 'Manage My Subscription' : 'Gérer mon Abonnement'}</h3>
+                                        ${session?.user ? tierBadge : ''}
+                                    </div>
+                                    <div class="muted small">
+                                        ${session?.user
+                                            ? `${esc(session.user.globalName || session.user.username)} • ${isCancelScheduled
+                                                ? (isEn ? `Perks remain active until ${expDateStr}. You can resume anytime.` : `Vos avantages restent actifs jusqu'au ${expDateStr}. Réactivable à tout moment.`)
+                                                : (isEn ? 'Cancel anytime, switch servers in 1 click, zero hidden renewal.' : 'Annulable à tout moment, changement de serveurs en 1 clic, 0 frais caché.')}`
+                                            : (isEn ? 'Sign in with Discord to manage your plan, server slots & cancellation.' : 'Connectez-vous avec Discord pour gérer votre abonnement, vos serveurs ou annuler à tout moment.')}
+                                    </div>
                                 </div>
-                                <span class="badge ${assigned.length >= maxS ? 'badge-warning' : 'badge-success'}">${acc.tier === 'vip' ? '👑 VIP' : '⚡ PREMIUM'} • ${assigned.length}/${maxS}</span>
                             </div>
-                            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px">
+
+                            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                                <input type="text" id="prem-page-key" class="input mono" style="width:205px;padding:7px 10px;font-size:0.76rem" placeholder="SG-PREM-... / SG-VIP-...">
+                                <button type="button" class="btn btn-secondary btn-sm" id="btn-prem-page-redeem">🔑 ${isEn ? 'Activate Key' : 'Activer Clé'}</button>
+                            </div>
+                        </div>
+
+                        ${session?.user ? `
+                        <div class="sg-sub-kpis">
+                            <div class="sg-sub-kpi">
+                                <span class="sg-sub-kpi-lbl">${isEn ? 'Current Status' : 'Statut Actuel'}</span>
+                                <strong style="color:${isCancelScheduled ? '#FBBF24' : (isPaid ? '#4ADE80' : '#E2E8F0')}">${isCancelScheduled ? (isEn ? 'Ending at period end' : 'Fin à l\'échéance') : (isPaid ? (isEn ? 'Active • Cancel Anytime' : 'Actif • Sans engagement') : (isEn ? 'Free Plan' : 'Plan Gratuit'))}</strong>
+                            </div>
+                            <div class="sg-sub-kpi">
+                                <span class="sg-sub-kpi-lbl">${isEn ? 'Validity & Renewal' : 'Validité & Échéance'}</span>
+                                <strong>${expLabel}</strong>
+                            </div>
+                            <div class="sg-sub-kpi">
+                                <div style="display:flex;justify-content:space-between;align-items:center">
+                                    <span class="sg-sub-kpi-lbl">${isEn ? 'Server Slots' : 'Slots Serveurs'}</span>
+                                    <strong class="mono" style="font-size:0.8rem;color:#38BDF8">${assigned.length} / ${isFounder ? '♾️' : maxS}</strong>
+                                </div>
+                                <div class="dash-pillar-track" style="margin-top:6px"><div class="dash-pillar-bar" style="width:${slotPct}%;background:${curTier === 'vip' ? '#F5C443' : '#38BDF8'}"></div></div>
+                            </div>
+                        </div>
+
+                        <div class="sg-sub-actions">
+                            <button type="button" class="btn btn-primary btn-sm" id="btn-sub-upgrade-now">⚡ ${isPaid ? (isEn ? 'Extend / Upgrade Plan' : 'Prolonger / Changer d\'offre') : (isEn ? 'Upgrade to Premium / VIP' : 'Passer Premium / VIP')}</button>
+                            ${isCancelScheduled ? `<button type="button" class="btn btn-success btn-sm" id="btn-sub-resume">↩️ ${isEn ? 'Resume Subscription' : 'Reprendre mon Abonnement'}</button>` : ''}
+                            ${isPaid && !isFounder ? `<button type="button" class="btn btn-danger btn-sm" id="btn-sub-cancel-open">🚫 ${isEn ? 'Cancel Subscription' : 'Annuler mon Abonnement'}</button>` : ''}
+                            <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">💬 ${isEn ? 'Billing Support' : 'Support Facturation'}</a>
+                        </div>
+                        ` : ''}
+
+                        ${isPaid && myBotGuilds.length ? `
+                        <div class="sg-sub-slots-wrap">
+                            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+                                <div>
+                                    <strong style="font-size:0.88rem;color:#fff">🎛️ ${isEn ? 'Your Active Server Slots' : 'Vos Slots Serveurs Actifs'} (${assigned.length} / ${isFounder ? '♾️' : maxS})</strong>
+                                    <div class="muted" style="font-size:0.74rem">${isEn ? 'Enable or transfer your perks between servers in 1 click.' : 'Activez ou transférez vos avantages entre vos serveurs en 1 clic.'}</div>
+                                </div>
+                            </div>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:10px">
                                 ${myBotGuilds.map(g => {
-                                    const isOn = assigned.includes(g.id);
-                                    const full = !isOn && assigned.length >= maxS;
+                                    const isOn = isFounder || assigned.includes(g.id);
+                                    const full = !isFounder && !isOn && assigned.length >= maxS;
                                     return `
                                         <div class="item-row" style="padding:10px 12px;${isOn ? 'border-color:rgba(16,185,129,0.45);background:rgba(16,185,129,0.07)' : ''}">
                                             <div style="display:flex;align-items:center;gap:9px;min-width:0">
                                                 ${g.icon ? `<img src="${esc(g.icon)}" style="width:28px;height:28px;border-radius:50%;object-fit:cover" alt="">` : '<span style="font-size:1.1rem">🏰</span>'}
                                                 <strong style="font-size:0.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.name)}</strong>
                                             </div>
-                                            <button type="button" class="btn ${isOn ? 'btn-success' : 'btn-secondary'} btn-sm" data-prem-slot-gid="${esc(g.id)}" data-prem-slot-next="${isOn ? 'false' : 'true'}" ${full ? 'disabled title="Limite de slots atteinte"' : ''}>
-                                                ${isOn ? (isEn ? '✅ Active' : '✅ Actif') : (full ? (isEn ? 'Full' : 'Complet') : (isEn ? '+ Enable' : '+ Activer'))}
-                                            </button>
+                                            <div style="display:flex;gap:5px;align-items:center;flex-shrink:0">
+                                                ${isOn ? `<a href="#dashboard/${esc(g.id)}" class="btn btn-secondary btn-sm" style="padding:4px 8px;font-size:0.72rem" title="Dashboard">⚙️</a>` : ''}
+                                                ${isFounder
+                                                    ? '<span class="badge badge-success" style="font-size:0.66rem">♾️ ON</span>'
+                                                    : `<button type="button" class="btn ${isOn ? 'btn-success' : 'btn-secondary'} btn-sm" data-prem-slot-gid="${esc(g.id)}" data-prem-slot-next="${isOn ? 'false' : 'true'}" ${full ? `disabled title="${isEn ? 'Slot limit reached' : 'Limite de slots atteinte'}"` : ''}>
+                                                        ${isOn ? (isEn ? '✅ Active' : '✅ Actif') : (full ? (isEn ? 'Full' : 'Complet') : (isEn ? '+ Enable' : '+ Activer'))}
+                                                    </button>`}
+                                            </div>
                                         </div>
                                     `;
                                 }).join('')}
                             </div>
-                        </div>`;
+                        </div>
+                        ` : ''}
+                    </section>`;
                     })()}
 
                     <!-- 3 ARCHITECTURAL PRICING CARDS -->
@@ -10476,6 +10523,119 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 </div>
             `;
 
+            $('btn-sub-upgrade-now')?.addEventListener('click', () => {
+                const curT = session?.accountSubscription?.tier === 'premium' ? 'vip' : 'premium';
+                openPayPalCheckoutModal(curT, billing, activeGuildId);
+            });
+            $('btn-sub-resume')?.addEventListener('click', async () => {
+                try {
+                    const tok = localStorage.getItem('sg_auth_token') || '';
+                    const dTok = localStorage.getItem('sg_discord_access_token') || '';
+                    const res = await fetch(`${CFG.API_URL}/api/account/resume-subscription`, {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            ...(tok ? { Authorization: `Bearer ${tok}` } : {}),
+                            ...(dTok ? { 'X-Discord-Token': dTok } : {})
+                        },
+                        body: JSON.stringify({})
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Erreur reprise');
+                    session.accountSubscription = data.accountSubscription;
+                    renderNavbarAuth();
+                    toast(isEn ? '✅ Subscription resumed! Your plan stays active.' : '✅ Abonnement repris ! Vos avantages restent actifs.');
+                    draw();
+                } catch (err) { toast(err.message, 'error'); }
+            });
+            $('btn-sub-cancel-open')?.addEventListener('click', () => {
+                const acc = session?.accountSubscription || {};
+                const expDate = acc.expiresAt ? new Date(acc.expiresAt).toLocaleDateString(isEn ? 'en-US' : 'fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) : null;
+                $('sg-cancel-sub-modal')?.remove();
+                const cm = document.createElement('div');
+                cm.id = 'sg-cancel-sub-modal';
+                cm.className = 'modal-backdrop';
+                cm.setAttribute('role', 'dialog');
+                cm.setAttribute('aria-modal', 'true');
+                document.body.appendChild(cm);
+                const closeCm = () => cm.remove();
+                cm.addEventListener('click', (e) => { if (e.target === cm) closeCm(); });
+                let cancelMode = expDate ? 'period_end' : 'immediate';
+
+                const drawCm = () => {
+                    cm.innerHTML = `
+                        <div class="modal-card sg-bug-modal" style="max-width:520px !important">
+                            <div class="sg-ck-topbar">
+                                <div>
+                                    <h3 style="margin:0;font-size:1.05rem;font-weight:900;color:#fff">🚫 ${isEn ? 'Cancel My Subscription' : 'Annuler mon Abonnement'}</h3>
+                                    <div class="muted" style="font-size:0.74rem">${isEn ? 'You are always in full control — cancel cleanly anytime.' : 'Vous gardez le contrôle total — annulation libre à tout moment.'}</div>
+                                </div>
+                                <button type="button" class="modal-close" id="close-cancel-sub">&times;</button>
+                            </div>
+                            <div class="modal-body" style="padding:18px 22px;display:flex;flex-direction:column;gap:12px">
+                                ${expDate ? `
+                                <button type="button" class="sg-ck-tier-btn ${cancelMode === 'period_end' ? 'active' : ''}" data-cm-mode="period_end">
+                                    <strong>⏳ ${isEn ? `Cancel at end of period (${expDate})` : `Annuler à la fin de la période (${expDate})`}</strong>
+                                    <span class="muted" style="font-size:0.74rem">${isEn ? 'Recommended: keep 100% of your perks until expiration. You can resume anytime.' : 'Recommandé : gardez 100 % de vos avantages jusqu\'à l\'échéance. Réactivable en 1 clic.'}</span>
+                                </button>` : ''}
+                                <button type="button" class="sg-ck-tier-btn ${cancelMode === 'immediate' ? 'active' : ''}" data-cm-mode="immediate" style="${cancelMode === 'immediate' ? 'border-color:#EF4444;background:rgba(239,68,68,0.14)' : ''}">
+                                    <strong style="color:#FCA5A5">⚡ ${isEn ? 'Cancel immediately' : 'Annuler immédiatement'}</strong>
+                                    <span class="muted" style="font-size:0.74rem">${isEn ? 'Switch back to Free Starter right now and release your server slots.' : 'Repasse tout de suite votre compte sur le plan gratuit Starter et libère vos serveurs.'}</span>
+                                </button>
+                                <div>
+                                    <label class="form-label" style="margin-bottom:5px">${isEn ? 'Reason (optional)' : 'Raison (optionnel)'}</label>
+                                    <select id="cm-reason" class="select">
+                                        <option value="">${isEn ? '— Prefer not to say —' : '— Préfère ne pas répondre —'}</option>
+                                        <option value="price">${isEn ? 'Too expensive' : 'Trop cher'}</option>
+                                        <option value="not_needed">${isEn ? 'No longer needed' : 'Je n\'en ai plus besoin'}</option>
+                                        <option value="testing">${isEn ? 'Just testing' : 'Simple test'}</option>
+                                        <option value="other">${isEn ? 'Other' : 'Autre'}</option>
+                                    </select>
+                                </div>
+                                <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:6px">
+                                    <button type="button" class="btn btn-secondary" id="btn-cm-keep">${isEn ? 'Keep My Plan' : 'Garder mon Abonnement'}</button>
+                                    <button type="button" class="btn btn-danger" id="btn-cm-confirm">${isEn ? 'Confirm Cancellation' : 'Confirmer l\'Annulation'}</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    cm.querySelector('#close-cancel-sub')?.addEventListener('click', closeCm);
+                    cm.querySelector('#btn-cm-keep')?.addEventListener('click', closeCm);
+                    cm.querySelectorAll('[data-cm-mode]').forEach(b => b.addEventListener('click', () => { cancelMode = b.getAttribute('data-cm-mode'); drawCm(); }));
+                    cm.querySelector('#btn-cm-confirm')?.addEventListener('click', async () => {
+                        const btn = cm.querySelector('#btn-cm-confirm');
+                        if (btn) btn.disabled = true;
+                        try {
+                            const tok = localStorage.getItem('sg_auth_token') || '';
+                            const dTok = localStorage.getItem('sg_discord_access_token') || '';
+                            const res = await fetch(`${CFG.API_URL}/api/account/cancel-subscription`, {
+                                method: 'POST',
+                                credentials: 'include',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    ...(tok ? { Authorization: `Bearer ${tok}` } : {}),
+                                    ...(dTok ? { 'X-Discord-Token': dTok } : {})
+                                },
+                                body: JSON.stringify({ immediate: cancelMode === 'immediate', reason: cm.querySelector('#cm-reason')?.value || '' })
+                            });
+                            const data = await res.json();
+                            if (!res.ok) throw new Error(data.error || 'Erreur annulation');
+                            session.accountSubscription = data.accountSubscription;
+                            closeCm();
+                            renderNavbarAuth();
+                            toast(cancelMode === 'immediate'
+                                ? (isEn ? '✅ Subscription cancelled immediately.' : '✅ Abonnement annulé immédiatement.')
+                                : (isEn ? `✅ Cancellation scheduled for ${expDate}.` : `✅ Annulation programmée pour le ${expDate}.`));
+                            draw();
+                        } catch (err) {
+                            toast(err.message, 'error');
+                            if (btn) btn.disabled = false;
+                        }
+                    });
+                };
+                drawCm();
+            });
             root.querySelectorAll('[data-bill]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     billing = btn.getAttribute('data-bill');
