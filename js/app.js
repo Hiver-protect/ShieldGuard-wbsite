@@ -10246,7 +10246,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             </div>
                             <ul class="prem-perks">
                                 <li><span>⚡</span><span><strong>${billing === 'lifetime' ? (isEn ? 'Lifetime Account • Up to 5 servers forever (+2 bonus!)' : 'Compte À Vie • Jusqu\'à 5 serveurs (+2 bonus !)') : (isEn ? 'Account Plan • Up to 3 servers' : 'Abonnement Compte • Jusqu\'à 3 serveurs au choix')}</strong></span></li>
-                                ${billing === 'lifetime' ? `<li class="prem-lt-perk"><span>💎</span><span><strong>EXCLUSIF À VIE :</strong> Badge Fondateur + Accès Bêta v11+ + Zero Watermark</span></li>` : ''}
+                                ${billing === 'lifetime' ? `<li class="prem-lt-perk"><span>💎</span><span><strong>EXCLUSIF À VIE :</strong> Badge Diamant À Vie + Accès Bêta v11+ + Zero Watermark</span></li>` : ''}
                                 <li><span>🧠</span><span>Auto-Modération IA (Anti-Toxicité & Anti-Scam FR/EN)</span></li>
                                 <li><span>🎧</span><span>Auto-DJ IA 24/7 + Audio Studio 48kHz & Filtres EQ</span></li>
                                 <li><span>💾</span><span>Backups Cloud Automatiques (toutes les 6h)</span></li>
@@ -10287,14 +10287,14 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     <section class="prem-lifetime-banner">
                         <div style="max-width:560px">
                             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
-                                <span class="badge" style="background:rgba(245,196,67,0.2);color:#FDE047;border:1px solid rgba(245,196,67,0.5)">💎 ${isEn ? 'FOUNDER LIFETIME EDITION' : 'ÉDITION FONDATEUR À VIE'}</span>
+                                <span class="badge" style="background:rgba(245,196,67,0.2);color:#FDE047;border:1px solid rgba(245,196,67,0.5)">💎 ${isEn ? 'DIAMOND LIFETIME EDITION' : 'ÉDITION DIAMANT À VIE'}</span>
                                 <span class="badge badge-success">♾️ ${isEn ? 'ZERO RENEWAL • FOREVER' : '0 RENOUVELLEMENT • À VIE'}</span>
                             </div>
                             <h2 style="margin:0 0 6px;font-size:1.35rem;font-weight:900;color:#fff">♾️ ${isEn ? 'Pay Once, Keep ShieldGuard Forever' : 'Payez Une Seule Fois, Gardez ShieldGuard À Vie'}</h2>
                             <p class="muted small" style="margin:0;line-height:1.55">
                                 ${isEn
-                                    ? 'Lock in permanent account access with every future update included — unlock 5 servers forever (Premium Lifetime $89.99) or 25 servers forever with Zero Watermark, Founder Badge, Beta v11+, 2 Gift Keys & Priority VIP 24/7 (VIP Elite Lifetime $179.99).'
-                                    : 'Débloquez un accès permanent à vie avec toutes les futures mises à jour incluses — débloquez 5 serveurs à vie (Premium À Vie 89.99$) ou 25 serveurs à vie avec Zero Watermark, Badge Fondateur 💎, Bêta v11+, 2 Clés Cadeaux & Support VIP 1-on-1 (VIP Elite À Vie 179.99$).'}
+                                    ? 'Lock in permanent account access with every future update included — unlock 5 servers forever (Premium Lifetime $89.99) or 25 servers forever with Zero Watermark, Diamond Lifetime Badge, Beta v11+, 2 Gift Keys & Priority VIP 24/7 (VIP Elite Lifetime $179.99).'
+                                    : 'Débloquez un accès permanent à vie avec toutes les futures mises à jour incluses — débloquez 5 serveurs à vie (Premium À Vie 89.99$) ou 25 serveurs à vie avec Zero Watermark, Badge Diamant 💎, Bêta v11+, 2 Clés Cadeaux & Support VIP 24/7 (VIP Elite À Vie 179.99$).'}
                             </p>
                         </div>
                         <div class="prem-lifetime-actions">
@@ -10313,11 +10313,11 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     <section class="prem-lt-grid">
                         ${[
                             ['♾️', isEn ? 'Bonus Server Slots (5 / 25)' : 'Slots Serveurs Bonus (5 ou 25)', isEn ? 'Unlock 5 servers forever with Premium Lifetime (instead of 3) or 25 servers forever with VIP Lifetime (instead of 10).' : 'Passez de 3 à 5 serveurs à vie en Premium Lifetime, et de 10 à 25 serveurs à vie en VIP Elite Lifetime !'],
-                            ['🏅', isEn ? 'Diamond Founder Badge' : 'Badge Fondateur Diamant 💎', isEn ? 'Permanent exclusive badge on your Web Dashboard, Topbar, /level rank cards & support tickets.' : 'Badge exclusif permanent sur votre Dashboard, Topbar, cartes /level rank et tickets support.'],
+                            ['🏅', isEn ? 'Diamond Lifetime Badge 💎' : 'Badge Diamant À Vie 💎', isEn ? 'Permanent exclusive Diamond badge on your Web Dashboard, Topbar, /level rank cards & support tickets.' : 'Badge Diamant exclusif permanent sur votre Dashboard, Topbar, cartes /level rank et tickets support.'],
                             ['🔐', isEn ? 'Full White-Label (Zero Watermark)' : 'Mode Marque Blanche (Zero Watermark)', isEn ? 'Remove ShieldGuard branding from your embeds, announcements & ticket footers — 100% your server identity.' : 'Retirez la signature ShieldGuard sur vos embeds, annonces & tickets — 100 % à l\'image de votre serveur.'],
                             ['🚀', isEn ? 'Lifetime Beta Access (v11, v12+)' : 'Accès Bêta Privé à Vie (v11, v12+)', isEn ? 'Get every future AI feature, module & major ShieldGuard release early with zero extra cost forever.' : 'Accédez en avant-première à tous les futurs modules IA et mises à jour majeures sans jamais repayer.'],
                             ['💾', isEn ? 'Permanent Unlimited Cloud Backups' : 'Backups Cloud MySQL Illimitées', isEn ? 'Never lose a single backup, role or channel configuration with permanent cloud retention.' : 'Conservation permanente illimitée de vos sauvegardes, rôles, salons et configs dans le Cloud MySQL.'],
-                            ['🎁', isEn ? '2 Gift Keys + 1-on-1 Founder Support' : '2 Clés Cadeaux + Support Fondateur', isEn ? 'VIP Lifetime includes 2 free 7-Day keys to gift to friends + direct 1-on-1 priority developer support.' : 'VIP À Vie inclut 2 clés 7 jours offertes à partager + accès prioritaire 1-on-1 avec le créateur.']
+                            ['🎁', isEn ? '2 Gift Keys + Priority VIP Support' : '2 Clés Cadeaux + Support VIP 24/7', isEn ? 'VIP Lifetime includes 2 free 7-Day keys to gift to friends + dedicated 24/7 priority VIP support.' : 'VIP À Vie inclut 2 clés 7 jours offertes à partager + accès prioritaire 24/7 au support VIP dédié.']
                         ].map(([ico, title, desc]) => `
                             <div class="prem-lt-card">
                                 <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
@@ -10534,7 +10534,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
         const PROMO_CODES = {
             SHIELD10: { pct: 10, cycles: ['weekly', 'monthly', 'yearly', 'lifetime'] },
             VIP15: { pct: 15, cycles: ['monthly', 'yearly', 'lifetime'] },
-            FOUNDER20: { pct: 20, cycles: ['lifetime'] }
+            LIFETIME20: { pct: 20, cycles: ['lifetime'] }
         };
         const cachedBilling = API.getCachedStats?.()?.billing || {};
         const clientId = cachedBilling.paypalClientId || CFG.PAYPAL_CLIENT_ID || '';
@@ -10615,7 +10615,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         ${payTab === 'paypal' ? `
                             <!-- Promo Code Input -->
                             <div style="display:flex;gap:6px;align-items:center">
-                                <input type="text" id="pp-promo-input" class="input mono" style="flex:1;padding:7px 10px;font-size:0.78rem;text-transform:uppercase" placeholder="🎟️ ${isEn ? 'Promo code (e.g. SHIELD10, FOUNDER20)' : 'Code promo (ex: SHIELD10, FOUNDER20)'}" value="${esc(appliedPromo)}">
+                                <input type="text" id="pp-promo-input" class="input mono" style="flex:1;padding:7px 10px;font-size:0.78rem;text-transform:uppercase" placeholder="🎟️ ${isEn ? 'Promo code (e.g. SHIELD10, LIFETIME20)' : 'Code promo (ex: SHIELD10, LIFETIME20)'}" value="${esc(appliedPromo)}">
                                 <button type="button" class="btn btn-secondary btn-sm" id="btn-pp-apply-promo">${isEn ? 'Apply' : 'Appliquer'}</button>
                             </div>
 
