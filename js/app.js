@@ -555,115 +555,154 @@
         const isEn = lang === 'en';
         const inviteUrl = s.inviteUrl || CFG.DEFAULT_INVITE_URL;
 
+        const svgIco = {
+            shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+            cpu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>',
+            check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>',
+            users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+            ticket: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>',
+            music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+            coins: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/></svg>',
+            megaphone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>',
+            mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>',
+            layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+            harddrive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/></svg>',
+            activity: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>'
+        };
+
         const features = [
-            { group: 'security', tab: 'security', col: '#EF4444', tag: 'SECURITY & DLP', icon: '🛡️', title: isEn ? 'Anti-Raid, Anti-Nuke & DLP 24/7' : 'Sécurité, Anti-Raid & DLP 24/7', desc: isEn ? 'Raid wave lock, Anti-Nuke, DLP secret/malware shield, Anti-Alt 0-100 & Emergency Hub.' : 'Verrouillage anti-raid, Anti-Nuke, DLP tokens/malwares, Anti-Alt 0-100 & Centre d\'Urgence.' },
-            { group: 'security', tab: 'automod', col: '#F43F5E', tag: 'AUTO-MOD IA', icon: '🤖', title: isEn ? 'Auto-Moderation & Filters' : 'Auto-Modération & Filtres IA', desc: isEn ? 'Bad words filter, anti-spam, anti-links, anti-mention & role/channel bypass rules.' : 'Filtre mots interdits, anti-spam, anti-liens, anti-mentions & exceptions par rôles/salons.' },
-            { group: 'security', tab: 'captcha', col: '#10B981', tag: 'CAPTCHA V2', icon: '✅', title: isEn ? 'Captcha & Verify Pro V2' : 'Captcha & Vérif Pro V2', desc: isEn ? 'HD Dark-Cyber PNG Captcha, Quick Math mode, New Code button & auto read-only channel lock.' : 'Captcha PNG HD Dark-Cyber, mode Calcul Rapide, bouton Nouveau Code & verrouillage auto.' },
-            { group: 'security', tab: 'members', col: '#F97316', tag: 'LIVE MOD', icon: '👥', title: isEn ? 'Members, Purge & /nuke' : 'Membres, Purge & /nuke', desc: isEn ? 'Multi-select raid purge, Suspect Alt filter, custom mutes, member inspector & Staff DMs.' : 'Purge multi-sélection anti-raid, filtre Alts suspects, mutes précis & inspecteur live.' },
-            { group: 'studios', tab: 'tickets', col: '#F59E0B', tag: 'COMPONENTS V2', icon: '🎫', title: isEn ? 'Tickets Pro Studio (6 V2)' : 'Tickets Pro Studio (6 V2)', desc: isEn ? '6 distinct Discord Components V2 templates, 10 themes, live simulator, anti-spam & transcripts.' : '6 modèles Discord Components V2 distincts, 10 thèmes, simulateur interactif & archives.' },
-            { group: 'studios', tab: 'music', col: '#38BDF8', tag: 'AUDIO 48KHZ', icon: '🎵', title: isEn ? 'HD Music Studio & 10 Radios' : 'Studio Musique HD & Radios', desc: isEn ? '15 Master Playlists (300 hits), Spotify/YT import, Top 10 live radios & pure 48kHz 24/7 audio.' : '15 Playlists Master (300 hits), import Spotify/YT, Top 10 radios live & audio 48kHz.' },
-            { group: 'studios', tab: 'economy', col: '#22C55E', tag: 'ECONOMY & XP', icon: '💰', title: isEn ? 'Economy, Shop & 10-Style Rank' : 'Économie, Shop & Rang PNG', desc: isEn ? 'Custom currency, Role Shop, Voice XP, Booster bonus, AFK exclusion & 10 HD 1024×340 Rank Cards.' : 'Devise custom, Boutique Rôles, XP Vocal, bonus Boosters & 10 Cartes Rang PNG HD.' },
-            { group: 'studios', tab: 'announce', col: '#A855F7', tag: 'V2 STUDIO', icon: '📢', title: isEn ? 'Announcements V2 & Giveaways' : 'Annonces V2 & Giveaways', desc: isEn ? '6 templates, Markdown bar, link buttons, 6-choice interactive polls & Booster ×2 giveaways.' : '6 modèles 1-clic, barre Markdown, sondages 6 choix & giveaways pondérés Booster ×2.' },
-            { group: 'tools', tab: 'voicelogs', col: '#0EA5E9', tag: 'VOICE & LOGS', icon: '🔊', title: isEn ? 'Private TempVoice & 6-Flow Logs' : 'Vocaux Privés & Logs 6 Flux', desc: isEn ? 'Join-to-Create private voice rooms (10 buttons) + 6 dedicated real-time log channels.' : 'Salons vocaux privés auto (10 boutons) + 6 salons de logs temps réel dédiés.' },
-            { group: 'tools', tab: 'roles_invites', col: '#EC4899', tag: 'ROLES & STATS', icon: '🎭', title: isEn ? 'Role Panels, Invites & Counters' : 'Rôles, Invites & Compteurs', desc: isEn ? 'Button role panels, hierarchy audit, Top 10 real inviters & dynamic voice stat counters.' : 'Panneaux de rôles à boutons, audit hiérarchie, Top 10 inviteurs & compteurs vocaux.' },
-            { group: 'tools', tab: 'backups', col: '#6366F1', tag: 'GUARD & SCAN', icon: '💾', title: isEn ? 'Backups, ServerGuard & Scan' : 'Backups, ServerGuard & Scan', desc: isEn ? 'Full server snapshots, automatic anti-nuke rollback & 24/7 permission vulnerability scanner.' : 'Sauvegardes complètes, rollback ServerGuard anti-nuke & scanner de vulnérabilités.' },
-            { group: 'tools', tab: 'analytics', col: '#14B8A6', tag: 'MYSQL & SLA', icon: '📊', title: isEn ? 'Health Audit & MySQL Sync' : 'Analytique & Sync MySQL', desc: isEn ? 'Live 0-100% server health gauge, virtual Discord client & 1.2s hybrid MySQL cloud sync.' : 'Jauge santé 0-100 %, Aperçu Virtuel Discord & synchronisation hybride MySQL 1.2s.' }
+            { group: 'security', tab: 'security', tag: '01 · Sécurité', icon: svgIco.shield, title: isEn ? 'Anti-Raid, Anti-Nuke & DLP' : 'Anti-Raid, Anti-Nuke & DLP', desc: isEn ? 'Raid wave lock, Anti-Nuke rollback, secret & malware DLP shield, Anti-Alt scoring.' : 'Verrouillage anti-raid, rollback Anti-Nuke, filtre DLP secrets/malwares et score Anti-Alt.' },
+            { group: 'security', tab: 'automod', tag: '02 · Modération', icon: svgIco.cpu, title: isEn ? 'Auto-Moderation & Filters' : 'Auto-Modération & Filtres', desc: isEn ? 'Bad words, anti-spam, anti-links, anti-mention and granular role/channel exceptions.' : 'Filtre mots interdits, anti-spam, anti-liens, anti-mentions et exceptions par rôles ou salons.' },
+            { group: 'security', tab: 'captcha', tag: '03 · Accès', icon: svgIco.check, title: isEn ? 'Captcha & Verify V2' : 'Captcha & Vérification V2', desc: isEn ? 'HD Dark-Cyber PNG Captcha, quick math mode, refresh button and auto read-only lock.' : 'Captcha PNG HD, mode calcul rapide, régénération directe et verrouillage lecture seule.' },
+            { group: 'security', tab: 'members', tag: '04 · Membres', icon: svgIco.users, title: isEn ? 'Members, Purge & /nuke' : 'Membres, Purge & /nuke', desc: isEn ? 'Multi-select raid purge, suspect alt filter, custom timeouts and live member inspector.' : 'Purge multi-sélection anti-raid, filtre comptes suspects, mutes précis et inspecteur live.' },
+            { group: 'studios', tab: 'tickets', tag: '05 · Support', icon: svgIco.ticket, title: isEn ? 'Tickets Pro Studio V2' : 'Tickets Pro Studio V2', desc: isEn ? '6 Discord Components V2 templates, 10 themes, live simulator, anti-spam & transcripts.' : '6 modèles Discord Components V2, 10 thèmes, simulateur interactif et archives complètes.' },
+            { group: 'studios', tab: 'music', tag: '06 · Audio', icon: svgIco.music, title: isEn ? '48kHz Music & 10 Radios' : 'Musique 48kHz & 10 Radios', desc: isEn ? '15 Master Playlists (300 tracks), Spotify/YT import, live radios and 48kHz 24/7 audio.' : '15 Playlists Master (300 titres), import Spotify/YT, radios en direct et audio pur 48kHz.' },
+            { group: 'studios', tab: 'economy', tag: '07 · Économie', icon: svgIco.coins, title: isEn ? 'Economy, Shop & Rank PNG' : 'Économie, Boutique & Rang', desc: isEn ? 'Custom currency, Role Shop, Voice XP, Booster bonus and 10 HD 1024×340 Rank Cards.' : 'Devise custom, Boutique Rôles, XP vocal, bonus Boosters et 10 Cartes de Rang PNG HD.' },
+            { group: 'studios', tab: 'announce', tag: '08 · Annonces', icon: svgIco.megaphone, title: isEn ? 'Announcements V2 & Giveaways' : 'Annonces V2 & Giveaways', desc: isEn ? '6 ready-made templates, link buttons, 6-choice polls and Booster ×2 giveaways.' : '6 modèles prêts à l\'emploi, boutons liens, sondages 6 choix et giveaways pondérés.' },
+            { group: 'tools', tab: 'voicelogs', tag: '09 · Vocaux', icon: svgIco.mic, title: isEn ? 'Private Voice & 6-Flow Logs' : 'Vocaux Privés & Logs 6 Flux', desc: isEn ? 'Join-to-Create private voice rooms (10 controls) and 6 dedicated real-time log channels.' : 'Salons vocaux privés automatiques (10 contrôles) et 6 salons de logs dédiés en direct.' },
+            { group: 'tools', tab: 'roles_invites', tag: '10 · Rôles', icon: svgIco.layers, title: isEn ? 'Role Panels & Invites' : 'Rôles, Invites & Compteurs', desc: isEn ? 'Button role panels, hierarchy audit, Top 10 real inviters and dynamic voice counters.' : 'Panneaux de rôles à boutons, audit de hiérarchie, Top 10 inviteurs et compteurs vocaux.' },
+            { group: 'tools', tab: 'backups', tag: '11 · Backups', icon: svgIco.harddrive, title: isEn ? 'Backups & Vulnerability Scan' : 'Backups & Scanner Sécurité', desc: isEn ? 'Full server snapshots, automatic anti-nuke rollback and 24/7 permission scanner.' : 'Sauvegardes complètes du serveur, rollback ServerGuard et scanner de vulnérabilités.' },
+            { group: 'tools', tab: 'analytics', tag: '12 · Cloud', icon: svgIco.activity, title: isEn ? 'Health Audit & MySQL Sync' : 'Analytique & Sync MySQL', desc: isEn ? 'Live 0–100% server health gauge, virtual Discord preview and 1.2s hybrid cloud sync.' : 'Score de santé 0–100 %, aperçu Discord en direct et synchronisation hybride MySQL 1.2s.' }
         ];
 
         const srvCount = (s.connected && typeof s.servers === 'number') ? s.servers.toLocaleString() : '—';
         const memCount = (s.connected && typeof s.members === 'number') ? s.members.toLocaleString() : '—';
         const cmdCount = Number(s.commands || 54);
         const pingVal = (s.connected && typeof s.ping === 'number') ? `${s.ping} ms` : '—';
-        const heroBannerBg = s.botBanner ? `background-image:url('${esc(s.botBanner)}')` : '';
 
         const compareRows = [
             [isEn ? 'Anti-Raid & Clone Detection' : 'Anti-Raid & Détection de Clones', isEn ? 'Multi-vector + 3min Active Shield' : 'Multi-vecteurs + Bouclier 3 min', isEn ? 'Basic join threshold only' : 'Seuil de join basique uniquement'],
             [isEn ? 'DLP Secret & Malware Scanner' : 'Scanner DLP Secrets & Malwares', isEn ? 'Tokens, Keys, .exe/.ps1, IP-Loggers' : 'Tokens, Clés API, .exe/.ps1, IP-Loggers', isEn ? 'Not included' : 'Non inclus'],
             [isEn ? 'Discord Components V2 Studios' : 'Studios Discord Components V2', isEn ? 'Tickets (6), Captcha V2, Announce V2' : 'Tickets (6), Captcha V2, Annonces V2', isEn ? 'Legacy embeds only' : 'Anciens embeds limités'],
-            [isEn ? '48kHz Audio & 10 Live Radios' : 'Audio 48kHz & 10 Radios Live', isEn ? 'Included 100% Free (15 playlists)' : 'Inclus 100% Gratuit (15 playlists)', isEn ? 'Paid / Paywalled' : 'Payant / Limité'],
+            [isEn ? '48kHz Audio & 10 Live Radios' : 'Audio 48kHz & 10 Radios Live', isEn ? 'Included Free (15 playlists)' : 'Inclus Gratuit (15 playlists)', isEn ? 'Paid / Paywalled' : 'Payant / Limité'],
             [isEn ? 'Bot ↔ Web Bidirectional Sync' : 'Synchro Bidirectionnelle Bot ↔ Web', isEn ? '1.2s Live + Hybrid MySQL Cloud' : '1.2s Live + MySQL Hybride', isEn ? 'Manual refresh / 30s delay' : 'Actualisation manuelle / lente'],
             [isEn ? 'Multi-Server Account VIP' : 'Abonnement Multi-Serveurs', isEn ? '1 Account → 3 to 10 Servers' : '1 Compte → 3 à 10 Serveurs', isEn ? 'Per-server billing only' : 'Facturé par serveur séparé']
         ];
 
         $('app-root').innerHTML = `
-            <div class="fade-up" style="max-width:1180px;margin:0 auto">
-                <!-- IMMERSIVE FLAGSHIP HERO -->
-                <div class="home-hero-banner">
-                    ${heroBannerBg ? `<div class="home-hero-bg" style="${heroBannerBg}"></div>` : ''}
-                    <div class="home-hero-inner">
-                        <div style="display:flex;align-items:center;gap:18px;min-width:0;flex:1">
-                            <img src="assets/logo.png" alt="ShieldGuard" style="width:66px;height:66px;border-radius:18px;flex-shrink:0;border:2px solid rgba(56,189,248,0.45);box-shadow:0 12px 30px rgba(56,189,248,0.28)">
-                            <div>
-                                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
-                                    <span class="badge badge-info">ShieldGuard v10.0</span>
-                                    <span class="badge ${s.connected ? 'badge-success' : 'badge-warning'}">${s.connected ? `🟢 LIVE • ${pingVal}` : '⏳ SYNC'}</span>
-                                    <span class="badge badge-info">${cmdCount} ${isEn ? 'Commands' : 'Commandes'} FR/EN</span>
-                                </div>
-                                <h1 style="margin:0 0 6px;font-size:1.75rem;font-weight:900;color:#fff;line-height:1.2">${isEn ? 'Next-Gen Discord Security & Real-Time Dashboard' : 'Protection Discord 24/7 & Dashboard Temps Réel'}</h1>
-                                <p class="muted small" style="margin:0;max-width:600px;line-height:1.55">
-                                    ${isEn
-                                        ? 'Anti-Raid & Anti-Nuke 24/7, CyberDefense DLP, Captcha V2, Tickets V2, 48kHz HD Music — synced live in 1.2s.'
-                                        : 'Anti-Raid & Anti-Nuke 24/7, CyberDéfense DLP, Captcha V2, Tickets V2 et Musique HD 48kHz — synchronisé en 1.2s.'}
-                                </p>
-                            </div>
+            <div class="fade-up sg-ed-page">
+                <!-- EDITORIAL SPLIT HERO -->
+                <section class="sg-ed-hero">
+                    <div>
+                        <div class="sg-ed-status-chip">
+                            <span class="sg-ed-dot ${s.connected ? '' : 'sync'}"></span>
+                            <span>${s.connected ? (isEn ? `Operational · ${pingVal}` : `Opérationnel · ${pingVal}`) : (isEn ? 'Connecting to bot...' : 'Connexion au bot...')}</span>
+                            <span style="opacity:0.35">·</span>
+                            <span>v10.0</span>
                         </div>
-                        <div style="display:flex;gap:10px;flex-wrap:wrap">
-                            <a href="${esc(inviteUrl)}" target="_blank" rel="noopener" class="btn btn-discord" id="hero-invite-btn">
-                                ➕ ${isEn ? 'Add to Discord' : 'Inviter le Bot'}
+                        <h1 class="sg-ed-h1">${isEn ? 'Discord security, engineered for real communities.' : 'La sécurité Discord, pensée pour durer.'}</h1>
+                        <p class="sg-ed-lead">
+                            ${isEn
+                                ? 'Anti-Raid, Anti-Nuke, DLP secret protection, Tickets V2 and 48kHz audio — managed from a fast, real-time web dashboard synced in 1.2 seconds.'
+                                : 'Anti-Raid, Anti-Nuke, protection DLP, Tickets V2 et musique 48kHz — pilotés depuis un tableau de bord web rapide, synchronisé en 1,2 seconde.'}
+                        </p>
+                        <div class="sg-ed-cta-row">
+                            <a href="${esc(inviteUrl)}" target="_blank" rel="noopener" class="btn btn-primary" id="hero-invite-btn">
+                                ${isEn ? 'Add to Discord' : 'Inviter ShieldGuard'}
                             </a>
                             <a href="#commands" class="btn btn-secondary">
-                                📦 ${cmdCount} ${isEn ? 'Commands' : 'Commandes'}
+                                ${isEn ? `Browse ${cmdCount} commands` : `Voir les ${cmdCount} commandes`}
                             </a>
                             <a href="#premium" class="btn btn-vip-gold">
-                                👑 Premium & VIP
+                                Premium &amp; VIP
                             </a>
                         </div>
+                        <div class="sg-ed-meta-note">
+                            <span>${isEn ? 'Free core protection' : 'Protection de base gratuite'}</span>
+                            <span>·</span>
+                            <span>${isEn ? '1-click /setup' : 'Installation /setup en 1 clic'}</span>
+                            <span>·</span>
+                            <span>FR / EN</span>
+                        </div>
                     </div>
-                </div>
 
-                <!-- 4 COLOR-ACCENTED KPI CARDS -->
-                <div class="kpi-row" style="margin-bottom:24px">
-                    <div class="st-kpi-card" style="--st-col:#38BDF8">
-                        <div class="metric-label">🏰 ${isEn ? 'Connected Servers' : 'Serveurs Connectés'}</div>
-                        <div id="stat-servers" class="metric-value">${srvCount}</div>
+                    <!-- TACTILE LIVE TELEMETRY CONSOLE -->
+                    <div class="sg-ed-console">
+                        <div class="sg-ed-console-bar">
+                            <div class="sg-ed-console-dots"><span></span><span></span><span></span></div>
+                            <span>shieldguard · live telemetry</span>
+                            <span style="color:${s.connected ? '#4ADE80' : '#FBBF24'}">${s.connected ? 'ONLINE' : 'SYNC'}</span>
+                        </div>
+                        <div class="sg-ed-console-body">
+                            <div class="sg-ed-console-head">
+                                <div class="sg-ed-console-brand">
+                                    <img src="assets/logo.png" alt="ShieldGuard">
+                                    <div>
+                                        <div style="font-weight:700;font-size:0.9rem;color:#FFFFFF">ShieldGuard Core</div>
+                                        <div style="font-size:0.74rem;color:var(--sg-ink-dim)">${isEn ? 'Real-time protection node' : 'Nœud de protection temps réel'}</div>
+                                    </div>
+                                </div>
+                                <a href="#status" class="btn btn-secondary btn-sm">${isEn ? 'Status' : 'Statut'} →</a>
+                            </div>
+                            <div class="sg-ed-metrics-grid">
+                                <div class="sg-ed-metric">
+                                    <span class="sg-ed-metric-k">${isEn ? 'Connected Servers' : 'Serveurs connectés'}</span>
+                                    <span id="stat-servers" class="sg-ed-metric-v">${srvCount}</span>
+                                </div>
+                                <div class="sg-ed-metric">
+                                    <span class="sg-ed-metric-k">${isEn ? 'Protected Members' : 'Membres protégés'}</span>
+                                    <span id="stat-members" class="sg-ed-metric-v">${memCount}</span>
+                                </div>
+                                <div class="sg-ed-metric">
+                                    <span class="sg-ed-metric-k">${isEn ? 'Slash Commands' : 'Commandes slash'}</span>
+                                    <span id="stat-commands" class="sg-ed-metric-v">${cmdCount}</span>
+                                </div>
+                                <div class="sg-ed-metric">
+                                    <span class="sg-ed-metric-k">${isEn ? 'WebSocket Latency' : 'Latence WebSocket'}</span>
+                                    <span id="stat-ping" class="sg-ed-metric-v" style="color:#4ADE80">${pingVal}</span>
+                                </div>
+                            </div>
+                            <div class="sg-ed-console-foot">
+                                <span>${isEn ? 'Bidirectional sync' : 'Synchro bidirectionnelle'}</span>
+                                <span style="font-family:var(--sg-font-mono);color:#D1D5DB">1.2s · MySQL Hybrid</span>
+                            </div>
+                        </div>
                     </div>
-                    <div class="st-kpi-card" style="--st-col:#A855F7">
-                        <div class="metric-label">👥 ${isEn ? 'Protected Members' : 'Membres Protégés'}</div>
-                        <div id="stat-members" class="metric-value">${memCount}</div>
-                    </div>
-                    <div class="st-kpi-card" style="--st-col:#F59E0B">
-                        <div class="metric-label">⚡ ${isEn ? 'Slash Commands' : 'Commandes Slash'}</div>
-                        <div id="stat-commands" class="metric-value">${cmdCount}</div>
-                    </div>
-                    <div class="st-kpi-card" style="--st-col:#10B981">
-                        <div class="metric-label">📡 ${isEn ? 'Live Latency' : 'Latence WS Live'}</div>
-                        <div id="stat-ping" class="metric-value" style="color:#4ADE80">${pingVal}</div>
-                    </div>
-                </div>
+                </section>
 
-                <!-- 12 COLOR-CODED MODULE CARDS WITH LIVE FILTER -->
-                <div class="sg-home-filter-bar">
+                <!-- 12 ARCHITECTURAL MODULES WITH MONOCHROME SVG ICONS -->
+                <div class="sg-ed-sec-head">
                     <div>
-                        <h2 style="margin:0 0 2px;font-size:1.15rem;font-weight:800;color:#fff">🧩 ${isEn ? '12 Complete Studios & Security Engines' : 'Les 12 Studios & Moteurs Complets'}</h2>
-                        <div class="muted small">${isEn ? 'Click any card to jump directly into its live configuration.' : 'Cliquez sur une carte pour ouvrir directement sa configuration en direct.'}</div>
+                        <div class="sg-ed-sec-kicker">${isEn ? 'MODULES & ARCHITECTURE' : 'MODULES & ARCHITECTURE'}</div>
+                        <h2 class="sg-ed-sec-title">${isEn ? 'Everything your server needs, in one place' : 'Tout ce dont votre serveur a besoin, au même endroit'}</h2>
                     </div>
                     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap" id="home-mod-filters">
                         <button type="button" class="pill active" data-mod-filter="all">${isEn ? 'All (12)' : 'Tout (12)'}</button>
-                        <button type="button" class="pill" data-mod-filter="security">🛡️ ${isEn ? 'Security (4)' : 'Sécurité (4)'}</button>
-                        <button type="button" class="pill" data-mod-filter="studios">🎨 ${isEn ? 'Studios (4)' : 'Studios & Audio (4)'}</button>
-                        <button type="button" class="pill" data-mod-filter="tools">⚙️ ${isEn ? 'Tools & Cloud (4)' : 'Outils & Cloud (4)'}</button>
+                        <button type="button" class="pill" data-mod-filter="security">${isEn ? 'Security (4)' : 'Sécurité (4)'}</button>
+                        <button type="button" class="pill" data-mod-filter="studios">${isEn ? 'Studios & Audio (4)' : 'Studios & Audio (4)'}</button>
+                        <button type="button" class="pill" data-mod-filter="tools">${isEn ? 'Tools & Cloud (4)' : 'Outils & Cloud (4)'}</button>
                     </div>
                 </div>
-                <div class="home-bento-12" id="home-mod-grid">
+                <div class="sg-ed-grid" id="home-mod-grid">
                     ${features.map(f => `
-                        <a href="#profile" class="home-mod-card" style="--hm-col:${f.col}" data-home-jump="${f.tab}" data-mod-group="${f.group}">
-                            <div style="display:flex;justify-content:space-between;align-items:center">
-                                <span style="font-size:1.4rem">${f.icon}</span>
-                                <span class="badge badge-info" style="font-size:0.64rem;border-color:${f.col}55;color:${f.col};background:${f.col}18">${f.tag}</span>
+                        <a href="#profile" class="sg-ed-card home-mod-card" data-home-jump="${f.tab}" data-mod-group="${f.group}">
+                            <div class="sg-ed-card-top">
+                                <span class="sg-ed-ico">${f.icon}</span>
+                                <span class="sg-ed-card-cat">${esc(f.tag)}</span>
                             </div>
-                            <h3 style="margin:0;font-size:0.96rem;font-weight:800;color:#fff">${esc(f.title)}</h3>
-                            <p class="muted small" style="margin:0;line-height:1.5;flex:1">${esc(f.desc)}</p>
-                            <div style="font-size:0.74rem;font-weight:700;color:var(--sg-accent,#38BDF8);margin-top:4px">${isEn ? 'Configure →' : 'Configurer →'}</div>
+                            <h3>${esc(f.title)}</h3>
+                            <p>${esc(f.desc)}</p>
+                            <div class="sg-ed-card-link">${isEn ? 'Open module →' : 'Configurer →'}</div>
                         </a>
                     `).join('')}
                 </div>
@@ -671,32 +710,32 @@
                 <!-- INTERACTIVE DISCORD COMPONENTS V2 SHOWCASE -->
                 <section class="sg-v2-showcase fade-up">
                     <div class="sg-v2-tabs" id="sg-v2-tabs">
-                        <div style="font-size:0.7rem;font-weight:800;color:var(--text-dim);letter-spacing:0.08em;text-transform:uppercase;padding:2px 6px 4px">
-                            🖥️ ${isEn ? 'INTERACTIVE DISCORD PREVIEW' : 'APERÇU DISCORD COMPONENTS V2'}
+                        <div class="sg-ed-sec-kicker" style="padding:2px 6px 4px">
+                            ${isEn ? 'DISCORD COMPONENTS V2 PREVIEW' : 'APERÇU DISCORD COMPONENTS V2'}
                         </div>
                         <button type="button" class="sg-v2-tab active" data-sc="cyberdefense">
-                            <div class="sg-v2-tab-ico">🔐</div>
+                            <span class="sg-ed-ico">${svgIco.shield}</span>
                             <div>
                                 <strong>#cyberdéfense-dlp</strong>
                                 <div class="muted small">${isEn ? 'Secrets, Malware & Raid Waves' : 'Tokens, Malwares & Vagues Clones'}</div>
                             </div>
                         </button>
                         <button type="button" class="sg-v2-tab" data-sc="captcha">
-                            <div class="sg-v2-tab-ico">✅</div>
+                            <span class="sg-ed-ico">${svgIco.check}</span>
                             <div>
                                 <strong>#vérification-v2</strong>
                                 <div class="muted small">${isEn ? 'PNG HD, Math & Auto-Lock' : 'PNG HD, Calcul & Verrouillage Auto'}</div>
                             </div>
                         </button>
                         <button type="button" class="sg-v2-tab" data-sc="tickets">
-                            <div class="sg-v2-tab-ico">🎫</div>
+                            <span class="sg-ed-ico">${svgIco.ticket}</span>
                             <div>
                                 <strong>#tickets-support</strong>
                                 <div class="muted small">${isEn ? '6 Components V2 Templates' : '6 Modèles V2 & Transcripts'}</div>
                             </div>
                         </button>
                         <button type="button" class="sg-v2-tab" data-sc="music">
-                            <div class="sg-v2-tab-ico">🎵</div>
+                            <span class="sg-ed-ico">${svgIco.music}</span>
                             <div>
                                 <strong>#studio-musique</strong>
                                 <div class="muted small">${isEn ? '48kHz Audio + 10 Live Radios' : 'Audio 48kHz + 10 Radios 24/7'}</div>
@@ -706,27 +745,27 @@
                     <div class="sg-v2-stage" id="sg-v2-stage"></div>
                 </section>
 
-                <!-- COMPARATIVE TABLE: WHY SHIELDGUARD V10 -->
+                <!-- COMPARATIVE TABLE -->
                 <section class="sg-compare-card fade-up">
                     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
                         <div>
-                            <h2 style="margin:0 0 2px;font-size:1.15rem;font-weight:900;color:#fff">⚡ ${isEn ? 'Why ShieldGuard v10 Stands Out' : 'Pourquoi choisir ShieldGuard v10 ?'}</h2>
-                            <div class="muted small">${isEn ? 'Built for modern Discord servers needing speed, security and zero compromise.' : 'Conçu pour surpasser les bots classiques sur la sécurité, le design V2 et la réactivité.'}</div>
+                            <div class="sg-ed-sec-kicker">${isEn ? 'COMPARISON' : 'COMPARAISON'}</div>
+                            <h2 style="margin:0 0 2px;font-size:1.15rem;font-weight:700;color:#fff">${isEn ? 'How ShieldGuard compares' : 'Pourquoi choisir ShieldGuard'}</h2>
                         </div>
-                        <a href="#guides" class="btn btn-secondary btn-sm">📘 ${isEn ? 'Read Quick Guides' : 'Voir les Guides'} →</a>
+                        <a href="#guides" class="btn btn-secondary btn-sm">${isEn ? 'Read Guides' : 'Voir les Guides'} →</a>
                     </div>
                     <table class="sg-compare-table">
                         <thead>
                             <tr>
                                 <th>${isEn ? 'Capability' : 'Fonctionnalité'}</th>
-                                <th>🛡️ ShieldGuard v10</th>
+                                <th>ShieldGuard v10</th>
                                 <th>${isEn ? 'Standard Bots' : 'Bots Classiques'}</th>
                             </tr>
                         </thead>
                         <tbody>
                             ${compareRows.map(([feat, sg, other]) => `
                                 <tr>
-                                    <td style="font-weight:700;color:#F8FAFC">${esc(feat)}</td>
+                                    <td style="font-weight:600;color:#F3F4F6">${esc(feat)}</td>
                                     <td class="sg-compare-win">✓ ${esc(sg)}</td>
                                     <td class="muted">${esc(other)}</td>
                                 </tr>
@@ -739,44 +778,35 @@
                 <div class="home-steps-3">
                     <div class="home-step-card">
                         <div class="home-step-num">01</div>
-                        <div style="font-weight:800;color:#fff;margin-bottom:4px">${isEn ? 'Invite ShieldGuard' : 'Invitez ShieldGuard'}</div>
-                        <div class="muted small" style="line-height:1.5">${isEn ? 'Add the bot to your Discord server in 1 click with zero manual configuration.' : 'Ajoutez le bot sur votre serveur Discord en 1 clic, sans aucune configuration complexe.'}</div>
+                        <div style="font-weight:700;color:#fff;margin-bottom:4px">${isEn ? 'Invite ShieldGuard' : 'Invitez ShieldGuard'}</div>
+                        <div class="muted small" style="line-height:1.55">${isEn ? 'Add the bot to your Discord server in one click.' : 'Ajoutez le bot sur votre serveur Discord en un clic.'}</div>
                     </div>
                     <div class="home-step-card">
                         <div class="home-step-num">02</div>
-                        <div style="font-weight:800;color:#fff;margin-bottom:4px">${isEn ? 'Run /setup (1-Click)' : 'Lancez /setup (1 Clic)'}</div>
-                        <div class="muted small" style="line-height:1.5">${isEn ? 'Automatically deploys Anti-Raid, CyberDefense, Logs 6-Flow, Captcha V2 & Tickets.' : 'Déploie automatiquement Anti-Raid, CyberDéfense, Logs 6 Flux, Captcha V2 & Tickets.'}</div>
+                        <div style="font-weight:700;color:#fff;margin-bottom:4px">${isEn ? 'Run /setup' : 'Lancez /setup'}</div>
+                        <div class="muted small" style="line-height:1.55">${isEn ? 'Deploys Anti-Raid, CyberDefense, Logs, Captcha V2 and Tickets.' : 'Déploie Anti-Raid, CyberDéfense, Logs, Captcha V2 et Tickets.'}</div>
                     </div>
                     <div class="home-step-card">
                         <div class="home-step-num">03</div>
-                        <div style="font-weight:800;color:#fff;margin-bottom:4px">${isEn ? 'Control Live (1.2s Sync)' : 'Pilotez en Direct (1.2s)'}</div>
-                        <div class="muted small" style="line-height:1.5">${isEn ? 'Customize Music, Rank Cards, Polls, Giveaways & Security live from this Dashboard.' : 'Pilotez Musique, Cartes Rang, Sondages, Giveaways & Sécurité depuis ce Dashboard.'}</div>
+                        <div style="font-weight:700;color:#fff;margin-bottom:4px">${isEn ? 'Manage Live' : 'Pilotez en direct'}</div>
+                        <div class="muted small" style="line-height:1.55">${isEn ? 'Adjust modules, security and music live from this dashboard.' : 'Ajustez vos modules, la sécurité et la musique depuis ce panel.'}</div>
                     </div>
                 </div>
 
-                <!-- Premium & VIP Teaser Banner -->
-                <section class="prem-waitlist-banner fade-up" style="margin-top:32px">
+                <!-- Premium & VIP Callout -->
+                <section class="prem-waitlist-banner fade-up" style="margin-top:28px">
                     <div style="max-width:620px">
-                        <div class="prem-soon-pill" style="margin-bottom:10px">🔥 ${isEn ? '-25% OFF YEARLY • LIFETIME AVAILABLE' : 'RABAIS -25% ANNUEL • PACK À VIE DISPONIBLE'}</div>
-                        <h2 style="margin:0 0 6px;font-size:1.35rem;color:#fff">👑 ${isEn ? 'ShieldGuard Premium & VIP Elite' : 'ShieldGuard Premium & VIP Elite'}</h2>
+                        <div class="sg-ed-sec-kicker" style="color:#FBBF24;margin-bottom:6px">${isEn ? 'ANNUAL -25% · LIFETIME AVAILABLE' : 'ANNUEL -25% · PACK À VIE DISPONIBLE'}</div>
+                        <h2 style="margin:0 0 6px;font-size:1.25rem;color:#fff">${isEn ? 'ShieldGuard Premium & VIP Elite' : 'ShieldGuard Premium & VIP Elite'}</h2>
                         <p class="muted small" style="margin:0;line-height:1.55">
                             ${isEn
-                                ? 'AI Auto-Moderation, Custom Bot Branding (Name & Avatar), Hi-Fi 320kbps DSP Audio Filters, Dedicated Private Shard (<15ms), Cloud Auto-Backups & Private FiveM/Roblox API.'
-                                : 'Auto-Modération IA, Bot 100% Personnalisé (Nom & Avatar), Audio Hi-Fi 320 kbps + Filtres DSP, Shard Privé (<15ms), Backups Cloud Auto & API Privée FiveM/Roblox.'}
+                                ? 'AI Auto-Moderation, custom bot branding, 320kbps DSP audio, dedicated shard, cloud auto-backups and multi-server account slots.'
+                                : 'Auto-Modération IA, personnalisation complète du bot, audio 320 kbps DSP, shard dédié, backups automatiques et slots multi-serveurs.'}
                         </p>
                     </div>
-                    <a href="#premium" class="btn btn-primary" style="background:linear-gradient(180deg,#EAB308,#CA8A04);color:#09090B;font-weight:800;white-space:nowrap">
-                        👑 ${isEn ? 'Explore Premium & VIP →' : 'Découvrir Premium & VIP →'}
+                    <a href="#premium" class="btn btn-vip-gold" style="white-space:nowrap">
+                        ${isEn ? 'View Plans →' : 'Voir les offres →'}
                     </a>
-                </section>
-
-                <section class="cta-banner" style="margin-top:28px">
-                    <h2>${isEn ? 'Ready to protect your Discord server?' : 'Prêt à sécuriser votre serveur Discord ?'}</h2>
-                    <p>${isEn ? '1-click full setup in under 60 seconds — 100% free and synced live.' : 'Setup complet en 1 clic en moins de 60 secondes — 100 % gratuit et synchronisé en direct.'}</p>
-                    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
-                        <a href="${esc(inviteUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-lg">➕ ${isEn ? 'Add to Discord' : 'Ajouter à Discord'}</a>
-                        <a href="#commands" class="btn btn-secondary btn-lg">📦 ${isEn ? 'Explore Commands' : 'Voir les Commandes'}</a>
-                    </div>
                 </section>
             </div>
         `;
