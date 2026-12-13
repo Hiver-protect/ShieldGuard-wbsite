@@ -599,11 +599,11 @@
                                     <span class="badge ${s.connected ? 'badge-success' : 'badge-warning'}">${s.connected ? `🟢 LIVE • ${pingVal}` : '⏳ SYNC'}</span>
                                     <span class="badge badge-info">${cmdCount} ${isEn ? 'Commands' : 'Commandes'} FR/EN</span>
                                 </div>
-                                <h1 style="margin:0 0 6px;font-size:1.75rem;font-weight:900;color:#fff;line-height:1.2">${isEn ? 'All-in-One Discord Security, Studio & Real-Time Dashboard' : 'Le Bouclier & Studio Tout-en-Un pour votre Serveur Discord'}</h1>
-                                <p class="muted small" style="margin:0;max-width:620px;line-height:1.55">
+                                <h1 style="margin:0 0 6px;font-size:1.75rem;font-weight:900;color:#fff;line-height:1.2">${isEn ? 'Next-Gen Discord Security & Real-Time Dashboard' : 'Protection Discord 24/7 & Dashboard Temps Réel'}</h1>
+                                <p class="muted small" style="margin:0;max-width:600px;line-height:1.55">
                                     ${isEn
-                                        ? 'Anti-Raid 24/7, CyberDefense DLP, Captcha V2, Tickets Components V2, 48kHz HD Music & 1.2s Live Web Dashboard.'
-                                        : 'Anti-Raid 24/7, CyberDéfense DLP, Captcha V2, Tickets Components V2, Musique HD 48kHz & Dashboard synchronisé en 1.2s.'}
+                                        ? 'Anti-Raid & Anti-Nuke 24/7, CyberDefense DLP, Captcha V2, Tickets V2, 48kHz HD Music — synced live in 1.2s.'
+                                        : 'Anti-Raid & Anti-Nuke 24/7, CyberDéfense DLP, Captcha V2, Tickets V2 et Musique HD 48kHz — synchronisé en 1.2s.'}
                                 </p>
                             </div>
                         </div>
