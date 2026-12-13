@@ -3140,14 +3140,27 @@
                 `;
             };
 
-            // Construction de l'arborescence réelle Discord (sans catégorie + par catégorie)
-            const orphanChs = allChannels.filter(ch => !ch.parentId);
+            // Construction de l'arborescence EXACTE Discord (rawPosition : texte d'abord, puis vocal, catégories pliables)
+            if (!window._sgCollapsedCats) window._sgCollapsedCats = new Set();
+            const sortDiscordChs = (arr) => [...arr].sort((a, b) =>
+                (Number(Boolean(a.isVoice)) - Number(Boolean(b.isVoice))) ||
+                ((a.rawPosition ?? 0) - (b.rawPosition ?? 0)) ||
+                String(a.id).localeCompare(String(b.id))
+            );
+            const sortedCats = [...allCats].sort((a, b) => ((a.rawPosition ?? 0) - (b.rawPosition ?? 0)) || String(a.id).localeCompare(String(b.id)));
+            const orphanChs = sortDiscordChs(allChannels.filter(ch => !ch.parentId));
             const treeHtml = [
                 orphanChs.map(renderChannelBtn).join(''),
-                ...allCats.map(cat => {
-                    const kids = allChannels.filter(ch => ch.parentId === cat.id);
-                    if (!kids.length) return '';
-                    return `<div class="vdiscord-cat">▾ ${esc(cat.name)}</div>${kids.map(renderChannelBtn).join('')}`;
+                ...sortedCats.map(cat => {
+                    const kids = sortDiscordChs(allChannels.filter(ch => ch.parentId === cat.id));
+                    const isFolded = window._sgCollapsedCats.has(cat.id);
+                    return `
+                        <button type="button" class="vdiscord-cat" data-vcat-toggle="${esc(cat.id)}">
+                            <span>${isFolded ? '▸' : '▾'}</span>
+                            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(cat.name)}</span>
+                        </button>
+                        <div class="${isFolded ? 'hidden' : ''}">${kids.map(renderChannelBtn).join('')}</div>
+                    `;
                 })
             ].join('');
 
@@ -3269,7 +3282,29 @@
                 return found ? `@${found.name}` : id;
             };
 
+            const memberById = new Map((d.members || []).map(m => [String(m.id), m]));
+            const channelById = new Map(allChannels.map(ch => [String(ch.id), ch]));
             const renderVirtMd = (txt) => esc(String(txt || ''))
+                .replace(/^### (.+)$/gm, '<div style="font-size:0.94rem;font-weight:800;color:#FFFFFF;margin:2px 0 4px">$1</div>')
+                .replace(/^## (.+)$/gm, '<div style="font-size:1.02rem;font-weight:800;color:#FFFFFF;margin:3px 0 5px">$1</div>')
+                .replace(/^-# (.+)$/gm, '<div style="font-size:0.72rem;color:#949BA4;margin-top:4px">$1</div>')
+                .replace(/&lt;@!?(\d{17,20})&gt;/g, (_, uid) => {
+                    const mm = memberById.get(uid);
+                    return `<span class="vdiscord-mention">@${esc(mm ? (mm.globalName || mm.username) : uid)}</span>`;
+                })
+                .replace(/&lt;#(\d{17,20})&gt;/g, (_, cid) => {
+                    const cc = channelById.get(cid);
+                    return `<span class="vdiscord-mention">#${esc(cc ? cc.name : cid)}</span>`;
+                })
+                .replace(/&lt;t:(\d+)(?::([a-zA-Z]))?&gt;/g, (_, sec) => {
+                    const ms = Number(sec) * 1000;
+                    const diffSec = Math.round((Date.now() - ms) / 1000);
+                    let lbl = new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    if (Math.abs(diffSec) < 60) lbl = isEn ? 'just now' : 'à l\'instant';
+                    else if (diffSec > 0 && diffSec < 3600) lbl = isEn ? `${Math.floor(diffSec / 60)}m ago` : `il y a ${Math.floor(diffSec / 60)} min`;
+                    else if (diffSec >= 3600 && diffSec < 86400) lbl = isEn ? `${Math.floor(diffSec / 3600)}h ago` : `il y a ${Math.floor(diffSec / 3600)} h`;
+                    return `<span class="vdiscord-ts">${esc(lbl)}</span>`;
+                })
                 .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
                 .replace(/__(.+?)__/g, '<u>$1</u>')
                 .replace(/\*(.+?)\*/g, '<em>$1</em>')
@@ -3436,13 +3471,52 @@
                         </div>
                         <input type="search" id="vmem-filter" class="vdiscord-ch-search" style="margin:0 0 8px;width:100%" placeholder="${isEn ? 'Filter members...' : 'Filtrer un membre...'}">
                         <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:16px" id="vdiscord-members-list">
-                            ${(d.members || []).slice(0, 18).map(m => `
-                                <div class="vdiscord-member-row" data-jump-tab="members" title="@${esc(m.username || '')}">
-                                    <img class="vdiscord-member-av" src="${esc(m.avatar)}" alt="">
-                                    <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;font-size:0.8rem;font-weight:500">${esc(m.globalName || m.displayName || m.username)}</span>
-                                    ${m.isQuarantined ? '<span class="badge badge-danger" style="font-size:0.56rem;padding:1px 4px">QUAR</span>' : (m.timedOutUntil ? '<span class="badge badge-warning" style="font-size:0.56rem;padding:1px 4px">MUTE</span>' : (m.bot ? '<span class="vdiscord-app-tag">APP</span>' : ''))}
-                                </div>
-                            `).join('') || `<div class="muted small">${isEn ? 'Syncing members...' : 'Synchro des membres...'}</div>`}
+                            ${(() => {
+                                const allM = Array.isArray(d.members) ? d.members : [];
+                                if (!allM.length) return `<div class="muted small">${isEn ? 'Syncing members...' : 'Synchro des membres...'}</div>`;
+                                const groups = new Map();
+                                for (const m of allM) {
+                                    const isOff = m.status === 'offline' && !m.bot;
+                                    let gKey, gLabel, gPos;
+                                    if (!isOff && m.hoistRoleName) {
+                                        gKey = `role_${m.hoistRoleId || m.hoistRoleName}`;
+                                        gLabel = m.hoistRoleName;
+                                        gPos = Number(m.hoistRolePos ?? 0) + 1000;
+                                    } else if (m.bot && !m.hoistRoleName) {
+                                        gKey = 'bots';
+                                        gLabel = 'Bots';
+                                        gPos = 50;
+                                    } else if (!isOff) {
+                                        gKey = 'online';
+                                        gLabel = isEn ? 'Online' : 'En ligne';
+                                        gPos = 100;
+                                    } else {
+                                        gKey = 'offline';
+                                        gLabel = isEn ? 'Offline' : 'Hors ligne';
+                                        gPos = -100;
+                                    }
+                                    if (!groups.has(gKey)) groups.set(gKey, { label: gLabel, pos: gPos, isOffline: gKey === 'offline', list: [] });
+                                    groups.get(gKey).list.push(m);
+                                }
+                                const sortedGroups = [...groups.values()].sort((a, b) => b.pos - a.pos);
+                                return sortedGroups.map(grp => `
+                                    <div class="vdiscord-mgroup-head">${esc(grp.label)} — ${grp.list.length}</div>
+                                    ${grp.list.map(m => {
+                                        const st = m.status || (m.bot ? 'online' : 'offline');
+                                        const nameStyle = m.displayColor ? `color:${esc(m.displayColor)}` : '';
+                                        return `
+                                            <div class="vdiscord-member-row ${grp.isOffline ? 'is-offline' : ''}" data-jump-tab="members" title="@${esc(m.username || '')}">
+                                                <div class="vdiscord-av-wrap">
+                                                    <img class="vdiscord-member-av" src="${esc(m.avatar)}" alt="">
+                                                    <span class="vdiscord-presence st-${esc(st)}"></span>
+                                                </div>
+                                                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;font-size:0.8rem;font-weight:500;${nameStyle}">${esc(m.globalName || m.displayName || m.username)}</span>
+                                                ${m.isQuarantined ? '<span class="badge badge-danger" style="font-size:0.56rem;padding:1px 4px">QUAR</span>' : (m.timedOutUntil ? '<span class="badge badge-warning" style="font-size:0.56rem;padding:1px 4px">MUTE</span>' : (m.bot ? '<span class="vdiscord-app-tag">APP</span>' : ''))}
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                `).join('');
+                            })()}
                         </div>
                         <div class="vdiscord-rail-lbl" style="margin-bottom:8px">${isEn ? 'Roles' : 'Rôles'} — ${allRoles.length}</div>
                         <div style="display:flex;gap:5px;margin-bottom:10px;align-items:center">
@@ -3630,6 +3704,14 @@
                 }
             }
 
+            body.querySelectorAll('[data-vcat-toggle]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const cid = btn.getAttribute('data-vcat-toggle');
+                    if (window._sgCollapsedCats.has(cid)) window._sgCollapsedCats.delete(cid);
+                    else window._sgCollapsedCats.add(cid);
+                    renderDashTabBody();
+                });
+            });
             body.querySelectorAll('[data-vch]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     virtualSelectedChannelId = btn.getAttribute('data-vch');

@@ -12086,3 +12086,78 @@ textarea:focus {
 .vdiscord-pro .vdiscord-input:focus {
     border-color: rgba(88, 101, 242, 0.5) !important;
 }
+.vdiscord-cat {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: transparent;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    padding: 12px 10px 4px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #949BA4;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.vdiscord-cat:hover {
+    color: #DBDEE1;
+}
+.vdiscord-mgroup-head {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #949BA4;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 8px 4px 2px;
+}
+.vdiscord-member-row.is-offline {
+    opacity: 0.52;
+}
+.vdiscord-member-row.is-offline:hover {
+    opacity: 0.9;
+}
+.vdiscord-av-wrap {
+    position: relative;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+}
+.vdiscord-av-wrap .vdiscord-member-av {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.vdiscord-presence {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid #2B2D31;
+    background: #80848E;
+}
+.vdiscord-presence.st-online { background: #23A55A; }
+.vdiscord-presence.st-idle { background: #F0B232; }
+.vdiscord-presence.st-dnd { background: #F23F43; }
+.vdiscord-presence.st-offline { background: #80848E; }
+.vdiscord-mention {
+    display: inline-block;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: rgba(88, 101, 242, 0.25);
+    color: #C9CDFB;
+    font-weight: 500;
+}
+.vdiscord-ts {
+    display: inline-block;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #DBDEE1;
+    font-size: 0.78rem;
+}
