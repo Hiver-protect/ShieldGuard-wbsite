@@ -219,35 +219,35 @@
                                 <span style="font-size:0.64rem;color:#4ADE80;font-weight:800">${uTier === 'starter' ? (lang === 'en' ? 'FREE' : 'GRATUIT') : (lang === 'en' ? '● ACTIVE' : '● ACTIF')}</span>
                             </div>
                             <div class="muted" style="font-size:0.71rem">${expTxt}${slotTxt}</div>
-                            <div class="muted" style="font-size:0.68rem;margin-top:2px">🏰 ${(session.guilds || []).filter(g => g.botInGuild || g.botPresent).length} ${lang === 'en' ? 'active servers' : 'serveurs actifs'}</div>
+                            <div class="muted" style="font-size:0.68rem;margin-top:2px">${(session.guilds || []).filter(g => g.botInGuild || g.botPresent).length} ${lang === 'en' ? 'active servers' : 'serveurs actifs'}</div>
                         </div>
 
                         <a href="#profile" class="sg-user-dd-item" onclick="document.getElementById('user-dropdown-menu')?.classList.add('hidden')">
-                            <span>👤 ${lang === 'en' ? 'My Profile & Servers' : 'Mon Profil & Serveurs'}</span>
+                            <span>${lang === 'en' ? 'Profile & Servers' : 'Mon Profil & Serveurs'}</span>
                             <span class="muted" style="font-size:0.72rem">→</span>
                         </a>
-                        <a href="#premium" class="sg-user-dd-item" style="color:#FDE047" onclick="document.getElementById('user-dropdown-menu')?.classList.add('hidden');setTimeout(()=>document.getElementById('sg-sub-manager-card')?.scrollIntoView({behavior:'smooth',block:'start'}),220)">
-                            <span>👑 ${uTier === 'starter' ? (lang === 'en' ? 'Upgrade to VIP' : 'Passer Premium / VIP') : (lang === 'en' ? 'Manage Subscription' : 'Gérer mon Abonnement')}</span>
-                            <span style="font-size:0.68rem;opacity:0.8">${isFounder ? '♾️' : '→'}</span>
+                        <a href="#premium" class="sg-user-dd-item" style="color:#FBBF24" onclick="document.getElementById('user-dropdown-menu')?.classList.add('hidden');setTimeout(()=>document.getElementById('sg-sub-manager-card')?.scrollIntoView({behavior:'smooth',block:'start'}),220)">
+                            <span>${uTier === 'starter' ? (lang === 'en' ? 'Upgrade to VIP' : 'Passer Premium / VIP') : (lang === 'en' ? 'Manage Subscription' : 'Gérer mon Abonnement')}</span>
+                            <span style="font-size:0.68rem;opacity:0.8">→</span>
                         </a>
 
                         <div class="sg-user-dd-sep"></div>
 
                         <a href="#commands" class="sg-user-dd-item" onclick="document.getElementById('user-dropdown-menu')?.classList.add('hidden')">
-                            <span>📦 ${lang === 'en' ? 'Slash Commands (54)' : 'Commandes Slash (54)'}</span>
+                            <span>${lang === 'en' ? 'Slash Commands (54)' : 'Commandes Slash (54)'}</span>
                         </a>
                         <a href="#status" class="sg-user-dd-item" onclick="document.getElementById('user-dropdown-menu')?.classList.add('hidden')">
-                            <span>📡 ${lang === 'en' ? 'Live Bot Status' : 'Statut & Latence Live'}</span>
+                            <span>${lang === 'en' ? 'Live Bot Status' : 'Statut & Latence'}</span>
                         </a>
                         <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="sg-user-dd-item" onclick="document.getElementById('user-dropdown-menu')?.classList.add('hidden')">
-                            <span>💬 ${lang === 'en' ? 'Discord Support' : 'Support Discord'}</span>
+                            <span>${lang === 'en' ? 'Discord Support' : 'Support Discord'}</span>
                             <span class="muted" style="font-size:0.7rem">↗</span>
                         </a>
 
                         <div class="sg-user-dd-sep"></div>
 
                         <button type="button" id="btn-nav-logout" class="sg-user-dd-item danger">
-                            <span>🚪 ${lang === 'en' ? 'Sign Out' : 'Déconnexion'}</span>
+                            <span>${lang === 'en' ? 'Sign Out' : 'Déconnexion'}</span>
                         </button>
                     </div>
                 </div>
@@ -11784,59 +11784,59 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                         <div class="sg-owner-hero-top">
                             <div>
                                 <div class="sg-owner-badge-row">
-                                    <span class="sg-owner-crown-pill">💎 ${isEn ? 'FOUNDER COMMAND CENTER' : 'COMMAND CENTER FONDATEUR'}</span>
-                                    <span class="sg-owner-live-pill"><span class="live-dot"></span> ${overview?.fallback ? (isEn ? 'CACHE MODE' : 'MODE CACHE') : (isEn ? 'BOT LIVE CONNECTED' : 'BOT CONNECTÉ EN DIRECT')}</span>
+                                    <span class="sg-owner-crown-pill">${isEn ? 'FOUNDER COMMAND CENTER' : 'COMMAND CENTER FONDATEUR'}</span>
+                                    <span class="sg-owner-live-pill"><span class="live-dot"></span> ${overview?.fallback ? (isEn ? 'CACHE MODE' : 'MODE CACHE') : (isEn ? 'BOT CONNECTED' : 'BOT CONNECTÉ')}</span>
                                 </div>
-                                <h1 class="sg-owner-title">${isEn ? 'ShieldGuard Fleet & Anti-Raid Control' : 'Contrôle Global Flotte & Anti-Raid ShieldGuard'}</h1>
-                                <p class="sg-owner-sub">${isEn ? 'Monitor, protect, and secure all Discord servers in real time. Block raiders globally across the entire fleet in one click.' : 'Surveillez, sécurisez et protégez tous les serveurs Discord du bot en temps réel. Stoppez les raids et propagez vos Global Bans sur toute la flotte en 1 clic.'}</p>
+                                <h1 class="sg-owner-title">${isEn ? 'Fleet & Anti-Raid Operations' : 'Contrôle Flotte & Anti-Raid'}</h1>
+                                <p class="sg-owner-sub">${isEn ? 'Monitor and secure all Discord servers in real time. Propagate global bans across the entire fleet in one click.' : 'Surveillez et sécurisez tous les serveurs Discord du bot en temps réel. Propagez vos Global Bans sur toute la flotte en un clic.'}</p>
                             </div>
                             <div class="sg-owner-emergency-bar">
-                                <button type="button" class="btn btn-primary sg-owner-btn-shield" id="owner-btn-shield-all">⚡ ${isEn ? 'Arm 100% Shields (ALL)' : 'Armer 100% Boucliers (TOUS)'}</button>
-                                <button type="button" class="btn btn-secondary" id="owner-btn-sync-staff">🛡️ ${isEn ? 'Sync Staff Badges' : 'Sync Badge Staff'}</button>
-                                <button type="button" class="btn btn-secondary" id="owner-btn-autorefresh" title="${isEn ? 'Toggle 15s live auto-refresh' : 'Activer/Désactiver actualisation auto 15s'}">${autoRefreshOn ? '🟢 Auto 15s' : '⏸️ Auto Off'}</button>
-                                <button type="button" class="btn btn-secondary" id="owner-btn-refresh">🔄 ${isEn ? 'Refresh' : 'Actualiser'}</button>
+                                <button type="button" class="btn btn-primary" id="owner-btn-shield-all">${isEn ? 'Arm 100% Shields (ALL)' : 'Armer 100% Boucliers (TOUS)'}</button>
+                                <button type="button" class="btn btn-secondary" id="owner-btn-sync-staff">${isEn ? 'Sync Staff Badges' : 'Sync Badge Staff'}</button>
+                                <button type="button" class="btn btn-secondary" id="owner-btn-autorefresh" title="${isEn ? 'Toggle 15s live auto-refresh' : 'Activer/Désactiver actualisation auto 15s'}">${autoRefreshOn ? 'Auto 15s · ON' : 'Auto · OFF'}</button>
+                                <button type="button" class="btn btn-secondary" id="owner-btn-refresh">${isEn ? 'Refresh' : 'Actualiser'}</button>
                             </div>
                         </div>
 
                         <div class="sg-owner-kpis">
                             <div class="sg-owner-kpi">
-                                <span class="sg-owner-kpi-lbl">🏰 ${isEn ? 'Total Servers' : 'Serveurs Flotte'}</span>
-                                <strong class="sg-owner-kpi-val">${(sum.totalGuilds || guilds.length).toLocaleString()}</strong>
+                                <span class="sg-owner-kpi-lbl">${isEn ? 'Total Servers' : 'Serveurs Flotte'}</span>
+                                <strong class="sg-owner-kpi-val mono">${(sum.totalGuilds || guilds.length).toLocaleString()}</strong>
                                 <span class="muted small">${securedPct}% ${isEn ? 'secured (>=70)' : 'sécurisés (>=70)'}</span>
                             </div>
                             <div class="sg-owner-kpi">
-                                <span class="sg-owner-kpi-lbl">👥 ${isEn ? 'Protected Members' : 'Membres Protégés'}</span>
-                                <strong class="sg-owner-kpi-val">${(sum.totalMembers || 0).toLocaleString()}</strong>
+                                <span class="sg-owner-kpi-lbl">${isEn ? 'Protected Members' : 'Membres Protégés'}</span>
+                                <strong class="sg-owner-kpi-val mono">${(sum.totalMembers || 0).toLocaleString()}</strong>
                                 <span class="muted small">${isEn ? 'Live across Discord' : 'En direct sur Discord'}</span>
                             </div>
                             <div class="sg-owner-kpi ${(sum.activeRaidsCount || 0) > 0 ? 'sg-owner-kpi-alert' : ''}">
-                                <span class="sg-owner-kpi-lbl">🚨 ${isEn ? 'Active Raids' : 'Raids Actifs'}</span>
-                                <strong class="sg-owner-kpi-val">${sum.activeRaidsCount || 0}</strong>
-                                <span class="muted small">${(sum.activeRaidsCount || 0) > 0 ? (isEn ? 'Immediate action!' : 'Intervention requise !') : (isEn ? 'All clear' : 'R.A.S • Calme')}</span>
+                                <span class="sg-owner-kpi-lbl">${isEn ? 'Active Raids' : 'Raids Actifs'}</span>
+                                <strong class="sg-owner-kpi-val mono">${sum.activeRaidsCount || 0}</strong>
+                                <span class="muted small">${(sum.activeRaidsCount || 0) > 0 ? (isEn ? 'Action required' : 'Intervention requise') : (isEn ? 'All clear' : 'Aucun incident')}</span>
                             </div>
                             <div class="sg-owner-kpi">
-                                <span class="sg-owner-kpi-lbl">🛡️ ${isEn ? 'Threats Blocked' : 'Menaces Stoppées'}</span>
-                                <strong class="sg-owner-kpi-val">${threatsTotal.toLocaleString()}</strong>
+                                <span class="sg-owner-kpi-lbl">${isEn ? 'Threats Blocked' : 'Menaces Stoppées'}</span>
+                                <strong class="sg-owner-kpi-val mono">${threatsTotal.toLocaleString()}</strong>
                                 <span class="muted small">${sum.totalWavesBlocked || 0} ${isEn ? 'raid waves' : 'vagues raid'}</span>
                             </div>
                             <div class="sg-owner-kpi">
-                                <span class="sg-owner-kpi-lbl">🌐 Global Banlist</span>
-                                <strong class="sg-owner-kpi-val">${(sum.globalBanCount || globalBans.length).toLocaleString()}</strong>
+                                <span class="sg-owner-kpi-lbl">Global Banlist</span>
+                                <strong class="sg-owner-kpi-val mono">${(sum.globalBanCount || globalBans.length).toLocaleString()}</strong>
                                 <span class="muted small">${sum.globalBanBlocks || 0} ${isEn ? 'blocks' : 'blocages'}</span>
                             </div>
                             <div class="sg-owner-kpi">
-                                <span class="sg-owner-kpi-lbl">📡 ${isEn ? 'Bot Health' : 'Santé Bot'}</span>
-                                <strong class="sg-owner-kpi-val">${st.ping ?? 0}ms</strong>
+                                <span class="sg-owner-kpi-lbl">${isEn ? 'Bot Health' : 'Santé Bot'}</span>
+                                <strong class="sg-owner-kpi-val mono">${st.ping ?? 0}ms</strong>
                                 <span class="muted small">RAM ${st.memoryMB ?? 0} MB</span>
                             </div>
                         </div>
                     </div>
 
                     <div class="sg-owner-tabs" role="tablist">
-                        <button type="button" class="sg-owner-tab ${activeTab === 'fleet' ? 'active' : ''}" data-owner-tab="fleet">🏰 ${isEn ? 'Server Fleet' : 'Flotte Serveurs'} <span class="sg-owner-tab-cnt">${guilds.length}</span></button>
-                        <button type="button" class="sg-owner-tab ${activeTab === 'globalban' ? 'active' : ''}" data-owner-tab="globalban">🌐 ${isEn ? 'Global Banlist' : 'Global Banlist Inter-Serveurs'} <span class="sg-owner-tab-cnt">${globalBans.length}</span></button>
-                        <button type="button" class="sg-owner-tab ${activeTab === 'keys' ? 'active' : ''}" data-owner-tab="keys">🔑 ${isEn ? 'Licenses & Plans' : 'Clés & Plans VIP'} <span class="sg-owner-tab-cnt">${ownerKeys.length}</span></button>
-                        <button type="button" class="sg-owner-tab ${activeTab === 'telemetry' ? 'active' : ''}" data-owner-tab="telemetry">📡 ${isEn ? 'System Telemetry' : 'Télémétrie Système'}</button>
+                        <button type="button" class="sg-owner-tab ${activeTab === 'fleet' ? 'active' : ''}" data-owner-tab="fleet">${isEn ? 'Server Fleet' : 'Flotte Serveurs'} <span class="sg-owner-tab-cnt">${guilds.length}</span></button>
+                        <button type="button" class="sg-owner-tab ${activeTab === 'globalban' ? 'active' : ''}" data-owner-tab="globalban">${isEn ? 'Global Banlist' : 'Global Banlist'} <span class="sg-owner-tab-cnt">${globalBans.length}</span></button>
+                        <button type="button" class="sg-owner-tab ${activeTab === 'keys' ? 'active' : ''}" data-owner-tab="keys">${isEn ? 'Licenses & Plans' : 'Clés & Plans'} <span class="sg-owner-tab-cnt">${ownerKeys.length}</span></button>
+                        <button type="button" class="sg-owner-tab ${activeTab === 'telemetry' ? 'active' : ''}" data-owner-tab="telemetry">${isEn ? 'System Telemetry' : 'Télémétrie'}</button>
                     </div>
 
                     ${activeTab === 'fleet' ? `
@@ -11844,9 +11844,9 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                             <input type="search" id="owner-fleet-search" class="input" style="max-width:340px" value="${esc(fleetSearch)}" placeholder="${isEn ? 'Search server name or Discord ID...' : 'Rechercher un serveur par nom ou ID...'}">
                             <div class="sg-owner-chips">
                                 <button type="button" class="sg-owner-chip ${fleetFilter === 'all' ? 'active' : ''}" data-fleet-filter="all">${isEn ? 'All' : 'Tous'} (${guilds.length})</button>
-                                <button type="button" class="sg-owner-chip ${fleetFilter === 'raid' ? 'active' : ''}" data-fleet-filter="raid">🚨 ${isEn ? 'Raid / Lock' : 'En Raid / Lock'} (${guilds.filter(g => g.raidActive || g.lockdownActive).length})</button>
-                                <button type="button" class="sg-owner-chip ${fleetFilter === 'risk' ? 'active' : ''}" data-fleet-filter="risk">⚠️ ${isEn ? 'Score < 70' : 'Score < 70'} (${guilds.filter(g => (g.securityScore || 0) < 70).length})</button>
-                                <button type="button" class="sg-owner-chip ${fleetFilter === 'vip' ? 'active' : ''}" data-fleet-filter="vip">👑 VIP / Prem (${guilds.filter(g => g.planTier === 'vip' || g.planTier === 'premium').length})</button>
+                                <button type="button" class="sg-owner-chip ${fleetFilter === 'raid' ? 'active' : ''}" data-fleet-filter="raid">${isEn ? 'Raid / Lock' : 'En Raid / Lock'} (${guilds.filter(g => g.raidActive || g.lockdownActive).length})</button>
+                                <button type="button" class="sg-owner-chip ${fleetFilter === 'risk' ? 'active' : ''}" data-fleet-filter="risk">Score &lt; 70 (${guilds.filter(g => (g.securityScore || 0) < 70).length})</button>
+                                <button type="button" class="sg-owner-chip ${fleetFilter === 'vip' ? 'active' : ''}" data-fleet-filter="vip">VIP / Prem (${guilds.filter(g => g.planTier === 'vip' || g.planTier === 'premium').length})</button>
                             </div>
                         </div>
 
@@ -11862,15 +11862,15 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                                             <div style="min-width:0;flex:1">
                                                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
                                                     <strong class="sg-owner-guild-name">${esc(g.name)}</strong>
-                                                    <span class="sg-owner-tier-pill ${tierCls}">${g.planTier === 'vip' ? '👑 VIP' : (g.planTier === 'premium' ? '⚡ PREM' : 'STARTER')}</span>
-                                                    ${g.raidActive ? `<span class="sg-owner-raid-pill">🚨 RAID ACTIF</span>` : ''}
-                                                    ${g.lockdownActive ? `<span class="sg-owner-lock-pill">🔒 LOCKDOWN</span>` : ''}
+                                                    <span class="sg-owner-tier-pill ${tierCls}">${g.planTier === 'vip' ? 'VIP' : (g.planTier === 'premium' ? 'PREM' : 'STARTER')}</span>
+                                                    ${g.raidActive ? `<span class="sg-owner-raid-pill">RAID ACTIF</span>` : ''}
+                                                    ${g.lockdownActive ? `<span class="sg-owner-lock-pill">LOCKDOWN</span>` : ''}
                                                 </div>
                                                 <div class="muted small" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:3px">
-                                                    <span style="cursor:pointer" data-copy-id="${esc(g.id)}" title="${isEn ? 'Click to copy ID' : 'Cliquer pour copier ID'}">ID: ${esc(g.id)}</span>
-                                                    <span>👥 ${(g.memberCount || 0).toLocaleString()}</span>
-                                                    <span>💬 ${g.channelsCount || 0}</span>
-                                                    <span>🎭 ${g.rolesCount || 0}</span>
+                                                    <span class="mono" style="cursor:pointer" data-copy-id="${esc(g.id)}" title="${isEn ? 'Click to copy ID' : 'Cliquer pour copier ID'}">${esc(g.id)}</span>
+                                                    <span>${(g.memberCount || 0).toLocaleString()} ${isEn ? 'members' : 'membres'}</span>
+                                                    <span>${g.channelsCount || 0} ch</span>
+                                                    <span>${g.rolesCount || 0} roles</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -11878,7 +11878,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                                         <div class="sg-owner-score-row">
                                             <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:4px">
                                                 <span class="muted">${isEn ? 'Security Score' : 'Score Sécurité'}</span>
-                                                <strong style="color:${scColor}">${sc}/100</strong>
+                                                <strong class="mono" style="color:${scColor}">${sc}/100</strong>
                                             </div>
                                             <div class="sg-owner-score-bar"><div style="width:${sc}%;background:${scColor}"></div></div>
                                         </div>
@@ -11887,16 +11887,16 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                                             <span class="sg-owner-tag ${g.antiRaid ? 'on' : 'off'}">Anti-Raid ${g.antiRaid ? '✓' : '✗'}</span>
                                             <span class="sg-owner-tag ${g.antiNuke ? 'on' : 'off'}">Anti-Nuke ${g.antiNuke ? '✓' : '✗'}</span>
                                             <span class="sg-owner-tag ${g.protectServer ? 'on' : 'off'}">ServerGuard ${g.protectServer ? '✓' : '✗'}</span>
-                                            <span class="sg-owner-tag neutral">🛡️ ${(g.cyberBlocked || 0) + (g.raidersNeutralized || 0)} ${isEn ? 'blocked' : 'bloqués'}</span>
+                                            <span class="sg-owner-tag neutral">${(g.cyberBlocked || 0) + (g.raidersNeutralized || 0)} ${isEn ? 'blocked' : 'bloqués'}</span>
                                         </div>
 
                                         <div class="sg-owner-guild-actions">
-                                            <a href="#dashboard/${esc(g.id)}" class="btn btn-sm btn-primary">⚙️ Dashboard</a>
-                                            <button type="button" class="btn btn-sm btn-secondary" data-og-action="full_shield_guild" data-og-id="${esc(g.id)}">⚡ Shield 100%</button>
-                                            <button type="button" class="btn btn-sm btn-secondary" data-og-action="pause_incidents_guild" data-og-id="${esc(g.id)}" data-og-min="15" title="${isEn ? 'Pause invites & DMs for 15 min' : 'Mettre en pause invitations & MPs 15 min'}">🔒 Pause 15m</button>
-                                            <button type="button" class="btn btn-sm btn-secondary" data-og-action="pause_incidents_guild" data-og-id="${esc(g.id)}" data-og-min="0" title="${isEn ? 'Resume invites & DMs' : 'Réactiver invitations & MPs'}">🔓 ${isEn ? 'Resume' : 'Reprendre'}</button>
-                                            <button type="button" class="btn btn-sm btn-secondary" data-og-action="grant_guild_plan" data-og-id="${esc(g.id)}">👑 VIP 30j</button>
-                                            <button type="button" class="btn btn-sm btn-danger" data-og-action="leave_guild" data-og-id="${esc(g.id)}" data-og-name="${esc(g.name)}">🚪 ${isEn ? 'Leave' : 'Quitter'}</button>
+                                            <a href="#dashboard/${esc(g.id)}" class="btn btn-sm btn-primary">Dashboard</a>
+                                            <button type="button" class="btn btn-sm btn-secondary" data-og-action="full_shield_guild" data-og-id="${esc(g.id)}">Shield 100%</button>
+                                            <button type="button" class="btn btn-sm btn-secondary" data-og-action="pause_incidents_guild" data-og-id="${esc(g.id)}" data-og-min="15" title="${isEn ? 'Pause invites & DMs for 15 min' : 'Mettre en pause invitations & MPs 15 min'}">Pause 15m</button>
+                                            <button type="button" class="btn btn-sm btn-secondary" data-og-action="pause_incidents_guild" data-og-id="${esc(g.id)}" data-og-min="0" title="${isEn ? 'Resume invites & DMs' : 'Réactiver invitations & MPs'}">${isEn ? 'Resume' : 'Reprendre'}</button>
+                                            <button type="button" class="btn btn-sm btn-secondary" data-og-action="grant_guild_plan" data-og-id="${esc(g.id)}">VIP 30j</button>
+                                            <button type="button" class="btn btn-sm btn-danger" data-og-action="leave_guild" data-og-id="${esc(g.id)}" data-og-name="${esc(g.name)}">${isEn ? 'Leave' : 'Quitter'}</button>
                                         </div>
                                     </div>
                                 `;
@@ -12742,7 +12742,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 'nav.search': 'Rechercher...',
                 'nav.online': 'En ligne',
                 'nav.login': 'Se connecter',
-                'nav.profile': '👤 Mon Profil',
+                'nav.profile': 'Mon Profil',
                 'sidebar.sync_live': 'Sync Live 1.2s',
                 'grp.general': 'GÉNÉRAL',
                 'grp.protection': 'PROTECTION',
@@ -12777,9 +12777,9 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                 'footer_status': 'Statut Live',
                 'footer_premium': 'Premium & VIP',
                 'footer_support': 'Support Discord',
-                'save_unsaved': '⚠️ Modifications non enregistrées',
+                'save_unsaved': 'Modifications non enregistrées',
                 'save_discard': 'Réinitialiser',
-                'save_apply': '💾 Enregistrer en temps réel',
+                'save_apply': 'Enregistrer',
                 'modal_login_title': 'Connexion à ShieldGuard',
                 'modal_login_sub': 'Connectez votre compte Discord pour accéder à votre profil et gérer vos serveurs en temps réel.',
                 'modal_perk_1': 'Authentification officielle <strong>Discord OAuth2</strong>',

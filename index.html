@@ -22,13 +22,13 @@
     <link rel="manifest" href="manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="css/styles.css?v=18.6">
+    <link rel="preload" as="style" href="css/styles.css?v=18.7">
     <link rel="preload" as="image" href="assets/logo.png">
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
         rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"></noscript>
-    <link rel="stylesheet" href="css/styles.css?v=18.6">
+    <link rel="stylesheet" href="css/styles.css?v=18.7">
 </head>
 
 <body class="mee6-mode has-sg-banner">
@@ -258,10 +258,10 @@
             <a href="#home" class="mobile-link" data-route="home" data-i18n="nav.home">Accueil</a>
             <a href="#commands" class="mobile-link" data-route="commands" data-i18n="nav.commands">Commandes</a>
             <a href="#status" class="mobile-link" data-route="status" data-i18n="nav.status">Statut Temps Réel</a>
-            <a href="#changelog" class="mobile-link" data-route="changelog" data-i18n="nav.changelog">📜 Nouveautés v10</a>
-            <a href="#guides" class="mobile-link" data-route="guides" data-i18n="nav.guides">📘 Guides &amp; Setup</a>
-            <a href="#premium" class="mobile-link" data-route="premium">👑 Premium &amp; VIP</a>
-            <a href="#profile" class="mobile-link" data-route="profile" data-i18n="nav.profile">👤 Mon Profil</a>
+            <a href="#changelog" class="mobile-link" data-route="changelog" data-i18n="nav.changelog">Nouveautés v10</a>
+            <a href="#guides" class="mobile-link" data-route="guides" data-i18n="nav.guides">Guides &amp; Setup</a>
+            <a href="#premium" class="mobile-link" data-route="premium">Premium &amp; VIP</a>
+            <a href="#profile" class="mobile-link" data-route="profile" data-i18n="nav.profile">Mon Profil</a>
             <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="mobile-link"
                 data-i18n="nav.support">Serveur Support</a>
         </div>
@@ -275,12 +275,11 @@
             <div class="container">
                 <div class="sg-footer-staff-head">
                     <div class="sg-footer-staff-title-wrap">
-                        <span class="sg-footer-staff-kicker">👑 <span data-i18n="footer_staff_kicker">ÉQUIPE OFFICIELLE</span></span>
+                        <span class="sg-footer-staff-kicker"><span data-i18n="footer_staff_kicker">ÉQUIPE OFFICIELLE</span></span>
                         <h3 class="sg-footer-staff-title" data-i18n="footer_staff_title">Notre Staff ShieldGuard</h3>
                         <p class="sg-footer-staff-sub" data-i18n="footer_staff_sub">Synchronisé en direct depuis le serveur Discord officiel ShieldGuard.</p>
                     </div>
                     <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" class="sg-footer-support-btn">
-                        <span>💬</span>
                         <span data-i18n="footer_staff_cta">Rejoindre le Support</span>
                     </a>
                 </div>
@@ -300,7 +299,7 @@
                     <a href="#changelog" data-i18n="nav.changelog">Nouveautés v10</a>
                     <a href="#guides" data-i18n="nav.guides">Guides &amp; Setup</a>
                     <a href="#premium" data-i18n="footer_premium">Premium &amp; VIP</a>
-                    <button type="button" class="sg-footer-shortcut-btn" data-open-bug-modal="1" data-i18n="banner.report">🐛 Signaler un bug</button>
+                    <button type="button" class="sg-footer-shortcut-btn" data-open-bug-modal="1" data-i18n="banner.report">Signaler un bug</button>
                     <a href="https://discord.gg/xzFhXQU9WR" target="_blank" rel="noopener" data-i18n="footer_support">Support Discord</a>
                 </div>
             </div>
@@ -313,10 +312,10 @@
     <!-- Floating Unsaved Changes Bar -->
     <div class="save-bar hidden" id="save-bar">
         <div class="save-bar-inner">
-            <span class="save-bar-text" id="save-bar-text" data-i18n="save_unsaved">⚠️ Modifications non enregistrées</span>
+            <span class="save-bar-text" id="save-bar-text" data-i18n="save_unsaved">Modifications non enregistrées</span>
             <div class="save-bar-actions">
                 <button class="btn btn-ghost btn-sm" id="btn-discard-changes" data-i18n="save_discard">Réinitialiser</button>
-                <button class="btn btn-success btn-sm" id="btn-save-changes" data-i18n="save_apply">💾 Enregistrer en temps réel</button>
+                <button class="btn btn-success btn-sm" id="btn-save-changes" data-i18n="save_apply">Enregistrer</button>
             </div>
         </div>
     </div>
@@ -376,10 +375,10 @@
     <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
     <!-- Scripts -->
-    <script src="js/config.js?v=18.6"></script>
-    <script src="js/api.js?v=18.6"></script>
-    <script src="js/app.js?v=18.6"></script>
-    <script src="js/proStudio.js?v=18.6"></script>
+    <script src="js/config.js?v=18.7"></script>
+    <script src="js/api.js?v=18.7"></script>
+    <script src="js/app.js?v=18.7"></script>
+    <script src="js/proStudio.js?v=18.7"></script>
     <script>
         (function () {
             // Hauteur dynamique réelle de la bannière globale (--sg-banner-h)
