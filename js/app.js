@@ -262,10 +262,6 @@
                 window._sgUserMenuCloseBound = true;
                 document.addEventListener('click', () => $('user-dropdown-menu')?.classList.add('hidden'));
             }
-            const sidebarOwnerLink = $('sidebar-owner-link');
-            if (sidebarOwnerLink) {
-                sidebarOwnerLink.classList.toggle('hidden', !isFounder);
-            }
             $('btn-dd-copy-id')?.addEventListener('click', (e) => {
                 e.stopPropagation();
                 navigator.clipboard?.writeText(String(session.user.id)).catch(() => {});
@@ -285,7 +281,6 @@
                 router();
             });
         } else {
-            $('sidebar-owner-link')?.classList.add('hidden');
             area.innerHTML = `
                 <button class="btn btn-discord btn-sm" id="btn-login-nav">
                     ${lang === 'en' ? 'Sign In' : 'Se connecter'}
