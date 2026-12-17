@@ -1601,6 +1601,230 @@ async function handleRequest(req, res) {
         }
     }
 
+    // 8C. GESTIONNAIRE DE DOMAINES GRATUITS OWNER (DuckDNS, Cloudflare DNS & Redirections /go/:slug)
+    const OWNER_DOMAINS_PATH = path.join(DATA_DIR, 'owner_domains.json');
+    const loadOwnerDomains = () => {
+        try {
+            if (fs.existsSync(OWNER_DOMAINS_PATH)) {
+                const raw = JSON.parse(fs.readFileSync(OWNER_DOMAINS_PATH, 'utf8') || '{}');
+                return {
+                    config: raw.config || {},
+                    domains: Array.isArray(raw.domains) ? raw.domains : []
+                };
+            }
+        } catch {}
+        return { config: {}, domains: [] };
+    };
+    const saveOwnerDomains = (store) => {
+        try {
+            if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+            fs.writeFileSync(OWNER_DOMAINS_PATH, JSON.stringify(store, null, 2), 'utf8');
+        } catch {}
+    };
+
+    // Route publique de redirection rapide /go/:slug
+    const goMatch = pathname.match(/^\/go\/([a-z0-9][a-z0-9-]{0,48})$/i);
+    if (req.method === 'GET' && goMatch) {
+        const slug = goMatch[1].toLowerCase();
+        const store = loadOwnerDomains();
+        const rec = store.domains.find(d => d.provider === 'redirect' && String(d.subdomain || '').toLowerCase() === slug);
+        if (rec && rec.targetUrl) {
+            rec.clicks = Number(rec.clicks || 0) + 1;
+            saveOwnerDomains(store);
+            res.writeHead(302, { Location: rec.targetUrl });
+            return res.end();
+        }
+        return sendJson(req, res, 404, { error: 'DOMAIN_SLUG_NOT_FOUND' });
+    }
+
+    if (req.method === 'GET' && pathname === '/api/owner/domains') {
+        const sess = await resolveSession(req);
+        if (!isFounderSession(sess)) return sendJson(req, res, 403, { error: 'FOUNDER_ONLY' });
+        const store = loadOwnerDomains();
+        const duckTok = (store.config.duckdnsToken || process.env.DUCKDNS_TOKEN || '').trim();
+        const cfTok = (store.config.cfApiToken || process.env.CF_API_TOKEN || '').trim();
+        const cfZone = (store.config.cfZoneId || process.env.CF_ZONE_ID || '').trim();
+        const cfRoot = (store.config.cfRootDomain || process.env.CF_ROOT_DOMAIN || '').trim();
+        return sendJson(req, res, 200, {
+            ok: true,
+            domains: store.domains,
+            configStatus: {
+                hasDuckdnsToken: Boolean(duckTok),
+                hasCloudflare: Boolean(cfTok && cfZone && cfRoot),
+                cfRootDomain: cfRoot
+            }
+        });
+    }
+
+    if (req.method === 'POST' && pathname === '/api/owner/domains/config') {
+        const sess = await resolveSession(req);
+        if (!isFounderSession(sess)) return sendJson(req, res, 403, { error: 'FOUNDER_ONLY' });
+        try {
+            const body = await readJson(req);
+            const store = loadOwnerDomains();
+            if (typeof body.duckdnsToken === 'string' && body.duckdnsToken.trim()) {
+                store.config.duckdnsToken = body.duckdnsToken.trim().slice(0, 120);
+            }
+            if (typeof body.cfApiToken === 'string' && body.cfApiToken.trim()) {
+                store.config.cfApiToken = body.cfApiToken.trim().slice(0, 180);
+            }
+            if (typeof body.cfZoneId === 'string' && body.cfZoneId.trim()) {
+                store.config.cfZoneId = body.cfZoneId.trim().slice(0, 80);
+            }
+            if (typeof body.cfRootDomain === 'string' && body.cfRootDomain.trim()) {
+                store.config.cfRootDomain = body.cfRootDomain.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').slice(0, 100);
+            }
+            saveOwnerDomains(store);
+            return sendJson(req, res, 200, {
+                ok: true,
+                configStatus: {
+                    hasDuckdnsToken: Boolean(store.config.duckdnsToken || process.env.DUCKDNS_TOKEN),
+                    hasCloudflare: Boolean((store.config.cfApiToken || process.env.CF_API_TOKEN) && (store.config.cfZoneId || process.env.CF_ZONE_ID) && (store.config.cfRootDomain || process.env.CF_ROOT_DOMAIN)),
+                    cfRootDomain: store.config.cfRootDomain || process.env.CF_ROOT_DOMAIN || ''
+                }
+            });
+        } catch (err) {
+            return sendJson(req, res, 400, { error: err.message });
+        }
+    }
+
+    if (req.method === 'POST' && pathname === '/api/owner/domains/create') {
+        const sess = await resolveSession(req);
+        if (!isFounderSession(sess)) return sendJson(req, res, 403, { error: 'FOUNDER_ONLY' });
+        try {
+            const body = await readJson(req);
+            const provider = ['duckdns', 'cloudflare', 'redirect'].includes(body.provider) ? body.provider : 'redirect';
+            const subdomain = String(body.subdomain || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '').replace(/^-+|-+$/g, '').slice(0, 48);
+            const targetIp = String(body.targetIp || '2.25.123.95').trim().slice(0, 200);
+            const targetPort = body.targetPort ? Math.max(1, Math.min(65535, Math.round(Number(body.targetPort)))) : null;
+            const proxied = Boolean(body.proxied);
+            if (!subdomain || subdomain.length < 2) return sendJson(req, res, 400, { error: 'INVALID_SUBDOMAIN' });
+
+            const store = loadOwnerDomains();
+
+            if (provider === 'duckdns') {
+                const token = (store.config.duckdnsToken || process.env.DUCKDNS_TOKEN || '').trim();
+                if (!token) return sendJson(req, res, 400, { error: 'DUCKDNS_TOKEN_REQUIRED' });
+                const ipClean = /^\d{1,3}(\.\d{1,3}){3}$/.test(targetIp) ? targetIp : '2.25.123.95';
+                const apiUrl = `https://www.duckdns.org/update?domains=${encodeURIComponent(subdomain)}&token=${encodeURIComponent(token)}&ip=${encodeURIComponent(ipClean)}`;
+                const r = await fetch(apiUrl);
+                const txt = (await r.text()).trim();
+                if (txt !== 'OK') {
+                    return sendJson(req, res, 400, { error: 'DUCKDNS_REJECTED', detail: 'Vérifiez que ce sous-domaine est ajouté dans votre compte DuckDNS et que le token est valide.' });
+                }
+                const fullDomain = `${subdomain}.duckdns.org`;
+                const publicUrl = targetPort && targetPort !== 80 && targetPort !== 443 ? `http://${fullDomain}:${targetPort}` : `http://${fullDomain}`;
+                const rec = {
+                    id: `dom_${Date.now().toString(36)}_${crypto.randomBytes(2).toString('hex')}`,
+                    provider: 'duckdns',
+                    subdomain,
+                    fullDomain,
+                    targetIp: ipClean,
+                    targetPort,
+                    publicUrl,
+                    targetUrl: publicUrl,
+                    status: 'active',
+                    createdAt: Date.now()
+                };
+                store.domains = [rec, ...store.domains.filter(d => !(d.provider === 'duckdns' && d.subdomain === subdomain))];
+                saveOwnerDomains(store);
+                return sendJson(req, res, 200, { ok: true, domain: rec, domains: store.domains });
+            }
+
+            if (provider === 'cloudflare') {
+                const token = (store.config.cfApiToken || process.env.CF_API_TOKEN || '').trim();
+                const zoneId = (store.config.cfZoneId || process.env.CF_ZONE_ID || '').trim();
+                const root = (store.config.cfRootDomain || process.env.CF_ROOT_DOMAIN || '').trim();
+                if (!token || !zoneId || !root) return sendJson(req, res, 400, { error: 'CLOUDFLARE_CONFIG_REQUIRED' });
+                const fullDomain = `${subdomain}.${root}`;
+                const isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(targetIp);
+                const cfRes = await fetch(`https://api.cloudflare.com/client/v4/zones/${encodeURIComponent(zoneId)}/dns_records`, {
+                    method: 'POST',
+                    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        type: isIp ? 'A' : 'CNAME',
+                        name: fullDomain,
+                        content: targetIp.replace(/^https?:\/\//, '').replace(/\/.*$/, ''),
+                        ttl: 1,
+                        proxied
+                    })
+                });
+                const cfData = await cfRes.json().catch(() => ({}));
+                if (!cfRes.ok || !cfData.success) {
+                    return sendJson(req, res, 400, { error: cfData?.errors?.[0]?.message || 'CLOUDFLARE_DNS_ERROR' });
+                }
+                const publicUrl = proxied ? `https://${fullDomain}` : (targetPort && targetPort !== 80 && targetPort !== 443 ? `http://${fullDomain}:${targetPort}` : `https://${fullDomain}`);
+                const rec = {
+                    id: `dom_${Date.now().toString(36)}_${crypto.randomBytes(2).toString('hex')}`,
+                    provider: 'cloudflare',
+                    subdomain,
+                    fullDomain,
+                    targetIp,
+                    targetPort,
+                    proxied,
+                    cfRecordId: cfData.result?.id || null,
+                    publicUrl,
+                    targetUrl: publicUrl,
+                    status: 'active',
+                    createdAt: Date.now()
+                };
+                store.domains.unshift(rec);
+                saveOwnerDomains(store);
+                return sendJson(req, res, 200, { ok: true, domain: rec, domains: store.domains });
+            }
+
+            // Provider 'redirect' : lien court /go/:slug fonctionnel instantanément sans aucun token externe
+            const destUrl = /^https?:\/\//i.test(targetIp)
+                ? targetIp
+                : `http://${targetIp}${targetPort ? `:${targetPort}` : ''}`;
+            const hostOrigin = req.headers.host ? `${req.headers['x-forwarded-proto'] || 'http'}://${req.headers.host}` : 'http://2.25.123.95:25567';
+            const rec = {
+                id: `dom_${Date.now().toString(36)}_${crypto.randomBytes(2).toString('hex')}`,
+                provider: 'redirect',
+                subdomain,
+                fullDomain: `/go/${subdomain}`,
+                targetIp,
+                targetPort,
+                publicUrl: `${hostOrigin}/go/${subdomain}`,
+                targetUrl: destUrl,
+                clicks: 0,
+                status: 'active',
+                createdAt: Date.now()
+            };
+            store.domains = [rec, ...store.domains.filter(d => !(d.provider === 'redirect' && d.subdomain === subdomain))];
+            saveOwnerDomains(store);
+            return sendJson(req, res, 200, { ok: true, domain: rec, domains: store.domains });
+        } catch (err) {
+            return sendJson(req, res, 500, { error: err?.message || 'DOMAIN_CREATE_FAILED' });
+        }
+    }
+
+    if (req.method === 'POST' && pathname === '/api/owner/domains/delete') {
+        const sess = await resolveSession(req);
+        if (!isFounderSession(sess)) return sendJson(req, res, 403, { error: 'FOUNDER_ONLY' });
+        try {
+            const body = await readJson(req);
+            const id = String(body.id || '').trim();
+            const store = loadOwnerDomains();
+            const rec = store.domains.find(d => d.id === id);
+            if (rec?.provider === 'cloudflare' && rec.cfRecordId) {
+                const token = (store.config.cfApiToken || process.env.CF_API_TOKEN || '').trim();
+                const zoneId = (store.config.cfZoneId || process.env.CF_ZONE_ID || '').trim();
+                if (token && zoneId) {
+                    await fetch(`https://api.cloudflare.com/client/v4/zones/${encodeURIComponent(zoneId)}/dns_records/${encodeURIComponent(rec.cfRecordId)}`, {
+                        method: 'DELETE',
+                        headers: { Authorization: `Bearer ${token}` }
+                    }).catch(() => {});
+                }
+            }
+            store.domains = store.domains.filter(d => d.id !== id);
+            saveOwnerDomains(store);
+            return sendJson(req, res, 200, { ok: true, domains: store.domains });
+        } catch (err) {
+            return sendJson(req, res, 400, { error: err.message });
+        }
+    }
+
     // 9. LOGOUT
     if (req.method === 'POST' && pathname === '/api/auth/logout') {
         const sess = getSession(req);

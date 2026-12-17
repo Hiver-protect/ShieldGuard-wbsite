@@ -11702,13 +11702,18 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
 
         let overview = null;
         let ownerKeys = [];
+        let ownerDomains = [];
+        let domainCfgStatus = { hasDuckdnsToken: false, hasCloudflare: false, cfRootDomain: '' };
         try {
-            const [ovRes, keysRes] = await Promise.all([
+            const [ovRes, keysRes, domRes] = await Promise.all([
                 ownerFetch('/api/owner/overview'),
-                ownerFetch('/api/owner/keys').catch(() => ({ keys: [] }))
+                ownerFetch('/api/owner/keys').catch(() => ({ keys: [] })),
+                ownerFetch('/api/owner/domains').catch(() => ({ domains: [], configStatus: {} }))
             ]);
             overview = ovRes;
             ownerKeys = Array.isArray(keysRes?.keys) ? keysRes.keys : [];
+            ownerDomains = Array.isArray(domRes?.domains) ? domRes.domains : [];
+            if (domRes?.configStatus) domainCfgStatus = domRes.configStatus;
         } catch (err) {
             appEl.innerHTML = `
                 <div class="container sg-owner-wrap">
@@ -11747,12 +11752,15 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
 
         const refreshOverview = async () => {
             try {
-                const [ovRes, keysRes] = await Promise.all([
+                const [ovRes, keysRes, domRes] = await Promise.all([
                     ownerFetch('/api/owner/overview'),
-                    ownerFetch('/api/owner/keys').catch(() => ({ keys: ownerKeys }))
+                    ownerFetch('/api/owner/keys').catch(() => ({ keys: ownerKeys })),
+                    ownerFetch('/api/owner/domains').catch(() => ({ domains: ownerDomains, configStatus: domainCfgStatus }))
                 ]);
                 overview = ovRes;
                 ownerKeys = Array.isArray(keysRes?.keys) ? keysRes.keys : ownerKeys;
+                ownerDomains = Array.isArray(domRes?.domains) ? domRes.domains : ownerDomains;
+                if (domRes?.configStatus) domainCfgStatus = domRes.configStatus;
                 paintOwnerUI();
             } catch (err) {
                 toast(`❌ ${err.message || 'Refresh failed'}`, 'error');
@@ -11835,6 +11843,7 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     <div class="sg-owner-tabs" role="tablist">
                         <button type="button" class="sg-owner-tab ${activeTab === 'fleet' ? 'active' : ''}" data-owner-tab="fleet">${isEn ? 'Server Fleet' : 'Flotte Serveurs'} <span class="sg-owner-tab-cnt">${guilds.length}</span></button>
                         <button type="button" class="sg-owner-tab ${activeTab === 'globalban' ? 'active' : ''}" data-owner-tab="globalban">${isEn ? 'Global Banlist' : 'Global Banlist'} <span class="sg-owner-tab-cnt">${globalBans.length}</span></button>
+                        <button type="button" class="sg-owner-tab ${activeTab === 'domains' ? 'active' : ''}" data-owner-tab="domains">${isEn ? 'Free Domains' : 'Domaines Gratuits'} <span class="sg-owner-tab-cnt">${ownerDomains.length}</span></button>
                         <button type="button" class="sg-owner-tab ${activeTab === 'keys' ? 'active' : ''}" data-owner-tab="keys">${isEn ? 'Licenses & Plans' : 'Clés & Plans'} <span class="sg-owner-tab-cnt">${ownerKeys.length}</span></button>
                         <button type="button" class="sg-owner-tab ${activeTab === 'telemetry' ? 'active' : ''}" data-owner-tab="telemetry">${isEn ? 'System Telemetry' : 'Télémétrie'}</button>
                     </div>
@@ -11966,6 +11975,103 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                                             <button type="button" class="btn btn-sm btn-secondary" data-gban-remove="${esc(b.userId)}">🗑️ ${isEn ? 'Remove' : 'Retirer'}</button>
                                         </div>
                                     `).join('') : `<div class="muted small" style="text-align:center;padding:28px">${isEn ? 'Global Banlist is currently empty.' : 'Aucune entrée dans la Global Banlist pour le moment.'}</div>`}
+                                </div>
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    ${activeTab === 'domains' ? `
+                        <div class="sg-owner-split">
+                            <div class="card sg-owner-panel-card">
+                                <div class="sg-ed-sec-kicker" style="margin-bottom:4px">${isEn ? 'FREE DOMAIN CREATOR' : 'CRÉATEUR DE DOMAINES GRATUITS'}</div>
+                                <h3 style="margin:0 0 6px">${isEn ? 'Create a Free Custom Domain' : 'Créer un Domaine Gratuit'}</h3>
+                                <p class="muted small" style="margin:0 0 16px">${isEn ? 'Create instant /go/ redirects (zero setup), free-forever DuckDNS subdomains (*.duckdns.org), or unlimited Cloudflare DNS subdomains.' : 'Créez des liens courts /go/ instantanés (0 config), des sous-domaines DuckDNS gratuits à vie (*.duckdns.org) ou des sous-domaines Cloudflare illimités.'}</p>
+
+                                <form id="owner-domain-create-form" style="display:flex;flex-direction:column;gap:12px">
+                                    <div>
+                                        <label class="label">${isEn ? 'Provider' : 'Fournisseur'}</label>
+                                        <select id="odom-provider" class="select">
+                                            <option value="redirect">${isEn ? 'Instant Short Link (/go/name — 0 setup)' : 'Lien Court Instantané (/go/nom — 0 config)'}</option>
+                                            <option value="duckdns">DuckDNS (*.duckdns.org — ${isEn ? 'Free forever' : 'Gratuit à vie'})</option>
+                                            <option value="cloudflare">Cloudflare DNS (${domainCfgStatus.cfRootDomain ? `*.${esc(domainCfgStatus.cfRootDomain)}` : (isEn ? 'Unlimited subdomains' : 'Sous-domaines illimités')})</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="label">${isEn ? 'Subdomain / Name' : 'Nom du sous-domaine'}</label>
+                                        <input type="text" id="odom-sub" class="input" required placeholder="ex: shieldguard, panel, shop, api">
+                                    </div>
+                                    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:10px">
+                                        <div>
+                                            <label class="label">${isEn ? 'Target IP or URL' : 'IP Serveur ou URL cible'}</label>
+                                            <input type="text" id="odom-ip" class="input" value="2.25.123.95" placeholder="2.25.123.95">
+                                        </div>
+                                        <div>
+                                            <label class="label">${isEn ? 'Port (optional)' : 'Port (optionnel)'}</label>
+                                            <input type="number" id="odom-port" class="input" value="25567" placeholder="25567">
+                                        </div>
+                                    </div>
+                                    <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;color:#D1D5DB;cursor:pointer">
+                                        <input type="checkbox" id="odom-proxied" checked>
+                                        <span>${isEn ? 'Enable Cloudflare HTTPS Proxy (SSL auto, Cloudflare only)' : 'Activer Proxy HTTPS Cloudflare (SSL auto, Cloudflare uniquement)'}</span>
+                                    </label>
+                                    <button type="submit" class="btn btn-primary" style="width:100%">+ ${isEn ? 'Create Domain Now' : 'Créer ce Domaine'}</button>
+                                </form>
+
+                                <hr style="border:none;border-top:1px solid var(--sg-hairline);margin:20px 0">
+
+                                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+                                    <h4 style="margin:0;font-size:0.9rem">${isEn ? 'API Credentials (DuckDNS / Cloudflare)' : 'Tokens API (DuckDNS / Cloudflare)'}</h4>
+                                    <div style="display:flex;gap:6px">
+                                        <span class="badge ${domainCfgStatus.hasDuckdnsToken ? 'badge-success' : 'badge-info'}" style="font-size:0.65rem">DuckDNS ${domainCfgStatus.hasDuckdnsToken ? 'OK' : 'Off'}</span>
+                                        <span class="badge ${domainCfgStatus.hasCloudflare ? 'badge-success' : 'badge-info'}" style="font-size:0.65rem">Cloudflare ${domainCfgStatus.hasCloudflare ? 'OK' : 'Off'}</span>
+                                    </div>
+                                </div>
+                                <form id="owner-domain-cfg-form" style="display:flex;flex-direction:column;gap:10px">
+                                    <div>
+                                        <label class="label">DuckDNS Token (<a href="https://www.duckdns.org" target="_blank" rel="noopener" style="color:#93C5FD">duckdns.org</a>)</label>
+                                        <input type="text" id="ocfg-duck" class="input" placeholder="${domainCfgStatus.hasDuckdnsToken ? '•••••••• (déjà configuré)' : 'Collez votre token DuckDNS ici'}">
+                                    </div>
+                                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                                        <div>
+                                            <label class="label">Cloudflare Root Domain</label>
+                                            <input type="text" id="ocfg-cf-root" class="input" value="${esc(domainCfgStatus.cfRootDomain || '')}" placeholder="ex: mon-site.xyz">
+                                        </div>
+                                        <div>
+                                            <label class="label">Cloudflare Zone ID</label>
+                                            <input type="text" id="ocfg-cf-zone" class="input" placeholder="Zone ID">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="label">Cloudflare API Token (Zone:DNS:Edit)</label>
+                                        <input type="text" id="ocfg-cf-tok" class="input" placeholder="${domainCfgStatus.hasCloudflare ? '•••••••• (déjà configuré)' : 'Token API Cloudflare'}">
+                                    </div>
+                                    <button type="submit" class="btn btn-secondary btn-sm">${isEn ? 'Save API Tokens' : 'Enregistrer les Tokens'}</button>
+                                </form>
+                            </div>
+
+                            <div class="card sg-owner-panel-card">
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+                                    <h3 style="margin:0">${isEn ? 'Active Domains' : 'Mes Domaines Actifs'} (${ownerDomains.length})</h3>
+                                    <span class="badge badge-success">LIVE</span>
+                                </div>
+                                <div class="sg-owner-gban-list">
+                                    ${ownerDomains.length ? ownerDomains.map((dm) => `
+                                        <div class="sg-owner-gban-row">
+                                            <div style="min-width:0;flex:1">
+                                                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                                                    <a href="${esc(dm.publicUrl || dm.targetUrl)}" target="_blank" rel="noopener" class="mono" style="color:#93C5FD;font-weight:700;text-decoration:none">${esc(dm.fullDomain)}</a>
+                                                    <span class="badge badge-info" style="font-size:0.64rem">${esc(String(dm.provider || '').toUpperCase())}</span>
+                                                    ${dm.provider === 'redirect' ? `<span class="muted small">${dm.clicks || 0} clics</span>` : ''}
+                                                </div>
+                                                <div class="muted small mono" style="margin-top:4px">→ ${esc(dm.targetIp)}${dm.targetPort ? `:${dm.targetPort}` : ''}</div>
+                                            </div>
+                                            <div style="display:flex;gap:6px;flex-shrink:0">
+                                                <button type="button" class="btn btn-sm btn-secondary" data-copy-dom="${esc(dm.publicUrl || dm.targetUrl)}">${isEn ? 'Copy' : 'Copier'}</button>
+                                                <a href="${esc(dm.publicUrl || dm.targetUrl)}" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">↗</a>
+                                                <button type="button" class="btn btn-sm btn-danger" data-del-dom="${esc(dm.id)}">✕</button>
+                                            </div>
+                                        </div>
+                                    `).join('') : `<div class="muted small" style="text-align:center;padding:32px;border:1px dashed var(--sg-hairline);border-radius:10px">${isEn ? 'No domains created yet. Create your first free domain on the left.' : 'Aucun domaine créé pour le moment. Créez votre premier domaine gratuit à gauche.'}</div>`}
                                 </div>
                             </div>
                         </div>
@@ -12169,6 +12275,62 @@ Body:    { "action": "give_coins", "userId": "123456789012345678", "amount": 500
                     const uid = btn.getAttribute('data-gban-remove');
                     const r = await runOwnerAction({ action: 'global_ban_remove', userId: uid }, `✅ ${uid} retiré de la Global Banlist.`);
                     if (r) await refreshOverview();
+                });
+            });
+            $('owner-domain-create-form')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                try {
+                    const provider = $('odom-provider')?.value || 'redirect';
+                    const subdomain = $('odom-sub')?.value?.trim();
+                    const targetIp = $('odom-ip')?.value?.trim() || '2.25.123.95';
+                    const targetPort = $('odom-port')?.value ? Number($('odom-port').value) : null;
+                    const proxied = Boolean($('odom-proxied')?.checked);
+                    const res = await ownerFetch('/api/owner/domains/create', {
+                        method: 'POST',
+                        body: JSON.stringify({ provider, subdomain, targetIp, targetPort, proxied })
+                    });
+                    if (res?.domain?.publicUrl) {
+                        navigator.clipboard?.writeText(res.domain.publicUrl).catch(() => {});
+                        toast(`Domaine créé et copié : ${res.domain.publicUrl}`);
+                    }
+                    await refreshOverview();
+                } catch (err) {
+                    toast(err.message || 'Erreur création domaine', 'error');
+                }
+            });
+            $('owner-domain-cfg-form')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                try {
+                    await ownerFetch('/api/owner/domains/config', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            duckdnsToken: $('ocfg-duck')?.value?.trim() || '',
+                            cfRootDomain: $('ocfg-cf-root')?.value?.trim() || '',
+                            cfZoneId: $('ocfg-cf-zone')?.value?.trim() || '',
+                            cfApiToken: $('ocfg-cf-tok')?.value?.trim() || ''
+                        })
+                    });
+                    toast('Tokens API domaines enregistrés !');
+                    await refreshOverview();
+                } catch (err) {
+                    toast(err.message || 'Erreur sauvegarde tokens', 'error');
+                }
+            });
+            document.querySelectorAll('[data-copy-dom]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const u = btn.getAttribute('data-copy-dom');
+                    navigator.clipboard?.writeText(u).catch(() => {});
+                    toast(`Lien copié : ${u}`);
+                });
+            });
+            document.querySelectorAll('[data-del-dom]').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    const id = btn.getAttribute('data-del-dom');
+                    try {
+                        await ownerFetch('/api/owner/domains/delete', { method: 'POST', body: JSON.stringify({ id }) });
+                        toast('Domaine supprimé.');
+                        await refreshOverview();
+                    } catch (err) { toast(err.message, 'error'); }
                 });
             });
             $('owner-keygen-form')?.addEventListener('submit', async (e) => {
